@@ -1,0 +1,95 @@
+"""Gespräch mit dem KI-Server über die OpenAI-kompatible Chat-Completions-API."""
+import re
+
+import httpx
+
+import config
+import tracing
+
+from . import api_key
+from .prompts import build_messages
+
+CERTIFICATE_HINT = ("Das Zertifikat des KI-Servers wird nicht anerkannt. Bei selbstsignierten Zertifikaten im eigenen Netz "
+                    "LLM_VERIFY_TLS=false setzen (im Chart llm.verifyTls)")
+
+
+class LLMAnswerError(Exception):
+    """Der KI-Server hat geantwortet, aber ohne brauchbaren Text."""
+
+
+async def write_page(project: dict, audience: dict, s) -> dict:
+    """Seite für eine Zielgruppe schreiben lassen. s: storage.LLMSettings."""
+    messages, truncated = build_messages(project, audience)
+    payload = {"model": s.model, "messages": messages, "temperature": config.LLM_TEMPERATURE}
+    with tracing.observe("llm-write-page", as_type="generation", model=s.model,
+                         model_parameters={"temperature": config.LLM_TEMPERATURE}, input=tracing.content(messages),
+                         metadata={"audience": audience["title"], "truncated": truncated}) as gen:
+        async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT, verify=s.verify_tls) as client:
+            resp = await client.post(f"{s.base_url}/chat/completions", json=payload, headers=api_key.headers(s.api_key))
+        resp.raise_for_status()
+        try:
+            data = resp.json()
+            choice = data["choices"][0]
+            text = _clean(choice["message"].get("content") or "")
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            raise LLMAnswerError("Die Antwort des KI-Servers hat ein unbekanntes Format.") from None
+        gen.update(output=tracing.content(text), usage_details=_usage(data.get("usage") or {}))
+    if not text:
+        raise LLMAnswerError("Die KI hat keinen Text geliefert.")
+    return {"text": text, "model": s.model, "truncated": truncated, "cut_off": choice.get("finish_reason") == "length"}
+
+
+def _clean(text: str) -> str:
+    """Denkschritte mancher Modelle und einen Codeblock um die ganze Antwort entfernen."""
+    text = re.sub(r"^\s*<think>.*?</think>", "", text, flags=re.S).strip()
+    wrapped = re.fullmatch(r"```(?:markdown|md)\s*\n(.*)\n```", text, flags=re.S)
+    return wrapped[1].strip() if wrapped else text
+
+
+def _usage(usage: dict) -> dict | None:
+    pairs = {"input": usage.get("prompt_tokens"), "output": usage.get("completion_tokens"), "total": usage.get("total_tokens")}
+    return {k: v for k, v in pairs.items() if isinstance(v, int)} or None
+
+
+def _is_certificate_error(exc: Exception) -> bool:
+    return "CERTIFICATE_VERIFY_FAILED" in str(exc)
+
+
+async def check(s) -> dict:
+    """Prüft, ob der KI-Server erreichbar ist und das eingestellte Modell kennt."""
+    result = {"llm_model": s.model}
+    try:
+        async with httpx.AsyncClient(timeout=5, verify=s.verify_tls) as client:
+            r = await client.get(f"{s.base_url}/models", headers=api_key.headers(s.api_key))
+    except api_key.ApiKeyError as exc:
+        return {**result, "llm": f"nicht nutzbar ({exc})"}
+    except httpx.HTTPError as exc:
+        reason = CERTIFICATE_HINT if _is_certificate_error(exc) else exc.__class__.__name__
+        return {**result, "llm": f"nicht erreichbar ({reason})"}
+    if r.status_code in (401, 403):
+        return {**result, "llm": f"lehnt den Zugriff ab ({r.status_code}). {api_key.describe(s.api_key)}".rstrip(".")}
+    if r.status_code != 200:
+        return {**result, "llm": f"Fehler {r.status_code}"}
+    try:
+        models = [m.get("id") for m in r.json().get("data") or [] if m.get("id")]
+    except (ValueError, AttributeError):
+        return {**result, "llm": "Antwort ist keine OpenAI-kompatible Modellliste"}
+    wanted = {s.model, f"{s.model}:latest"}  # Ollama: "gemma4" entspricht "gemma4:latest"
+    return {**result, "llm": "ok" if not models or wanted & set(models) else "model_missing", "llm_models": models}
+
+
+def error_text(exc: Exception, s) -> str:
+    """KI-Fehler in einen lesbaren Satz übersetzen."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        try:  # OpenAI-/Ollama-Fehlerformat
+            detail = exc.response.json().get("error", {})
+            detail = detail.get("message") if isinstance(detail, dict) else detail
+        except (ValueError, AttributeError):
+            detail = None
+        text = api_key.redact(str(detail or exc.response.text[:300]), s.api_key)
+        if exc.response.status_code in (401, 403):
+            return f"KI-Fehler {exc.response.status_code}: {text.rstrip('.')}. {api_key.describe(s.api_key)}"
+        return f"KI-Fehler {exc.response.status_code}: {text}"
+    if isinstance(exc, httpx.HTTPError):
+        return f"KI nicht erreichbar: {CERTIFICATE_HINT if _is_certificate_error(exc) else exc or exc.__class__.__name__}"
+    return f"KI-Fehler: {exc}"

@@ -1,0 +1,11 @@
+# Werte für den Cluster.
+# In Argo CD: Path = charts/docsif14, Helm Values Files = values-prod.yaml
+# image.app.repository und image.tag werden vom CI-Workflow (docker-hub.yml) automatisch gesetzt.
+
+image:
+  app:
+    repository: docker.io/schiggyldk/docsi-f14-app
+  tag: latest
+llm:
+  baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
+  model: gemma4

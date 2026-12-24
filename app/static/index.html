@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>docsi-F14</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <script>
+    // Theme vor dem ersten Rendern setzen (verhindert Aufblitzen)
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <!-- Aussehen anpassen: css/theme.css (Schrift, Abstände, Ecken, Farben) -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">docsi-F14</span>
+    <span class="version-line"><span id="version" class="version"></span>
+    <button id="notes-open" class="info-btn" type="button" title="Release Notes" aria-label="Release Notes anzeigen">i</button></span>
+  </div>
+  <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
+</header>
+
+<dialog id="notes" class="notes-dialog" aria-labelledby="notes-title">
+  <div class="notes-head">
+    <h2 id="notes-title">Release Notes</h2>
+    <button id="notes-close" class="icon" type="button" aria-label="Schließen">✕</button>
+  </div>
+  <div id="notes-body" class="notes-body"></div>
+</dialog>
+
+<main class="layout">
+<div class="page-head">
+  <h1>Dokumentation</h1>
+  <p class="lead">docsi-F14 erfasst ein Python-Projekt vollständig und schreibt daraus Seiten für verschiedene Zielgruppen.
+    Die Texte kommen von der internen KI und können Fehler enthalten, bitte vor dem Weitergeben prüfen.</p>
+</div>
+
+<section class="work">
+  <div id="health" class="notice" role="status">Status wird geprüft …</div>
+
+  <div class="acc panel">
+    <section class="acc-item" data-acc="project">
+      <button class="acc-head" type="button" aria-expanded="true" aria-controls="project-box">
+        <span class="acc-caret">▸</span> Projekt <span id="project-count" class="badge">0</span>
+      </button>
+      <div id="project-box" class="acc-body">
+        <label class="field">Name (optional)
+          <input id="project-name" class="input" maxlength="80" placeholder="sonst der Dateiname"></label>
+        <label id="drop" class="drop">
+          <input id="file-input" type="file" accept=".zip,.py" multiple hidden>
+          <strong>Projekt hochladen</strong>
+          <span>ZIP-Archiv oder Python-Dateien hierher ziehen oder klicken. Der Code wird nur gelesen, nie ausgeführt.</span>
+        </label>
+        <div id="project-msg" class="msg" role="status"></div>
+        <ul id="projects" class="projects"></ul>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="coverage">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="coverage-box">
+        <span class="acc-caret">▸</span> Vollständigkeit <span id="coverage-value" class="acc-meta label">–</span>
+      </button>
+      <div id="coverage-box" class="acc-body" hidden></div>
+    </section>
+
+    <section class="acc-item" data-acc="pages">
+      <button class="acc-head" type="button" aria-expanded="true" aria-controls="pages-box">
+        <span class="acc-caret">▸</span> Seiten nach Zielgruppe
+      </button>
+      <div id="pages-box" class="acc-body">
+        <div id="audiences" class="tabs" role="group" aria-label="Zielgruppe"></div>
+        <p id="audience-hint" class="hint"></p>
+        <textarea id="page-text" class="input mono page-text" spellcheck="true" aria-label="Text der Seite in Markdown" placeholder="Noch kein Text. Von der KI schreiben lassen oder selbst beginnen."></textarea>
+        <div id="page-msg" class="msg" role="status"></div>
+        <div class="panel-foot">
+          <button id="page-write" class="secondary" type="button">Mit KI schreiben</button>
+          <span class="spacer"></span>
+          <button id="page-save" class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="export">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="export-box">
+        <span class="acc-caret">▸</span> Exportieren
+      </button>
+      <div id="export-box" class="acc-body" hidden>
+        <p class="hint">Sphinx-Projekt als ZIP, daraus lassen sich HTML, PDF und EPUB bauen. Nicht gewählte Teile sind nicht enthalten.</p>
+        <div id="export-parts" class="checks"></div>
+        <div id="export-msg" class="msg" role="status"></div>
+        <div class="panel-foot"><button id="export" class="primary" type="button">ZIP herunterladen</button></div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<aside class="viewer" aria-label="Vorschau">
+  <div class="viewer-head">
+    <span class="label">Vorschau</span>
+    <span id="viewer-title" class="viewer-title">–</span>
+    <button id="view-toggle" class="secondary" type="button" hidden>Referenz zeigen</button>
+  </div>
+  <div id="viewer-empty" class="viewer-empty"><strong>Kein Projekt geöffnet</strong><span>Lade links ein Python-Projekt hoch.</span></div>
+  <div id="preview" class="preview" tabindex="0" hidden></div>
+</aside>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

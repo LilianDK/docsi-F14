@@ -1,0 +1,43 @@
+# Standardwerte. Im Cluster werden sie durch values-prod.yaml überschrieben.
+
+image:
+  # Der CI-Workflow setzt Namen und Tag in values.yaml und values-prod.yaml.
+  app:
+    repository: docker.io/schiggyldk/docsi-f14-app
+  tag: latest
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+# Verbindung zur KI (OpenAI-kompatibel, z. B. Ollama oder vLLM im Cluster).
+llm:
+  baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
+  model: gemma4
+  temperature: "0.2"
+  timeout: "300"
+  maxChars: "60000"
+  # false nur bei selbstsignierten Zertifikaten im eigenen Netz
+  verifyTls: "true"
+# Langfuse-Tracing (optional). Die Keys kommen aus dem Secret unten.
+langfuse:
+  baseUrl: ""
+  environment: default
+  logContent: "true"
+# Optionales Secret mit LLM_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
+# Wird von Hand angelegt (README). Fehlt es, läuft die App ohne diese Werte.
+existingSecret: docsif14-secrets
+maxUploadMb: "50"
+# Projekte und Texte werden dauerhaft gespeichert.
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: "" # leer = Standard-StorageClass des Clusters
+  accessMode: ReadWriteOnce
+# Externer Zugriff läuft über die HTTPRoute der Plattform, die auf diesen Service zeigt.
+service:
+  port: 80
+resources:
+  app:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+nodeSelector: {}
+tolerations: []
+affinity: {}

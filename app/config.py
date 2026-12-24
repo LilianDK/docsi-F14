@@ -1,0 +1,21 @@
+import os
+
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "gemma4")
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.2"))
+LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))
+LLM_MAX_CHARS = int(os.getenv("LLM_MAX_CHARS", "60000"))
+# Zertifikat des KI-Servers prüfen (false nur bei selbstsignierten Zertifikaten im eigenen Netz)
+LLM_VERIFY_TLS = os.getenv("LLM_VERIFY_TLS", "true").strip().lower() != "false"
+DATA_DIR = os.getenv("DATA_DIR", "./data")
+MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
+
+# Langfuse-Tracing (optional; aktiv, sobald Public und Secret Key gesetzt sind)
+LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
+LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY", "")
+LANGFUSE_BASE_URL = os.getenv("LANGFUSE_BASE_URL", os.getenv("LANGFUSE_HOST", "http://localhost:3000"))
+LANGFUSE_ENVIRONMENT = os.getenv("LANGFUSE_ENVIRONMENT", "default")
+# false: Projektinhalte, Prompts und Antworten werden nicht an Langfuse übertragen, nur Metadaten
+LANGFUSE_LOG_CONTENT = os.getenv("LANGFUSE_LOG_CONTENT", "true").lower() == "true"
+TRACING_ENABLED = bool(LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY)

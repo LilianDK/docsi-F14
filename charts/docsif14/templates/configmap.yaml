@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "docsi.fullname" . }}-config
+  labels:
+    {{- include "docsi.labels" (list . "app") | nindent 4 }}
+data:
+  DATA_DIR: /data
+  APP_BUILD: {{ .Values.image.tag | quote }}
+  MAX_UPLOAD_MB: {{ .Values.maxUploadMb | quote }}
+  LLM_BASE_URL: {{ .Values.llm.baseUrl | quote }}
+  LLM_MODEL: {{ .Values.llm.model | quote }}
+  LLM_TEMPERATURE: {{ .Values.llm.temperature | quote }}
+  LLM_TIMEOUT: {{ .Values.llm.timeout | quote }}
+  LLM_MAX_CHARS: {{ .Values.llm.maxChars | quote }}
+  LLM_VERIFY_TLS: {{ .Values.llm.verifyTls | quote }}
+  {{- with .Values.langfuse.baseUrl }}
+  LANGFUSE_BASE_URL: {{ . | quote }}
+  {{- end }}
+  LANGFUSE_ENVIRONMENT: {{ .Values.langfuse.environment | quote }}
+  LANGFUSE_LOG_CONTENT: {{ .Values.langfuse.logContent | quote }}

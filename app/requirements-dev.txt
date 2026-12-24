@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==8.3.4
+trustme==1.2.1
+sphinx>=8,<10
+myst-parser>=4
