@@ -9,6 +9,11 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.4.0
+- Schreibhilfe beim Bearbeiten: Steht ein Absatz fast genauso schon woanders im Buch, erscheint ein Strich daneben und rechts der Hinweis. Vergleichen, durch Link ersetzen oder ausblenden
+- Vorschläge für Links, wenn ein Begriff in einem anderen Abschnitt erklärt wird
+- Neue Einstellung `LLM_EMBED_MODEL` (Standard `bge-m3`). Ohne das Modell vergleicht die Schreibhilfe nur Wörter
+
 ### 0.3.0
 - Vor dem Release prüfen: Vergleich mit dem letzten Release, Entferntes rot, Neues grün, untereinander oder nebeneinander, Tabellen Zelle für Zelle
 - Geprüfte Abschnitte abhaken. Eingefroren wird nur der Stand, der im Vergleich zu sehen war

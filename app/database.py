@@ -38,6 +38,13 @@ CREATE TABLE IF NOT EXISTS releases (
   id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, n INTEGER NOT NULL,
   at TEXT NOT NULL, note TEXT NOT NULL, who TEXT NOT NULL,
   content TEXT NOT NULL, look TEXT NOT NULL, changes TEXT NOT NULL, UNIQUE (project, book, n));
+-- Schreibhilfe: Vektoren der Absätze (hash = Text ohne Auszeichnung) und was ein Konto ausgeblendet hat
+CREATE TABLE IF NOT EXISTS vectors (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, model TEXT NOT NULL, hash TEXT NOT NULL, data BLOB NOT NULL,
+  PRIMARY KEY (project, model, hash));
+CREATE TABLE IF NOT EXISTS hidden_hints (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  topic TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (project, account, topic, key));
 -- Releases sind eingefroren: Die Datenbank selbst lehnt Änderungen ab
 CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SELECT RAISE(ABORT, 'Releases sind unveränderlich'); END;
 """

@@ -52,10 +52,16 @@ Ollama als Container mitstarten:
 ```bash
 docker compose --profile ollama up -d
 docker compose exec ollama ollama pull gemma4
+docker compose exec ollama ollama pull bge-m3     # Schreibhilfe
 ```
 
 Ollama kürzt lange Anfragen ohne Fehlermeldung. Bei größeren Projekten mit `OLLAMA_CONTEXT_LENGTH=16384` oder mehr starten
 oder `LLM_MAX_CHARS` verkleinern.
+
+Die Schreibhilfe meldet beim Bearbeiten doppelte Absätze und schlägt Links vor, immer nur innerhalb eines Buchs. Mit einem kleinen
+Embedding-Modell (`LLM_EMBED_MODEL`, Standard `bge-m3`) findet sie dieselbe Aussage auch in anderen Worten, ohne vergleicht sie nur
+Wörter. Läuft Ollama direkt auf dem Rechner, genügt `ollama pull bge-m3`. Was gerade gilt, steht auf der Seite Projekte unter KI.
+Die Schwelle misst die App je Modell an den Beispielen in `app/similar_examples.json`.
 
 Tracing mit Langfuse ist aus, bis `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` gesetzt sind.
 

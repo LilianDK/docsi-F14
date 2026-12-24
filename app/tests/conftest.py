@@ -46,6 +46,7 @@ def data_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", str(tmp_path))
     monkeypatch.setattr(auth, "_scrypt", lambda password, salt: password.encode() + salt)   # Rechenzeit sparen
     auth._fails.clear()
+    monkeypatch.setattr(config, "LLM_EMBED_MODEL", "")   # Schreibhilfe ohne Modell, test_similar.py stellt eins ein
     return tmp_path
 
 

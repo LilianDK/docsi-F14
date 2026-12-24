@@ -2,6 +2,9 @@
 
 Start: uvicorn tools.mock_llm:app --port 11999, dann LLM_BASE_URL=http://localhost:11999/v1 und LLM_MODEL=mock.
 """
+import re
+import zlib
+
 from fastapi import FastAPI, Request
 
 app = FastAPI()
@@ -10,6 +13,19 @@ app = FastAPI()
 @app.get("/v1/models")
 def models():
     return {"data": [{"id": "mock"}]}
+
+
+@app.post("/v1/embeddings")
+async def embeddings(req: Request):
+    """Vektoren aus Wortstücken: ähnlicher Text, ähnlicher Vektor. Bedeutung kennt der Fake-Server nicht."""
+    rows = []
+    for text in (await req.json())["input"]:
+        vector = [0.0] * 256
+        for word in re.findall(r"\w{4,}", text.lower()):
+            for i in range(len(word) - 3):
+                vector[zlib.crc32(word[i:i + 4].encode()) % 256] += 1
+        rows.append(vector if any(vector) else [1.0] * 256)
+    return {"data": [{"index": i, "embedding": v} for i, v in enumerate(rows)]}
 
 
 @app.post("/v1/chat/completions")

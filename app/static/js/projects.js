@@ -34,6 +34,9 @@ const Projects = { list: [] };
     try {
       const h = await Api.json("GET", "health");
       llm = h.llm === "ok" ? `Bereit. Modell ${h.llm_model}.` : h.llm === "model_missing" ? `Das Modell ${h.llm_model} fehlt auf dem KI-Server. Vorhanden: ${(h.llm_models || []).join(", ") || "keins"}.` : `Das Modell ${h.llm_model} ist ${h.llm}. Schreiben, Releases und Export gehen trotzdem.`;
+      llm += " Schreibhilfe: " + ({ ok: `findet Doppeltes auch in anderen Worten, mit ${h.embed_model}.`, off: "vergleicht nur Wörter, ein Embedding-Modell ist nicht eingestellt.",
+        missing: `vergleicht nur Wörter, das Modell ${h.embed_model} fehlt auf dem KI-Server.`,
+        weak: `vergleicht nur Wörter, das Modell ${h.embed_model} unterscheidet Doppeltes nicht gut genug.` }[h.embed] || `vergleicht nur Wörter, das Modell ${h.embed_model} antwortet nicht.`);
     } catch (e) { llm = e.text; }
     Projects.draw();
   };

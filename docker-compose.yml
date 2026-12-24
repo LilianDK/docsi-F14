@@ -17,6 +17,8 @@ services:
       LLM_TIMEOUT: ${LLM_TIMEOUT:-300}
       LLM_MAX_CHARS: ${LLM_MAX_CHARS:-60000}
       LLM_VERIFY_TLS: ${LLM_VERIFY_TLS:-true}
+      LLM_EMBED_MODEL: ${LLM_EMBED_MODEL-bge-m3}
+      LLM_EMBED_BASE_URL: ${LLM_EMBED_BASE_URL:-}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-http://host.docker.internal:3000}
@@ -32,6 +34,7 @@ services:
   # Optional: lokales Sprachmodell mitstarten
   #   docker compose --profile ollama up -d
   #   docker compose exec ollama ollama pull gemma4
+  #   docker compose exec ollama ollama pull bge-m3      (Schreibhilfe)
   # Danach in der .env LLM_BASE_URL=http://ollama:11434/v1 setzen.
   ollama:
     image: ollama/ollama:0.40.24

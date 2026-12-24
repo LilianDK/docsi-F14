@@ -85,7 +85,7 @@
 
   // Text eines Topics, beim Bearbeiten als Eingabefeld
   const body = (t, b) => editing
-    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><textarea class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" rows="3">${esc(t.text.join("\n\n"))}</textarea>
+    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><textarea class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" rows="3">${esc(t.text.join("\n\n"))}</textarea><div class="bars" id="bars-${t.id}"></div></div>
       <div class="linking"><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div>`
     : Tables.flow(t).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
@@ -223,12 +223,12 @@
       const id = el.dataset.topic, all = threads(id), done = all.filter(k => k.done), e = Store.data.edits[id];
       const place = k => k.quote ? found[k.id] ?? 1e9 : -1;
       const openOnes = all.filter(k => !k.done).sort((a, b) => place(a) - place(b));
-      if (!el.firstChild) el.innerHTML = '<div class="tlist"></div><div class="tform"></div>';
+      if (!el.firstChild) el.innerHTML = '<div class="hints"></div><div class="tlist"></div><div class="tform"></div>';
       const wasOpen = el.querySelector("details")?.open;
       const html = `${openOnes.length ? `<ul class="notes">${openOnes.map(note).join("")}</ul>` : ""}
         ${done.length ? `<details${wasOpen ? " open" : ""}><summary>${done.length} erledigt</summary><ul class="notes">${done.map(note).join("")}</ul></details>` : ""}
         ${e ? `<p class="edited">Zuletzt geändert von ${esc(Team.name(e.who))}, ${esc(when(e.at))}</p>` : ""}`;
-      const list = el.firstChild;
+      const list = el.children[1];
       if (list.dataset.html !== html) { list.innerHTML = html; list.dataset.html = html; }
       const form = el.lastChild, c = commenting?.topic === id ? commenting : null, key = c ? JSON.stringify([c.parent, c.anchor]) : "";
       if (!form.firstChild || form.dataset.key !== key) {
@@ -240,7 +240,7 @@
       }
       if (!c) form.firstChild.disabled = !Store.canWrite();
     }
-    activate(active); align();
+    activate(active); align(); window.Docs?.onThreads?.();
   }
   function activate(id) {
     active = id;
@@ -466,7 +466,7 @@
   window.Docs = {
     esc, when, sheet, bookIcon, books, onShow: null, refresh,
     book: () => view === "release" ? Versions.book(Releases.current) : view === "docs" && current ? find(current).b : null,
-    realign: align, threads, goNote, onChapter: null,
+    realign: align, unfold: () => { if (folded) fold(false); }, onThreads: null, threads, goNote, onChapter: null,
     // Abschnitte des offenen Buchs mit Nummer und Überschrift
     topics: () => { const { b } = find(current); return b.chapters.flatMap(c => [c, ...(c.sections || [])].map(t => ({ id: t.id, nr: num(b, c, t === c ? null : t), title: t.title }))); },
     start() { refresh(); show(location.hash.slice(1)); }

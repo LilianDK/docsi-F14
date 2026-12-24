@@ -1,0 +1,32 @@
+{
+  "doppelt": [
+    ["Das Backup läuft jede Nacht um 2 Uhr und sichert die Datenbank sowie alle hochgeladenen Dateien.", "Jede Nacht um 2 Uhr werden die Datenbank und alle hochgeladenen Dateien gesichert."],
+    ["Vor jedem Update muss eine Sicherung erstellt werden, damit man bei Problemen zur alten Version zurückkehren kann.", "Erstellen Sie vor jedem Update eine Sicherung. So lässt sich bei Problemen die alte Version wiederherstellen."],
+    ["Die Protokolle liegen im Ordner logs und werden nach 30 Tagen automatisch gelöscht.", "Protokolle werden im Ordner logs abgelegt und nach 30 Tagen automatisch gelöscht."],
+    ["Neue Benutzer legt ein Administrator auf der Seite Zugriff an und vergibt dort auch die Rechte.", "Auf der Seite Zugriff legt der Administrator neue Benutzer an und gibt ihnen dort ihre Rechte."],
+    ["Der Dienst wird mit docker compose up -d gestartet und ist danach unter Port 8770 erreichbar.", "Starten Sie den Dienst mit docker compose up -d. Danach ist er auf Port 8770 erreichbar."],
+    ["Ist die Datenbank nicht erreichbar, zeigt die Anwendung eine Fehlermeldung und versucht es alle zehn Sekunden erneut.", "Wenn die Datenbank nicht erreichbar ist, erscheint eine Fehlermeldung. Die Anwendung versucht es alle zehn Sekunden noch einmal."],
+    ["Alle Einstellungen stehen in der Datei .env. Nach einer Änderung muss der Dienst neu gestartet werden.", "Die Einstellungen befinden sich in der Datei .env und gelten erst nach einem Neustart des Dienstes."],
+    ["Passwörter müssen mindestens zehn Zeichen lang sein und werden nur verschlüsselt gespeichert.", "Ein Passwort braucht mindestens zehn Zeichen. Gespeichert wird es ausschließlich verschlüsselt."],
+    ["Der Import liest die CSV-Datei jede Stunde ein und schreibt fehlerhafte Zeilen in ein Fehlerprotokoll.", "Stündlich liest der Import die CSV-Datei ein. Zeilen mit Fehlern landen in einem Fehlerprotokoll."],
+    ["Bei hoher Last sollte zuerst der Arbeitsspeicher geprüft werden, weil er meistens der Engpass ist.", "Prüfen Sie bei hoher Last zuerst den Arbeitsspeicher, denn dort liegt meistens der Engpass."],
+    ["The nightly job exports all orders to the warehouse system and sends an email if it fails.", "All orders are exported to the warehouse system by the nightly job. If it fails, an email is sent."],
+    ["To restore a backup, stop the service, copy the data folder back and start the service again.", "Stop the service, copy the data folder back and restart the service to restore a backup."]
+  ],
+  "verwandt": [
+    ["Das Backup läuft jede Nacht um 2 Uhr und sichert die Datenbank sowie alle hochgeladenen Dateien.", "Zum Zurückspielen eines Backups wird der Dienst angehalten, der Datenordner ersetzt und der Dienst wieder gestartet."],
+    ["Vor jedem Update muss eine Sicherung erstellt werden, damit man bei Problemen zur alten Version zurückkehren kann.", "Updates erscheinen etwa einmal im Monat und werden in den Release Notes beschrieben."],
+    ["Die Protokolle liegen im Ordner logs und werden nach 30 Tagen automatisch gelöscht.", "Im Protokoll steht je Zeile der Zeitpunkt, der Schweregrad und die Meldung."],
+    ["Neue Benutzer legt ein Administrator auf der Seite Zugriff an und vergibt dort auch die Rechte.", "Ein Administrator kann Benutzer sperren. Ihr Name bleibt an allen Texten stehen, die sie geschrieben haben."],
+    ["Der Dienst wird mit docker compose up -d gestartet und ist danach unter Port 8770 erreichbar.", "Mit docker compose logs lassen sich die Meldungen des Dienstes ansehen, wenn er nicht startet."],
+    ["Ist die Datenbank nicht erreichbar, zeigt die Anwendung eine Fehlermeldung und versucht es alle zehn Sekunden erneut.", "Die Datenbank läuft auf einem eigenen Server und ist nur aus dem internen Netz erreichbar."],
+    ["Alle Einstellungen stehen in der Datei .env. Nach einer Änderung muss der Dienst neu gestartet werden.", "Die Einstellung LLM_TIMEOUT legt fest, wie viele Sekunden die Anwendung auf eine Antwort der KI wartet."],
+    ["Passwörter müssen mindestens zehn Zeichen lang sein und werden nur verschlüsselt gespeichert.", "Nach fünf falschen Passwörtern ist die Anmeldung für fünfzehn Minuten gesperrt."],
+    ["Der Import liest die CSV-Datei jede Stunde ein und schreibt fehlerhafte Zeilen in ein Fehlerprotokoll.", "Die CSV-Datei braucht eine Kopfzeile und verwendet das Semikolon als Trennzeichen."],
+    ["Bei hoher Last sollte zuerst der Arbeitsspeicher geprüft werden, weil er meistens der Engpass ist.", "Der Server braucht mindestens acht Gigabyte Arbeitsspeicher und zwei Prozessorkerne."],
+    ["The nightly job exports all orders to the warehouse system and sends an email if it fails.", "Orders can be cancelled by the customer until they have been exported to the warehouse system."],
+    ["To restore a backup, stop the service, copy the data folder back and start the service again.", "Backups are kept for ninety days and stored in a second location."],
+    ["Die Schnittstelle zum Lagersystem überträgt jede Nacht alle neuen Bestellungen.", "Die Schnittstelle zur Buchhaltung überträgt am Monatsende alle bezahlten Rechnungen."],
+    ["Der Benutzer Import darf nur in die Tabelle Bestellungen schreiben.", "Der Benutzer Bericht darf alle Tabellen lesen, aber nichts schreiben."]
+  ]
+}

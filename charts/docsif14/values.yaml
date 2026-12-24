@@ -16,6 +16,9 @@ llm:
   maxChars: "60000"
   # false nur bei selbstsignierten Zertifikaten im eigenen Netz
   verifyTls: "true"
+  # Embedding-Modell der Schreibhilfe. Leer = nur Wörter vergleichen. embedBaseUrl leer = wie baseUrl
+  embedModel: bge-m3
+  embedBaseUrl: ""
 # Langfuse-Tracing (optional). Die Keys kommen aus dem Secret unten.
 langfuse:
   baseUrl: ""

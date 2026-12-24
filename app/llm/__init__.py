@@ -3,9 +3,12 @@
   prompts.py  was an die KI geht (Abschnitt schreiben, Chat zu einem Buch)
   api_key.py  API-Schlüssel bereinigen und Probleme beschreiben
   client.py   HTTP-Aufrufe, Verbindungstest, Fehlertexte
+  embed.py    Vektoren für die Schreibhilfe
 """
 from .api_key import ApiKeyError
 from .client import LLMAnswerError, ask, check, error_text, settings
+from .embed import EmbedError, embed, embed_check, embed_model, embed_ready
 from .prompts import chat_messages, section_messages
 
-__all__ = ["ApiKeyError", "LLMAnswerError", "ask", "chat_messages", "check", "error_text", "section_messages", "settings"]
+__all__ = ["ApiKeyError", "EmbedError", "LLMAnswerError", "ask", "chat_messages", "check", "embed", "embed_check", "embed_model", "embed_ready",
+           "error_text", "section_messages", "settings"]

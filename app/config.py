@@ -8,6 +8,9 @@ LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))
 LLM_MAX_CHARS = int(os.getenv("LLM_MAX_CHARS", "60000"))
 # Zertifikat des KI-Servers prüfen (false nur bei selbstsignierten Zertifikaten im eigenen Netz)
 LLM_VERIFY_TLS = os.getenv("LLM_VERIFY_TLS", "true").strip().lower() != "false"
+# Kleines Embedding-Modell für die Schreibhilfe (Doppeltes finden). Leer = nur Wörter vergleichen
+LLM_EMBED_MODEL = os.getenv("LLM_EMBED_MODEL", "bge-m3").strip()
+LLM_EMBED_BASE_URL = (os.getenv("LLM_EMBED_BASE_URL", "").strip() or LLM_BASE_URL).rstrip("/")
 DATA_DIR = os.getenv("DATA_DIR", "./data")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 

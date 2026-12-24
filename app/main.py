@@ -9,6 +9,7 @@ Aufbau:
   database.py       SQLite im Datenordner
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
+  similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen
   sphinx_export.py  Buch als Sphinx-Projekt (ZIP)
   tables.py         Tabellen: Format, Text daraus, Umwandlung für KI und Export
   static/           Oberfläche (Aussehen: static/design)
@@ -38,6 +39,7 @@ import database as db
 import inventory
 import links
 import llm
+import similar
 import sphinx_export
 import tables
 import tracing
@@ -354,9 +356,37 @@ class TopicText(BaseModel):
 
 
 @app.put("/api/projects/{project_id}/topics/{topic}")
-def save_topic(project_id: Id, topic: Key, body: TopicText, account: Account):
+async def save_topic(project_id: Id, topic: Key, body: TopicText, account: Account):
+    def save():
+        with db.write() as c:
+            return books.save_topic(c, account, project_id, topic, body.title, body.text, body.tables, body.rev)
+    saved = await run_in_threadpool(save)
+    similar.index_later(project_id)
+    return saved
+
+
+class Draft(BaseModel):
+    text: str = Field(max_length=200_000)
+
+
+@app.post("/api/projects/{project_id}/topics/{topic}/hints")
+async def topic_hints(project_id: Id, topic: Key, body: Draft, account: Account):
+    """Schreibhilfe zum Text, wie er gerade im Eingabefeld steht. Gespeichert wird nichts."""
+    return await similar.hints(account, project_id, topic, body.text)
+
+
+@app.put("/api/projects/{project_id}/topics/{topic}/hidden-hints/{key}")
+def hide_hint(project_id: Id, topic: Key, key: Id, account: Account):
     with db.write() as c:
-        return books.save_topic(c, account, project_id, topic, body.title, body.text, body.tables, body.rev)
+        similar.hide(c, account, project_id, topic, key)
+    return {}
+
+
+@app.delete("/api/projects/{project_id}/topics/{topic}/hidden-hints")
+def show_hints(project_id: Id, topic: Key, account: Account):
+    with db.write() as c:
+        similar.hide(c, account, project_id, topic, None)
+    return {}
 
 
 def _llm_failed(exc: Exception, settings) -> HTTPException:
@@ -608,7 +638,7 @@ def healthz():
 
 @app.get("/api/health")
 async def health(_account: Account):
-    return {"app": "ok", "version": VERSION, "build": BUILD, "tracing": tracing.enabled(), **await llm.check(llm.settings())}
+    return {"app": "ok", "version": VERSION, "build": BUILD, "tracing": tracing.enabled(), "embed": await similar.status(), "embed_model": llm.embed_model(), **await llm.check(llm.settings())}
 
 
 @app.get("/api/release-notes")
