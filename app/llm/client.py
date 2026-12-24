@@ -1,5 +1,6 @@
 """Gespräch mit dem KI-Server über die OpenAI-kompatible Chat-Completions-API."""
 import re
+from dataclasses import dataclass
 
 import httpx
 
@@ -7,23 +8,34 @@ import config
 import tracing
 
 from . import api_key
-from .prompts import build_messages
 
 CERTIFICATE_HINT = ("Das Zertifikat des KI-Servers wird nicht anerkannt. Bei selbstsignierten Zertifikaten im eigenen Netz "
                     "LLM_VERIFY_TLS=false setzen (im Chart llm.verifyTls)")
+
+
+@dataclass
+class LLMSettings:
+    """Verbindung zur KI, ausschließlich aus der .env bzw. den Umgebungsvariablen (im Cluster: ConfigMap/Secret)."""
+    base_url: str
+    model: str
+    api_key: str = ""
+    verify_tls: bool = True
+
+
+def settings() -> LLMSettings:
+    return LLMSettings(config.LLM_BASE_URL, config.LLM_MODEL, config.LLM_API_KEY, config.LLM_VERIFY_TLS)
 
 
 class LLMAnswerError(Exception):
     """Der KI-Server hat geantwortet, aber ohne brauchbaren Text."""
 
 
-async def write_page(project: dict, audience: dict, s) -> dict:
-    """Seite für eine Zielgruppe schreiben lassen. s: storage.LLMSettings."""
-    messages, truncated = build_messages(project, audience)
+async def ask(name: str, messages: list[dict], s, **metadata) -> dict:
+    """Eine Anfrage an die KI. name und metadata erscheinen im Tracing. s: LLMSettings."""
     payload = {"model": s.model, "messages": messages, "temperature": config.LLM_TEMPERATURE}
-    with tracing.observe("llm-write-page", as_type="generation", model=s.model,
+    with tracing.observe(name, as_type="generation", model=s.model,
                          model_parameters={"temperature": config.LLM_TEMPERATURE}, input=tracing.content(messages),
-                         metadata={"audience": audience["title"], "truncated": truncated}) as gen:
+                         metadata=metadata) as gen:
         async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT, verify=s.verify_tls) as client:
             resp = await client.post(f"{s.base_url}/chat/completions", json=payload, headers=api_key.headers(s.api_key))
         resp.raise_for_status()
@@ -36,7 +48,7 @@ async def write_page(project: dict, audience: dict, s) -> dict:
         gen.update(output=tracing.content(text), usage_details=_usage(data.get("usage") or {}))
     if not text:
         raise LLMAnswerError("Die KI hat keinen Text geliefert.")
-    return {"text": text, "model": s.model, "truncated": truncated, "cut_off": choice.get("finish_reason") == "length"}
+    return {"text": text, "model": s.model, "cut_off": choice.get("finish_reason") == "length"}
 
 
 def _clean(text: str) -> str:

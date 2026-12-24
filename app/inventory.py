@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 SKIP_DIRS = {".git", ".venv", "venv", "env", "node_modules", "__pycache__", "site-packages", "build", "dist", ".tox"}
 MAX_FILES = 3000
 MAX_README_CHARS = 8000
+EMPTY = {"modules": [], "readme": "", "notes": []}   # Projekt ohne Code
 
 
 class InventoryError(Exception):

@@ -1,12 +1,14 @@
-"""Projekt als fertiges Sphinx-Projekt (ZIP) ausgeben. Gebaut wird es beim Anwender: HTML, PDF oder EPUB."""
+"""Ein Buch als fertiges Sphinx-Projekt (ZIP) ausgeben. Gebaut wird es beim Anwender: HTML, PDF oder EPUB."""
 import io
 import re
 import zipfile
 
-from audiences import AUDIENCES
+import changes
+import links
 
 CONF = """# Von docsi-F14 erzeugt
 project = {name!r}
+release = {version!r}
 language = "de"
 extensions = ["myst_parser"]
 exclude_patterns = ["_build", "README.txt"]
@@ -24,20 +26,28 @@ Danach _build/html/index.html öffnen. PDF (braucht LaTeX): sphinx-build -M late
 """
 
 
-def build_zip(project: dict, audience_ids: list[str], reference: bool) -> bytes:
-    """Nur die gewählten Zielgruppen kommen ins Archiv. Seiten ohne Text fehlen."""
-    pages = {a: project["pages"][a]["text"] for a in AUDIENCES if a in audience_ids and a in project["pages"]}
-    files = {"conf.py": CONF.format(name=project["name"]), "README.txt": README}
-    for audience, text in pages.items():
-        files[f"{audience}.md"] = f"# {AUDIENCES[audience]['title']}\n\n{safe_markdown(text)}\n"
-    entries = list(pages)
-    if reference:
+def build_zip(name: str, book: dict, version: str, delta: dict | None, inventory: dict | None) -> bytes:
+    """Genau ein Buch, als Working Version oder Release. inventory: Referenz aus dem Code, nur auf Wunsch."""
+    title = f"{name}: {book['title']}"
+    files = {"conf.py": CONF.format(name=title, version=version), "README.txt": README}
+    entries = []
+    if delta:
+        files["aenderungen.md"] = _changes_page(delta)
+        entries.append("aenderungen")
+    topics = links.flat(book)
+    known = {t["id"] for t in topics}
+    for chapter in topics:
+        if chapter["parent"]:
+            continue
+        parts = [_topic(chapter, 1, known), *(_topic(t, 2, known) for t in topics if t["parent"] == chapter["id"])]
+        files[f"{chapter['id']}.md"] = f"---\ndita_type: {chapter['type']}\n---\n\n" + "\n".join(parts)
+        entries.append(chapter["id"])
+    if inventory:
         entries.append("referenz/index")
-        names = [m["name"] for m in project["modules"]]
-        files["referenz/index.md"] = "# Referenz\n\n" + _toctree(names)
-        for m in project["modules"]:
+        files["referenz/index.md"] = "# Referenz aus dem Code\n\n" + _toctree([m["name"] for m in inventory["modules"]])
+        for m in inventory["modules"]:
             files[f"referenz/{m['name']}.md"] = _module_page(m)
-    files["index.md"] = f"# {_escape(project['name'])}\n\n" + _toctree(entries)
+    files["index.md"] = f"# {_escape(title)}\n\n{version}\n\n" + _toctree(entries, numbered=True)
 
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -46,13 +56,49 @@ def build_zip(project: dict, audience_ids: list[str], reference: bool) -> bytes:
     return buffer.getvalue()
 
 
+def _topic(topic: dict, level: int, known: set[str]) -> str:
+    """Abschnitt mit fester Sprungmarke. Links auf Fehlendes werden zu einfachem Text, sonst scheitert der Bau."""
+    text = links.LINK.sub(lambda m: m[1] if m[2][0] == "#" and m[2][1:] not in known else m[0], topic["text"])
+    return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{_headings(safe_markdown(text), level + 1) or '*Noch kein Text.*'}\n"
+
+
+def _headings(text: str, top: int) -> str:
+    """Zwischenüberschriften unter die Überschrift des Abschnitts einordnen, ohne Ebenen zu überspringen. Code bleibt, wie er ist."""
+    lines, fence, levels = [], "", []
+    for line in text.split("\n"):
+        mark = re.match(r"\s*(`{3,}|~{3,})", line)
+        if mark:
+            fence = "" if fence and mark[1].startswith(fence) else fence or mark[1]
+        found = None if fence else re.match(r"(#{1,6})\s+(.*)", line)
+        if found:
+            depth = len(found[1])
+            levels = [d for d in levels if d < depth] + [depth]
+            line = f"{'#' * min(top + len(levels) - 1, 6)} {found[2]}"
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
+def _changes_page(delta: dict) -> str:
+    rows = [f"# Änderungen gegenüber Release {delta['from']['n']}\n", (delta["summary"] or "Keine Änderungen an den Abschnitten") + ".\n"]
+    if delta["title"]:
+        rows.append(f"Das Buch hieß vorher „{_escape(delta['title'])}“.\n")
+    marks = {"": "{}", "del": "[entfernt: {}]", "ins": "[neu: {}]"}
+    for e in delta["list"]:
+        title = _escape(e["title"] if e["nr"] else e["was"]["title"])
+        rows.append(f"**{f'[{title}](#{e["id"]})' if e['nr'] else title}** ({', '.join(changes.KINDS[k] for k in e['kinds'])})\n")
+        if e["was"] and e["nr"] and e["was"]["title"] != e["title"]:
+            rows.append(f"Hieß vorher „{_escape(e['was']['title'])}“.\n")
+        rows += [_block("".join(marks[p["op"]].format(p["t"]) for p in line), "text") for line in e["lines"]]
+    return "\n".join(rows)
+
+
 def safe_markdown(text: str) -> str:
     """MyST-Direktiven wie ```{include} entschärfen: KI-Text darf beim Bauen keine Dateien einbinden."""
     return re.sub(r"([`~:]{3,})[ \t]*\{[^}\n]*\}?", r"\1text", text)
 
 
-def _toctree(entries: list[str]) -> str:
-    return "```{toctree}\n:maxdepth: 2\n\n" + "\n".join(entries) + "\n```\n"
+def _toctree(entries: list[str], numbered: bool = False) -> str:
+    return "```{toctree}\n:maxdepth: 2\n" + (":numbered:\n" if numbered else "") + "\n" + "\n".join(entries) + "\n```\n"
 
 
 def _escape(text: str) -> str:

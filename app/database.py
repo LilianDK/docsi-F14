@@ -1,0 +1,90 @@
+"""Datenbank: eine SQLite-Datei im Datenordner. Schreibzugriffe laufen nacheinander, die App läuft mit genau einem Prozess."""
+import json
+import secrets
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+import config
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS accounts (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, password TEXT NOT NULL,
+  animal TEXT NOT NULL, admin INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, expires TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS audiences (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL, position INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS projects (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, created TEXT NOT NULL, inventory TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS access (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  book TEXT NOT NULL, level INTEGER NOT NULL, PRIMARY KEY (project, account, book));
+CREATE TABLE IF NOT EXISTS topics (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL,
+  title TEXT NOT NULL, text TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, id));
+CREATE TABLE IF NOT EXISTS comments (
+  id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, topic TEXT NOT NULL,
+  parent TEXT REFERENCES comments(id) ON DELETE CASCADE, text TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL,
+  done INTEGER NOT NULL DEFAULT 0, anchor TEXT);
+CREATE TABLE IF NOT EXISTS releases (
+  id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, n INTEGER NOT NULL,
+  at TEXT NOT NULL, note TEXT NOT NULL, who TEXT NOT NULL, content TEXT NOT NULL, changes TEXT NOT NULL, UNIQUE (project, book, n));
+-- Releases sind eingefroren: Die Datenbank selbst lehnt Änderungen ab
+CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SELECT RAISE(ABORT, 'Releases sind unveränderlich'); END;
+"""
+
+_ready: set[Path] = set()
+
+
+def new_id() -> str:
+    return secrets.token_hex(16)
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
+def _open() -> sqlite3.Connection:
+    path = Path(config.DATA_DIR).resolve() / "docsi.db"
+    fresh = path not in _ready
+    if fresh:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path, timeout=15, isolation_level=None)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    if fresh:
+        connection.executescript(SCHEMA)
+        _ready.add(path)
+    return connection
+
+
+@contextmanager
+def read():
+    connection = _open()
+    try:
+        connection.execute("BEGIN")   # alle Abfragen sehen denselben Stand
+        yield connection
+    finally:
+        connection.close()
+
+
+@contextmanager
+def write():
+    """Alles oder nichts: Bei einem Fehler wird die ganze Änderung zurückgenommen."""
+    connection = _open()
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        yield connection
+        connection.execute("COMMIT")
+    except BaseException:
+        if connection.in_transaction:
+            connection.execute("ROLLBACK")
+        raise
+    finally:
+        connection.close()
+
+
+def dumps(value) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
