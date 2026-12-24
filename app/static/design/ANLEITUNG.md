@@ -10,7 +10,8 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Rundung aller Ecken | `theme.css`, Teil 4 (`--radius`) |
 | Glas, Breite der Leiste | `theme.css`, Teil 3 (`--glass`, `--veil`) und Teil 4 |
 | Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
-| Bild hinter der App | `bilder/hintergrund.jpg` ersetzen |
+| Muster hinter der App | `bilder/hintergrund.jpg` und `bilder/hintergrund-dunkel.jpg` ersetzen |
+| Wie stark das Muster unter dem Text zu sehen ist | `theme.css`, Teil 3 (`--veil`), kleinere Zahl = mehr Muster |
 | Schrift für Überschriften und Lesetext | `schriften/lesen.woff2` ersetzen |
 | Schrift für Menüs und Knöpfe | `schriften/bedienung.woff2` ersetzen |
 | Name, Untertitel, Logo | `marke.js` |

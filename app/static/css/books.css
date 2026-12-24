@@ -1,10 +1,10 @@
-/* Gestaltung: links ein Regal aus Glas über dem Foto, daneben eine ruhige Seite. Gegliedert wird mit Schrift und Abstand,
+/* Gestaltung: links ein Regal aus Glas über dem Muster, daneben eine ruhige Seite. Gegliedert wird mit Schrift und Abstand,
    nicht mit Kästen. Gelb steht nur für Kommentare. */
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--topbar-height) + var(--bar-height) + 24px); }
 body { margin: 0; font: var(--size-field)/1.5 var(--font); color: var(--text); background: var(--surface); overflow-x: clip; }
-/* Durchgehender Hintergrund: das Foto (design/theme.css), darüber ein Schleier, unter dem Text fast dicht */
+/* Durchgehender Hintergrund: das Muster (design/theme.css), darüber ein Schleier, der es unter dem Text beruhigt */
 body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; }
 body::after { background: linear-gradient(to right, var(--veil-left) calc(var(--sidebar) * .8), var(--veil) calc(var(--sidebar) + var(--gutter) * .8)); }
 /* Bildlaufleisten: fein, ohne Pfeile und Spur, deutlicher erst beim Rollen oder Anfassen. Der Platz bleibt frei, nichts springt */
@@ -42,7 +42,7 @@ button:disabled { opacity: .45; cursor: default; }
 
 /* Kopfzeile: nur noch, wer schreibt, und der Modus */
 .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: end; gap: 8px; height: var(--topbar-height); padding: 0 20px; }
-.topbar::before, .version, .rbar { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--surface) 86%, transparent) var(--gutter)); -webkit-backdrop-filter: var(--bar-blur); backdrop-filter: var(--bar-blur); }
+.topbar::before, .version, .rbar { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--surface) 58%, transparent) var(--gutter)); -webkit-backdrop-filter: var(--bar-blur); backdrop-filter: var(--bar-blur); }
 .topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; }
 /* Oben in der Leiste: Name oder Logo, darunter das Menü */
 .brand { display: flex; align-items: center; min-height: 48px; margin: 10px 20px 0; padding: 0; border: 0; background: none; color: var(--shelf-strong); font: 400 calc(var(--size-h2) * .9) var(--serif); letter-spacing: -.01em; text-align: left; overflow-wrap: anywhere; cursor: pointer; }

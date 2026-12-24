@@ -4,9 +4,11 @@
 
 /* 1. BILDER liegen in design/bilder/. Tauschen heißt: eigene Datei unter demselben Namen ablegen.
       einstieg.jpg     Bild beim Öffnen, bildschirmfüllend, am besten 2400 Pixel breit
-      hintergrund.jpg  liegt hinter der ganzen App, 1300 Pixel reichen
+      hintergrund.jpg  liegt hinter der ganzen App, am besten 2400 Pixel breit. hintergrund-dunkel.jpg ist für den dunklen Modus
       Name und Logo stehen in marke.js */
 body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
+:root:is([data-mode="dark"], [data-theme="dark"]:not([data-mode])) body::before { background-image: url("bilder/hintergrund-dunkel.jpg"); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode], [data-theme]) body::before { background-image: url("bilder/hintergrund-dunkel.jpg"); } }
 
 /* 2. SCHRIFTEN liegen in design/schriften/ und werden genauso getauscht (Format .woff2). */
 @font-face { font-family: "Lesen"; src: url("schriften/lesen.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
@@ -31,7 +33,7 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
 /* 3. FARBEN. light-dark(hell, dunkel): der erste Wert gilt im hellen Modus, der zweite im dunklen. */
 :root {
   color-scheme: light dark;
-  /* Regal links: eine Glasfläche, die über dem Foto schwebt */
+  /* Regal links: eine Glasfläche, die über dem Muster schwebt */
   --glass: light-dark(rgb(255 255 255 / .56), rgb(4 34 50 / .56));
   --glass-solid: light-dark(#e3f2f8, #0a3248);
   --glass-edge: light-dark(rgb(255 255 255 / .85), rgb(190 232 247 / .24));
@@ -42,14 +44,14 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --shelf-line: light-dark(rgb(6 52 76 / .3), rgb(255 255 255 / .24));
   --shelf-chosen: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .12));
   --shelf-here: light-dark(#0b6a94, #8ddcf2);
-  --veil-left: light-dark(rgb(255 255 255 / .3), rgb(6 42 61 / .5));   /* Schleier über dem Foto: links dünn, unter dem Text fast dicht */
-  --veil: light-dark(rgb(255 255 255 / .93), rgb(6 42 61 / .93));
+  --veil-left: light-dark(rgb(255 255 255 / 0), rgb(6 42 61 / 0));    /* Schleier über dem Muster: links keiner, unter dem Text ruhiger. Kleinere Zahl = mehr Muster */
+  --veil: light-dark(rgb(255 255 255 / .74), rgb(6 42 61 / .72));
   /* Seite */
   --surface: light-dark(#ffffff, #062a3d);
   --quiet: light-dark(#eef7fb, #0c3a52);
   --heading: light-dark(#06344c, #ffffff);
   --text: light-dark(#173a4c, #dceef6);
-  --muted: light-dark(#4f6d7c, #93b9ca);
+  --muted: light-dark(#426070, #93b9ca);
   --line: light-dark(#d9e8ef, #17475f);
   --field: light-dark(#7d9cab, #5f8ea3);
   --primary: light-dark(#0b6a94, #86d3ec);
@@ -66,7 +68,7 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --del: light-dark(#fce1de, #6a2a26);
   --bad: light-dark(#b72c24, #ff9a90);
   /* Zellfarben in Tabellen: 1 Türkis, 2 Grün, 3 Gelb, 4 Rot, 5 Grau */
-  --cell-1: light-dark(#d5ecf5, #12506c);
+  --cell-1: light-dark(#c3e4f1, #12506c);
   --cell-2: light-dark(#d5f2e3, #12543a);
   --cell-3: light-dark(#fff1c4, #5a4d1c);
   --cell-4: light-dark(#fce1de, #6a2a26);
