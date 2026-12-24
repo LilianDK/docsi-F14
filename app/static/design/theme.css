@@ -1,0 +1,136 @@
+/* GESTALTUNG VON DOCSI-F14
+   Alles, was das Aussehen bestimmt, steht in diesem Ordner. Datei ändern, speichern, Seite neu laden.
+   Die Pixel-Tiere und der Dackel stehen in zeichnungen.js, eine Anleitung in ANLEITUNG.md. */
+
+/* 1. BILDER liegen in design/bilder/. Tauschen heißt: eigene Datei unter demselben Namen ablegen.
+      einstieg.jpg     Bild beim Öffnen, bildschirmfüllend, am besten 2400 Pixel breit
+      hintergrund.jpg  liegt hinter der ganzen App, 1300 Pixel reichen
+      Name und Logo stehen in marke.js */
+body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
+
+/* 2. SCHRIFTEN liegen in design/schriften/ und werden genauso getauscht (Format .woff2). */
+@font-face { font-family: "Lesen"; src: url("schriften/lesen.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Bedienung"; src: url("schriften/bedienung.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  --serif: "Lesen", Georgia, "Times New Roman", serif;                         /* Überschriften und Lesetext */
+  --font: "Bedienung", system-ui, -apple-system, "Segoe UI", sans-serif;       /* Menüs, Knöpfe, Felder */
+  --mono: ui-monospace, Menlo, Consolas, monospace;                            /* Feldnamen, Prompt */
+  --size-h1: clamp(34px, 4.4vw, 50px);         /* Kapitel */
+  --size-h2: 27px;                             /* Abschnitt */
+  --size-h3: 21px;
+  --size-lead: 19px;                           /* große Links */
+  --size-text: 17.500px;                       /* Lesetext */
+  --size-field: 16px;                          /* Eingabefelder */
+  --size-ui: 15px;                             /* Menüs, Knöpfe, Kapitel links */
+  --size-small: 14px;
+  --size-tiny: 13px;
+  --size-intro: clamp(54px, 9.500vw, 132px);   /* Name auf dem Einstiegsbild */
+  --size-intro-sub: clamp(18px, 2vw, 25px);
+}
+
+/* 3. FARBEN. light-dark(hell, dunkel): der erste Wert gilt im hellen Modus, der zweite im dunklen. */
+:root {
+  color-scheme: light dark;
+  /* Regal links: eine Glasfläche, die über dem Foto schwebt */
+  --glass: light-dark(rgb(255 255 255 / .56), rgb(4 34 50 / .56));
+  --glass-solid: light-dark(#e3f2f8, #0a3248);
+  --glass-edge: light-dark(rgb(255 255 255 / .85), rgb(190 232 247 / .24));
+  --glass-shadow: 0 18px 44px light-dark(rgb(3 58 88 / .26), rgb(0 12 20 / .6)), 0 2px 8px light-dark(rgb(3 58 88 / .14), rgb(0 12 20 / .4));
+  --shelf-strong: light-dark(#04293d, #ffffff);
+  --shelf-text: light-dark(#0a3a53, #dceef6);
+  --shelf-muted: light-dark(#23516a, #b3d2e0);
+  --shelf-line: light-dark(rgb(6 52 76 / .3), rgb(255 255 255 / .24));
+  --shelf-chosen: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .12));
+  --shelf-here: light-dark(#0b6a94, #8ddcf2);
+  --veil-left: light-dark(rgb(255 255 255 / .3), rgb(6 42 61 / .5));   /* Schleier über dem Foto: links dünn, unter dem Text fast dicht */
+  --veil: light-dark(rgb(255 255 255 / .93), rgb(6 42 61 / .93));
+  /* Seite */
+  --surface: light-dark(#ffffff, #062a3d);
+  --quiet: light-dark(#eef7fb, #0c3a52);
+  --heading: light-dark(#06344c, #ffffff);
+  --text: light-dark(#173a4c, #dceef6);
+  --muted: light-dark(#4f6d7c, #93b9ca);
+  --line: light-dark(#d9e8ef, #17475f);
+  --field: light-dark(#7d9cab, #5f8ea3);
+  --primary: light-dark(#0b6a94, #86d3ec);
+  --here: light-dark(#2a93be, #86d3ec);
+  --chosen: light-dark(#e2f2f9, #124560);
+  --action: light-dark(#0b6a94, #aee3f3);
+  --on-action: light-dark(#ffffff, #06344c);
+  /* Gelb nur für Kommentare, damit sie auffallen */
+  --note: #ffcf56;
+  --on-note: #06344c;
+  --mark: light-dark(#fff1c4, #5a4d1c);
+  --mark-on: light-dark(#ffdd80, #86701c);
+  --ins: light-dark(#d5f2e3, #12543a);
+  --del: light-dark(#fce1de, #6a2a26);
+  --bad: light-dark(#b72c24, #ff9a90);
+  /* Zellfarben in Tabellen: 1 Türkis, 2 Grün, 3 Gelb, 4 Rot, 5 Grau */
+  --cell-1: light-dark(#d5ecf5, #12506c);
+  --cell-2: light-dark(#d5f2e3, #12543a);
+  --cell-3: light-dark(#fff1c4, #5a4d1c);
+  --cell-4: light-dark(#fce1de, #6a2a26);
+  --cell-5: light-dark(#e6eaed, #2c4857);
+  /* Schatten und Abdunkeln hinter Fenstern */
+  --shadow-dialog: 0 24px 64px rgb(3 32 48 / .35);
+  --shadow-button: 0 6px 20px rgb(3 32 48 / .3);
+  --shadow-sheet: 0 2px 6px rgb(3 32 48 / .12), 0 18px 44px rgb(3 32 48 / .2);
+  --dim: rgb(3 32 48 / .5);
+  /* Einstiegsbild */
+  --intro-page: #8cc6df;       /* solange das Bild lädt */
+  --intro-text: #053349;
+  --intro-button: #ffffff;
+  --intro-shadow: #01314c;     /* Schein um „Öffnen“ */
+  /* Bildlaufleisten: ruhend und beim Anfassen */
+  --scroll: light-dark(rgb(11 106 148 / .28), rgb(134 211 236 / .28));
+  --scroll-on: light-dark(rgb(11 106 148 / .6), rgb(134 211 236 / .6));
+  /* Bücher */
+  --book-core: #5ca1ca;        /* Vollständige Dokumentation */
+  --book-1: #2f8fc0;           /* User-Bücher der Reihe nach, danach von vorn */
+  --book-2: #2fa89f;
+  --book-3: #5f8fd6;
+  --book-4: #6fa3b8;
+  --book-5: #1f7f8c;
+  --book-other: #41677a;       /* Buch, dessen User es nicht mehr gibt */
+  --book-paper: #ffffff;
+  --book-lines: #c3dbe6;
+  --book-sign: #ffffff;
+  --book-ribbon: #a9ecfb;
+  /* Deckblatt: immer auf Papier */
+  --cover-paper: #ffffff;
+  --cover-title: #06344c;
+  --cover-text: #173a4c;
+  --cover-muted: #4f6d7c;
+  --cover-brand: #0b6a94;
+  --cover-empty: #d5ecf5;      /* Fläche oben, wenn kein Bild gewählt ist */
+  /* PDF: immer auf weißem Papier, deshalb nur ein Wert */
+  --pdf-text: #173a4c;
+  --pdf-muted: #4f6d7c;
+  --pdf-link: #0b6a94;
+  --pdf-added: #14663a;
+  --pdf-removed: #a3261d;
+  --pdf-cell-1: #d5ecf5;
+  --pdf-cell-2: #d5f2e3;
+  --pdf-cell-3: #fff1c4;
+  --pdf-cell-4: #fce1de;
+  --pdf-cell-5: #e6eaed;
+}
+
+/* 4. GLAS UND MASSE */
+:root {
+  --glass-blur: blur(20px) saturate(1.4);      /* mehr Pixel = milchiger */
+  --glass-radius: 20px;                        /* Rundung der Leiste */
+  --bar-blur: blur(16px);
+  --radius: 6px;                               /* Rundung von Knöpfen */
+  --logo-height: 34px;                         /* Höhe des Logos in der Leiste */
+  --topbar-height: 64px;
+  --bar-height: 56px;
+  --float: 16px;   /* Abstand der Glasfläche zum Rand */
+  --sidebar: clamp(296px, 26vw, 348px);     /* Breite der Leiste mit Abstand */
+  --gutter: clamp(20px, 5vw, 80px);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+/* Eigene Auswahl über den Umschalter oben rechts hat Vorrang */
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }

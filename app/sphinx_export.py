@@ -5,6 +5,7 @@ import zipfile
 
 import changes
 import links
+import tables
 
 CONF = """# Von docsi-F14 erzeugt
 project = {name!r}
@@ -14,7 +15,6 @@ extensions = ["myst_parser"]
 exclude_patterns = ["_build", "README.txt"]
 html_theme = "alabaster"
 html_copy_source = False  # Quelltexte nicht mit ausliefern
-html_theme_options = {{"link": "#2b6cd4", "sidebar_header": "#0b1f3d", "sidebar_link": "#1f5fbf"}}
 """
 
 README = """Dokumentation bauen:
@@ -26,9 +26,9 @@ Danach _build/html/index.html öffnen. PDF (braucht LaTeX): sphinx-build -M late
 """
 
 
-def build_zip(name: str, book: dict, version: str, delta: dict | None, inventory: dict | None) -> bytes:
-    """Genau ein Buch, als Working Version oder Release. inventory: Referenz aus dem Code, nur auf Wunsch."""
-    title = f"{name}: {book['title']}"
+def build_zip(name: str, book: dict, version: str, front: dict, delta: dict | None, inventory: dict | None) -> bytes:
+    """Genau ein Buch, als Working Version oder Release. front: Deckblatt. inventory: Referenz aus dem Code, nur auf Wunsch."""
+    title = f"{name}: {front['title']}"
     files = {"conf.py": CONF.format(name=title, version=version), "README.txt": README}
     entries = []
     if delta:
@@ -40,14 +40,17 @@ def build_zip(name: str, book: dict, version: str, delta: dict | None, inventory
         if chapter["parent"]:
             continue
         parts = [_topic(chapter, 1, known), *(_topic(t, 2, known) for t in topics if t["parent"] == chapter["id"])]
-        files[f"{chapter['id']}.md"] = f"---\ndita_type: {chapter['type']}\n---\n\n" + "\n".join(parts)
-        entries.append(chapter["id"])
+        files[f"kapitel/{chapter['id']}.md"] = f"---\ndita_type: {chapter['type']}\n---\n\n" + "\n".join(parts)
+        entries.append(f"kapitel/{chapter['id']}")
     if inventory:
         entries.append("referenz/index")
         files["referenz/index.md"] = "# Referenz aus dem Code\n\n" + _toctree([m["name"] for m in inventory["modules"]])
         for m in inventory["modules"]:
             files[f"referenz/{m['name']}.md"] = _module_page(m)
-    files["index.md"] = f"# {_escape(title)}\n\n{version}\n\n" + _toctree(entries, numbered=True)
+    picture = "deckblatt.png" if (front["picture"] or b"").startswith(b"\x89PNG") else "deckblatt.jpg"
+    if front["picture"]:
+        files[picture] = front["picture"]
+    files["index.md"] = _front_page(front, picture) + _toctree(entries, numbered=True)
 
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -56,10 +59,22 @@ def build_zip(name: str, book: dict, version: str, delta: dict | None, inventory
     return buffer.getvalue()
 
 
+def _front_page(front: dict, picture: str) -> str:
+    """Startseite mit den Angaben vom Deckblatt."""
+    parts = [f"![]({picture})"] if front["picture"] else []
+    parts += [f"# {_escape(front['title'])}", f"**{_escape(front['subtitle'])}**" if front["subtitle"] else ""]
+    parts += [_escape(p) for p in re.split(r"\n\s*\n", front["text"])]
+    parts += ["\\\n".join(f"{k}: {_escape(v)}" for k, v in front["rows"])]
+    return "\n\n".join(p for p in parts if p) + "\n\n"
+
+
 def _topic(topic: dict, level: int, known: set[str]) -> str:
     """Abschnitt mit fester Sprungmarke. Links auf Fehlendes werden zu einfachem Text, sonst scheitert der Bau."""
-    text = links.LINK.sub(lambda m: m[1] if m[2][0] == "#" and m[2][1:] not in known else m[0], topic["text"])
-    return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{_headings(safe_markdown(text), level + 1) or '*Noch kein Text.*'}\n"
+    parts = tables.flow({**topic, "text": topic["text"].replace("\0", "")})
+    text = "\n\n".join(f"\0{i}\0" if isinstance(p, dict) else p for i, p in enumerate(parts))
+    text = links.LINK.sub(lambda m: m[1] if m[2][0] == "#" and m[2][1:] not in known else m[0], text)
+    text = re.sub("\0(\\d+)\0", lambda m: tables.to_rst(parts[int(m[1])], known), _headings(safe_markdown(text), level + 1))
+    return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{text or '*Noch kein Text.*'}\n"
 
 
 def _headings(text: str, top: int) -> str:
@@ -80,6 +95,8 @@ def _headings(text: str, top: int) -> str:
 
 def _changes_page(delta: dict) -> str:
     rows = [f"# Änderungen gegenüber Release {delta['from']['n']}\n", (delta["summary"] or "Keine Änderungen an den Abschnitten") + ".\n"]
+    if delta["cover"]:
+        rows.append("Das Deckblatt wurde geändert.\n")
     if delta["title"]:
         rows.append(f"Das Buch hieß vorher „{_escape(delta['title'])}“.\n")
     marks = {"": "{}", "del": "[entfernt: {}]", "ins": "[neu: {}]"}

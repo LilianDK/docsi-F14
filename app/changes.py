@@ -7,18 +7,16 @@ import re
 from difflib import SequenceMatcher
 
 import links
+import tables
 
 KINDS = {"neu": "Neu", "geaendert": "Geändert", "umbenannt": "Umbenannt", "verschoben": "Verschoben",
          "nummer": "Nur neue Nummer", "entfallen": "Entfallen"}
 _TOKEN = re.compile(links.LINK.pattern.replace("(", "(?:").replace("(?:?:", "(?:") + r"|\s+|\w+|[^\w\s]")
 
 
-def paragraphs(text: str) -> list[str]:
-    return [p for p in re.split(r"\n\s*\n", text) if p.strip()]
-
-
 def compare(before: dict, now: dict) -> dict:
-    """{title, list}: title ist der frühere Buchtitel, falls geändert. Jeder Eintrag hat id, nr, title, was, kinds, lines.
+    """{title, cover, list}: title ist der frühere Buchtitel, falls geändert, cover sagt, ob sich das Deckblatt geändert hat.
+    Jeder Eintrag in list hat id, nr, title, was, kinds, lines.
 
     lines sind die geänderten Absätze, jeder als Stücke {op: "" | "del" | "ins", t}.
     """
@@ -37,7 +35,9 @@ def compare(before: dict, now: dict) -> dict:
             result.append({"id": t["id"], "nr": t["nr"], "title": t["title"], "was": None, "kinds": ["neu"], "lines": []})
             continue
         lines = [[{**piece, "t": say(piece["t"], before if piece["op"] == "del" else now)} for piece in line]
-                 for line in _lines(paragraphs(o["text"]), paragraphs(t["text"]))]
+                 for line in _lines(tables.words(o), tables.words(t))]
+        if not lines and o.get("tables") != t.get("tables"):
+            lines = [[{"op": "", "t": "Nur die Gestaltung der Tabelle wurde geändert."}]]
         kinds = [kind for kind, yes in (("geaendert", lines), ("umbenannt", o["title"] != t["title"]), ("verschoben", t["id"] in moved)) if yes]
         if not kinds and o["nr"] != t["nr"]:
             kinds = ["nummer"]
@@ -47,8 +47,8 @@ def compare(before: dict, now: dict) -> dict:
     for t in old_topics:
         if t["id"] not in kept:
             result.append({"id": t["id"], "nr": None, "title": None, "was": {"nr": t["nr"], "title": t["title"]}, "kinds": ["entfallen"],
-                           "lines": [[{"op": "del", "t": say(p, before)}] for p in paragraphs(t["text"])]})
-    return {"title": before["title"] if before["title"] != now["title"] else None, "list": result}
+                           "lines": [[{"op": "del", "t": say(p, before)}] for p in tables.words(t)]})
+    return {"title": before["title"] if before["title"] != now["title"] else None, "cover": before.get("cover") != now.get("cover"), "list": result}
 
 
 def summary(entries: list[dict]) -> str:
@@ -69,7 +69,9 @@ def as_text(changes: dict | None) -> str:
         before = f" (vorher {e['was']['nr']} {e['was']['title']})" if e["was"] and e["nr"] else ""
         rows.append(f"{head}: {', '.join(KINDS[k] for k in e['kinds'])}{before}")
         rows += ["  " + "".join(marks[p["op"]].format(p["t"]) for p in line) for line in e["lines"]]
-    return "\n".join(rows) if changes["list"] else rows[0] + "\nKeine."
+    if changes["cover"]:
+        rows.append("Das Deckblatt wurde geändert.")
+    return "\n".join(rows) if len(rows) > 1 else rows[0] + "\nKeine."
 
 
 def _moved(old: list[dict], new: list[dict]) -> set[str]:

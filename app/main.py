@@ -10,7 +10,8 @@ Aufbau:
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
   sphinx_export.py  Buch als Sphinx-Projekt (ZIP)
-  static/           Oberfläche (Aussehen: static/css/theme.css)
+  tables.py         Tabellen: Format, Text daraus, Umwandlung für KI und Export
+  static/           Oberfläche (Aussehen: static/design)
 """
 import hashlib
 import json
@@ -38,6 +39,7 @@ import inventory
 import links
 import llm
 import sphinx_export
+import tables
 import tracing
 
 HERE = Path(__file__).parent
@@ -80,6 +82,11 @@ async def conflict(_request, exc):
 
 @app.exception_handler(inventory.InventoryError)
 async def inventory_error(_request, exc):
+    return JSONResponse({"detail": str(exc)}, status_code=400)
+
+
+@app.exception_handler(tables.TableError)
+async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
@@ -255,21 +262,16 @@ def list_audiences(_admin: Admin):
         return books.audiences(c)
 
 
-@app.post("/api/audiences")
-def create_audience(body: Audience, _admin: Admin):
-    audience_id = "u" + db.new_id()[:12]
-    with db.write() as c:
-        position = c.execute("SELECT COALESCE(MAX(position), -1) + 1 FROM audiences").fetchone()[0]
-        c.execute("INSERT INTO audiences (id, name, description, position) VALUES (?, ?, ?, ?)", (audience_id, body.name, body.description, position))
-    return {"id": audience_id}
-
-
 @app.put("/api/audiences/{audience_id}")
 def change_audience(audience_id: Key, body: Audience, _admin: Admin):
-    """Ändern, oder einen entfernten User samt seinem Buch zurückholen."""
+    """Anlegen, ändern, oder einen entfernten User samt seinem Buch zurückholen. Die Kennung wählt die Oberfläche."""
     with db.write() as c:
-        if not c.execute("UPDATE audiences SET name = ?, description = ?, removed = 0 WHERE id = ?", (body.name, body.description, audience_id)).rowcount:
+        if c.execute("UPDATE audiences SET name = ?, description = ?, removed = 0 WHERE id = ?", (body.name, body.description, audience_id)).rowcount:
+            return {}
+        if not re.fullmatch(r"u[0-9a-f]{16}", audience_id):
             raise books.NotFound("Diesen User gibt es nicht.")
+        position = c.execute("SELECT COALESCE(MAX(position), -1) + 1 FROM audiences").fetchone()[0]
+        c.execute("INSERT INTO audiences (id, name, description, position) VALUES (?, ?, ?, ?)", (audience_id, body.name, body.description, position))
     return {}
 
 
@@ -347,13 +349,14 @@ def get_project(project_id: Id, account: Account, if_none_match: Annotated[str |
 class TopicText(BaseModel):
     title: str = Field(max_length=120)
     text: str = Field(max_length=200_000)
+    tables: list[dict] = Field([], max_length=50)
     rev: int = Field(ge=0)
 
 
 @app.put("/api/projects/{project_id}/topics/{topic}")
 def save_topic(project_id: Id, topic: Key, body: TopicText, account: Account):
     with db.write() as c:
-        return books.save_topic(c, account, project_id, topic, body.title, body.text, body.rev)
+        return books.save_topic(c, account, project_id, topic, body.title, body.text, body.tables, body.rev)
 
 
 def _llm_failed(exc: Exception, settings) -> HTTPException:
@@ -377,18 +380,23 @@ async def draft_topic(project_id: Id, topic: Key, account: Account):
             book = books.working(c, project_id, book_id)
             core = None if book_id == book_template.CORE_ID else books.working(c, project_id, book_template.CORE_ID)
             hint = next(t["hint"] for t in links.flat(books.templates(c)[book_id]) if t["id"] == topic)
-        return llm.section_messages({"name": project["name"], "inventory": json.loads(project["inventory"])}, book,
-                                    next(t for t in links.flat(book) if t["id"] == topic), hint, core)
-    messages, truncated = await run_in_threadpool(collect)
+        now = next(t for t in links.flat(book) if t["id"] == topic)
+        found = {"name": project["name"], "inventory": json.loads(project["inventory"])}
+        return *llm.section_messages(found, book, now, hint, core), now.get("tables", [])
+    messages, truncated, own = await run_in_threadpool(collect)
     settings = llm.settings()
     try:
-        return {**await llm.ask("llm-write-section", messages, settings, topic=topic, truncated=truncated), "truncated": truncated}
+        answer = await llm.ask("llm-write-section", messages, settings, topic=topic, truncated=truncated)
     except LLM_ERRORS as exc:
         raise _llm_failed(exc, settings) from exc
+    # Tabellen aus der Antwort werden richtige Tabellen und stehen hinter den vorhandenen
+    text, new = tables.from_markdown(answer["text"], len(own))
+    return {**answer, "text": text, "tables": new, "truncated": truncated}
 
 
 # ---------- Kommentare ----------
 class NewComment(BaseModel):
+    id: str = Field(pattern=r"^[0-9a-f]{32}$")
     topic: str = Field(pattern=r"^[a-z0-9-]{1,80}$")
     text: str = Field(min_length=1, max_length=2000)
     parent: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
@@ -412,15 +420,16 @@ def _comment(c, account: dict, project_id: str, comment_id: str):
 
 @app.post("/api/projects/{project_id}/comments")
 def add_comment(project_id: Id, body: NewComment, account: Account):
-    comment_id = db.new_id()
     anchor = db.dumps({"quote": body.quote, "before": body.before, "after": body.after, "start": body.start}) if body.quote else None
     with db.write() as c:
         books.require(c, account, project_id, books.book_of_topic(c, body.topic), books.COMMENT)
         if body.parent and (_comment(c, account, project_id, body.parent)["topic"] != body.topic):
             raise books.NotFound("Der Kommentar gehört zu einem anderen Abschnitt.")
+        if c.execute("SELECT 1 FROM comments WHERE id = ?", (body.id,)).fetchone():
+            raise books.Conflict("Diesen Kommentar gibt es schon.")
         c.execute("INSERT INTO comments (id, project, topic, parent, text, who, at, anchor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                  (comment_id, project_id, body.topic, body.parent, body.text, account["id"], db.now(), anchor))
-    return {"id": comment_id}
+                  (body.id, project_id, body.topic, body.parent, body.text, account["id"], db.now(), anchor))
+    return {}
 
 
 @app.patch("/api/projects/{project_id}/comments/{comment_id}")
@@ -444,9 +453,74 @@ def delete_comment(project_id: Id, comment_id: Id, account: Account):
     return {}
 
 
+# ---------- Deckblatt ----------
+Picture = Annotated[str, StringConstraints(pattern=r"^(none|[0-9a-f]{32})?$")]
+
+
+class Hide(BaseModel):
+    release: bool = False
+    audience: bool = False
+
+
+class CoverSettings(BaseModel):
+    title: str = Field("", max_length=120)
+    subtitle: str = Field("", max_length=160)
+    org: str = Field("", max_length=80)
+    contact: str = Field("", max_length=80)
+    level: str = Field("", max_length=40)
+    text: str = Field("", max_length=400)
+    image: Picture = ""
+    logo: Picture = ""
+    hide: Hide = Hide()
+
+
+class Cover(BaseModel):
+    settings: CoverSettings
+    rev: int = Field(ge=0)
+
+
+@app.put("/api/projects/{project_id}/books/{book}/cover")
+def save_cover(project_id: Id, book: Key, body: Cover, account: Account):
+    # Nur was vom Standard abweicht, damit ein unverändertes Deckblatt auch als unverändert gilt
+    settings = body.settings.model_dump(exclude_defaults=True)
+    with db.write() as c:
+        return books.save_cover(c, account, project_id, book, settings, body.rev)
+
+
+@app.post("/api/projects/{project_id}/books/{book}/images")
+def add_image(project_id: Id, book: Key, account: Account, file: UploadFile = File(...)):
+    data = file.file.read(books.MAX_IMAGE + 1)
+    if len(data) > books.MAX_IMAGE:
+        raise HTTPException(413, f"Bilder dürfen höchstens {books.MAX_IMAGE // 1024 // 1024} MB groß sein.")
+    if not books.image_type(data):
+        raise HTTPException(400, "Möglich sind PNG, JPG und WebP.")
+    with db.write() as c:
+        books.require(c, account, project_id, book, books.EDIT)
+        books.project_row(c, project_id)
+        return {"id": books.add_image(c, project_id, book, data)}
+
+
+@app.get("/api/projects/{project_id}/books/{book}/images/{image}")
+def get_image(project_id: Id, book: Key, image: Id, account: Account):
+    with db.read() as c:
+        data, kind = books.image(c, account, project_id, book, image)
+    return Response(data, media_type=kind, headers={"Cache-Control": "private, max-age=86400"})   # der Inhalt zu einer id ändert sich nie
+
+
 # ---------- Releases, Export, Chat ----------
+FileName = Annotated[str, StringConstraints(pattern=r"^[\w. -]{0,80}$")]
+
+
+class Brand(BaseModel):
+    """Was gerade in static/design/marke.js steht. Dateien gelten nur, wenn es sie in static/design/bilder gibt."""
+    name: str = Field("docsi-F14", max_length=80)
+    logo: FileName = ""
+    image: FileName = "einstieg.jpg"
+
+
 class NewRelease(BaseModel):
     note: str = Field("", max_length=200)
+    brand: Brand = Brand()
 
 
 class Turn(BaseModel):
@@ -463,7 +537,7 @@ class Question(BaseModel):
 @app.post("/api/projects/{project_id}/books/{book}/releases")
 def create_release(project_id: Id, book: Key, body: NewRelease, account: Account):
     with db.write() as c:
-        return books.freeze(c, account, project_id, book, body.note.strip())
+        return books.freeze(c, account, project_id, book, body.note.strip(), body.brand.model_dump())
 
 
 @app.get("/api/projects/{project_id}/releases/{release}")
@@ -473,12 +547,12 @@ def get_release(project_id: Id, release: Id, account: Account):
 
 
 def _book_or_release(c, account: dict, project_id: str, book: str, release: str | None) -> tuple[dict, str, dict | None]:
-    """Inhalt genau eines Buchs, nach Prüfung der Rechte: (Buch, Fassung, Änderungen)."""
+    """Inhalt genau eines Buchs, nach Prüfung der Rechte: (Buch, Fassung, Release)."""
     if release:
         found = books.release(c, account, project_id, release)
         if found["book"] != book:
             raise books.NotFound("Das Release gehört zu einem anderen Buch.")
-        return found["content"], f"Release {found['n']}", found["changes"]
+        return found["content"], f"Release {found['n']}", found
     books.require(c, account, project_id, book, books.COMMENT)
     books.project_row(c, project_id)
     return books.working(c, project_id, book), "Working Version", None
@@ -488,14 +562,15 @@ def _book_or_release(c, account: dict, project_id: str, book: str, release: str 
 def export(project_id: Id, book: Key, account: Account, release: str | None = None, reference: bool = False):
     """Ein Buch als Sphinx-Projekt. Die Referenz aus dem Code gibt es nur zur vollständigen Dokumentation."""
     with db.read() as c:
-        content, version, delta = _book_or_release(c, account, project_id, book, release)
+        content, version, frozen = _book_or_release(c, account, project_id, book, release)
         project = books.project_row(c, project_id)
+        front = books.front(c, project_id, book, content, frozen)
         found = None
         if reference:
             books.require(c, account, project_id, book_template.CORE_ID, books.COMMENT)
             found = json.loads(project["inventory"]) if book == book_template.CORE_ID else None
     name = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{project['name']}-{content['title']}-{version}").strip("-.")
-    return Response(sphinx_export.build_zip(project["name"], content, version, delta, found if found and found["modules"] else None),
+    return Response(sphinx_export.build_zip(project["name"], content, version, front, frozen and frozen["changes"], found if found and found["modules"] else None),
                     media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})
 
 
@@ -504,8 +579,8 @@ async def chat(project_id: Id, book: Key, body: Question, account: Account):
     """Frage zu genau einem Buch. An die KI geht nur dessen Inhalt, den der Server nach der Rechteprüfung selbst liest."""
     def collect():
         with db.read() as c:
-            content, version, delta = _book_or_release(c, account, project_id, book, body.release)
-        return llm.chat_messages(content, version, changes.as_text(delta) if body.release else None,
+            content, version, frozen = _book_or_release(c, account, project_id, book, body.release)
+        return llm.chat_messages(content, version, changes.as_text(frozen["changes"]) if frozen else None,
                                  [t.model_dump() for t in body.history], body.question)
     messages, truncated = await run_in_threadpool(collect)
     settings = llm.settings()
@@ -533,7 +608,7 @@ def release_notes(_account: Account):
 
 
 # ---------- Oberfläche ----------
-CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; "
+CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; "
        "form-action 'self'; frame-ancestors 'none'")
 
 

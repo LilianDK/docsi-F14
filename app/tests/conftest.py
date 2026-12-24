@@ -10,7 +10,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-WORKSPACE = {"X-Workspace": "a" * 32}
+HEADERS = {"X-Docsi": "1"}   # schickt die Oberfläche bei jedem schreibenden Aufruf mit
+PASSWORD = "nur-fuer-tests"
 SOURCE = '''"""Rechnet Preise aus."""
 
 
@@ -40,8 +41,11 @@ def make_zip(files: dict[str, str]) -> bytes:
 @pytest.fixture(autouse=True)
 def data_dir(tmp_path, monkeypatch):
     """Jeder Test bekommt einen eigenen, leeren Datenordner."""
-    import storage
-    monkeypatch.setattr(storage, "WORKSPACES_DIR", tmp_path / "workspaces")
+    import auth
+    import config
+    monkeypatch.setattr(config, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(auth, "_scrypt", lambda password, salt: password.encode() + salt)   # Rechenzeit sparen
+    auth._fails.clear()
     return tmp_path
 
 
@@ -77,16 +81,51 @@ def fake_llm(monkeypatch):
     return fake
 
 
-@pytest.fixture
-def client():
+def browser(name: str = "", password: str = PASSWORD):
+    """Ein eigener Browser, mit name gleich angemeldet."""
     from fastapi.testclient import TestClient
     import main
-    return TestClient(main.app, headers=WORKSPACE)
+    client = TestClient(main.app, headers=HEADERS)
+    if name:
+        assert client.post("/api/login", json={"name": name, "password": password}).status_code == 200
+    return client
+
+
+@pytest.fixture
+def client():
+    """Angemeldet als Administrator. Der User Auditor ist schon angelegt."""
+    import auth
+    client = browser()
+    response = client.post("/api/setup", json={"code": auth.setup_code, "name": "Chefin", "password": PASSWORD})
+    assert response.status_code == 200, response.text
+    return client
 
 
 @pytest.fixture
 def project(client):
+    """Adresse eines Projekts mit Code."""
     data = make_zip({"shop-main/README.md": "# Shop", "shop-main/shop/__init__.py": "", "shop-main/shop/cart.py": SOURCE})
-    response = client.post("/api/projects", files={"files": ("shop.zip", data)})
+    response = client.post("/api/projects", data={"name": "Shop"}, files={"files": ("shop.zip", data)})
     assert response.status_code == 200, response.text
-    return response.json()
+    return f"/api/projects/{response.json()['id']}"
+
+
+@pytest.fixture
+def member(client, project):
+    """member("Name", kern=2, auditor=1) legt ein Konto mit diesen Rechten an und meldet es an."""
+    def make(name: str, **rights: int):
+        account = client.post("/api/accounts", json={"name": name, "password": PASSWORD}).json()["id"]
+        for book, level in rights.items():
+            assert client.put(f"{project}/access", json={"account": account, "book": book, "level": level}).status_code == 200
+        return browser(name)
+    return make
+
+
+def write(client, project: str, topic: str, text: str, rev: int = 0, title: str = "", tables: list | None = None):
+    return client.put(f"{project}/topics/{topic}", json={"title": title, "text": text, "tables": tables or [], "rev": rev})
+
+
+def release(client, project: str, book: str = "kern", **body) -> str:
+    response = client.post(f"{project}/books/{book}/releases", json=body)
+    assert response.status_code == 200, response.text
+    return response.json()["id"]

@@ -1,6 +1,7 @@
 """Was an die KI geht: Regeln, Zielgruppe, Auftrag und Material. Jede Funktion bekommt genau ein Buch."""
 import config
 import links
+import tables
 
 RULES = """Regeln:
 - Stütze dich nur auf das Material. Erfinde keine Funktionen, Befehle, Werte oder Einstellungen.
@@ -42,7 +43,7 @@ def section_messages(project: dict, book: dict, topic: dict, hint: str, core: di
              "- Antworte nur mit dem Text des Abschnitts in Markdown, ohne die Überschrift des Abschnitts. Zwischenüberschriften ab ###."
     material = f"Projekt: {project['name']}\n"
     if core:
-        written = [f"[{t['nr']}] {t['title']}\n{links.plain(t['text'], core)}" for t in links.flat(core) if t["text"].strip()]
+        written = [f"[{t['nr']}] {t['title']}\n{tables.plain(t, core)}" for t in links.flat(core) if t["text"].strip() or t.get("tables")]
         material += "\nVollständige Dokumentation:\n" + "\n\n".join(written)[:config.LLM_MAX_CHARS // 2] + "\n"
     material += "\n" + overview(project["inventory"])
     outline = "\n".join(f"{t['nr']} {t['title']}" for t in links.flat(book))
@@ -50,6 +51,10 @@ def section_messages(project: dict, book: dict, topic: dict, hint: str, core: di
     order = f"Gliederung des Buchs „{book['title']}“:\n{outline}\n\nSchreibe den Abschnitt „{topic['title']}“.\nInhalt: {hint}\nForm: {SHAPE[topic['type']]}"
     if text:
         order += f"\n\nSo lautet der Abschnitt bisher. Behalte Richtiges, ergänze und verbessere ihn:\n<bisher>\n{text}\n</bisher>"
+    if topic.get("tables"):
+        shown = "\n\n".join(f"[Tabelle {n}]\n" + "\n".join(tables.lines(t)) for n, t in enumerate(topic["tables"], 1))
+        order += f"\n\nDiese Tabellen gibt es schon und sie bleiben. Schreibe sie nicht noch einmal. Der Platzhalter [Tabelle 1] in einem " \
+                 f"eigenen Absatz setzt die erste an diese Stelle:\n<tabellen>\n{shown[:config.LLM_MAX_CHARS // 4]}\n</tabellen>"
     return [{"role": "system", "content": system},
             {"role": "user", "content": f"<material>\n{material[:config.LLM_MAX_CHARS]}\n</material>\n\n{order}"}], len(material) > config.LLM_MAX_CHARS
 
@@ -74,7 +79,7 @@ def _first_line(doc: str) -> str:
 def chat_messages(book: dict, version: str, delta: str | None, history: list[dict], question: str) -> tuple[list[dict], bool]:
     """Chat zu einem Buch. Der Server stellt den Inhalt zusammen, der Browser schickt nur Buch, Frage und bisherigen Verlauf."""
     limit = config.LLM_MAX_CHARS - (min(len(delta), config.LLM_MAX_CHARS // 4) if delta else 0)
-    topics = [{**t, "text": links.plain(t["text"], book) or "(noch kein Text)"} for t in links.flat(book)]
+    topics = [{**t, "text": tables.plain(t, book) or "(noch kein Text)"} for t in links.flat(book)]
     blocks = {t["id"]: f"[{t['nr']}] {t['title']}\n{t['text']}" for t in topics}
     truncated = sum(map(len, blocks.values())) > limit
     if truncated:   # sehr großes Buch: die passendsten Abschnitte, in Lesereihenfolge

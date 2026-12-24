@@ -9,6 +9,9 @@ docsi-F14 erfasst Python-Projekte vollständig und macht daraus Dokumentation f�
 
 ## Versionen
 
+### 0.2.0
+- in Arbeit
+
 ### 0.1.0
 - Python-Projekt als ZIP oder einzelne Dateien hochladen, der Code wird nur gelesen und nie ausgeführt
 - Vollständige Referenz und Übersicht, wo Beschreibungen fehlen

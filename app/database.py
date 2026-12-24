@@ -23,14 +23,21 @@ CREATE TABLE IF NOT EXISTS access (
   book TEXT NOT NULL, level INTEGER NOT NULL, PRIMARY KEY (project, account, book));
 CREATE TABLE IF NOT EXISTS topics (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL,
-  title TEXT NOT NULL, text TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, id));
+  title TEXT NOT NULL, text TEXT NOT NULL, tables TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, id));
+CREATE TABLE IF NOT EXISTS covers (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
+  settings TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));
+CREATE TABLE IF NOT EXISTS images (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, id TEXT NOT NULL,
+  type TEXT NOT NULL, data BLOB NOT NULL, released INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (project, book, id));
 CREATE TABLE IF NOT EXISTS comments (
   id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, topic TEXT NOT NULL,
   parent TEXT REFERENCES comments(id) ON DELETE CASCADE, text TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL,
   done INTEGER NOT NULL DEFAULT 0, anchor TEXT);
 CREATE TABLE IF NOT EXISTS releases (
   id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, n INTEGER NOT NULL,
-  at TEXT NOT NULL, note TEXT NOT NULL, who TEXT NOT NULL, content TEXT NOT NULL, changes TEXT NOT NULL, UNIQUE (project, book, n));
+  at TEXT NOT NULL, note TEXT NOT NULL, who TEXT NOT NULL,
+  content TEXT NOT NULL, look TEXT NOT NULL, changes TEXT NOT NULL, UNIQUE (project, book, n));
 -- Releases sind eingefroren: Die Datenbank selbst lehnt Änderungen ab
 CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SELECT RAISE(ABORT, 'Releases sind unveränderlich'); END;
 """

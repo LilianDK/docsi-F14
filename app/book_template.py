@@ -4,16 +4,15 @@ Aufbau nach DITA 1.3: Buch = Bookmap, Kapitel und Abschnitte = Topics mit einem 
 type:   concept | task | reference | troubleshooting | glossentry
 id:     feste Kennung aus Kleinbuchstaben, Ziffern und Bindestrichen. Nie ändern, Texte, Links und Vergleiche hängen daran.
 hint:   was in den Abschnitt gehört. Steht als Hilfe in der Oberfläche und als Auftrag im Prompt. Kein Normtext.
-insert: Vorlage, die sich beim Bearbeiten einfügen lässt.
+insert: Tabellenvorlage, die sich beim Bearbeiten einfügen lässt (Format siehe tables.py).
 """
 CORE_ID = "kern"
 
 MAPPING_SHEET = {
     "label": "Mapping Sheet einfügen",
-    "text": "**Schnittstelle:** Name, **Quelle:** System A, **Ziel:** System B\n\n"
-            "| Quellfeld | Zielfeld | Zieltyp | Transformationsregel | Pflichtfeld | Bemerkung |\n"
-            "| --- | --- | --- | --- | --- | --- |\n"
-            "|  |  |  |  |  |  |",
+    "table": {"caption": "Schnittstelle …, Quelle …, Ziel …", "head": 1, "widths": [], "wide": True, "rows": [
+        [{"t": t} for t in ("Quellfeld", "Zielfeld", "Zieltyp", "Transformationsregel", "Pflichtfeld", "Bemerkung")],
+        [{"t": "", "m": 1}, {"t": "", "m": 1}, *({"t": ""} for _ in range(4))]]},
 }
 
 
@@ -70,7 +69,7 @@ USER_CHAPTERS = [
     ("faq", "concept", "Häufige Fragen", "Kurze Antworten auf Fragen, die diese Zielgruppe oft stellt."),
     ("glossar", "glossentry", "Glossar", "Erklärung der Begriffe, die diese Zielgruppe nicht kennt."),
 ]
-COLORS = ["#1f5fbf", "#0d7f86", "#b85c00", "#6a4bb0", "#c9302c"]
+COLORS = 5   # so viele Buchfarben gibt es in static/design/theme.css (--book-1 bis --book-5)
 
 # Erster User beim Einrichten. Die Beschreibung ist ein Vorschlag und in der Oberfläche änderbar.
 FIRST_AUDIENCE = ("auditor", "Auditor", "Prüft, ob System und Dokumentation die Vorgaben erfüllen. Kennt Normen und Prüfverfahren, aber "
@@ -79,12 +78,12 @@ FIRST_AUDIENCE = ("auditor", "Auditor", "Prüft, ob System und Dokumentation die
 
 
 def core() -> dict:
-    return {"id": CORE_ID, "title": "Vollständige Dokumentation", "color": "#41567a", "icon": "layers", "audience": None,
+    return {"id": CORE_ID, "title": "Vollständige Dokumentation", "color": "core", "icon": "layers", "audience": None,
             "chapters": CORE_CHAPTERS}
 
 
 def user_book(audience: dict) -> dict:
     return {"id": audience["id"], "title": f"User-Dokumentation {audience['name'].strip() or 'Ohne Namen'}",
-            "color": COLORS[audience["position"] % len(COLORS)], "icon": "user",
+            "color": str(audience["position"] % COLORS + 1), "icon": "user",
             "audience": {"name": audience["name"], "description": audience["description"]},
             "chapters": [_topic(f"{audience['id']}-{key}", kind, title, hint) for key, kind, title, hint in USER_CHAPTERS]}

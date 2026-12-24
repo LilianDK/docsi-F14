@@ -9,7 +9,7 @@ import pytest
 import trustme
 
 import llm
-from storage import LLMSettings
+from llm.client import LLMSettings
 
 
 class Handler(BaseHTTPRequestHandler):

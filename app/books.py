@@ -4,14 +4,19 @@ Rechte gelten je Konto, Projekt und Buch:
   1 = nur Releases lesen, 2 = auch die Working Version lesen und kommentieren, 3 = auch bearbeiten und Releases erstellen.
 Administratoren haben überall 3.
 """
+import hashlib
 import json
+from pathlib import Path
 
 import book_template
 import changes
 import database as db
 import inventory
+import tables
 
 RELEASES, COMMENT, EDIT = 1, 2, 3
+PICTURES = Path(__file__).parent / "static" / "design" / "bilder"   # Standardbild und Logo
+MAX_IMAGE = 8 * 1024 * 1024
 
 
 class NotFound(Exception):
@@ -73,13 +78,14 @@ def working(c, project: str, book_id: str) -> dict:
     book = templates(c).get(book_id)
     if not book:
         raise NotFound("Dieses Buch gibt es nicht.")
-    saved = {r["id"]: r for r in c.execute("SELECT id, title, text FROM topics WHERE project = ?", (project,))}
+    saved = {r["id"]: r for r in c.execute("SELECT id, title, text, tables FROM topics WHERE project = ?", (project,))}
 
     def fill(topic: dict) -> dict:
         row = saved.get(topic["id"])
+        own = json.loads(row["tables"]) if row else []
         return {"id": topic["id"], "type": topic["type"], "title": (row and row["title"]) or topic["title"], "text": row["text"] if row else "",
-                **({"sections": [fill(s) for s in topic["sections"]]} if topic.get("sections") else {})}
-    return {"title": book["title"], "color": book["color"], "icon": book["icon"], "audience": book["audience"],
+                **({"tables": own} if own else {}), **({"sections": [fill(s) for s in topic["sections"]]} if topic.get("sections") else {})}
+    return {"title": book["title"], "audience": book["audience"], "cover": cover(c, project, book_id)["settings"],
             "chapters": [fill(t) for t in book["chapters"]]}
 
 
@@ -88,22 +94,100 @@ def _content(book: dict) -> str:
     return db.dumps({k: v for k, v in book.items() if k != "audience"})
 
 
-def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, rev: int) -> dict:
+def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:
     require(c, account, project, book_of_topic(c, topic), EDIT)
     row = c.execute("SELECT * FROM topics WHERE project = ? AND id = ?", (project, topic)).fetchone()
     if (row["rev"] if row else 0) != rev:
         raise Conflict("Jemand anderes hat diesen Abschnitt inzwischen geändert.", _edit(row) if row else None)
-    values = (title.strip(), text, account["id"], db.now(), rev + 1)
-    c.execute("INSERT OR REPLACE INTO topics (project, id, title, text, who, at, rev) VALUES (?, ?, ?, ?, ?, ?, ?)", (project, topic, *values))
-    return dict(zip(("title", "text", "who", "at", "rev"), values))
+    c.execute("INSERT OR REPLACE INTO topics (project, id, title, text, tables, who, at, rev) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+              (project, topic, title.strip(), text, db.dumps(tables.norm_all(own)), account["id"], db.now(), rev + 1))
+    return _edit(c.execute("SELECT * FROM topics WHERE project = ? AND id = ?", (project, topic)).fetchone())
 
 
 def _edit(row) -> dict:
-    return {k: row[k] for k in ("title", "text", "who", "at", "rev")}
+    return {**{k: row[k] for k in ("title", "text", "who", "at", "rev")}, "tables": json.loads(row["tables"])}
 
 
-def freeze(c, account: dict, project: str, book: str, note: str) -> dict:
+# ---------- Deckblatt und Bilder ----------
+def cover(c, project: str, book: str) -> dict:
+    """{settings, rev}. image und logo: fehlt = Standard aus static/design, "none" = ohne, sonst id eines Bilds."""
+    row = c.execute("SELECT settings, rev FROM covers WHERE project = ? AND book = ?", (project, book)).fetchone()
+    return {"settings": json.loads(row["settings"]), "rev": row["rev"]} if row else {"settings": {}, "rev": 0}
+
+
+def save_cover(c, account: dict, project: str, book: str, settings: dict, rev: int) -> dict:
     require(c, account, project, book, EDIT)
+    project_row(c, project)
+    now = cover(c, project, book)
+    if now["rev"] != rev:
+        raise Conflict("Jemand anderes hat das Deckblatt inzwischen geändert.", now)
+    for key in ("image", "logo"):
+        if settings.get(key, "none") != "none":
+            _image(c, project, book, settings[key])
+    c.execute("INSERT OR REPLACE INTO covers (project, book, settings, who, at, rev) VALUES (?, ?, ?, ?, ?, ?)",
+              (project, book, db.dumps(settings), account["id"], db.now(), rev + 1))
+    return {"settings": settings, "rev": rev + 1}
+
+
+def image_type(data: bytes) -> str | None:
+    """Am Inhalt erkannt, nicht am Namen. SVG bleibt draußen, weil es Skripte enthalten kann."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    return "image/webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else None
+
+
+def add_image(c, project: str, book: str, data: bytes, released: bool = False) -> str:
+    """Gleiche Bilder werden je Buch nur einmal gespeichert."""
+    image_id = hashlib.sha256(data).hexdigest()[:32]
+    c.execute("INSERT INTO images (project, book, id, type, data, released) VALUES (?, ?, ?, ?, ?, ?) "
+              "ON CONFLICT DO UPDATE SET released = MAX(released, excluded.released)", (project, book, image_id, image_type(data), data, int(released)))
+    return image_id
+
+
+def _image(c, project: str, book: str, image_id: str):
+    row = c.execute("SELECT type, data, released FROM images WHERE project = ? AND book = ? AND id = ?", (project, book, image_id)).fetchone()
+    if not row:
+        raise NotFound("Dieses Bild gibt es nicht.")
+    return row
+
+
+def image(c, account: dict, project: str, book: str, image_id: str) -> tuple[bytes, str]:
+    """Bilder aus Releases sieht, wer Releases lesen darf, andere nur, wer die Working Version sieht."""
+    require(c, account, project, book, RELEASES)
+    row = _image(c, project, book, image_id)
+    if not row["released"]:
+        require(c, account, project, book, COMMENT)
+    return row["data"], row["type"]
+
+
+def standard_picture(name: str) -> bytes | None:
+    """Bild aus static/design/bilder, falls es sich einfrieren lässt."""
+    path = PICTURES / name
+    if not name or Path(name).name != name or not path.is_file():
+        return None
+    data = path.read_bytes()
+    return data if len(data) <= MAX_IMAGE and image_type(data) else None
+
+
+def _freeze_look(c, project: str, book_id: str, book: dict, brand: dict) -> dict:
+    """Hält fest, was sonst aus static/design käme. So sieht ein altes Release auch nach einem neuen Logo aus wie damals."""
+    look = {"brand": brand["name"], "audience": book["audience"]["name"] if book["audience"] else ""}
+    for key in ("image", "logo"):
+        chosen = book["cover"].get(key, "")
+        if chosen not in ("", "none"):
+            c.execute("UPDATE images SET released = 1 WHERE project = ? AND book = ? AND id = ?", (project, book_id, chosen))
+        data = None if chosen else standard_picture(brand[key])
+        if data:
+            look[key] = add_image(c, project, book_id, data, released=True)
+    return look
+
+
+def freeze(c, account: dict, project: str, book: str, note: str, brand: dict) -> dict:
+    """brand: Name, Logo und Bild aus static/design/marke.js, wie die Oberfläche sie zeigt."""
+    require(c, account, project, book, EDIT)
+    project_row(c, project)
     now = working(c, project, book)
     last = c.execute("SELECT * FROM releases WHERE project = ? AND book = ? ORDER BY n DESC LIMIT 1", (project, book)).fetchone()
     content = _content(now)
@@ -114,8 +198,9 @@ def freeze(c, account: dict, project: str, book: str, note: str) -> dict:
         delta = {"from": {"id": last["id"], "n": last["n"], "at": last["at"]}, **changes.compare(json.loads(last["content"]), json.loads(content))}
         delta["summary"] = changes.summary(delta["list"])
     release = {"id": db.new_id(), "n": last["n"] + 1 if last else 1}
-    c.execute("INSERT INTO releases (id, project, book, n, at, note, who, content, changes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-              (release["id"], project, book, release["n"], db.now(), note, account["id"], content, db.dumps(delta)))
+    c.execute("INSERT INTO releases (id, project, book, n, at, note, who, content, look, changes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              (release["id"], project, book, release["n"], db.now(), note, account["id"], content,
+               db.dumps(_freeze_look(c, project, book, now, brand)), db.dumps(delta)))
     return release
 
 
@@ -124,13 +209,27 @@ def release(c, account: dict, project: str, release_id: str) -> dict:
     if not row:
         raise NotFound("Dieses Release gibt es nicht.")
     require(c, account, project, row["book"], RELEASES)
-    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, "content": json.loads(row["content"]), "changes": json.loads(row["changes"])}
+    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, **{k: json.loads(row[k]) for k in ("content", "look", "changes")}}
 
 
-def _release_meta(row) -> dict:
-    content, delta = json.loads(row["content"]), json.loads(row["changes"])
-    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, **{k: content[k] for k in ("title", "color", "icon")},
-            "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "renamed": bool(delta["title"])}}
+def front(c, project: str, book_id: str, content: dict, found: dict | None) -> dict:
+    """Deckblatt für den Export: {title, subtitle, text, rows, picture}. found ist das Release, None = Working Version."""
+    chosen, look = content["cover"], found["look"] if found else {}
+    hide, image_id = chosen.get("hide", {}), chosen.get("image") or look.get("image")
+    picture = None if image_id == "none" else _image(c, project, book_id, image_id)["data"] if image_id else standard_picture("einstieg.jpg")
+    audience = look["audience"] if found else (content["audience"] or {}).get("name", "")
+    stand = f"Release {found['n']}, {'.'.join(reversed(found['at'][:10].split('-')))}" if found else "Working Version"
+    rows = [("Stand", "" if hide.get("release") else stand), ("Zielgruppe", "" if hide.get("audience") else audience),
+            ("Organisation", chosen.get("org", "")), ("Ansprechpartner", chosen.get("contact", "")), ("Vertraulichkeit", chosen.get("level", ""))]
+    return {"title": chosen.get("title", "").strip() or content["title"], "subtitle": chosen.get("subtitle", "").strip(),
+            "text": chosen.get("text", "").strip(), "rows": [(k, v.strip()) for k, v in rows if v.strip()], "picture": picture}
+
+
+def _release_meta(row, book: dict | None) -> dict:
+    delta = json.loads(row["changes"])
+    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, "title": json.loads(row["content"])["title"],
+            "color": book["color"] if book else "other", "icon": book["icon"] if book else "user",
+            "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "other": bool(delta["title"] or delta["cover"])}}
 
 
 def state(c, account: dict, project_id: str) -> dict:
@@ -141,11 +240,11 @@ def state(c, account: dict, project_id: str) -> dict:
         raise NotFound("Projekt nicht gefunden.")
     releases = [r for r in c.execute("SELECT * FROM releases WHERE project = ? ORDER BY book, n", (project_id,)) if r["book"] in allowed]
     last = {r["book"]: r["content"] for r in releases}
-    books, topics = [], set()
-    for book_id, book in templates(c).items():
+    books, topics, known = [], set(), templates(c)
+    for book_id, book in known.items():
         if allowed.get(book_id, 0) < COMMENT:
             continue
-        books.append({**book, "level": allowed[book_id], "changed": last.get(book_id) != _content(working(c, project_id, book_id))})
+        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "changed": last.get(book_id) != _content(working(c, project_id, book_id))})
         topics |= {t["id"] for chapter in book["chapters"] for t in [chapter, *chapter.get("sections", [])]}
     edits = {r["id"]: _edit(r) for r in c.execute("SELECT * FROM topics WHERE project = ?", (project_id,)) if r["id"] in topics}
     comments = {r["id"]: {**{k: r[k] for k in ("topic", "parent", "text", "who", "at")}, "done": bool(r["done"]), **json.loads(r["anchor"] or "{}")}
@@ -153,7 +252,7 @@ def state(c, account: dict, project_id: str) -> dict:
     seen = {e["who"] for e in [*edits.values(), *comments.values()]} | {r["who"] for r in releases} | {account["id"]}
     people = {r["id"]: {"name": r["name"], "animal": r["animal"]} for r in c.execute("SELECT id, name, animal FROM accounts") if r["id"] in seen}
     result = {"id": project_id, "name": project["name"], "books": books, "edits": edits, "comments": comments,
-              "releases": [_release_meta(r) for r in releases], "people": people, "source": None}
+              "releases": [_release_meta(r, known.get(r["book"])) for r in releases], "people": people, "source": None}
     if allowed.get(book_template.CORE_ID, 0) >= COMMENT:   # Der Code gehört zur vollständigen Dokumentation
         found = json.loads(project["inventory"])
         result["source"] = {"modules": len(found["modules"]), "notes": found["notes"], "coverage": inventory.coverage(found["modules"])}

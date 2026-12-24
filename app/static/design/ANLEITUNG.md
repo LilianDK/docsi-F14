@@ -1,0 +1,38 @@
+# Aussehen von docsi-F14 ändern
+
+Alles liegt in diesem Ordner. Datei ändern, speichern, Seite im Browser neu laden (Strg+F5).
+
+| Was | Wo |
+| --- | --- |
+| Farben, hell und dunkel | `theme.css`, Teil 3 |
+| Schriftgrößen | `theme.css`, Teil 2 |
+| Glas, Rundungen, Breite der Leiste | `theme.css`, Teil 3 (`--glass`, `--veil`) und Teil 4 |
+| Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
+| Bild hinter der App | `bilder/hintergrund.jpg` ersetzen |
+| Schrift für Überschriften und Lesetext | `schriften/lesen.woff2` ersetzen |
+| Schrift für Menüs und Knöpfe | `schriften/bedienung.woff2` ersetzen |
+| Name, Untertitel, Logo | `marke.js` |
+| Bildlaufleisten | `theme.css`, Teil 3 (`--scroll`) |
+| Pixel-Tiere und Dackel | `zeichnungen.js` |
+
+## Name und Logo
+
+In `marke.js` den Namen ändern. Für ein Logo die Datei nach `bilder/` legen und den Dateinamen bei `logo` eintragen, am besten `.svg` oder `.png` mit durchsichtigem Hintergrund. Für den dunklen Modus geht mit `logoDunkel` ein zweites. Die Höhe in der Leiste steht in `theme.css` bei `--logo-height`.
+
+## Farben
+
+`--primary: light-dark(#0b6a94, #86d3ec);` heißt: links der Wert für hell, rechts der für dunkel.
+Wichtigste Werte: `--primary` (Links), `--action` (gefüllter Knopf), `--surface` (Seite), `--heading` und `--text` (Schrift), `--glass` (Leiste links).
+Bei `rgb(255 255 255 / .56)` ist die letzte Zahl die Deckkraft: kleiner ist durchsichtiger.
+
+## Bilder
+
+Neues Bild unter demselben Namen ablegen. Soll es anders heißen oder ein anderes Format haben:
+`hintergrund.jpg` in `theme.css`, Teil 1, ändern, `einstieg.jpg` in `index.html`.
+Bei einem hellen oder dunklen neuen Einstiegsbild auch `--intro-text` anpassen, damit der Name lesbar bleibt.
+
+## Schriften
+
+Als `.woff2` ablegen. Ohne eigene Datei geht auch eine installierte Schrift: in `theme.css`, Teil 2, zum Beispiel `--serif: Georgia, serif;`.
+Vorher prüfen, ob die Lizenz der Schrift das Einbinden erlaubt.
+Das PDF nutzt eine eigene feste Schrift, seine Farben heißen `--pdf-…`.
