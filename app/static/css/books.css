@@ -70,7 +70,7 @@ button:disabled { opacity: .45; cursor: default; }
 .layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
 .sidebar { position: relative; z-index: 6; padding: var(--float) 0 var(--float) var(--float); color: var(--shelf-text); }
 .sidebar :focus-visible { outline-color: var(--shelf-here); outline-offset: -2px; }
-.inner { position: sticky; top: var(--float); display: flex; flex-direction: column; height: calc(100vh - 2 * var(--float)); overflow: hidden; border: 1px solid var(--glass-edge); border-radius: var(--radius); background: var(--glass); box-shadow: var(--glass-shadow), inset 0 1px var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.inner { position: sticky; top: var(--float); display: flex; flex-direction: column; height: calc(100vh - 2 * var(--float)); overflow: hidden; border-radius: var(--radius); background: var(--glass); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 @media (prefers-reduced-transparency: reduce) { .inner { background: var(--glass-solid); } }
 /* Das Regal rollt für sich und läuft oben und unten weich aus */
 .books { flex: 1; min-height: 0; overflow-y: auto; padding-block: 14px 28px !important; --fade: linear-gradient(transparent, black 14px, black calc(100% - 28px), transparent); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
