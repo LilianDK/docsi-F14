@@ -8,7 +8,7 @@
 
   const area = id => $("edit-" + id);
   const alive = id => states.get(id).hints.filter(h => area(id).value.includes(h.own));
-  const say = (h, id) => h.kind === "link" ? `„${esc(h.word)}“ wird in <b>${esc(h.nr)} ${esc(h.title)}</b> erklärt.`
+  const say = (h, id) => h.kind === "style" ? h.notes.map(esc).join("<br>") : h.kind === "link" ? `„${esc(h.word)}“ wird in <b>${esc(h.nr)} ${esc(h.title)}</b> erklärt.`
     : h.id === id ? "Das steht fast genauso <b>weiter oben in diesem Abschnitt</b>." : `Das steht fast genauso in <b>${esc(h.nr)} ${esc(h.title)}</b>.`;
   // Der andere Absatz. Markiert ist, was hier nicht vorkommt
   const other = h => {
@@ -18,12 +18,12 @@
   // Urteil des großen Modells, mit Vorher und Nachher
   const VERDICT = { double: "Wirklich doppelt.", related: "Verwandt, beide haben ihren Platz.", conflict: "Das widerspricht sich." };
   const change = (a, b) => (Diff.words(a, b) || [{ op: "del", t: a }, { op: "ins", t: b }]).map(s => s.op ? `<${s.op}>${esc(Links.plain(s.t))}</${s.op}>` : esc(Links.plain(s.t))).join("").replace(/<\/del><ins>/g, "</del> <ins>");
-  const verdict = (h, a) => !a ? "" : `<div class="hint-ai" role="status">${a.busy ? "<p>Die KI prüft …</p>" : a.error ? `<p>${esc(a.error)}</p>`
-    : `<p><b>${VERDICT[a.verdict]}</b> ${esc(a.reason)}</p>${a.text ? `<p class="edited">Vorschlag für diesen Absatz</p><p class="hint-other">${change(h.own, a.text)}</p>${a.lost.length ? `<p class="bad">Fehlt danach: ${esc(a.lost.join(", "))}</p>` : ""}<p><button type="button" class="link" data-hint="take">Übernehmen</button><button type="button" class="link" data-hint="drop">Verwerfen</button></p>` : ""}`}</div>`;
+  const verdict = (h, a) => !a ? "" : `<div class="hint-ai" role="status">${a.busy ? `<p>${h.kind === "style" ? "Die KI schreibt …" : "Die KI prüft …"}</p>` : a.error ? `<p>${esc(a.error)}</p>`
+    : `${a.verdict ? `<p><b>${VERDICT[a.verdict]}</b> ${esc(a.reason)}</p>` : a.text ? "" : "<p>Die KI hat keinen besseren Vorschlag.</p>"}${a.text ? `<p class="edited">Vorschlag für diesen Absatz</p><p class="hint-other">${change(h.own, a.text)}</p>${a.lost.length ? `<p class="bad">Fehlt danach: ${esc(a.lost.join(", "))}</p>` : ""}<p><button type="button" class="link" data-hint="take">Übernehmen</button><button type="button" class="link" data-hint="drop">Verwerfen</button></p>` : ""}`}</div>`;
   const card = (h, id, open, ai) => `<li class="hint" data-key="${esc(h.key)}" tabindex="-1"><p>${say(h, id)}</p>
     ${open ? `<p class="hint-other">${other(h)}</p><p class="edited">Markiert ist, was nur dort steht.</p>` : ""}
     ${verdict(h, ai)}
-    <p>${h.kind === "link" ? '<button type="button" class="link" data-hint="link">Verlinken</button>'
+    <p>${h.kind === "style" ? `<button type="button" class="link" data-hint="check"${ai?.busy ? " disabled" : ""}>Umformulieren</button>` : h.kind === "link" ? '<button type="button" class="link" data-hint="link">Verlinken</button>'
       : `<button type="button" class="link" data-hint="compare" aria-expanded="${open}">${open ? "Zuklappen" : "Vergleichen"}</button><button type="button" class="link" data-hint="check"${ai?.busy ? " disabled" : ""}>KI fragen</button>${h.id === id ? "" : '<button type="button" class="link" data-hint="replace">Durch Link ersetzen</button>'}`}<button type="button" class="link" data-hint="hide">Ausblenden</button></p></li>`;
 
   // Wo ein Absatz im Eingabefeld steht. Dafür liegt derselbe Text unsichtbar in einem gleich breiten Element
@@ -51,7 +51,7 @@
       side.innerHTML = side.dataset.html = html;
       if (back) (side.querySelector(`[data-key="${back[0]}"] ${back[1] ? `[data-hint="${back[1]}"]` : ""}`) || el).focus({ preventScroll: true });
     }
-    const lines = list.map((h, i) => `<button type="button" class="bar ${h.kind}" data-key="${esc(h.key)}" style="top:${places[i].top}px;height:${places[i].height}px" title="Hinweis zeigen" aria-label="Hinweis zeigen: ${esc(h.nr)} ${esc(h.title)}"></button>`).join("");
+    const lines = list.map((h, i) => `<button type="button" class="bar ${h.kind}" data-key="${esc(h.key)}" style="top:${places[i].top}px;height:${places[i].height}px" title="Hinweis zeigen" aria-label="Hinweis zeigen: ${h.kind === "style" ? "Klarer schreiben" : `${esc(h.nr)} ${esc(h.title)}`}"></button>`).join("");
     if (bars.dataset.html !== lines) bars.innerHTML = bars.dataset.html = lines;
     // Am breiten Bildschirm steht der Hinweis auf Höhe seines Absatzes
     const beside = getComputedStyle(el.closest(".topic")).display === "grid", from = bars.getBoundingClientRect().top;
@@ -116,7 +116,7 @@
     if (what === "check") {
       const key = h.key + h.own;
       st.ai[key] = { busy: true }; draw(id);
-      try { st.ai[key] = await HintSource.check(id, el.value, h); } catch (e) { st.ai[key] = { error: e.text || "Die Prüfung ist fehlgeschlagen." }; }
+      try { st.ai[key] = h.kind === "style" ? await HintSource.rephrase(id, h) : await HintSource.check(id, el.value, h); } catch (e) { st.ai[key] = { error: e.text || "Die Prüfung ist fehlgeschlagen." }; }
       draw(id);
     }
     if (what === "hide") {

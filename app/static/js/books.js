@@ -76,7 +76,7 @@
   // Text eines Topics, beim Bearbeiten als Eingabefeld
   const body = (t, b) => editing
     ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><textarea class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" rows="3">${esc(t.text.join("\n\n"))}</textarea><div class="bars" id="bars-${t.id}"></div></div>
-      <div class="linking"><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
+      <div class="linking"><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div>`
     : Tables.flow(t).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
 
@@ -298,11 +298,11 @@
     Covers.current = Covers.parse(id);
     if (!books().some(b => b.id === Covers.current)) Covers.current = null;
     Review.current = books().find(b => b.id === Review.parse(id) && Store.level(b.id) > 2)?.id || null;
-    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(admin && { zugriff: "access", user: "users" }) };
+    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(admin && { zugriff: "access", user: "users" }) };
     view = Covers.current ? "cover" : Review.current ? "review" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
-    for (const v of ["docs", "cover", "review", "users", "releases", "release", "projects", "access", "account"]) $(v).hidden = v !== view;
+    for (const v of ["docs", "cover", "review", "users", "releases", "release", "projects", "access", "account", "terms"]) $(v).hidden = v !== view;
     $("nav-docs").hidden = $("search").hidden = !Store.books.length; $("nav-releases").hidden = !Store.project; $("nav-user").hidden = !admin || !Store.project;
-    for (const [nav, on] of [["nav-project", view === "projects" || view === "access"], ["nav-account", view === "account"], ["nav-docs", view === "docs" || view === "cover" || view === "review"], ["nav-releases", view.startsWith("release")], ["nav-user", view === "users"]]) $(nav).toggleAttribute("aria-current", on);
+    for (const [nav, on] of [["nav-project", ["projects", "access", "terms"].includes(view)], ["nav-account", view === "account"], ["nav-docs", view === "docs" || view === "cover" || view === "review"], ["nav-releases", view.startsWith("release")], ["nav-user", view === "users"]]) $(nav).toggleAttribute("aria-current", on);
     $("mark-btn").hidden = true;
     if (view !== "docs") {
       const same = view === "release" && Releases.current === release.id;
@@ -381,6 +381,7 @@
     const rootId = e.target.closest("li.note")?.dataset.id;
     if (rootId) activate(rootId);
     if (!what) return;
+    if (what === "terms") { location.hash = "woerter"; return; }
     if (what === "link") return Links.open($("edit-" + e.target.closest("[data-topic]").dataset.topic), find(current).b);
     if (what.startsWith("ai")) return think(e.target.closest(".topic").dataset.topic, what);
     if (what === "mine" || what === "theirs") { const id = e.target.closest(".topic").dataset.topic; Store.decide(id, what === "mine"); drawChapter(); drawVersion(); return $("edit-" + id).focus({ preventScroll: true }); }

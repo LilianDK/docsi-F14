@@ -45,6 +45,9 @@ CREATE TABLE IF NOT EXISTS vectors (
 CREATE TABLE IF NOT EXISTS hidden_hints (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   topic TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (project, account, topic, key));
+-- Wortliste: welches Wort gilt und welche dafür nicht (eins je Zeile)
+CREATE TABLE IF NOT EXISTS terms (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, word TEXT NOT NULL, avoid TEXT NOT NULL, PRIMARY KEY (project, id));
 -- Releases sind eingefroren: Die Datenbank selbst lehnt Änderungen ab
 CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SELECT RAISE(ABORT, 'Releases sind unveränderlich'); END;
 """

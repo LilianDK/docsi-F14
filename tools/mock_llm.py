@@ -35,6 +35,9 @@ async def chat(req: Request):
     if "<zweiter" in prompt:   # Schreibhilfe: ein Hinweis soll geprüft werden
         answer = {"urteil": "doppelt", "grund": "Beide beschreiben dieselbe Sicherung.", "vorschlag": "Gesichert wird auch am Wochenende, siehe [Backup](#kern-backup)."}
         return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}]}
+    if prompt.startswith("<absatz>"):   # Schreibhilfe: umformulieren
+        text = "1. Öffnen Sie die Anmeldeseite.\n2. Klicken Sie auf Speichern."
+        return {"choices": [{"message": {"content": text}, "finish_reason": "stop"}]}
     text = ("## Überblick\n\nDas ist ein **Beispieltext** vom Fake-LLM.\n\n## Schritte\n\n1. `start` ausführen\n2. Ergebnis prüfen\n\n"
             f"- Länge der Anfrage: {len(prompt)} Zeichen\n- Offen: echter Text")
     return {"choices": [{"message": {"content": text}, "finish_reason": "stop"}],

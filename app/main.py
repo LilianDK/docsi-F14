@@ -41,6 +41,7 @@ import links
 import llm
 import similar
 import sphinx_export
+import style
 import tables
 import tracing
 
@@ -390,6 +391,39 @@ async def check_hint(project_id: Id, topic: Key, body: HintCheck, account: Accou
         raise _llm_failed(exc, llm.settings()) from exc
 
 
+class Paragraph(BaseModel):
+    own: str = Field(min_length=1, max_length=20_000)
+
+
+@app.post("/api/projects/{project_id}/topics/{topic}/rephrase")
+async def rephrase(project_id: Id, topic: Key, body: Paragraph, account: Account):
+    """Das große Modell formuliert einen Absatz klarer. Geändert wird nichts."""
+    try:
+        return await style.rephrase(account, project_id, topic, body.own)
+    except LLM_ERRORS as exc:
+        raise _llm_failed(exc, llm.settings()) from exc
+
+
+class Term(BaseModel):
+    word: str = Field(max_length=80)
+    avoid: list[Annotated[str, StringConstraints(max_length=80)]] = Field([], max_length=20)
+
+
+@app.put("/api/projects/{project_id}/terms/{term}")
+def save_term(project_id: Id, term: Id, body: Term, account: Account):
+    """Wortliste: welches Wort gilt und welche dafür nicht. Die Kennung wählt die Oberfläche."""
+    with db.write() as c:
+        style.save_term(c, account, project_id, term, body.word, body.avoid)
+    return {}
+
+
+@app.delete("/api/projects/{project_id}/terms/{term}")
+def remove_term(project_id: Id, term: Id, account: Account):
+    with db.write() as c:
+        style.save_term(c, account, project_id, term, None, [])
+    return {}
+
+
 @app.put("/api/projects/{project_id}/topics/{topic}/hidden-hints/{key}")
 def hide_hint(project_id: Id, topic: Key, key: Id, account: Account):
     with db.write() as c:
@@ -424,10 +458,11 @@ async def draft_topic(project_id: Id, topic: Key, account: Account):
             project = books.project_row(c, project_id)
             book = books.working(c, project_id, book_id)
             core = None if book_id == book_template.CORE_ID else books.working(c, project_id, book_template.CORE_ID)
+            terms = list(books.terms(c, project_id).values())
             hint = next(t["hint"] for t in links.flat(books.templates(c)[book_id]) if t["id"] == topic)
         now = next(t for t in links.flat(book) if t["id"] == topic)
         found = {"name": project["name"], "inventory": json.loads(project["inventory"])}
-        return *llm.section_messages(found, book, now, hint, core), now.get("tables", [])
+        return *llm.section_messages(found, book, now, hint, core, style.limit(now["type"]), terms), now.get("tables", [])
     messages, truncated, own = await run_in_threadpool(collect)
     settings = llm.settings()
     try:

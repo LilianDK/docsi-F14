@@ -25,6 +25,7 @@ const Projects = { list: [] };
         <p class="acts">${admin ? `<label class="link">${src?.modules ? "Neuen Stand einlesen" : "Code einlesen"}<input id="project-source" type="file" multiple accept=".zip,.py,.pyi,.md,.txt,.rst"></label>` : ""}
         ${src?.modules ? '<button type="button" class="link" data-export>Vollständige Dokumentation mit Code-Referenz als Sphinx-Projekt</button>' : ""}
         ${admin ? `<a class="link" href="#zugriff">Zugriff verwalten</a><button type="button" class="link" data-drop>${sure ? "Wirklich alles löschen? Texte und Releases sind dann weg" : "Projekt löschen"}</button>` : ""}</p></section>` : ""}
+      ${now && Store.books.some(b => b.level > 2) ? `<section><h2>Wortliste</h2><p>Welche Wörter in ${esc(now.name)} gelten. Die Schreibhilfe und die KI richten sich danach.</p><p class="acts"><a class="link" href="#woerter">Wortliste öffnen</a></p></section>` : ""}
       <section><h2>KI</h2><p id="llm-state">${esc(llm || "Wird geprüft …")}</p></section>`;
     // Eingaben im Formular bleiben stehen, solange sich nichts geändert hat
     if (html !== shown) { const name = $("project-name")?.value; $("projects-body").innerHTML = shown = html; if (name) $("project-name").value = name; }

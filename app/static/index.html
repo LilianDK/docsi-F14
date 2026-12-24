@@ -75,6 +75,15 @@
     <section class="prompt"><h2>Vorschau für den Prompt</h2><pre id="prompt"></pre></section>
   </div>
 </main>
+<main class="users" id="terms" hidden>
+  <p class="from"><a href="#projekte">Projekte</a></p><h1>Wortliste</h1>
+  <p class="intro">Ein Wort für eine Sache. Steht ein anderes im Text, weist die Schreibhilfe beim Bearbeiten darauf hin. Die KI hält sich beim Schreiben daran. Die Liste gilt für alle Bücher dieses Projekts.</p>
+  <p id="term-none">Noch kein Wort. Zum Beispiel: „Anmeldeseite“ gilt, „Login-Maske“ und „Login-Screen“ nicht.</p>
+  <div id="term-list"></div>
+  <p id="term-undo" class="undo" role="status" hidden><span></span><button id="term-undo-btn" type="button">Rückgängig</button></p>
+  <button id="term-add" class="add" type="button">Wort hinzufügen</button>
+  <p id="term-state" class="state" role="status"></p>
+</main>
 <main class="users pages" id="projects" hidden><div id="projects-body"></div><p id="project-state" class="state" role="status"></p></main>
 <main class="users pages" id="access" hidden>
   <p class="from"><a href="#projekte">Projekte</a></p><h1>Zugriff</h1>
@@ -141,6 +150,7 @@
 <script src="js/markdown.js"></script>
 <script src="js/team.js"></script>
 <script src="js/users.js"></script>
+<script src="js/terms.js"></script>
 <script src="js/tables.js"></script>
 <script src="js/latex.js"></script>
 <script src="js/table-editor.js"></script>

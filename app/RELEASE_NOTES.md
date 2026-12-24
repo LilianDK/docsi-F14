@@ -9,6 +9,12 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.0
+- Klare Sprache beim Schreiben, nach dem Tipp „80 % des Wegs zu ASD-STE100“ von Andrej Karpathy: kurze Sätze, eine Anweisung je Satz, aktiv, Listen statt langer Absätze. In Anleitungen gelten 20 Wörter je Satz als Richtwert, sonst 25
+- Die Schreibhilfe zeigt sofort, was davon abweicht, höchstens drei Hinweise je Abschnitt. „Umformulieren“ holt einen Vorschlag der KI, mit Vorher und Nachher. Fehlen danach Zahlen, Code, Links oder Warnungen, steht das dabei
+- Entwürfe der KI folgen denselben Regeln
+- Neue Seite „Wortliste“: welches Wort im Projekt gilt und welche dafür nicht
+
 ### 0.6.2
 - Die linke Leiste schließt oben, links und unten bündig mit dem Fenster ab, ohne Rand und ohne Lücke
 - Bücher haben ein schlichtes, einfarbiges Symbol. Form und Farben stehen im Ordner `design`

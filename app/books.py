@@ -29,6 +29,12 @@ class Conflict(Exception):
         self.current = current
 
 
+def terms(c, project: str) -> dict[str, dict]:
+    """Wortliste des Projekts: id -> {word, avoid}."""
+    rows = c.execute("SELECT id, word, avoid FROM terms WHERE project = ? ORDER BY word COLLATE NOCASE, id", (project,))
+    return {r["id"]: {"word": r["word"], "avoid": [a for a in r["avoid"].split("\n") if a]} for r in rows}
+
+
 def audiences(c) -> list[dict]:
     rows = c.execute("SELECT id, name, description, position FROM audiences WHERE removed = 0 ORDER BY position, id")
     return [dict(r) for r in rows]
@@ -50,6 +56,11 @@ def levels(c, account: dict, project: str) -> dict[str, int]:
 def require(c, account: dict, project: str, book: str, level: int) -> None:
     if levels(c, account, project).get(book, 0) < level:
         raise NotFound("Nicht gefunden, oder Sie haben dafür keine Rechte.")
+
+
+def edits(c, account: dict, project: str) -> bool:
+    """Bearbeitet dieses Konto mindestens ein Buch? Dann sieht und pflegt es auch die Wortliste."""
+    return EDIT in levels(c, account, project).values()
 
 
 def project_row(c, project: str) -> dict:
@@ -271,7 +282,8 @@ def state(c, account: dict, project_id: str) -> dict:
     seen = {e["who"] for e in [*edits.values(), *comments.values()]} | {r["who"] for r in releases} | {account["id"]}
     people = {r["id"]: {"name": r["name"], "animal": r["animal"]} for r in c.execute("SELECT id, name, animal FROM accounts") if r["id"] in seen}
     result = {"id": project_id, "name": project["name"], "books": books, "edits": edits, "comments": comments,
-              "releases": [_release_meta(r, known.get(r["book"])) for r in releases], "people": people, "source": None}
+              "releases": [_release_meta(r, known.get(r["book"])) for r in releases], "people": people, "source": None,
+              "terms": terms(c, project_id) if EDIT in allowed.values() else None}
     if allowed.get(book_template.CORE_ID, 0) >= COMMENT:   # Der Code gehört zur vollständigen Dokumentation
         found = json.loads(project["inventory"])
         result["source"] = {"modules": len(found["modules"]), "notes": found["notes"], "coverage": inventory.coverage(found["modules"])}

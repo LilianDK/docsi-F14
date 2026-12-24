@@ -1,11 +1,12 @@
 /* Stand des offenen Projekts im Browser. Der Server schickt nur, was dieses Konto sehen darf, und prüft jedes Recht selbst.
    Eigene Änderungen gelten hier sofort und gehen kurz danach zum Server. Neues von anderen wird alle paar Sekunden geholt.
-   Sammlungen: audiences (User), edits (Überschrift, Text, Tabellen je Abschnitt), comments, covers (Deckblatt je Buch), releases */
+   Sammlungen: audiences (User), edits (Überschrift, Text, Tabellen je Abschnitt), comments, covers (Deckblatt je Buch), releases,
+   terms (Wortliste) */
 const Store = {
   ready: false, error: "", saving: 0,
   me: null, project: null,       // Konto; { id, name, source } des offenen Projekts
   books: [], people: {},
-  data: { audiences: {}, edits: {}, comments: {}, covers: {}, releases: {} },
+  data: { audiences: {}, edits: {}, comments: {}, covers: {}, releases: {}, terms: {} },
   clashes: {},                   // Abschnitt -> { theirs }: beide haben dieselbe Stelle geändert
   listeners: [],
   emit() { for (const f of this.listeners) f(); },
@@ -25,6 +26,7 @@ const Store = {
     edits: (id, v, rev) => Api.json("PUT", Store.url(`/topics/${id}`), { title: v.title || "", text: v.text || "", tables: v.tables || [], rev }),
     covers: async (id, v, rev) => { const { rev: _, ...settings } = v, r = await Api.json("PUT", Store.url(`/books/${id}/cover`), { settings, rev }); return { ...r.settings, rev: r.rev }; },
     comments: async (id, v, old) => { if (!v) await Api.send("DELETE", Store.url(`/comments/${id}`)); else if (old) await Api.send("PATCH", Store.url(`/comments/${id}`), { done: v.done }); else { const { topic, text, parent, quote, before, after, start } = v; await Api.send("POST", Store.url("/comments"), { id, topic, text, parent, quote, before, after, start }); } },
+    terms: async (id, v) => { await Api.send(v ? "PUT" : "DELETE", Store.url(`/terms/${id}`), v || undefined); },
     audiences: async (id, v) => { await Api.send(v.removed ? "DELETE" : "PUT", `audiences/${id}`, v.removed ? undefined : { name: v.name, description: v.desc }); }
   };
 
@@ -119,8 +121,8 @@ const Store = {
           etag = r.headers.get("ETag") || "";
           Store.project = { id, name: state.name, source: state.source };
           Store.books = state.books; Store.people = state.people;
-          Object.assign(snaps, { edits: state.edits, comments: state.comments, covers: Object.fromEntries(state.books.map(b => [b.id, { ...b.cover.settings, rev: b.cover.rev }])), releases: Object.fromEntries(state.releases.map(r => [r.id, r])) });
-          for (const c of ["edits", "comments", "covers", "releases"]) apply(c);
+          Object.assign(snaps, { edits: state.edits, comments: state.comments, covers: Object.fromEntries(state.books.map(b => [b.id, { ...b.cover.settings, rev: b.cover.rev }])), releases: Object.fromEntries(state.releases.map(r => [r.id, r])), terms: state.terms || {} });
+          for (const c of ["edits", "comments", "covers", "releases", "terms"]) apply(c);
           fresh = true;
         }
         if (!Store.ready || Store.offline) { Store.ready = true; Store.offline = false; Store.error = ""; fresh = true; }

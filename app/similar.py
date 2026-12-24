@@ -1,6 +1,6 @@
 """Schreibhilfe: findet Absätze, die im selben Buch schon stehen, und Begriffe, die ein anderer Abschnitt erklärt.
 
-Verglichen wird auf zwei Wegen. Der Vergleich der Wörter geht immer. Der Vergleich nach Bedeutung braucht ein kleines
+Dazu kommen die Hinweise auf unklare Sprache aus style.py. Verglichen wird auf zwei Wegen. Der Vergleich der Wörter geht immer. Der Vergleich nach Bedeutung braucht ein kleines
 Embedding-Modell auf dem KI-Server (LLM_EMBED_MODEL). Fehlt es, bleibt es beim ersten.
 Alles hier schlägt nur vor. Geändert wird nichts, und verglichen wird nur innerhalb eines Buchs.
 """
@@ -20,10 +20,11 @@ import books
 import database as db
 import links
 import llm
+import style
 import tables
 
 MIN_CHARS = 40            # kürzere Absätze ähneln sich zu oft zufällig
-MAX_DOUBLE, MAX_LINKS = 4, 3   # wenige gute Hinweise je Abschnitt
+MAX_DOUBLE, MAX_LINKS, MAX_STYLE = 4, 3, 3   # wenige gute Hinweise je Abschnitt
 # Ab hier gelten zwei Absätze als doppelt. Eingestellt an similar_examples.json, tests/test_similar.py prüft es
 SAME_WORDS = .7
 MIN_FOUND = .6            # so viele der doppelten Beispiele muss ein Embedding-Modell erkennen, sonst zählt es nicht
@@ -191,7 +192,6 @@ _GENERIC = {"Sicht", "Überblick", "Abgrenzung", "Begründungen", "Einleitung", 
 # Die Überschriften der Vorlage sind teils englisch, geschrieben wird meist deutsch
 _ALSO = {"Backup": ["Datensicherung"], "Monitoring": ["Überwachung"], "Logging": ["Protokollierung"], "Configuration": ["Konfiguration"],
          "Troubleshooting": ["Fehlersuche"], "Updates": ["Aktualisierung"]}
-_ENDING = re.compile(r"(?:en|es|e|n|s)$")
 
 
 def _terms(topic: dict) -> set[str]:
@@ -200,12 +200,6 @@ def _terms(topic: dict) -> set[str]:
     found = {t for p in parts if len(p) >= 4 and p[0].isupper() and p not in _GENERIC for t in [p, *_ALSO.get(p, [])]}
     defined = re.findall(r"^\s*(?:[-*+]\s+)?\*\*([^*\n]{4,40}?):?\*\*\s*(?=[:–-]|ist\b|sind\b|bezeichnet\b|bedeutet\b)", topic["text"], re.M)
     return found | {t.strip() for t in defined if t[0].isupper() and t.strip() not in _GENERIC}
-
-
-def _word(term: str) -> str:
-    """Muster für einen Begriff mit seinen Beugungen: Backup, Backups; Updates, Update."""
-    base = _ENDING.sub("", term)
-    return re.escape(base if len(base) >= 5 else term) + r"(?:en|es|e|n|s)?"
 
 
 def _link_hints(topics: list[dict], here: dict, text: str) -> list[dict]:
@@ -223,12 +217,19 @@ def _link_hints(topics: list[dict], here: dict, text: str) -> list[dict]:
         for term, targets in known.items():
             if len(targets) > 1 or term in own or targets[0]["id"] in done:   # mehrdeutig, hier selbst erklärt oder schon verlinkt
                 continue
-            found = re.search(rf"(?<![\w-]){_word(term)}(?![\w-])", clear)
+            found = re.search(style.word_pattern(term), clear)
             if found:
                 done.add(targets[0]["id"])
                 hints.append({"kind": "link", "own": p, "word": found[0], "before": p[max(0, found.start() - 30):found.start()],
                               "key": _hash(f"link {targets[0]['id']}"), **_target(targets[0])})
     return hints
+
+
+def _style_hints(here: dict, text: str, terms: list[dict]) -> list[dict]:
+    """Absätze, die sich klarer schreiben lassen. Die auffälligsten zuerst."""
+    found = [{"kind": "style", "own": p, "notes": n, "key": _hash(f"style {p}"), **_target(here)}
+             for p in dict.fromkeys(_prose(text)) if (n := style.notes(p, here["type"], terms))]
+    return sorted(found, key=lambda h: -len(h["notes"]))
 
 
 def _target(topic: dict) -> dict:
@@ -247,8 +248,9 @@ async def hints(account: dict, project: str, topic: str, text: str) -> dict:
             books.project_row(c, project)
             hidden = {r["key"] for r in c.execute("SELECT key FROM hidden_hints WHERE project = ? AND account = ? AND topic = ?",
                                                   (project, account["id"], topic))}
-            return links.flat(books.working(c, project, book_id)), hidden, _stored(c, project, model) if model else {}
-    topics, hidden, vectors = await asyncio.to_thread(collect)
+            return links.flat(books.working(c, project, book_id)), hidden, _stored(c, project, model) if model else {}, \
+                list(books.terms(c, project).values())
+    topics, hidden, vectors, terms = await asyncio.to_thread(collect)
     here = next(t for t in topics if t["id"] == topic)
     own = _comparable(text)
     limit = None
@@ -278,15 +280,16 @@ async def hints(account: dict, project: str, topic: str, text: str) -> dict:
             if best:
                 score, t, other = best
                 found.append((score, {"kind": "double", "own": p, "other": other, "key": _key(t, other), **_target(t)}))
-        return found, _link_hints(topics, here, text)
+        return found, _link_hints(topics, here, text), _style_hints(here, text, terms)
     missing: list[bool] = []
-    double, link = await asyncio.to_thread(compare)
+    double, link, clear = await asyncio.to_thread(compare)
     if missing:
         index_later(project)
     shown = [h for _, h in sorted(double, key=lambda x: -x[0]) if h["key"] not in hidden][:MAX_DOUBLE]
     taken = {h["own"] for h in shown}   # was ohnehin doppelt ist, braucht keinen zweiten Hinweis
     shown += [h for h in link if h["key"] not in hidden and h["own"] not in taken][:MAX_LINKS]
-    count = sum(h["key"] in hidden for h in [*(h for _, h in double), *link])
+    shown += [h for h in clear if h["key"] not in hidden and h["own"] not in taken][:MAX_STYLE]
+    count = sum(h["key"] in hidden for h in [*(h for _, h in double), *link, *clear])
     return {"hints": sorted(shown, key=lambda h: text.find(h["own"])), "hidden": count}
 
 
@@ -321,10 +324,7 @@ def _verdict(answer: str, own: str, other: str, target: dict) -> dict:
         raise llm.LLMAnswerError("Die Antwort war nicht verständlich. Bitte noch einmal versuchen.") from None
     allowed = {f"#{target['id']}", *(m[2] for m in links.LINK.finditer(own))}
     text = links.LINK.sub(lambda m: m[0] if m[2] in allowed else m[1], text) if kind == "double" else ""
-    # Zahlen und Code, die nach dem Kürzen nirgends mehr stehen würden
-    facts = dict.fromkeys(re.findall(r"`[^`\n]+`|\b\d[\d.,:]*\b", links.LINK.sub(lambda m: m[1], own)))
-    lost = [f.strip("`") for f in facts if f.strip("`") not in text + "\n" + other] if text else []
-    return {"verdict": kind, "reason": reason[:500], "text": "" if text == own else text, "lost": lost[:5]}
+    return {"verdict": kind, "reason": reason[:500], "text": "" if text == own else text, "lost": style.lost(own, text, other) if text else []}
 
 
 def _key(topic: dict, other: str) -> str:

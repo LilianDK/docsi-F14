@@ -64,6 +64,10 @@ Wörter. Läuft Ollama direkt auf dem Rechner, genügt `ollama pull bge-m3`. Was
 „KI fragen“ an einem Hinweis nutzt das große Modell (`LLM_MODEL`): Es beurteilt den Treffer und schlägt eine Lösung vor.
 Die Schwelle misst die App je Modell an den Beispielen in `app/similar_examples.json`.
 
+Dazu achtet sie auf klare Sprache, frei nach dem Tipp „80 % des Wegs zu ASD-STE100“: kurze Sätze, eine Anweisung je Satz, aktiv, ein Wort
+für eine Sache. Gezählt wird ohne KI (`app/style.py`), „Umformulieren“ nutzt das große Modell. Entwürfe der KI folgen denselben Regeln
+(`STYLE` in `app/llm/prompts.py`). Welche Wörter gelten, steht je Projekt auf der Seite Wortliste. Eine Prüfung nach der Norm ist das nicht.
+
 Tracing mit Langfuse ist aus, bis `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` gesetzt sind.
 
 ## Entwicklung
