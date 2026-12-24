@@ -88,6 +88,35 @@ def test_only_editors_get_hints(client, project, member):
     assert ask(reader, project, AGAIN, "auditor-faq")["hints"] == []   # nichts aus der vollständigen Dokumentation
 
 
+def check(client, project, fake_llm, answer, own=AGAIN, text=None):
+    fake_llm.answer = answer if isinstance(answer, str) else json.dumps(answer)
+    key = ask(client, project, own)["hints"][0]["key"]
+    return client.post(f"{project}/topics/kern-installation/hints/check", json={"text": own, "own": own, "key": key})
+
+
+def test_model_checks_a_hint(client, project, fake_llm):
+    write(client, project, "kern-backup", BACKUP)
+    own = AGAIN + " Wie `sync.sh` läuft, zeigt Port 8770."
+    good = {"urteil": "doppelt", "grund": "Dasselbe.", "vorschlag": "Siehe [Backup](#kern-backup) und [mehr](#auditor-faq), Port 8770."}
+    found = check(client, project, fake_llm, "Gern:\n" + json.dumps(good), own).json()
+    assert found == {"verdict": "double", "reason": "Dasselbe.", "text": "Siehe [Backup](#kern-backup) und mehr, Port 8770.", "lost": ["sync.sh"]}
+    sent = fake_llm.requests[-1]["messages"]
+    assert BACKUP in sent[1]["content"] and own in sent[1]["content"] and "[Backup](#kern-backup)" in sent[0]["content"]
+    # Bei einem Widerspruch weiß das Modell nicht, was stimmt. Ein Vorschlag wird verworfen
+    assert check(client, project, fake_llm, {**good, "urteil": "widerspruch"}).json()["text"] == ""
+    assert check(client, project, fake_llm, "Keine Ahnung").status_code == 502
+
+
+def test_check_respects_rights(client, project, member, fake_llm):
+    write(client, project, "kern-backup", BACKUP)
+    key = ask(client, project, AGAIN)["hints"][0]["key"]
+    body = {"text": AGAIN, "own": AGAIN, "key": key}
+    reader = member("Lea", kern=2, auditor=3)
+    assert reader.post(f"{project}/topics/kern-installation/hints/check", json=body).status_code == 404
+    assert reader.post(f"{project}/topics/auditor-faq/hints/check", json=body).status_code == 404   # kennt nur Absätze des eigenen Buchs
+    assert not fake_llm.requests
+
+
 @pytest.fixture
 def embedder(monkeypatch):
     """KI-Server mit einem Modell, das Bedeutung kennt: Paare aus EXAMPLES["doppelt"] und BACKUP/OTHER liegen nah beieinander."""

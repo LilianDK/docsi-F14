@@ -375,6 +375,21 @@ async def topic_hints(project_id: Id, topic: Key, body: Draft, account: Account)
     return await similar.hints(account, project_id, topic, body.text)
 
 
+class HintCheck(BaseModel):
+    text: str = Field(max_length=200_000)                 # der Abschnitt, wie er gerade im Eingabefeld steht
+    own: str = Field(min_length=1, max_length=20_000)     # der Absatz, um den es geht
+    key: str = Field(pattern=r"^[0-9a-f]{32}$")           # Kennung des Hinweises
+
+
+@app.post("/api/projects/{project_id}/topics/{topic}/hints/check")
+async def check_hint(project_id: Id, topic: Key, body: HintCheck, account: Account):
+    """Das große Modell prüft einen Hinweis und schlägt eine Lösung vor. Geändert wird nichts."""
+    try:
+        return await similar.check(account, project_id, topic, body.text, body.own, body.key)
+    except LLM_ERRORS as exc:
+        raise _llm_failed(exc, llm.settings()) from exc
+
+
 @app.put("/api/projects/{project_id}/topics/{topic}/hidden-hints/{key}")
 def hide_hint(project_id: Id, topic: Key, key: Id, account: Account):
     with db.write() as c:

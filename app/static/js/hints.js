@@ -3,7 +3,7 @@
 {
   const $ = id => document.getElementById(id), { esc } = Docs;
   const WAIT = 1200;          // Pause beim Tippen, bevor gefragt wird
-  const states = new Map();   // Abschnitt -> { asked, hints, hidden, open, timer }
+  const states = new Map();   // Abschnitt -> { asked, hints, hidden, open, ai, timer }
   let active = null, shape = null;
 
   const area = id => $("edit-" + id);
@@ -15,10 +15,16 @@
     const mine = new Set(h.own.toLowerCase().match(/[\p{L}\p{N}]+/gu));
     return h.other.split(/([\p{L}\p{N}]+)/u).map((s, i) => i % 2 && !mine.has(s.toLowerCase()) ? `<ins>${esc(s)}</ins>` : esc(s)).join("");
   };
-  const card = (h, id, open) => `<li class="hint" data-key="${esc(h.key)}" tabindex="-1"><p>${say(h, id)}</p>
+  // Urteil des großen Modells, mit Vorher und Nachher
+  const VERDICT = { double: "Wirklich doppelt.", related: "Verwandt, beide haben ihren Platz.", conflict: "Das widerspricht sich." };
+  const change = (a, b) => (Diff.words(a, b) || [{ op: "del", t: a }, { op: "ins", t: b }]).map(s => s.op ? `<${s.op}>${esc(Links.plain(s.t))}</${s.op}>` : esc(Links.plain(s.t))).join("").replace(/<\/del><ins>/g, "</del> <ins>");
+  const verdict = (h, a) => !a ? "" : `<div class="hint-ai" role="status">${a.busy ? "<p>Die KI prüft …</p>" : a.error ? `<p>${esc(a.error)}</p>`
+    : `<p><b>${VERDICT[a.verdict]}</b> ${esc(a.reason)}</p>${a.text ? `<p class="edited">Vorschlag für diesen Absatz</p><p class="hint-other">${change(h.own, a.text)}</p>${a.lost.length ? `<p class="bad">Fehlt danach: ${esc(a.lost.join(", "))}</p>` : ""}<p><button type="button" class="link" data-hint="take">Übernehmen</button><button type="button" class="link" data-hint="drop">Verwerfen</button></p>` : ""}`}</div>`;
+  const card = (h, id, open, ai) => `<li class="hint" data-key="${esc(h.key)}" tabindex="-1"><p>${say(h, id)}</p>
     ${open ? `<p class="hint-other">${other(h)}</p><p class="edited">Markiert ist, was nur dort steht.</p>` : ""}
+    ${verdict(h, ai)}
     <p>${h.kind === "link" ? '<button type="button" class="link" data-hint="link">Verlinken</button>'
-      : `<button type="button" class="link" data-hint="compare" aria-expanded="${open}">${open ? "Zuklappen" : "Vergleichen"}</button>${h.id === id ? "" : '<button type="button" class="link" data-hint="replace">Durch Link ersetzen</button>'}`}<button type="button" class="link" data-hint="hide">Ausblenden</button></p></li>`;
+      : `<button type="button" class="link" data-hint="compare" aria-expanded="${open}">${open ? "Zuklappen" : "Vergleichen"}</button><button type="button" class="link" data-hint="check"${ai?.busy ? " disabled" : ""}>KI fragen</button>${h.id === id ? "" : '<button type="button" class="link" data-hint="replace">Durch Link ersetzen</button>'}`}<button type="button" class="link" data-hint="hide">Ausblenden</button></p></li>`;
 
   // Wo ein Absatz im Eingabefeld steht. Dafür liegt derselbe Text unsichtbar in einem gleich breiten Element
   function spots(el, list) {
@@ -38,7 +44,7 @@
     const st = states.get(id), el = area(id), side = document.querySelector(`.thread[data-topic="${CSS.escape(id)}"] .hints`), bars = $("bars-" + id);
     if (!st || !el || !side || !bars) return;
     const list = alive(id), places = spots(el, list);
-    const html = (list.length ? `<ul>${list.map(h => card(h, id, st.open.has(h.key))).join("")}</ul>` : "")
+    const html = (list.length ? `<ul>${list.map(h => card(h, id, st.open.has(h.key), st.ai[h.key + h.own])).join("")}</ul>` : "")
       + (st.hidden ? `<p class="edited">${st.hidden} ${st.hidden === 1 ? "Hinweis" : "Hinweise"} ausgeblendet. <button type="button" class="link" data-hint="all">Wieder zeigen</button></p>` : "");
     if (side.dataset.html !== html) {
       const now = document.activeElement, back = side.contains(now) && [now.closest(".hint")?.dataset.key, now.dataset.hint];
@@ -73,7 +79,7 @@
     if (!open.length) { for (const st of states.values()) clearTimeout(st.timer); states.clear(); active = null; return; }
     for (const el of open) {
       const id = el.dataset.topic, fresh = !states.has(id);
-      if (fresh) states.set(id, { asked: null, hints: [], hidden: 0, open: new Set() });
+      if (fresh) states.set(id, { asked: null, hints: [], hidden: 0, open: new Set(), ai: {} });
       const st = states.get(id);
       if (st.asked !== el.value && st.waiting !== el.value) {
         clearTimeout(st.timer); st.waiting = el.value;
@@ -105,6 +111,14 @@
     if (what === "compare") { if (!st.open.delete(h.key)) st.open.add(h.key); draw(id); }
     if (what === "replace") write(el, at, at + h.own.length, `Siehe [${h.title.replace(/[[\]]/g, "")}](#${h.id}).`);
     if (what === "link") { const from = at + h.own.indexOf(h.before + h.word) + h.before.length; write(el, from, from + h.word.length, `[${h.word}](#${h.id})`); }
+    if (what === "take") write(el, at, at + h.own.length, st.ai[h.key + h.own].text);
+    if (what === "drop") { delete st.ai[h.key + h.own]; draw(id); }
+    if (what === "check") {
+      const key = h.key + h.own;
+      st.ai[key] = { busy: true }; draw(id);
+      try { st.ai[key] = await HintSource.check(id, el.value, h); } catch (e) { st.ai[key] = { error: e.text || "Die Prüfung ist fehlgeschlagen." }; }
+      draw(id);
+    }
     if (what === "hide") {
       try { await HintSource.hide(id, h.key); } catch { return; }
       st.hints = st.hints.filter(x => x !== h); draw(id); ask(id);

@@ -9,6 +9,9 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.5.0
+- Schreibhilfe, „KI fragen“: Das große Modell sagt, ob ein Absatz wirklich doppelt ist, nur verwandt oder ob sich zwei Stellen widersprechen. Bei Doppeltem schlägt es eine kürzere Fassung mit Link vor, mit Vorher und Nachher
+
 ### 0.4.0
 - Schreibhilfe beim Bearbeiten: Steht ein Absatz fast genauso schon woanders im Buch, erscheint ein Strich daneben und rechts der Hinweis. Vergleichen, durch Link ersetzen oder ausblenden
 - Vorschläge für Links, wenn ein Begriff in einem anderen Abschnitt erklärt wird

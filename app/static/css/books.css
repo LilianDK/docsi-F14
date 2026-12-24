@@ -254,6 +254,9 @@ mark.on, mark[data-k="new"] { background: var(--mark-on); }
 .hint .hint-other { margin: 8px 0 4px; font-family: var(--serif); }
 .hint .link { min-height: 32px; margin-right: 12px; }
 .hint ins { background: var(--word-ins); text-decoration: none; }
+.hint del { background: var(--word-del); }
+.hint-ai { margin: 8px 0 4px; padding: 8px 0 4px; border-top: 1px solid var(--line); }
+.hint .bad { color: var(--bad); font-size: var(--size-small); }
 
 /* Griff zum Einklappen und Suche über alle Kommentare */
 .ntools { display: flex; align-items: center; justify-content: end; gap: 12px; }

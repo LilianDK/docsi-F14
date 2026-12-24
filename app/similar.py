@@ -277,7 +277,7 @@ async def hints(account: dict, project: str, topic: str, text: str) -> dict:
                     best = score, t, other
             if best:
                 score, t, other = best
-                found.append((score, {"kind": "double", "own": p, "other": other, "key": _hash(f"double {t['id']} {other}"), **_target(t)}))
+                found.append((score, {"kind": "double", "own": p, "other": other, "key": _key(t, other), **_target(t)}))
         return found, _link_hints(topics, here, text)
     missing: list[bool] = []
     double, link = await asyncio.to_thread(compare)
@@ -288,6 +288,47 @@ async def hints(account: dict, project: str, topic: str, text: str) -> dict:
     shown += [h for h in link if h["key"] not in hidden and h["own"] not in taken][:MAX_LINKS]
     count = sum(h["key"] in hidden for h in [*(h for _, h in double), *link])
     return {"hints": sorted(shown, key=lambda h: text.find(h["own"])), "hidden": count}
+
+
+async def check(account: dict, project: str, topic: str, text: str, own: str, key: str) -> dict:
+    """Das große Modell beurteilt einen Hinweis: {verdict, reason, text, lost}. Den anderen Absatz sucht der Server selbst im Buch."""
+    def collect():
+        with db.read() as c:
+            book_id = books.book_of_topic(c, topic)
+            books.require(c, account, project, book_id, books.EDIT)
+            books.project_row(c, project)
+            topics = links.flat(books.working(c, project, book_id))
+        here = next(t for t in topics if t["id"] == topic)
+        for t in topics:
+            for p, r in _comparable(text if t is here else t["text"]):
+                if _key(t, r) == key:
+                    return here, t, p
+        raise books.NotFound("Der andere Absatz hat sich inzwischen geändert.")
+    here, target, other = await asyncio.to_thread(collect)
+    answer = await llm.ask("llm-check-hint", llm.hint_messages(own, other, target, here), llm.settings(), topic=topic)
+    return _verdict(answer["text"], own, other, target)
+
+
+VERDICTS = {"doppelt": "double", "verwandt": "related", "widerspruch": "conflict"}
+
+
+def _verdict(answer: str, own: str, other: str, target: dict) -> dict:
+    """Antwort des Modells prüfen. Links gibt es nur auf Ziele, die schon da waren oder die wir vorgegeben haben."""
+    try:
+        found = json.loads(answer[answer.index("{"):answer.rindex("}") + 1])
+        kind, reason, text = VERDICTS[found["urteil"].strip().lower()], str(found.get("grund") or "").strip(), str(found.get("vorschlag") or "").strip()
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise llm.LLMAnswerError("Die Antwort war nicht verständlich. Bitte noch einmal versuchen.") from None
+    allowed = {f"#{target['id']}", *(m[2] for m in links.LINK.finditer(own))}
+    text = links.LINK.sub(lambda m: m[0] if m[2] in allowed else m[1], text) if kind == "double" else ""
+    # Zahlen und Code, die nach dem Kürzen nirgends mehr stehen würden
+    facts = dict.fromkeys(re.findall(r"`[^`\n]+`|\b\d[\d.,:]*\b", links.LINK.sub(lambda m: m[1], own)))
+    lost = [f.strip("`") for f in facts if f.strip("`") not in text + "\n" + other] if text else []
+    return {"verdict": kind, "reason": reason[:500], "text": "" if text == own else text, "lost": lost[:5]}
+
+
+def _key(topic: dict, other: str) -> str:
+    return _hash(f"double {topic['id']} {other}")
 
 
 def hide(c, account: dict, project: str, topic: str, key: str | None) -> None:
