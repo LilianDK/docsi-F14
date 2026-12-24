@@ -1,6 +1,6 @@
 /* GESTALTUNG VON DOCSI-F14
    Alles, was das Aussehen bestimmt, steht in diesem Ordner. Datei ändern, speichern, Seite neu laden.
-   Die Pixel-Tiere und der Dackel stehen in zeichnungen.js, eine Anleitung in ANLEITUNG.md. */
+   Die Pixel-Tiere, der Dackel und die Buchform stehen in zeichnungen.js, eine Anleitung in ANLEITUNG.md. */
 
 /* 1. BILDER liegen in design/bilder/. Tauschen heißt: eigene Datei unter demselben Namen ablegen.
       einstieg.jpg     Bild beim Öffnen, bildschirmfüllend, am besten 2400 Pixel breit
@@ -33,10 +33,10 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
 /* 3. FARBEN. light-dark(hell, dunkel): der erste Wert gilt im hellen Modus, der zweite im dunklen. */
 :root {
   color-scheme: light dark;
-  /* Regal links: eine Glasfläche, die über dem Muster schwebt */
-  --glass: light-dark(rgb(240 248 250 / .52), rgb(13 34 43 / .6));
+  /* Regal links: eine halb durchsichtige Fläche, die am Fensterrand anliegt */
+  --glass: light-dark(rgb(255 255 255 / .56), rgb(13 34 43 / .56));
   --glass-solid: light-dark(#e6f1f4, #17323e);
-  --glass-shadow: 0 18px 44px light-dark(rgb(23 59 75 / .26), rgb(2 12 16 / .6)), 0 2px 8px light-dark(rgb(23 59 75 / .14), rgb(2 12 16 / .4));
+  --glass-shadow: 14px 0 34px -14px light-dark(rgb(23 59 75 / .2), rgb(2 12 16 / .5));   /* fällt nur nach rechts */
   --shelf-strong: light-dark(#102934, #ffffff);
   --shelf-text: light-dark(#1a3a48, #e0edf1);
   --shelf-muted: light-dark(#30515e, #bad1d8);
@@ -45,7 +45,7 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --shelf-here: light-dark(#316a81, #a3d9e2);
   --veil-left: light-dark(rgb(255 255 255 / 0), rgb(18 42 52 / 0));    /* Schleier über dem Muster: links keiner, unter dem Text ruhiger. Kleinere Zahl = mehr Muster */
   --veil: light-dark(rgb(255 255 255 / .74), rgb(18 42 52 / .72));
-  --sheet: light-dark(rgb(255 255 255 / .5), rgb(210 236 244 / .04));  /* durchscheinende weiße Fläche hinter dem Lesetext */
+  --sheet: light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .06));  /* durchscheinende weiße Fläche hinter dem Lesetext */
   /* Seite */
   --surface: light-dark(#ffffff, #122a34);
   --quiet: light-dark(#f0f7f9, #1b3a47);
@@ -99,10 +99,6 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --book-4: #7da1ab;
   --book-5: #457c7f;
   --book-other: #4b6670;       /* Buch, dessen User es nicht mehr gibt */
-  --book-paper: #ffffff;
-  --book-lines: #c9dadf;
-  --book-sign: #ffffff;
-  --book-ribbon: #bbe9ee;
   /* Deckblatt: immer auf Papier */
   --cover-paper: #ffffff;
   --cover-title: #163441;
@@ -134,36 +130,6 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --bar-height: 56px;
   --sidebar: clamp(280px, 25vw, 332px);     /* Breite der Leiste */
   --gutter: clamp(20px, 5vw, 80px);
-}
-/* 5. FARBGLAS. Vorbild ist mundgeblasenes, milchiges Glas: Der Ton wandert durch die Fläche, zum Rand hin ist er satter,
-      unten liegt ein klarer Streifen, oben ein kleiner Lichtreflex. Die letzte Zahl ist immer die Stärke, 0 schaltet ab. */
-:root {
-  --tint-a: light-dark(rgb(86 150 172 / .34), rgb(84 158 180 / .26));    /* erster Farbton im Glas, oben */
-  --tint-b: light-dark(rgb(118 178 180 / .26), rgb(60 132 140 / .2));    /* zweiter, etwas grüner, unten */
-  --tint-c: light-dark(rgb(255 255 255 / .42), rgb(150 205 218 / .07));  /* milchige Stelle dazwischen */
-  --soft-a: light-dark(rgb(104 164 184 / .2), rgb(84 158 180 / .1));    /* dieselben Töne, zarter, für Flächen mit viel Text */
-  --soft-b: light-dark(rgb(126 184 186 / .15), rgb(60 132 140 / .1));
-  --edge-near: light-dark(rgb(52 116 140 / .13), rgb(130 196 212 / .1));  /* Rand: schmal und breit auslaufend */
-  --edge-far: light-dark(rgb(62 130 154 / .26), rgb(96 172 194 / .15));
-  --clear: light-dark(rgb(255 255 255 / .62), rgb(190 228 236 / .13));   /* klarer Streifen unten */
-  --clear-line: light-dark(rgb(52 116 140 / .13), rgb(4 18 24 / .22));   /* Übergang darüber */
-  --shine: light-dark(rgb(255 255 255 / .7), rgb(214 240 246 / .22));   /* Lichtreflex */
-  --cast: light-dark(rgb(46 112 136 / .17), rgb(1 10 14 / .5));          /* farbiger Schatten */
-  --glass-foot: linear-gradient(to top, var(--clear) 0 6px, var(--clear-line) 13px, transparent 38px);
-  --glass-shine: radial-gradient(46px 5px at 40px 6px, var(--shine), transparent), radial-gradient(16px 4px at calc(100% - 26px) 7px, var(--shine), transparent);
-  --glass-wall: radial-gradient(80% 34% at 62% 46%, var(--tint-c), transparent), radial-gradient(130% 60% at 10% 0, var(--tint-a), transparent), radial-gradient(120% 55% at 90% 100%, var(--tint-b), transparent);
-  --glass-body: var(--glass-shine), var(--glass-foot), var(--glass-wall);
-  --glass-soft: var(--glass-shine), var(--glass-foot), radial-gradient(75% 460px at 100% 0, var(--soft-a), transparent), radial-gradient(60% 520px at 0 420px, var(--soft-b), transparent);
-  --glass-edge: inset 0 0 0 1px var(--edge-near), inset 0 0 44px -4px var(--edge-far), inset 0 0 9px var(--edge-near);
-  --glass-side: inset -40px 0 44px -36px var(--edge-far), 14px 0 34px -14px var(--cast), 2px 0 6px -2px var(--cast);   /* linke Leiste: liegt am Fensterrand an, Schatten nur nach rechts */
-  --glass-cast: 0 2px 5px var(--cast), -6px 20px 40px -8px var(--cast);
-  /* Kleine eingelegte Glassteine: gefüllter Knopf, gewähltes Kapitel, Zähler */
-  --stone: radial-gradient(120% 130% at 32% 0, light-dark(#3f7a92, #d3eef2), var(--action) 58%, light-dark(#275a70, #a3d2da));
-  --stone-edge: inset 0 0 0 1px light-dark(rgb(16 52 68 / .2), rgb(255 255 255 / .16)), inset 0 -4px 4px -3px light-dark(rgb(190 228 238 / .5), rgb(255 255 255 / .5)), inset 0 2px 3px -1px light-dark(rgb(222 244 249 / .6), rgb(255 255 255 / .8)), 0 5px 12px -4px var(--cast);
-  --inlay: linear-gradient(100deg, light-dark(rgb(255 255 255 / .62), rgb(8 30 39 / .5)), light-dark(rgb(214 234 240 / .5), rgb(10 40 51 / .4)) 60%, light-dark(rgb(150 200 206 / .3), rgb(24 78 92 / .45)));
-  --inlay-edge: inset 0 0 12px -2px var(--edge-far), 0 3px 8px -4px var(--cast);
-  --drop: radial-gradient(110% 120% at 34% 8%, light-dark(#ffe9a6, #ffe9a6), var(--note) 62%, light-dark(#f2b93a, #f0b637));
-  --drop-ring: light-dark(rgb(255 226 150 / .7), rgb(255 207 86 / .34));
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }

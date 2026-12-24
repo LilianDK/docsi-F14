@@ -6,18 +6,8 @@
     set(k, v) { try { localStorage.setItem("docsi-" + k, v); } catch {} }
   };
 
-  // Buch von vorn in derselben Pixel-Art wie Tiere und Dackel; Lesezeichen, wenn es offen ist
-  const COVER = [".ddcccccccccc.", ...Array(12).fill("dddccccccccccc"), "ddppppppppppp.", "ddplllllllllp.", "ddppppppppppp.", ".ddcccccccccc.", ".............."];
-  const EMBLEM = {
-    layers: ["..............", "....wwwwwww...", "..............", "....wwwwwww...", "..............", "....wwww......"],
-    user: ["......www.....", "......www.....", "......www.....", "..............", ".....wwwww....", "....wwwwwww...", "....wwwwwww..."]
-  };
-  const RIBBON = ["..........yy..", "..........yy..", "..........yy..", "..........yy..", "..........yy.."];
-  const bookIcon = (b, open) => {
-    const dark = `color-mix(in srgb, ${b.color} 66%, black)`;
-    const pal = { c: b.color, d: dark, p: "var(--book-paper)", l: "var(--book-lines)", w: "var(--book-sign)", y: "var(--book-ribbon)" };
-    return `<svg class="pixel" viewBox="0 0 14 18" shape-rendering="crispEdges" aria-hidden="true">${Pixel.rects(COVER, pal)}${Pixel.rects(EMBLEM[b.icon] || [], pal, 3)}${open ? Pixel.rects(RIBBON, pal, 13) : ""}</svg>`;
-  };
+  // Form aus design/zeichnungen.js, Farbe je Buch aus design/theme.css
+  const bookIcon = b => `<svg class="book-icon" viewBox="${BUCH.viewBox}" fill="${b.color}" aria-hidden="true"><path d="${BUCH.form}"/></svg>`;
 
   let view = "docs", open = null, current = null, section = null, query = "", editing = false;
   let seen = "";              // zuletzt gezeichneter Stand des Kapitels
@@ -61,7 +51,7 @@
     $("books").innerHTML = rows.map(({ b, list }) => {
       const isOpen = !!query || open === b.id;
       const count = query ? `${list.length} Treffer` : `${list.length} Kapitel`;
-      return `<li><button class="book" type="button" id="book-${b.id}" data-id="${b.id}" aria-expanded="${isOpen}">${bookIcon(b, isOpen)}<span><b>${esc(b.title)}</b><small>${count}</small></span></button>
+      return `<li><button class="book" type="button" id="book-${b.id}" data-id="${b.id}" aria-expanded="${isOpen}">${bookIcon(b)}<span><b>${esc(b.title)}</b><small>${count}</small></span></button>
         ${isOpen ? `<ul class="chapters" >${query ? "" : `<li><div class="row"><a href="#deckblatt-${b.id}"${view === "cover" && Covers.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>Deckblatt</span></a></div></li>`}${list.map(c => chapterRow(b, c)).join("")}</ul>` : ""}</li>`;
     }).join("");
     $("none").textContent = !Store.project ? "" : Store.books.length ? "Kein Kapitel gefunden." : "Für Ihr Konto gibt es hier fertige Releases.";

@@ -9,12 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
-### 0.6.1
-
-- Die linke Leiste schließt oben, links und unten bündig mit dem Fenster ab, ohne Rand und ohne Lücke.
-
-### 0.6.0
-- Neues Aussehen wie milchiges Farbglas: sanfter Farbverlauf, satterer Rand, klarer Streifen unten, Knöpfe und Zähler wie kleine Glassteine
+### 0.6.2
+- Die linke Leiste schließt oben, links und unten bündig mit dem Fenster ab, ohne Rand und ohne Lücke
+- Bücher haben ein schlichtes, einfarbiges Symbol. Form und Farben stehen im Ordner `design`
+- Das Glas-Aussehen aus 0.6.0 ist wieder entfernt, die Flächen sind schlicht wie zuvor
 
 ### 0.5.0
 - Schreibhilfe, „KI fragen“: Das große Modell sagt, ob ein Absatz wirklich doppelt ist, nur verwandt oder ob sich zwei Stellen widersprechen. Bei Doppeltem schlägt es eine kürzere Fassung mit Link vor, mit Vorher und Nachher

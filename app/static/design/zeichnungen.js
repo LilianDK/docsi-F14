@@ -1,4 +1,4 @@
-/* Pixel-Zeichnungen: Tiere und Dackel. Jede Zeile ist eine Reihe Pixel, jeder Buchstabe eine Farbe aus der Liste davor, ein Punkt ist leer.
+/* Pixel-Zeichnungen: Tiere und Dackel, am Ende die Form der Bücher. Jede Zeile ist eine Reihe Pixel, jeder Buchstabe eine Farbe aus der Liste davor, ein Punkt ist leer.
    Farbe ändern: nur den Farbwert hinter dem Buchstaben tauschen. Name ändern: name. Die id muss gleich bleiben. */
 const TEAM = [
   { id: "pinguin", name: "Pinguin", pal: { k: "#0a0f1c", a: "#46587a", w: "#ffffff", e: "#0a0f1c", o: "#ff9d2e" }, px: [
@@ -26,3 +26,6 @@ const DACKEL = {
   ],
   LIE: ["..kkbbkkkkkkkkkkkkkkkkbbbkk.....", "...kttttk...........kttttk......"]
 };
+
+/* Buch: Rücken und Deckel als einfache Fläche. Andere Form: Pfad und viewBox aus einer SVG-Datei hier einsetzen. Die Farben stehen in theme.css bei --book-… */
+const BUCH = { viewBox: "0 0 24 30", form: "M1 0h4v30H1a1 1 0 0 1-1-1V1a1 1 0 0 1 1-1z M7 0h16a1 1 0 0 1 1 1v28a1 1 0 0 1-1 1H7z" };
