@@ -25,6 +25,8 @@
   let saveError = "";         // warum das letzte Release nicht entstand
   let created = null;         // gerade erstelltes Release, für die Meldung
   let active = null;          // angeklickter Kommentar
+  let goal = null;            // Kommentar, zu dem nach dem Kapitelwechsel gesprungen wird
+  let folded = store.get("notes") === "zu";   // Kommentarspalte eingeklappt
   const drafts = {};          // angefangene Kommentare je Topic
 
   const books = () => Store.books.map(b => Versions.working(b));
@@ -177,7 +179,7 @@
       const { text } = Anchors.read(el);
       const list = threads(el.dataset.topic).filter(k => k.quote);
       for (const k of list) found[k.id] = Anchors.find(k, text);
-      const marks = list.filter(k => !k.done && found[k.id] !== null).map(k => [found[k.id], found[k.id] + k.quote.length, k.id]);
+      const marks = list.filter(k => (!k.done || k.id === active) && found[k.id] !== null).map(k => [found[k.id], found[k.id] + k.quote.length, k.id]);
       const a = commenting?.topic === el.dataset.topic && commenting.anchor, at = a ? Anchors.find(a, text) : null;
       if (at !== null) marks.push([at, at + a.quote.length, "new"]);
       return { el, marks };
@@ -196,9 +198,33 @@
       <div class="said">${said(k)}${buttons(k, true)}</div></div>
       ${k.replies.map(a => `<div class="said reply" data-id="${esc(a.id)}">${said(a)}${buttons(a)}</div></div>`).join("")}</li>`;
 
+  // Kommentarspalte ein- und ausklappen. Der Griff zeigt, wie viele Kommentare in diesem Kapitel offen sind
+  function drawFold() {
+    const { c } = find(current), n = [c, ...(c.sections || [])].reduce((n, t) => n + threads(t.id).filter(k => !k.done).length, 0), btn = $("notes-fold");
+    const name = `Kommentare ${folded ? "ausklappen" : "einklappen"}`;
+    $("reader").classList.toggle("notes-off", folded);
+    btn.setAttribute("aria-expanded", !folded); btn.title = name;
+    btn.setAttribute("aria-label", `${name}, ${n} offen`);
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${folded ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"}"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>${n ? `<span class="badge">${n}</span>` : ""}`;
+  }
+  function fold(on) { folded = on; store.set("notes", on ? "zu" : "auf"); drawFold(); align(); }
+  $("notes-fold").addEventListener("click", () => fold(!folded));
+  // Zu einem Kommentar springen, auch in ein anderes Kapitel. Erledigte werden dafür aufgeklappt und kurz markiert
+  function goNote(topic, id) {
+    if (view !== "docs" || find(topic)?.c.id !== current) { goal = { topic, id }; location.hash = topic; return; }
+    if (folded) fold(false);
+    active = id; marked = ""; drawThreads();
+    const li = document.querySelector(`li.note[data-id="${CSS.escape(id)}"]`);
+    if (!li) return;
+    if (li.closest("details")) { li.closest("details").open = true; align(); }
+    const mark = document.querySelector(`mark[data-k="${CSS.escape(id)}"]`);
+    (mark && getComputedStyle(document.querySelector(".topic")).display === "grid" ? mark : li).scrollIntoView({ block: "center" });
+    li.tabIndex = -1; li.focus({ preventScroll: true });
+  }
+
   // Kommentare neben jedem Topic. Das offene Eingabefeld bleibt stehen, wenn neue Kommentare ankommen
   function drawThreads() {
-    drawMarks();
+    drawMarks(); drawFold();
     for (const el of document.querySelectorAll(".thread")) {
       const id = el.dataset.topic, all = threads(id), done = all.filter(k => k.done), e = Store.data.edits[id];
       const place = k => k.quote ? found[k.id] ?? 1e9 : -1;
@@ -244,6 +270,7 @@
   function startComment(c) {
     commenting = c; $("mark-btn").hidden = true;
     getSelection().removeAllRanges();
+    if (folded) fold(false);
     drawThreads(); $("note-" + c.topic).focus();
   }
   function endComment() { commenting = null; refresh(); }
@@ -313,6 +340,8 @@
     store.set("last", current);
     editing = false; created = null; saveError = ""; commenting = null; active = null; $("mark-btn").hidden = true;
     drawBooks(); drawChapter(); drawVersion(); Docs.onShow?.();
+    Docs.onChapter?.(f.b.id);
+    if (goal) { const g = goal; goal = null; return goNote(g.topic, g.id); }
     if (section) { $(section).focus({ preventScroll: true }); $(section).scrollIntoView(); }
     else if (jump) {
       $("title").focus({ preventScroll: true });
@@ -377,6 +406,7 @@
   $("chapter").addEventListener("click", e => {
     const mark = e.target.closest("mark"), what = e.target.dataset.do, topic = e.target.closest(".thread")?.dataset.topic;
     if (mark && mark.dataset.k !== "new" && !selection()) {
+      if (folded) fold(false);
       activate(mark.dataset.k);
       document.querySelector("li.note.on")?.scrollIntoView({ block: "nearest" });
       return;
@@ -459,7 +489,9 @@
   window.Docs = {
     esc, when, sheet, bookIcon, books, onShow: null, refresh,
     book: () => view === "release" ? Versions.book(Releases.current) : view === "docs" && current ? find(current).b : null,
-    realign: align,
+    realign: align, threads, goNote, onChapter: null,
+    // Abschnitte des offenen Buchs mit Nummer und Überschrift
+    topics: () => { const { b } = find(current); return b.chapters.flatMap(c => [c, ...(c.sections || [])].map(t => ({ id: t.id, nr: num(b, c, t === c ? null : t), title: t.title }))); },
     start() { refresh(); show(location.hash.slice(1)); }
   };
 }

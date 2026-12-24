@@ -34,93 +34,94 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
 :root {
   color-scheme: light dark;
   /* Regal links: eine Glasfläche, die über dem Muster schwebt */
-  --glass: light-dark(rgb(255 255 255 / .56), rgb(4 34 50 / .56));
-  --glass-solid: light-dark(#e3f2f8, #0a3248);
-  --glass-shadow: 0 18px 44px light-dark(rgb(3 58 88 / .26), rgb(0 12 20 / .6)), 0 2px 8px light-dark(rgb(3 58 88 / .14), rgb(0 12 20 / .4));
-  --shelf-strong: light-dark(#04293d, #ffffff);
-  --shelf-text: light-dark(#0a3a53, #dceef6);
-  --shelf-muted: light-dark(#23516a, #b3d2e0);
-  --shelf-line: light-dark(rgb(6 52 76 / .3), rgb(255 255 255 / .24));
+  --glass: light-dark(rgb(255 255 255 / .56), rgb(13 34 43 / .56));
+  --glass-solid: light-dark(#e6f1f4, #17323e);
+  --glass-shadow: 0 18px 44px light-dark(rgb(23 59 75 / .26), rgb(2 12 16 / .6)), 0 2px 8px light-dark(rgb(23 59 75 / .14), rgb(2 12 16 / .4));
+  --shelf-strong: light-dark(#102934, #ffffff);
+  --shelf-text: light-dark(#1a3a48, #e0edf1);
+  --shelf-muted: light-dark(#30515e, #bad1d8);
+  --shelf-line: light-dark(rgb(22 52 65 / .3), rgb(255 255 255 / .24));
   --shelf-chosen: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .12));
-  --shelf-here: light-dark(#0b6a94, #8ddcf2);
-  --veil-left: light-dark(rgb(255 255 255 / 0), rgb(6 42 61 / 0));    /* Schleier über dem Muster: links keiner, unter dem Text ruhiger. Kleinere Zahl = mehr Muster */
-  --veil: light-dark(rgb(255 255 255 / .74), rgb(6 42 61 / .72));
+  --shelf-here: light-dark(#316a81, #a3d9e2);
+  --veil-left: light-dark(rgb(255 255 255 / 0), rgb(18 42 52 / 0));    /* Schleier über dem Muster: links keiner, unter dem Text ruhiger. Kleinere Zahl = mehr Muster */
+  --veil: light-dark(rgb(255 255 255 / .74), rgb(18 42 52 / .72));
+  --sheet: light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .06));  /* durchscheinende weiße Fläche hinter dem Lesetext */
   /* Seite */
-  --surface: light-dark(#ffffff, #062a3d);
-  --quiet: light-dark(#eef7fb, #0c3a52);
-  --heading: light-dark(#06344c, #ffffff);
-  --text: light-dark(#173a4c, #dceef6);
-  --muted: light-dark(#426070, #93b9ca);
-  --line: light-dark(#d9e8ef, #17475f);
-  --field: light-dark(#7d9cab, #5f8ea3);
-  --primary: light-dark(#0b6a94, #86d3ec);
-  --here: light-dark(#2a93be, #86d3ec);
-  --chosen: light-dark(#e2f2f9, #124560);
-  --action: light-dark(#0b6a94, #aee3f3);
-  --on-action: light-dark(#ffffff, #06344c);
+  --surface: light-dark(#ffffff, #122a34);
+  --quiet: light-dark(#f0f7f9, #1b3a47);
+  --heading: light-dark(#163441, #ffffff);
+  --text: light-dark(#213a43, #e0edf1);
+  --muted: light-dark(#495f68, #9cb8c0);
+  --line: light-dark(#dce7eb, #264754);
+  --field: light-dark(#849ba3, #6b8d97);
+  --primary: light-dark(#316a81, #9bd0db);
+  --here: light-dark(#4e92a8, #9bd0db);
+  --chosen: light-dark(#e6f1f5, #224554);
+  --action: light-dark(#316a81, #bce1e7);
+  --on-action: light-dark(#ffffff, #163441);
   /* Gelb nur für Kommentare, damit sie auffallen */
   --note: #ffcf56;
-  --on-note: #06344c;
+  --on-note: #163441;
   --mark: light-dark(#fff1c4, #5a4d1c);
   --mark-on: light-dark(#ffdd80, #86701c);
   --ins: light-dark(#d5f2e3, #12543a);
   --del: light-dark(#fce1de, #6a2a26);
   --bad: light-dark(#b72c24, #ff9a90);
   /* Zellfarben in Tabellen: 1 Türkis, 2 Grün, 3 Gelb, 4 Rot, 5 Grau */
-  --cell-1: light-dark(#c3e4f1, #12506c);
+  --cell-1: light-dark(#c6e4eb, #195164);
   --cell-2: light-dark(#d5f2e3, #12543a);
   --cell-3: light-dark(#fff1c4, #5a4d1c);
   --cell-4: light-dark(#fce1de, #6a2a26);
-  --cell-5: light-dark(#e6eaed, #2c4857);
+  --cell-5: light-dark(#e7eaec, #33484f);
   /* Schatten und Abdunkeln hinter Fenstern */
-  --shadow-dialog: 0 24px 64px rgb(3 32 48 / .35);
-  --shadow-button: 0 6px 20px rgb(3 32 48 / .3);
-  --shadow-sheet: 0 2px 6px rgb(3 32 48 / .12), 0 18px 44px rgb(3 32 48 / .2);
-  --dim: rgb(3 32 48 / .5);
+  --shadow-dialog: 0 24px 64px rgb(11 32 41 / .35);
+  --shadow-button: 0 6px 20px rgb(11 32 41 / .3);
+  --shadow-sheet: 0 2px 6px rgb(11 32 41 / .12), 0 18px 44px rgb(11 32 41 / .2);
+  --dim: rgb(11 32 41 / .5);
   /* Einstiegsbild */
-  --intro-page: #8cc6df;       /* solange das Bild lädt */
-  --intro-text: #053349;
+  --intro-page: #9bc4d1;       /* solange das Bild lädt */
+  --intro-text: #15333f;
   --intro-button: #ffffff;
-  --intro-shadow: #01314c;     /* Schein um „Öffnen“ */
+  --intro-shadow: #113241;     /* Schein um „Öffnen“ */
   /* Bildlaufleisten: ruhend und beim Anfassen */
-  --scroll: light-dark(rgb(11 106 148 / .28), rgb(134 211 236 / .28));
-  --scroll-on: light-dark(rgb(11 106 148 / .6), rgb(134 211 236 / .6));
+  --scroll: light-dark(rgb(49 106 129 / .28), rgb(155 208 219 / .28));
+  --scroll-on: light-dark(rgb(49 106 129 / .6), rgb(155 208 219 / .6));
   /* Bücher */
-  --book-core: #5ca1ca;        /* Vollständige Dokumentation */
-  --book-1: #2f8fc0;           /* User-Bücher der Reihe nach, danach von vorn */
-  --book-2: #2fa89f;
-  --book-3: #5f8fd6;
-  --book-4: #6fa3b8;
-  --book-5: #1f7f8c;
-  --book-other: #41677a;       /* Buch, dessen User es nicht mehr gibt */
+  --book-core: #6ea0b7;        /* Vollständige Dokumentation */
+  --book-1: #4e8fa9;           /* User-Bücher der Reihe nach, danach von vorn */
+  --book-2: #5da29b;
+  --book-3: #6792be;
+  --book-4: #7da1ab;
+  --book-5: #457c7f;
+  --book-other: #4b6670;       /* Buch, dessen User es nicht mehr gibt */
   --book-paper: #ffffff;
-  --book-lines: #c3dbe6;
+  --book-lines: #c9dadf;
   --book-sign: #ffffff;
-  --book-ribbon: #a9ecfb;
+  --book-ribbon: #bbe9ee;
   /* Deckblatt: immer auf Papier */
   --cover-paper: #ffffff;
-  --cover-title: #06344c;
-  --cover-text: #173a4c;
-  --cover-muted: #4f6d7c;
-  --cover-brand: #0b6a94;
-  --cover-empty: #d5ecf5;      /* Fläche oben, wenn kein Bild gewählt ist */
+  --cover-title: #163441;
+  --cover-text: #213a43;
+  --cover-muted: #566c74;
+  --cover-brand: #316a81;
+  --cover-empty: #daebef;      /* Fläche oben, wenn kein Bild gewählt ist */
   /* PDF: immer auf weißem Papier, deshalb nur ein Wert */
-  --pdf-text: #173a4c;
-  --pdf-muted: #4f6d7c;
-  --pdf-link: #0b6a94;
+  --pdf-text: #213a43;
+  --pdf-muted: #566c74;
+  --pdf-link: #316a81;
   --pdf-added: #14663a;
   --pdf-removed: #a3261d;
-  --pdf-code: #eef4f7;         /* hinter Code */
-  --pdf-cell-1: #d5ecf5;
+  --pdf-code: #eff4f5;         /* hinter Code */
+  --pdf-cell-1: #d7ecf1;
   --pdf-cell-2: #d5f2e3;
   --pdf-cell-3: #fff1c4;
   --pdf-cell-4: #fce1de;
-  --pdf-cell-5: #e6eaed;
+  --pdf-cell-5: #e7eaec;
 }
 
 /* 4. GLAS UND MASSE */
 :root {
-  --glass-blur: blur(20px) saturate(1.4);      /* mehr Pixel = milchiger */
+  --glass-blur: blur(20px) saturate(1.1);      /* mehr Pixel = milchiger */
   --bar-blur: blur(16px);
   --radius: 3px;                               /* Rundung aller Ecken: Leiste, Knöpfe, Fenster, Karten, Bilder. 0 = eckig */
   --logo-height: 34px;                         /* Höhe des Logos in der Leiste */
