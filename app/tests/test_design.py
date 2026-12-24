@@ -25,3 +25,9 @@ def test_page_loads_only_own_files():
     files = re.findall(r'(?:src|href)="([^"#]+)"', page)
     assert files and all((STATIC / f).exists() for f in files), [f for f in files if not (STATIC / f).exists()]
     assert not any("cdn" in f.read_text(encoding="utf-8").lower() for f in OWN)
+
+
+def test_corners_use_one_value():
+    for file in OWN:
+        found = re.findall(r"border-radius:\s*([^;}]+)", file.read_text(encoding="utf-8"))
+        assert all(value.strip() == "0" or "var(--radius)" in value for value in found), (file.name, found)

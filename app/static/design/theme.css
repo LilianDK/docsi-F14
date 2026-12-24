@@ -120,9 +120,8 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
 /* 4. GLAS UND MASSE */
 :root {
   --glass-blur: blur(20px) saturate(1.4);      /* mehr Pixel = milchiger */
-  --glass-radius: 20px;                        /* Rundung der Leiste */
   --bar-blur: blur(16px);
-  --radius: 6px;                               /* Rundung von Knöpfen */
+  --radius: 3px;                               /* Rundung aller Ecken: Leiste, Knöpfe, Fenster, Karten, Bilder. 0 = eckig */
   --logo-height: 34px;                         /* Höhe des Logos in der Leiste */
   --topbar-height: 64px;
   --bar-height: 56px;

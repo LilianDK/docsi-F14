@@ -18,6 +18,7 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 - Tabellen mit verbundenen Zellen, Farben und Spaltenbreiten, Einfügen aus Excel, LaTeX einlesen und ausgeben
 - Chat je Buch, der nur dieses Buch kennt
 - Farben, Schriften, Bilder, Name und Logo an einer Stelle: app/static/design
+- Alle Ecken höchstens 3 Pixel rund, einstellbar mit --radius in theme.css
 - Projekte aus 0.1.0 werden nicht übernommen, der Code lässt sich neu einlesen
 
 ### 0.1.0
