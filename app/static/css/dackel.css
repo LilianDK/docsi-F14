@@ -1,5 +1,5 @@
 /* Pixel-Dackel: liegt über der Seite, lässt aber alle Klicks durch */
-#dackel { position: fixed; left: 0; top: 0; z-index: 6; width: 96px; pointer-events: none; }
+#dackel { position: fixed; left: 0; top: 0; z-index: 7; width: 96px; pointer-events: none; }
 #dackel svg { display: block; width: 100%; }
 #dackel g { visibility: hidden; }
 #dackel.walk .a { animation: frame .34s steps(1) infinite; }

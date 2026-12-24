@@ -94,7 +94,7 @@ def browser(name: str = "", password: str = PASSWORD):
 
 @pytest.fixture
 def client():
-    """Angemeldet als Administrator. Der User Auditor ist schon angelegt."""
+    """Angemeldet als Administrator. Die Zielgruppe Auditor ist schon angelegt."""
     import auth
     client = browser()
     response = client.post("/api/setup", json={"code": auth.setup_code, "name": "Chefin", "password": PASSWORD})

@@ -111,7 +111,7 @@ def test_removed_user_comes_back_with_all_texts(client, project):
     assert client.get(project).json()["edits"]["auditor-einleitung"]["text"] == "bleibt"
     assert client.put("/api/audiences/kern", json={"name": "x", "description": ""}).status_code == 404
     assert client.put(f"/api/audiences/u{'0' * 16}", json={"name": "Neu", "description": ""}).status_code == 200
-    assert [b["title"] for b in client.get(project).json()["books"]][-1] == "User-Dokumentation Neu"
+    assert [b["title"] for b in client.get(project).json()["books"]][-1] == "Dokumentation für Neu"
 
 
 def test_comments(client, project):

@@ -1,6 +1,6 @@
 # docsi-F14
 
-Web-App für Software-Dokumentation als Bücher: eine vollständige Dokumentation und ein Buch je Zielgruppe („User“).
+Web-App für Software-Dokumentation als Bücher: eine vollständige Dokumentation und ein Buch je Zielgruppe.
 Working Version zum Schreiben, Releases als eingefrorene Stände. Ein On-Prem-LLM hilft beim Schreiben und beantwortet Fragen je Buch. Aufbau und Bedienung stehen in `README.md`.
 
 ## Befehle

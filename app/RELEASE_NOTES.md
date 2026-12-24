@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.1
+- Ruhigere Oberfläche: Der Text steht auf einer hellen, einfarbigen Fläche bis an den Fensterrand. Das Muster liegt nur noch unten und läuft nach oben aus
+- Eine Kopfzeile statt zwei. Release erstellen, Konto, Hell und Dunkel und der Dackel stehen unter „Mehr“. Zu sehen ist nur das eigene Tier, ein Klick darauf zeigt die anderen
+- DITA-Typ und letzte Änderung stehen beim Bearbeiten oder beim Zeigen auf die Überschrift. Die Kommentarspalte ist zu, solange nichts offen ist, die Suche darin öffnet die Lupe
+- Die linke Leiste lässt sich einklappen, auch mit Strg+B
+- Der Menüpunkt „User“ heißt jetzt „Zielgruppen“, die Bücher dazu „Dokumentation für …“. Fertige Releases behalten ihren Titel
+
 ### 0.7.0
 - Klare Sprache beim Schreiben, nach dem Tipp „80 % des Wegs zu ASD-STE100“ von Andrej Karpathy: kurze Sätze, eine Anweisung je Satz, aktiv, Listen statt langer Absätze. In Anleitungen gelten 20 Wörter je Satz als Richtwert, sonst 25
 - Die Schreibhilfe zeigt sofort, was davon abweicht, höchstens drei Hinweise je Abschnitt. „Umformulieren“ holt einen Vorschlag der KI, mit Vorher und Nachher. Fehlen danach Zahlen, Code, Links oder Warnungen, steht das dabei

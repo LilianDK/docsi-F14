@@ -14,7 +14,8 @@
   let commenting = null;      // offenes Kommentarfeld: { topic, anchor, parent }
   let active = null;          // angeklickter Kommentar
   let goal = null;            // Kommentar, zu dem nach dem Kapitelwechsel gesprungen wird
-  let folded = store.get("notes") === "zu";   // Kommentarspalte eingeklappt
+  // Kommentarspalte: offen, wenn es im Kapitel offene Kommentare gibt, und beim Schreiben wegen der Hinweise. closed merkt sich, wer sie trotzdem zu haben will
+  let closed = store.get("notes") === "zu", opened = false;
   const drafts = {};          // angefangene Kommentare je Topic
 
   const books = () => Store.books.map(b => Versions.working(b));
@@ -33,8 +34,9 @@
     const all = comments(topic), root = k => !all.some(p => p.id === k.parent);
     return all.filter(root).map(k => ({ ...k, replies: all.filter(a => a.parent === k.id) }));
   };
+  const openNotes = c => [c, ...(c.sections || [])].reduce((n, t) => n + threads(t.id).filter(k => !k.done).length, 0);
   const badge = c => {
-    const n = [c, ...(c.sections || [])].reduce((n, t) => n + threads(t.id).filter(k => !k.done).length, 0);
+    const n = openNotes(c);
     return n ? `<span class="badge" title="Offene Kommentare" aria-label="${n} offene Kommentare">${n}</span>` : "";
   };
   const hit = (b, c) => [b.title, c.title, ...c.text.map(p => Links.plain(p)), ...Tables.of(c).flatMap(x => Tables.lines(x)), ...(c.sections || []).flatMap(s => [s.title, ...s.text.map(p => Links.plain(p)), ...Tables.of(s).flatMap(x => Tables.lines(x))])].join(" ").toLowerCase().includes(query);
@@ -50,15 +52,16 @@
     const rows = books().map(b => ({ b, list: query ? b.chapters.filter(c => hit(b, c)) : b.chapters })).filter(r => r.list.length);
     $("books").innerHTML = rows.map(({ b, list }) => {
       const isOpen = !!query || open === b.id;
-      const count = query ? `${list.length} Treffer` : `${list.length} Kapitel`;
-      return `<li><button class="book" type="button" id="book-${b.id}" data-id="${b.id}" aria-expanded="${isOpen}">${bookIcon(b)}<span><b>${esc(b.title)}</b><small>${count}</small></span></button>
+            return `<li><button class="book" type="button" id="book-${b.id}" data-id="${b.id}" title="${esc(b.title)}, ${b.chapters.length} Kapitel" aria-expanded="${isOpen}">${bookIcon(b)}<span><b>${esc(b.title)}</b>${query ? `<small>${list.length} Treffer</small>` : ""}</span></button>
         ${isOpen ? `<ul class="chapters" >${query ? "" : `<li><div class="row"><a href="#deckblatt-${b.id}"${view === "cover" && Covers.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>Deckblatt</span></a></div></li>`}${list.map(c => chapterRow(b, c)).join("")}</ul>` : ""}</li>`;
     }).join("");
     $("none").textContent = !Store.project ? "" : Store.books.length ? "Kein Kapitel gefunden." : "Für Ihr Konto gibt es hier fertige Releases.";
     $("none").hidden = rows.length > 0;
   }
 
-  const type = t => `<p class="type">DITA ${t.type}</p>`;
+  // Typ und letzte Änderung stören beim Lesen: Den Typ gibt es beim Bearbeiten, beides beim Zeigen auf die Überschrift
+  const type = t => editing ? `<p class="type">DITA ${t.type}</p>` : "";
+  const about = t => { const e = Store.data.edits[t.id]; return editing ? "" : ` title="${esc(`DITA ${t.type}${e ? `, zuletzt geändert von ${Team.name(e.who)}, ${when(e.at)}` : ""}`)}"`; };
 
   const sheet = (t, b) => Tables.html(t, esc, s => Links.html(s, b));
 
@@ -138,14 +141,16 @@
 
   const when = at => new Date(at).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
 
-  // Leiste über dem Text: Stand der Working Version, fragen, bearbeiten, Release erstellen
+  // Kopfzeile: links der Stand, rechts fragen und bearbeiten. Release erstellen steht unter „Mehr“
   function drawVersion() {
     const { b } = find(current), can = Store.canEdit(b.id), last = Versions.releases(b.id).at(-1), changed = Versions.changed(b);
     const since = !last ? "Noch kein Release" : `${changed ? "Geändert seit" : "Unverändert seit"} <a href="#release-${esc(last.id)}">Release ${esc(last.n)}</a>`;
-    $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status"><b>Working Version</b> ${since}. ${can || Store.error ? esc(Store.status()) : ""}</p>
+    // Ruhig, solange man liest: Gespeichert steht nur beim Schreiben da, das Übrige unter „Mehr“
+    $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status" title="${esc(!last ? since : `${changed ? "Geändert" : "Unverändert"} seit Release ${last.n}`)}"><b>Working Version</b> ${editing || Store.error ? esc(Store.status()) : ""}</p>
         <button class="ask-open" type="button">Buch fragen</button>
-        ${Store.level(b.id) > 2 ? `<button id="edit" type="button"${can ? "" : " disabled"}>${editing ? "Fertig" : "Bearbeiten"}</button>
-        <button id="freeze" type="button"${can && changed ? "" : " disabled"}>Release erstellen</button>` : ""}</div>`;
+        ${Store.level(b.id) > 2 ? `<button id="edit" type="button"${can ? "" : " disabled"}>${editing ? "Fertig" : "Bearbeiten"}</button>` : ""}</div>`;
+    $("since").innerHTML = since; $("since").hidden = false;
+    $("freeze").hidden = Store.level(b.id) < 3; $("freeze").disabled = !(can && changed);
   }
 
   // Markierter Text in der Seite, solange die Maus oder der Finger ihn hält
@@ -184,19 +189,23 @@
 
   // Kommentarspalte ein- und ausklappen. Der Griff zeigt, wie viele Kommentare in diesem Kapitel offen sind
   function drawFold() {
-    const { c } = find(current), n = [c, ...(c.sections || [])].reduce((n, t) => n + threads(t.id).filter(k => !k.done).length, 0), btn = $("notes-fold");
+    const n = openNotes(find(current).c), folded = isFolded(), btn = $("notes-fold");
     const name = `Kommentare ${folded ? "ausklappen" : "einklappen"}`;
     $("reader").classList.toggle("notes-off", folded);
     btn.setAttribute("aria-expanded", !folded); btn.title = name;
     btn.setAttribute("aria-label", `${name}, ${n} offen`);
-    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${folded ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"}"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>${n ? `<span class="badge">${n}</span>` : ""}`;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>${n ? `<span class="badge">${n}</span>` : ""}`;
   }
-  function fold(on) { folded = on; store.set("notes", on ? "zu" : "auf"); drawFold(); align(); }
-  $("notes-fold").addEventListener("click", () => fold(!folded));
+  const isFolded = () => closed || !(opened || commenting || editing || openNotes(find(current).c));
+  function fold(on) {
+    if (!on || openNotes(find(current).c)) { closed = on; store.set("notes", on ? "zu" : "auf"); }
+    opened = !on; drawFold(); align();
+  }
+  $("notes-fold").addEventListener("click", () => fold(!isFolded()));
   // Zu einem Kommentar springen, auch in ein anderes Kapitel. Erledigte werden dafür aufgeklappt und kurz markiert
   function goNote(topic, id) {
     if (view !== "docs" || find(topic)?.c.id !== current) { goal = { topic, id }; location.hash = topic; return; }
-    if (folded) fold(false);
+    if (isFolded()) fold(false);
     active = id; marked = ""; drawThreads();
     const li = document.querySelector(`li.note[data-id="${CSS.escape(id)}"]`);
     if (!li) return;
@@ -217,7 +226,7 @@
       const wasOpen = el.querySelector("details")?.open;
       const html = `${openOnes.length ? `<ul class="notes">${openOnes.map(note).join("")}</ul>` : ""}
         ${done.length ? `<details${wasOpen ? " open" : ""}><summary>${done.length} erledigt</summary><ul class="notes">${done.map(note).join("")}</ul></details>` : ""}
-        ${e ? `<p class="edited">Zuletzt geändert von ${esc(Team.name(e.who))}, ${esc(when(e.at))}</p>` : ""}`;
+        ${e ? `<p class="edited last">Zuletzt geändert von ${esc(Team.name(e.who))}, ${esc(when(e.at))}</p>` : ""}`;
       const list = el.children[1];
       if (list.dataset.html !== html) { list.innerHTML = html; list.dataset.html = html; }
       const form = el.lastChild, c = commenting?.topic === id ? commenting : null, key = c ? JSON.stringify([c.parent, c.anchor]) : "";
@@ -254,7 +263,7 @@
   function startComment(c) {
     commenting = c; $("mark-btn").hidden = true;
     getSelection().removeAllRanges();
-    if (folded) fold(false);
+    if (isFolded()) fold(false);
     drawThreads(); $("note-" + c.topic).focus();
   }
   function endComment() { commenting = null; refresh(); }
@@ -282,10 +291,10 @@
     seen = look(b, c);
     const prev = b.chapters[i - 1], next = b.chapters[i + 1];
     $("chapter").innerHTML = `<p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p>
-      <section class="topic" data-topic="${c.id}"><div class="content"><h1 id="title" tabindex="-1">${heading(c, num(b, c))}</h1>
+      <section class="topic" data-topic="${c.id}"><div class="content"><h1 id="title" tabindex="-1"${c.sections ? "" : about(c)}>${heading(c, num(b, c))}</h1>
       ${c.sections ? "" : type(c)}
       ${body(c, b)}</div>${thread(c)}</section>
-      ${(c.sections || []).map(s => `<section class="topic" data-topic="${s.id}"><div class="content"><h2 id="${s.id}" tabindex="-1">${heading(s, num(b, c, s))}</h2>${type(s)}${body(s, b)}</div>${thread(s)}</section>`).join("")}
+      ${(c.sections || []).map(s => `<section class="topic" data-topic="${s.id}"><div class="content"><h2 id="${s.id}" tabindex="-1"${about(s)}>${heading(s, num(b, c, s))}</h2>${type(s)}${body(s, b)}</div>${thread(s)}</section>`).join("")}
       <nav class="pager" aria-label="Blättern">
         ${prev ? `<a href="#${prev.id}"><small>Voriges Kapitel</small>${num(b, prev)} ${esc(prev.title)}</a>` : ""}
         ${next ? `<a class="next" href="#${next.id}"><small>Nächstes Kapitel</small>${num(b, next)} ${esc(next.title)}</a>` : ""}</nav>`;
@@ -298,13 +307,14 @@
     Covers.current = Covers.parse(id);
     if (!books().some(b => b.id === Covers.current)) Covers.current = null;
     Review.current = books().find(b => b.id === Review.parse(id) && Store.level(b.id) > 2)?.id || null;
-    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(admin && { zugriff: "access", user: "users" }) };
+    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(admin && { zugriff: "access", zielgruppen: "users" }) };
     view = Covers.current ? "cover" : Review.current ? "review" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
     for (const v of ["docs", "cover", "review", "users", "releases", "release", "projects", "access", "account", "terms"]) $(v).hidden = v !== view;
     $("nav-docs").hidden = $("search").hidden = !Store.books.length; $("nav-releases").hidden = !Store.project; $("nav-user").hidden = !admin || !Store.project;
-    for (const [nav, on] of [["nav-project", ["projects", "access", "terms"].includes(view)], ["nav-account", view === "account"], ["nav-docs", view === "docs" || view === "cover" || view === "review"], ["nav-releases", view.startsWith("release")], ["nav-user", view === "users"]]) $(nav).toggleAttribute("aria-current", on);
+    for (const [nav, on] of [["nav-project", ["projects", "access", "terms"].includes(view)], ["nav-docs", view === "docs" || view === "cover" || view === "review"], ["nav-releases", view.startsWith("release")], ["nav-user", view === "users"]]) $(nav).toggleAttribute("aria-current", on);
     $("mark-btn").hidden = true;
     if (view !== "docs") {
+      $("since").hidden = $("freeze").hidden = true;
       const same = view === "release" && Releases.current === release.id;
       Releases.current = release?.id || null;
       ({ projects: Projects, access: Access, account: Account })[view]?.show();
@@ -320,7 +330,7 @@
     }
     Releases.current = null;
     const f = find(id) || find(store.get("last")) || find(books()[0].chapters[0].id);
-    if (f.c.id !== current) folds.delete(f.c.id);
+    if (f.c.id !== current) { folds.delete(f.c.id); opened = false; }
     current = f.c.id; section = f.sec || null; open = f.b.id;
     $("nav-docs").href = "#" + current;
     store.set("last", current);
@@ -358,8 +368,8 @@
         drawBooks(); drawChapter(); drawVersion();
         (editing ? document.querySelector(".edit-title") : $("edit")).focus({ preventScroll: true });
     }
-    if (e.target.id === "freeze") location.hash = "pruefen-" + find(current).b.id;
   });
+  $("freeze").addEventListener("click", () => { location.hash = "pruefen-" + find(current).b.id; });
   $("chapter").addEventListener("input", e => {
     if (e.target.id.startsWith("note-")) { drafts[commenting.topic] = e.target.value; return; }
     const id = e.target.dataset.topic;
@@ -373,7 +383,7 @@
   $("chapter").addEventListener("click", e => {
     const mark = e.target.closest("mark"), what = e.target.dataset.do, topic = e.target.closest(".thread")?.dataset.topic;
     if (mark && mark.dataset.k !== "new" && !selection()) {
-      if (folded) fold(false);
+      if (isFolded()) fold(false);
       activate(mark.dataset.k);
       document.querySelector("li.note.on")?.scrollIntoView({ block: "nearest" });
       return;
@@ -396,7 +406,7 @@
     const id = e.target.closest("[data-id]")?.dataset.id;
     if (what === "done") Store.put("comments", id, { ...Store.data.comments[id], done: !Store.data.comments[id].done });
     if (what === "delete") Store.put("comments", id, null);
-    if (what === "done" || what === "delete") { drawThreads(); drawBooks(); }
+    if (what === "done" || what === "delete") { opened = true; drawThreads(); drawBooks(); }
   });
   $("chapter").addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && e.target.matches("textarea.edit")) { e.preventDefault(); Links.open(e.target, find(current).b); }
@@ -407,7 +417,7 @@
     if (!text) return;
     const id = Store.newId();
     Store.put("comments", id, { topic, text, who: Team.who, at: new Date().toISOString(), done: false, ...(parent && { parent }), ...(a && { quote: a.quote, before: a.before, after: a.after, start: a.start }) });
-    delete drafts[topic]; active = parent || id;
+    delete drafts[topic]; active = parent || id; opened = true;
     endComment();
     document.querySelector(`.thread[data-topic="${topic}"] .link`)?.focus({ preventScroll: true });
   });
@@ -457,7 +467,7 @@
   window.Docs = {
     esc, when, sheet, bookIcon, books, onShow: null, refresh,
     book: () => view === "release" ? Versions.book(Releases.current) : view === "docs" && current ? find(current).b : null,
-    realign: align, unfold: () => { if (folded) fold(false); }, onThreads: null, threads, goNote, onChapter: null,
+    realign: align, unfold: () => { if (isFolded()) fold(false); }, onThreads: null, threads, goNote, onChapter: null,
     // Abschnitte des offenen Buchs mit Nummer und Überschrift
     topics: () => { const { b } = find(current); return b.chapters.flatMap(c => [c, ...(c.sections || [])].map(t => ({ id: t.id, nr: num(b, c, t === c ? null : t), title: t.title }))); },
     start() { refresh(); show(location.hash.slice(1)); }

@@ -1,6 +1,6 @@
 /* Stand des offenen Projekts im Browser. Der Server schickt nur, was dieses Konto sehen darf, und prüft jedes Recht selbst.
    Eigene Änderungen gelten hier sofort und gehen kurz danach zum Server. Neues von anderen wird alle paar Sekunden geholt.
-   Sammlungen: audiences (User), edits (Überschrift, Text, Tabellen je Abschnitt), comments, covers (Deckblatt je Buch), releases,
+   Sammlungen: audiences (Zielgruppen), edits (Überschrift, Text, Tabellen je Abschnitt), comments, covers (Deckblatt je Buch), releases,
    terms (Wortliste) */
 const Store = {
   ready: false, error: "", saving: 0,

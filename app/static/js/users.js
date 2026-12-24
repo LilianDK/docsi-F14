@@ -1,4 +1,4 @@
-/* Menüpunkt „User“ (nur Administratoren): anlegen, beschreiben, entfernen. Die Beschreibung geht in den Prompt der KI ein. */
+/* Menüpunkt „Zielgruppen“ (nur Administratoren): anlegen, beschreiben, entfernen. Die Beschreibung geht in den Prompt der KI ein. */
 const Users = {
   get list() { return Object.entries(Store.data.audiences).filter(([, u]) => !u.removed).map(([id, u]) => ({ id, ...u })).sort((a, b) => a.order - b.order); }
 };
@@ -35,7 +35,7 @@ const Users = {
     $("user-add").disabled = !Store.canWrite();
     $("undo").hidden = !removed;
     if (removed) $("undo").firstChild.textContent = `„${removed.name || "Ohne Namen"}“ entfernt.`;
-    $("prompt").textContent = list.map(u => `Zielgruppe: ${u.name.trim() || "Ohne Namen"}\nBeschreibung: ${u.desc.trim() || "fehlt noch"}`).join("\n\n") || "Noch kein User angelegt.";
+    $("prompt").textContent = list.map(u => `Zielgruppe: ${u.name.trim() || "Ohne Namen"}\nBeschreibung: ${u.desc.trim() || "fehlt noch"}`).join("\n\n") || "Noch keine Zielgruppe angelegt.";
     $("user-state").textContent = Store.status();
   }
   const byEl = el => Users.list.find(u => u.id === el.closest(".user").dataset.id);

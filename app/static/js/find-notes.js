@@ -1,7 +1,7 @@
 /* Suche über die Kommentare des offenen Buchs. Der Browser kennt nur Kommentare aus Büchern, die das Konto lesen darf. */
 {
   const $ = id => document.getElementById(id), { esc, when } = Docs;
-  const box = $("find-notes"), input = $("note-q"), panel = $("note-hits");
+  const box = $("find-notes"), input = $("note-q"), panel = $("note-hits"), toggle = $("find-open");
   const STATES = { all: ["Alle", () => true], open: ["Offen", h => !h.root.done], done: ["Erledigt", h => h.root.done] };
   let state = "all", bookId = null;
 
@@ -32,25 +32,32 @@
     if (focus) ($(focus) || input).focus({ preventScroll: true });
   }
   const open = on => { panel.hidden = !on; input.setAttribute("aria-expanded", on); draw(); };
+  // Das Suchfeld steht erst da, wenn man es über die Lupe holt
+  const search = on => {
+    if (box.hidden !== on) return;
+    box.hidden = !on; toggle.setAttribute("aria-expanded", on); Docs.realign();
+    if (on) input.focus(); else open(false);
+  };
+  toggle.addEventListener("click", () => search(box.hidden));
 
   input.addEventListener("focus", () => open(true));
   input.addEventListener("click", () => open(true));
   input.addEventListener("input", () => open(true));
   box.addEventListener("keydown", e => {
-    if (e.key === "Escape") { e.preventDefault(); input.focus(); open(false); }
+    if (e.key === "Escape") { e.preventDefault(); search(false); toggle.focus(); return; }
     const rows = [...panel.querySelectorAll("li button")], i = rows.indexOf(document.activeElement);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); (rows[i + (e.key === "ArrowDown" ? 1 : -1)] || (i < 0 ? null : e.key === "ArrowUp" ? input : rows[i]))?.focus(); }
     if (e.key === "Enter" && e.target === input) rows[0]?.click();
   });
-  document.addEventListener("pointerdown", e => { if (!box.contains(e.target)) open(false); });
+  document.addEventListener("pointerdown", e => { if (!box.contains(e.target) && !toggle.contains(e.target)) input.value ? open(false) : search(false); });
   box.addEventListener("focusout", e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
   panel.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.state) { state = b.dataset.state; return draw(); }
-    open(false); Docs.goNote(b.dataset.topic, b.dataset.id);
+    search(false); Docs.goNote(b.dataset.topic, b.dataset.id);
   });
   // Anderes Buch, andere Kommentare: Suche leeren
-  Docs.onChapter = id => { if (id !== bookId) { bookId = id; input.value = ""; } draw(); };
+  Docs.onChapter = id => { if (id !== bookId) { bookId = id; input.value = ""; search(false); } draw(); };
   Store.listeners.push(draw);
 }

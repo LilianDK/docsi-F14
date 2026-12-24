@@ -28,27 +28,34 @@
 </section>
 <div class="layout" hidden>
 <nav class="sidebar" aria-label="Menü und Bücher"><div class="inner">
+  <button id="shelf-fold" type="button" aria-controls="books"></button>
   <button id="brand" class="brand" type="button" title="Einstiegsbild zeigen"></button>
   <a id="nav-project" class="project" href="#projekte" title="Projekt wechseln oder verwalten"><span>Projekte</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg></a>
-  <div class="menu"><a id="nav-docs" href="#">Dokumentation</a><a id="nav-releases" href="#releases">Releases</a><a id="nav-user" href="#user">User</a></div>
+  <div class="menu"><a id="nav-docs" href="#">Dokumentation</a><a id="nav-releases" href="#releases">Releases</a><a id="nav-user" href="#zielgruppen">Zielgruppen</a></div>
   <input id="search" class="search" type="search" placeholder="In Büchern suchen" aria-label="In Büchern suchen" autocomplete="off">
   <ul id="books" class="books"></ul>
   <p id="none" class="none" hidden>Kein Kapitel gefunden.</p>
 </div></nav>
 <div class="page">
 <header class="topbar">
-  <div class="who"><div id="team" class="team" role="group" aria-label="Mein Tier"></div></div>
-  <a id="nav-account" class="mode" href="#konto">Konto</a>
-  <button id="sit" class="mode" type="button">Sitz!</button>
-  <button id="mode" class="mode" type="button"></button>
+  <div class="drop"><button id="me" class="mode" type="button" aria-controls="me-panel" aria-expanded="false"></button>
+    <div id="me-panel" class="panel" hidden><div id="team" class="team" role="group" aria-label="Mein Tier"></div></div></div>
+  <div class="drop"><button id="more" class="mode" type="button" aria-controls="more-panel" aria-expanded="false">Mehr</button>
+    <div id="more-panel" class="panel" hidden>
+      <p id="since"></p>
+      <button id="freeze" type="button">Release erstellen</button>
+      <a id="nav-account" href="#konto">Konto</a>
+      <button id="mode" type="button"></button>
+      <button id="sit" type="button">Sitz!</button>
+    </div></div>
 </header>
 <div id="docs">
   <main id="reader">
     <div id="version" class="version"></div>
     <div class="reader">
     <div class="ntools">
-      <div id="find-notes" role="search"><input type="search" id="note-q" placeholder="Kommentare suchen" aria-label="Kommentare in diesem Buch suchen" aria-controls="note-hits" aria-expanded="false" autocomplete="off"><div id="note-hits" hidden></div></div>
-      <div class="notes-grip"><button type="button" id="notes-fold" aria-controls="chapter"></button></div>
+      <div id="find-notes" role="search" hidden><input type="search" id="note-q" placeholder="Kommentare suchen" aria-label="Kommentare in diesem Buch suchen" aria-controls="note-hits" aria-expanded="false" autocomplete="off"><div id="note-hits" hidden></div></div>
+      <div class="notes-grip"><button type="button" id="notes-fold" aria-controls="chapter"></button><button type="button" id="find-open" aria-controls="find-notes" aria-expanded="false" aria-label="Kommentare suchen" title="Kommentare suchen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 16.5 21 21M18.500 11a7.500 7.500 0 1 1-15 0 7.500 7.500 0 0 1 15 0z"/></svg></button></div>
     </div>
     <article id="chapter"></article>
     </div>
@@ -63,13 +70,13 @@
 <main class="release" id="release" hidden></main>
 <main class="release" id="review" hidden></main>
 <main class="users" id="users" hidden>
-  <h1>User</h1>
-  <p class="intro">Legen Sie fest, für wen dokumentiert wird. Zu jedem User gehört ein eigenes Buch. Die Beschreibung geht in den Prompt der KI ein, wenn sie daran schreibt.</p>
+  <h1>Zielgruppen</h1>
+  <p class="intro">Legen Sie fest, für wen dokumentiert wird. Zu jeder Zielgruppe gehört ein eigenes Buch. Die Beschreibung geht in den Prompt der KI ein, wenn sie daran schreibt.</p>
   <div class="cols">
     <section>
       <div id="user-list"></div>
       <p id="undo" class="undo" role="status" hidden><span></span><button id="undo-btn" type="button">Rückgängig</button></p>
-      <button id="user-add" class="add" type="button">User hinzufügen</button>
+      <button id="user-add" class="add" type="button">Zielgruppe hinzufügen</button>
       <p id="user-state" class="state" role="status"></p>
     </section>
     <section class="prompt"><h2>Vorschau für den Prompt</h2><pre id="prompt"></pre></section>
@@ -95,7 +102,7 @@
     <button class="add" type="submit">Konto anlegen</button></form>
 </main>
 <main class="users pages" id="account" hidden>
-  <h1 id="account-name"></h1><p class="intro">Ihr Tier wählen Sie oben in der Leiste. Es steht mit Ihrem Namen an allem, was Sie schreiben.</p>
+  <h1 id="account-name"></h1><p class="intro">Ihr Tier wählen Sie oben rechts. Es steht mit Ihrem Namen an allem, was Sie schreiben.</p>
   <p><button id="logout" class="add" type="button">Abmelden</button></p>
   <form id="account-form" class="user"><h2>Passwort ändern</h2>
     <label>Bisheriges Passwort<input id="old-password" type="password" maxlength="200" autocomplete="current-password" required></label>
@@ -157,6 +164,8 @@
 <script src="js/versions.js"></script>
 <script src="js/changes.js"></script>
 <script src="js/anchors.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/shelf.js"></script>
 <script src="js/books.js"></script>
 <script src="js/find-notes.js"></script>
 <script src="js/hints-source.js"></script>

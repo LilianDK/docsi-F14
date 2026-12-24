@@ -62,7 +62,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="docsi-F14", version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 Id = Annotated[str, PathParam(pattern=r"^[0-9a-f]{32}$")]
-Key = Annotated[str, PathParam(pattern=r"^[a-z0-9-]{1,80}$")]   # Buch, User oder Abschnitt
+Key = Annotated[str, PathParam(pattern=r"^[a-z0-9-]{1,80}$")]   # Buch, Zielgruppe oder Abschnitt
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 Password = Annotated[str, StringConstraints(min_length=10, max_length=200)]
 Animal = Literal[auth.ANIMALS]
@@ -253,7 +253,7 @@ def set_access(project_id: Id, body: Access, _admin: Admin):
     return {}
 
 
-# ---------- User, also Zielgruppen (nur Administratoren) ----------
+# ---------- Zielgruppen (nur Administratoren) ----------
 class Audience(BaseModel):
     name: str = Field(max_length=60)
     description: str = Field(max_length=2000)
@@ -267,12 +267,12 @@ def list_audiences(_admin: Admin):
 
 @app.put("/api/audiences/{audience_id}")
 def change_audience(audience_id: Key, body: Audience, _admin: Admin):
-    """Anlegen, ändern, oder einen entfernten User samt seinem Buch zurückholen. Die Kennung wählt die Oberfläche."""
+    """Anlegen, ändern, oder eine entfernte Zielgruppe samt ihrem Buch zurückholen. Die Kennung wählt die Oberfläche."""
     with db.write() as c:
         if c.execute("UPDATE audiences SET name = ?, description = ?, removed = 0 WHERE id = ?", (body.name, body.description, audience_id)).rowcount:
             return {}
         if not re.fullmatch(r"u[0-9a-f]{16}", audience_id):
-            raise books.NotFound("Diesen User gibt es nicht.")
+            raise books.NotFound("Diese Zielgruppe gibt es nicht.")
         position = c.execute("SELECT COALESCE(MAX(position), -1) + 1 FROM audiences").fetchone()[0]
         c.execute("INSERT INTO audiences (id, name, description, position) VALUES (?, ?, ?, ?)", (audience_id, body.name, body.description, position))
     return {}

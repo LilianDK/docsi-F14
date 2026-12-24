@@ -56,7 +56,7 @@ CORE_CHAPTERS = [
     ]),
 ]
 
-# User-Dokumentation: ein Buch je User, gegliedert nach den Informationsarten in ISO/IEC/IEEE 26514:2022.
+# Ein Buch je Zielgruppe, gegliedert nach den Informationsarten in ISO/IEC/IEEE 26514:2022.
 # Die Einleitung ist ergänzt. Geprüft am öffentlichen Inhaltsverzeichnis, nicht am Volltext der Norm.
 USER_CHAPTERS = [
     ("einleitung", "concept", "Einleitung", "Für wen die Dokumentation gedacht ist, was sie abdeckt und für welche Produktversion sie gilt."),
@@ -71,7 +71,7 @@ USER_CHAPTERS = [
 ]
 COLORS = 5   # so viele Buchfarben gibt es in static/design/theme.css (--book-1 bis --book-5)
 
-# Erster User beim Einrichten. Die Beschreibung ist ein Vorschlag und in der Oberfläche änderbar.
+# Erste Zielgruppe beim Einrichten. Die Beschreibung ist ein Vorschlag und in der Oberfläche änderbar.
 FIRST_AUDIENCE = ("auditor", "Auditor", "Prüft, ob System und Dokumentation die Vorgaben erfüllen. Kennt Normen und Prüfverfahren, aber "
                   "nicht dieses System. Braucht nachvollziehbare Nachweise: Versionen, Zuständigkeiten, Rechte, Protokolle, Änderungen "
                   "und begründete Entscheidungen, jeweils mit Fundstelle.")
@@ -83,7 +83,7 @@ def core() -> dict:
 
 
 def user_book(audience: dict) -> dict:
-    return {"id": audience["id"], "title": f"User-Dokumentation {audience['name'].strip() or 'Ohne Namen'}",
+    return {"id": audience["id"], "title": f"Dokumentation für {audience['name'].strip() or 'Ohne Namen'}",
             "color": str(audience["position"] % COLORS + 1), "icon": "user",
             "audience": {"name": audience["name"], "description": audience["description"]},
             "chapters": [_topic(f"{audience['id']}-{key}", kind, title, hint) for key, kind, title, hint in USER_CHAPTERS]}

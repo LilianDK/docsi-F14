@@ -8,10 +8,11 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Farben, hell und dunkel | `theme.css`, Teil 3 |
 | Schriftgrößen | `theme.css`, Teil 2 |
 | Rundung aller Ecken | `theme.css`, Teil 4 (`--radius`) |
-| Glas, Breite der Leiste | `theme.css`, Teil 3 (`--glass`, `--veil`) und Teil 4 |
+| Farbe und Breite der Leiste | `theme.css`, Teil 3 (`--glass`) und Teil 4 (`--sidebar`) |
 | Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
-| Muster hinter der App | `bilder/hintergrund.jpg` und `bilder/hintergrund-dunkel.jpg` ersetzen |
-| Wie stark das Muster unter dem Text zu sehen ist | `theme.css`, Teil 3 (`--veil` für die Seite, `--sheet` für die weiße Fläche hinter dem Lesetext), kleinere Zahl = mehr Muster |
+| Muster am unteren Rand | `bilder/hintergrund.jpg` und `bilder/hintergrund-dunkel.jpg` ersetzen |
+| Wie hoch das Muster reicht | `theme.css`, Teil 4 (`--pattern-height`), `0px` schaltet es aus |
+| Fläche hinter dem Text | `theme.css`, Teil 3 (`--page`) |
 | Schrift für Überschriften und Lesetext | `schriften/lesen.woff2` ersetzen |
 | Schrift für Menüs und Knöpfe | `schriften/bedienung.woff2` ersetzen |
 | Name, Untertitel, Logo | `marke.js` |

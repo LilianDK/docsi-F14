@@ -1,11 +1,11 @@
-/* Wer schreibt gerade? Das angemeldete Konto mit seinem Tier aus design/zeichnungen.js. Ein Klick wechselt das Tier, für alle sichtbar. */
+/* Wer schreibt gerade? Das angemeldete Konto mit seinem Tier aus design/zeichnungen.js. In der Kopfzeile steht nur das eigene Tier, ein Klick darauf zeigt die anderen zum Wechseln, für alle sichtbar. */
 const Team = {
   get who() { return Store.me?.id; },
   icon(id) { const t = TEAM.find(t => t.id === Store.people[id]?.animal); return t ? Pixel.svg(t.px, t.pal) : ""; },
   name: id => Store.people[id]?.name || "Unbekannt"
 };
 {
-  const el = document.getElementById("team");
+  const el = document.getElementById("team"), own = document.getElementById("me");
   let shown = "";
   Team.draw = () => {
     const me = Store.me;
@@ -15,6 +15,8 @@ const Team = {
     if (html === shown) return;
     const focus = document.activeElement?.id;
     el.innerHTML = shown = html;
+    const t = TEAM.find(t => t.id === me.animal) || TEAM[0];
+    own.innerHTML = Pixel.svg(t.px, t.pal); own.title = `${me.name}, Tier wechseln`; own.setAttribute("aria-label", own.title);
     if (focus?.startsWith("team-")) document.getElementById(focus)?.focus({ preventScroll: true });
   };
   el.addEventListener("click", async e => {

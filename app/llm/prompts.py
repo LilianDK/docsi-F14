@@ -95,7 +95,7 @@ def hint_messages(own: str, other: str, target: dict, here: dict) -> list[dict]:
 
 
 def section_messages(project: dict, book: dict, topic: dict, hint: str, core: dict | None, most: int, terms: list[dict]) -> tuple[list[dict], bool]:
-    """Auftrag für einen Abschnitt. core ist die vollständige Dokumentation als Material für ein User-Buch, most die Wörter je Satz.
+    """Auftrag für einen Abschnitt. core ist die vollständige Dokumentation als Material für das Buch einer Zielgruppe, most die Wörter je Satz.
 
     Liefert (Nachrichten, gekürzt).
     """

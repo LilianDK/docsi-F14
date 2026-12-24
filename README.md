@@ -19,7 +19,7 @@ docker compose up -d --build
 docker compose logs app     # zeigt beim ersten Start den Einrichtungscode
 ```
 
-Dann http://localhost:8770 öffnen und mit dem Code das erste Konto anlegen. Es verwaltet Projekte, User und Zugriff.
+Dann http://localhost:8770 öffnen und mit dem Code das erste Konto anlegen. Es verwaltet Projekte, Zielgruppen und Zugriff.
 
 ## Aussehen ändern
 
@@ -29,7 +29,7 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 ## Bedienung
 
 1. **Projekt anlegen**, auf Wunsch mit Code (ZIP oder `.py`-Dateien). Der Code wird nur gelesen, nie ausgeführt.
-2. **User beschreiben**: für wen dokumentiert wird. Zu jedem User entsteht ein Buch.
+2. **Zielgruppen beschreiben**: für wen dokumentiert wird. Zu jeder Zielgruppe entsteht ein Buch.
 3. **Zugriff vergeben**: je Konto und Buch nur Releases lesen, kommentieren oder bearbeiten.
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.

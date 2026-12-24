@@ -4,11 +4,11 @@
 
 /* 1. BILDER liegen in design/bilder/. Tauschen heißt: eigene Datei unter demselben Namen ablegen.
       einstieg.jpg     Bild beim Öffnen, bildschirmfüllend, am besten 2400 Pixel breit
-      hintergrund.jpg  liegt hinter der ganzen App, am besten 2400 Pixel breit. hintergrund-dunkel.jpg ist für den dunklen Modus
+      hintergrund.jpg  Muster am unteren Fensterrand, am besten 2400 Pixel breit. hintergrund-dunkel.jpg ist für den dunklen Modus
       Name und Logo stehen in marke.js */
-body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
-:root:is([data-mode="dark"], [data-theme="dark"]:not([data-mode])) body::before { background-image: url("bilder/hintergrund-dunkel.jpg"); }
-@media (prefers-color-scheme: dark) { :root:not([data-mode], [data-theme]) body::before { background-image: url("bilder/hintergrund-dunkel.jpg"); } }
+body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 1200px) auto; }
+:root:is([data-mode="dark"], [data-theme="dark"]:not([data-mode])) body::after { background-image: url("bilder/hintergrund-dunkel.jpg"); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode], [data-theme]) body::after { background-image: url("bilder/hintergrund-dunkel.jpg"); } }
 
 /* 2. SCHRIFTEN liegen in design/schriften/ und werden genauso getauscht (Format .woff2). */
 @font-face { font-family: "Lesen"; src: url("schriften/lesen.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
@@ -33,9 +33,8 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
 /* 3. FARBEN. light-dark(hell, dunkel): der erste Wert gilt im hellen Modus, der zweite im dunklen. */
 :root {
   color-scheme: light dark;
-  /* Regal links: eine halb durchsichtige Fläche, die am Fensterrand anliegt */
-  --glass: light-dark(rgb(255 255 255 / .56), rgb(13 34 43 / .56));
-  --glass-solid: light-dark(#e6f1f4, #17323e);
+  /* Regal links */
+  --glass: light-dark(#e4eff3, #16313c);
   --glass-shadow: 14px 0 34px -14px light-dark(rgb(23 59 75 / .2), rgb(2 12 16 / .5));   /* fällt nur nach rechts */
   --shelf-strong: light-dark(#102934, #ffffff);
   --shelf-text: light-dark(#1a3a48, #e0edf1);
@@ -43,15 +42,14 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --shelf-line: light-dark(rgb(22 52 65 / .3), rgb(255 255 255 / .24));
   --shelf-chosen: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .12));
   --shelf-here: light-dark(#316a81, #a3d9e2);
-  --veil-left: light-dark(rgb(255 255 255 / 0), rgb(18 42 52 / 0));    /* Schleier über dem Muster: links keiner, unter dem Text ruhiger. Kleinere Zahl = mehr Muster */
-  --veil: light-dark(rgb(255 255 255 / .74), rgb(18 42 52 / .72));
-  --sheet: light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .06));  /* durchscheinende weiße Fläche hinter dem Lesetext */
+  --page: light-dark(#f4f9fa, #233f4a);                               /* Fläche hinter dem Text */
+  --sheet: light-dark(rgb(255 255 255 / .74), rgb(255 255 255 / .06));   /* hellere Fläche im Vergleich vor dem Release */
   /* Seite */
   --surface: light-dark(#ffffff, #122a34);
   --quiet: light-dark(#f0f7f9, #1b3a47);
   --heading: light-dark(#163441, #ffffff);
   --text: light-dark(#213a43, #e0edf1);
-  --muted: light-dark(#495f68, #9cb8c0);
+  --muted: light-dark(#495f68, #a8c2ca);
   --line: light-dark(#dce7eb, #264754);
   --field: light-dark(#849ba3, #6b8d97);
   --primary: light-dark(#316a81, #9bd0db);
@@ -93,12 +91,12 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --scroll-on: light-dark(rgb(49 106 129 / .6), rgb(155 208 219 / .6));
   /* Bücher */
   --book-core: #6ea0b7;        /* Vollständige Dokumentation */
-  --book-1: #4e8fa9;           /* User-Bücher der Reihe nach, danach von vorn */
+  --book-1: #4e8fa9;           /* Bücher der Zielgruppen der Reihe nach, danach von vorn */
   --book-2: #5da29b;
   --book-3: #6792be;
   --book-4: #7da1ab;
   --book-5: #457c7f;
-  --book-other: #4b6670;       /* Buch, dessen User es nicht mehr gibt */
+  --book-other: #4b6670;       /* Buch, dessen Zielgruppe es nicht mehr gibt */
   /* Deckblatt: immer auf Papier */
   --cover-paper: #ffffff;
   --cover-title: #163441;
@@ -120,15 +118,15 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --pdf-cell-5: #e7eaec;
 }
 
-/* 4. GLAS UND MASSE */
+/* 4. MASSE */
 :root {
-  --glass-blur: blur(20px) saturate(1.1);      /* mehr Pixel = milchiger */
-  --bar-blur: blur(16px);
+  --bar-blur: blur(16px);                      /* Kopfzeile über durchlaufendem Text */
   --radius: 3px;                               /* Rundung aller Ecken: Leiste, Knöpfe, Fenster, Karten, Bilder. 0 = eckig */
   --logo-height: 34px;                         /* Höhe des Logos in der Leiste */
+  --pattern-height: 10vh;                      /* so hoch reicht das Muster vom unteren Rand, nach oben läuft es aus */
   --topbar-height: 64px;
-  --bar-height: 56px;
-  --sidebar: clamp(280px, 25vw, 332px);     /* Breite der Leiste */
+  --sidebar: clamp(300px, 25vw, 332px);     /* Breite der Leiste */
+  --sidebar-small: 60px;                       /* eingeklappt */
   --gutter: clamp(20px, 5vw, 80px);
 }
 :root[data-theme="light"] { color-scheme: light; }

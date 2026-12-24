@@ -45,7 +45,7 @@ def templates(c) -> dict[str, dict]:
 
 
 def levels(c, account: dict, project: str) -> dict[str, int]:
-    """Buch -> Recht. Für Administratoren jedes Buch, auch das eines entfernten Users."""
+    """Buch -> Recht. Für Administratoren jedes Buch, auch das einer entfernten Zielgruppe."""
     if account["admin"]:
         ids = {book_template.CORE_ID, *(r["id"] for r in c.execute("SELECT id FROM audiences"))}
         return dict.fromkeys(ids, EDIT)
@@ -101,7 +101,7 @@ def working(c, project: str, book_id: str) -> dict:
 
 
 def _content(book: dict) -> str:
-    """Was ein Release festhält. Die Beschreibung des Users bleibt draußen, sie ist nur für den Prompt."""
+    """Was ein Release festhält. Die Beschreibung der Zielgruppe bleibt draußen, sie ist nur für den Prompt."""
     return db.dumps({k: v for k, v in book.items() if k != "audience"})
 
 
