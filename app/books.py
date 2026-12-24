@@ -184,19 +184,38 @@ def _freeze_look(c, project: str, book_id: str, book: dict, brand: dict) -> dict
     return look
 
 
-def freeze(c, account: dict, project: str, book: str, note: str, brand: dict) -> dict:
-    """brand: Name, Logo und Bild aus static/design/marke.js, wie die Oberfläche sie zeigt."""
+def _since_last(c, project: str, book: str, now: dict):
+    """(letztes Release, Inhalt der Working Version, Änderungen). Ohne Release oder ohne Änderung ist der letzte Wert None."""
+    last = c.execute("SELECT * FROM releases WHERE project = ? AND book = ? ORDER BY n DESC LIMIT 1", (project, book)).fetchone()
+    content = _content(now)
+    if not last or last["content"] == content:
+        return last, content, None
+    delta = {"from": {"id": last["id"], "n": last["n"], "at": last["at"]}, **changes.compare(json.loads(last["content"]), json.loads(content))}
+    return last, content, {**delta, "summary": changes.summary(delta["list"])}
+
+
+def _stand(content: str) -> str:
+    return hashlib.sha256(content.encode()).hexdigest()[:32]
+
+
+def review(c, account: dict, project: str, book: str) -> dict:
+    """Was das nächste Release ändern würde. stand bezeichnet genau den geprüften Inhalt, freeze() vergleicht damit."""
+    require(c, account, project, book, COMMENT)
+    project_row(c, project)
+    last, content, delta = _since_last(c, project, book, working(c, project, book))
+    return {"stand": _stand(content), "same": bool(last) and delta is None, "changes": delta}
+
+
+def freeze(c, account: dict, project: str, book: str, note: str, brand: dict, stand: str | None = None) -> dict:
+    """brand: Name, Logo und Bild aus static/design/marke.js, wie die Oberfläche sie zeigt. stand: der geprüfte Inhalt aus review()."""
     require(c, account, project, book, EDIT)
     project_row(c, project)
     now = working(c, project, book)
-    last = c.execute("SELECT * FROM releases WHERE project = ? AND book = ? ORDER BY n DESC LIMIT 1", (project, book)).fetchone()
-    content = _content(now)
-    if last and last["content"] == content:
+    last, content, delta = _since_last(c, project, book, now)
+    if stand and stand != _stand(content):
+        raise Conflict("Das Buch hat sich inzwischen geändert. Bitte den Vergleich noch einmal ansehen.")
+    if last and not delta:
         raise Conflict("Seit dem letzten Release hat sich nichts geändert.")
-    delta = None
-    if last:
-        delta = {"from": {"id": last["id"], "n": last["n"], "at": last["at"]}, **changes.compare(json.loads(last["content"]), json.loads(content))}
-        delta["summary"] = changes.summary(delta["list"])
     release = {"id": db.new_id(), "n": last["n"] + 1 if last else 1}
     c.execute("INSERT INTO releases (id, project, book, n, at, note, who, content, look, changes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
               (release["id"], project, book, release["n"], db.now(), note, account["id"], content,

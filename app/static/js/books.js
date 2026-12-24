@@ -22,8 +22,6 @@
   let view = "docs", open = null, current = null, section = null, query = "", editing = false;
   let seen = "";              // zuletzt gezeichneter Stand des Kapitels
   let commenting = null;      // offenes Kommentarfeld: { topic, anchor, parent }
-  let saveError = "";         // warum das letzte Release nicht entstand
-  let created = null;         // gerade erstelltes Release, für die Meldung
   let active = null;          // angeklickter Kommentar
   let goal = null;            // Kommentar, zu dem nach dem Kapitelwechsel gesprungen wird
   let folded = store.get("notes") === "zu";   // Kommentarspalte eingeklappt
@@ -152,16 +150,12 @@
 
   // Leiste über dem Text: Stand der Working Version, fragen, bearbeiten, Release erstellen
   function drawVersion() {
-    const { b } = find(current), can = Store.canEdit(b.id), last = Versions.releases(b.id).at(-1), changed = Versions.changed(b), bad = Links.broken(b);
-    const why = saveError ? `<span class="bad" role="alert">${esc(saveError)}</span>` : "";
+    const { b } = find(current), can = Store.canEdit(b.id), last = Versions.releases(b.id).at(-1), changed = Versions.changed(b);
     const since = !last ? "Noch kein Release" : `${changed ? "Geändert seit" : "Unverändert seit"} <a href="#release-${esc(last.id)}">Release ${esc(last.n)}</a>`;
-    $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status"><b>Working Version</b> ${created ? `<a href="#release-${created.id}">Release ${created.n}</a> ist erstellt.` : why || `${since}. ${can || Store.error ? esc(Store.status()) : ""}`}</p>
+    $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status"><b>Working Version</b> ${since}. ${can || Store.error ? esc(Store.status()) : ""}</p>
         <button class="ask-open" type="button">Buch fragen</button>
         ${Store.level(b.id) > 2 ? `<button id="edit" type="button"${can ? "" : " disabled"}>${editing ? "Fertig" : "Bearbeiten"}</button>
-        <button id="freeze" type="button"${can && changed ? "" : " disabled"}>Release erstellen</button>` : ""}</div>
-      <form id="freeze-form" class="vrow" hidden><label for="freeze-note">Was ist neu? (optional)</label>
-        <input id="freeze-note" maxlength="200" autocomplete="off">
-        <button type="submit" class="go">Release ${(last?.n || 0) + 1} einfrieren</button><button id="freeze-cancel" type="button">Abbrechen</button>${bad.length ? `<p class="bad">${bad.length === 1 ? "Ein Link ist" : `${bad.length} Links sind`} defekt: ${bad.map(l => `<a href="#${esc(l.id)}">„${esc(l.t)}“ in ${esc(l.nr)} ${esc(l.title)}</a>`).join(", ")}</p>` : ""}</form>`;
+        <button id="freeze" type="button"${can && changed ? "" : " disabled"}>Release erstellen</button>` : ""}</div>`;
   }
 
   // Markierter Text in der Seite, solange die Maus oder der Finger ihn hält
@@ -313,11 +307,12 @@
     const release = Releases.parse(id);
     Covers.current = Covers.parse(id);
     if (!books().some(b => b.id === Covers.current)) Covers.current = null;
+    Review.current = books().find(b => b.id === Review.parse(id) && Store.level(b.id) > 2)?.id || null;
     const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(admin && { zugriff: "access", user: "users" }) };
-    view = Covers.current ? "cover" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
-    for (const v of ["docs", "cover", "users", "releases", "release", "projects", "access", "account"]) $(v).hidden = v !== view;
+    view = Covers.current ? "cover" : Review.current ? "review" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
+    for (const v of ["docs", "cover", "review", "users", "releases", "release", "projects", "access", "account"]) $(v).hidden = v !== view;
     $("nav-docs").hidden = $("search").hidden = !Store.books.length; $("nav-releases").hidden = !Store.project; $("nav-user").hidden = !admin || !Store.project;
-    for (const [nav, on] of [["nav-project", view === "projects" || view === "access"], ["nav-account", view === "account"], ["nav-docs", view === "docs" || view === "cover"], ["nav-releases", view.startsWith("release")], ["nav-user", view === "users"]]) $(nav).toggleAttribute("aria-current", on);
+    for (const [nav, on] of [["nav-project", view === "projects" || view === "access"], ["nav-account", view === "account"], ["nav-docs", view === "docs" || view === "cover" || view === "review"], ["nav-releases", view.startsWith("release")], ["nav-user", view === "users"]]) $(nav).toggleAttribute("aria-current", on);
     $("mark-btn").hidden = true;
     if (view !== "docs") {
       const same = view === "release" && Releases.current === release.id;
@@ -326,6 +321,7 @@
       if (view === "releases") Releases.drawList();
       if (view === "release" && (!same || !$("release-title"))) Releases.draw();
       if (view === "cover") { open = Covers.current; Covers.draw(); }
+      if (view === "review") { open = Review.current; Review.show(); }
       drawBooks(); Docs.onShow?.();
       const goal = release?.topic && $("r-" + release.topic);
       if (goal) { goal.focus({ preventScroll: true }); goal.scrollIntoView(); }
@@ -338,7 +334,7 @@
     current = f.c.id; section = f.sec || null; open = f.b.id;
     $("nav-docs").href = "#" + current;
     store.set("last", current);
-    editing = false; created = null; saveError = ""; commenting = null; active = null; $("mark-btn").hidden = true;
+    editing = false; commenting = null; active = null; $("mark-btn").hidden = true;
     drawBooks(); drawChapter(); drawVersion(); Docs.onShow?.();
     Docs.onChapter?.(f.b.id);
     if (goal) { const g = goal; goal = null; return goNote(g.topic, g.id); }
@@ -368,30 +364,11 @@
   });
   $("version").addEventListener("click", e => {
     if (e.target.id === "edit") {
-        editing = !editing; created = null; saveError = "";
+        editing = !editing;
         drawBooks(); drawChapter(); drawVersion();
         (editing ? document.querySelector(".edit-title") : $("edit")).focus({ preventScroll: true });
     }
-    if (e.target.id === "freeze") { $("freeze-form").hidden = false; $("freeze-note").focus(); };
-    if (e.target.id === "freeze-cancel") { $("freeze-form").hidden = true; $("freeze").focus(); }
-  });
-  let freezing = false;
-  $("version").addEventListener("submit", async e => {
-    e.preventDefault();
-    if (freezing) return;
-    const b = find(current).b, was = current;
-    freezing = true; editing = false; created = null; saveError = "";
-    const work = Versions.freeze(b, $("freeze-note").value.trim()).catch(e => { saveError = `Kein Release erstellt. ${e.text}`; });
-    drawBooks(); drawChapter(); drawVersion(); $("freeze").disabled = true;
-    const made = await work;
-    freezing = false;
-    if (view !== "docs" || current !== was) return;
-    if (!made) return drawVersion();
-    created = made;
-    if (editing) return drawVersion();   // inzwischen schon weitergearbeitet
-    editing = false;
-    drawBooks(); drawChapter(); drawVersion();
-    document.querySelector(".vinfo a").focus();
+    if (e.target.id === "freeze") location.hash = "pruefen-" + find(current).b.id;
   });
   $("chapter").addEventListener("input", e => {
     if (e.target.id.startsWith("note-")) { drafts[commenting.topic] = e.target.value; return; }
@@ -400,7 +377,7 @@
     Store.put("edits", id, { ...Store.data.edits[id], [e.target.matches(".edit-title") ? "title" : "text"]: e.target.value, who: Team.who, at: new Date().toISOString() }, 600);
     if (e.target.matches(".edit-title")) drawBooks();
     else $("links-" + id).innerHTML = linked(e.target.value, find(current).b);
-    if ($("freeze-form").hidden) drawVersion();
+    drawVersion();
     drawThreads();
   });
   $("chapter").addEventListener("click", e => {
@@ -473,7 +450,7 @@
       if (!fresh && selection()) late = true;
       if (fresh || commenting || late) drawThreads(); else drawChapter();
     }
-    if ($("freeze-form").hidden) drawVersion();
+    drawVersion();
     if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
   }
   Store.listeners.push(refresh);

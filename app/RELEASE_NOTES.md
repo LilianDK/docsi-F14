@@ -9,6 +9,11 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.3.0
+- Vor dem Release prüfen: Vergleich mit dem letzten Release, Entferntes rot, Neues grün, untereinander oder nebeneinander, Tabellen Zelle für Zelle
+- Geprüfte Abschnitte abhaken. Eingefroren wird nur der Stand, der im Vergleich zu sehen war
+- Änderungen in fertigen Releases sehen genauso aus
+
 ### 0.2.0
 - Neue Oberfläche: Bücher mit nummerierten Kapiteln links, Einstiegsbild, heller und dunkler Modus, Dackel
 - Anmeldung mit Konten. Rechte gelten je Projekt und Buch: nur Releases, kommentieren oder bearbeiten

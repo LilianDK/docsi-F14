@@ -520,6 +520,7 @@ class Brand(BaseModel):
 
 class NewRelease(BaseModel):
     note: str = Field("", max_length=200)
+    stand: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
     brand: Brand = Brand()
 
 
@@ -537,7 +538,14 @@ class Question(BaseModel):
 @app.post("/api/projects/{project_id}/books/{book}/releases")
 def create_release(project_id: Id, book: Key, body: NewRelease, account: Account):
     with db.write() as c:
-        return books.freeze(c, account, project_id, book, body.note.strip(), body.brand.model_dump())
+        return books.freeze(c, account, project_id, book, body.note.strip(), body.brand.model_dump(), body.stand)
+
+
+@app.get("/api/projects/{project_id}/books/{book}/changes")
+def review_changes(project_id: Id, book: Key, account: Account):
+    """Working Version gegen das letzte Release, zum Prüfen vor dem Einfrieren."""
+    with db.read() as c:
+        return books.review(c, account, project_id, book)
 
 
 @app.get("/api/projects/{project_id}/releases/{release}")

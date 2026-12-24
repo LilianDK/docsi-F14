@@ -21,15 +21,27 @@ const Versions = {
       release: { ...meta, look: f.look, changes: f.changes } };
   },
   async load(id) {
-    if (this.loaded[id] && !this.loaded[id].error) return;
+    if (this.loaded[id] && !this.loaded[id].error) return this.loaded[id].wait;
+    const get = async () => {
+      try { this.loaded[id] = await Api.json("GET", Store.url(`/releases/${id}`)); } catch (e) { this.loaded[id] = { error: e.text }; }
+      Store.emit();
+    };
     this.loaded[id] = {};
-    try { this.loaded[id] = await Api.json("GET", Store.url(`/releases/${id}`)); } catch (e) { this.loaded[id] = { error: e.text }; }
-    Store.emit();
+    return this.loaded[id].wait = get();
   },
   changed: b => b.changed || Store.pending(),
-  async freeze(b, note) {
+  // Vergleich mit dem letzten Release: { c: Änderungen, old, now, stand, same }. c und old fehlen beim ersten Release
+  async review(b) {
+    await Store.flush(); await Store.poll();
+    const r = await Api.json("GET", Store.url(`/books/${b.id}/changes`)), id = r.changes?.from.id;
+    if (id) await this.load(id);
+    if (id && !this.book(id)) throw { text: this.loaded[id]?.error || "Das letzte Release konnte nicht geladen werden." };
+    return { c: r.changes, stand: r.stand, same: r.same, old: id ? this.book(id) : null, now: { ...Docs.books().find(x => x.id === b.id), cover: Covers.get(b.id) } };
+  },
+  // stand: der geprüfte Inhalt. Hat er sich geändert, lehnt der Server ab
+  async freeze(b, note, stand) {
     await Store.flush();
-    const r = await Api.json("POST", Store.url(`/books/${b.id}/releases`), { note, brand: { name: MARKE.name, logo: MARKE.logo, image: Covers.STANDARD } });
+    const r = await Api.json("POST", Store.url(`/books/${b.id}/releases`), { note, stand, brand: { name: MARKE.name, logo: MARKE.logo, image: Covers.STANDARD } });
     await Store.poll();
     return r;
   }

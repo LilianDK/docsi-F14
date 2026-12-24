@@ -43,6 +43,24 @@ def test_release_never_changes(client, project, data_dir):
         sqlite3.connect(data_dir / "docsi.db").execute("UPDATE releases SET content = ''")
 
 
+def test_review_before_release(client, project, member):
+    url = f"{project}/books/kern"
+    write(client, project, "kern-installation", "Archiv entpacken.")
+    first = client.get(f"{url}/changes").json()
+    assert first["changes"] is None and not first["same"]   # erstes Release, nichts zu vergleichen
+    release(client, project)
+    assert client.get(f"{url}/changes").json()["same"]
+    write(client, project, "kern-installation", "Archiv prüfen.", rev=1)
+    seen = client.get(f"{url}/changes").json()
+    assert seen["changes"]["summary"] == "1 geändert" and seen["changes"]["from"]["n"] == 1
+    # Ändert jemand etwas nach dem Prüfen, wird nichts Ungesehenes eingefroren
+    write(client, project, "kern-installation", "Archiv löschen.", rev=2)
+    assert client.post(f"{url}/releases", json={"stand": seen["stand"]}).status_code == 409
+    now = client.get(f"{url}/changes").json()
+    assert client.post(f"{url}/releases", json={"stand": now["stand"]}).status_code == 200
+    assert member("Lea", kern=1).get(f"{url}/changes").status_code == 404   # nur Releases, keine Working Version
+
+
 def test_changes_since_last_release(client, project):
     write(client, project, "kern-installation", "Zuerst das Archiv entpacken und dann starten.", tables=[TABLE])
     first = release(client, project)

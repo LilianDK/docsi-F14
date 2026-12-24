@@ -32,7 +32,7 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 2. **User beschreiben**: für wen dokumentiert wird. Zu jedem User entsteht ein Buch.
 3. **Zugriff vergeben**: je Konto und Buch nur Releases lesen, kommentieren oder bearbeiten.
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
-5. **Release erstellen**: friert das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
+5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
 ## Grenzen
 

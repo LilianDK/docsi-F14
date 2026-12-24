@@ -66,6 +66,11 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --mark-on: light-dark(#ffdd80, #86701c);
   --ins: light-dark(#d5f2e3, #12543a);
   --del: light-dark(#fce1de, #6a2a26);
+  /* Vergleich: ganze Zeile hell, geänderte Wörter darin kräftiger */
+  --line-ins: light-dark(#e9f8f0, #0d3b30);
+  --line-del: light-dark(#fdf0ee, #43262a);
+  --word-ins: light-dark(#b4e6cb, #1b6b4a);
+  --word-del: light-dark(#f8c9c3, #853630);
   --bad: light-dark(#b72c24, #ff9a90);
   /* Zellfarben in Tabellen: 1 Türkis, 2 Grün, 3 Gelb, 4 Rot, 5 Grau */
   --cell-1: light-dark(#c6e4eb, #195164);

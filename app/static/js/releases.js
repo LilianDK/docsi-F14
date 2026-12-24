@@ -20,16 +20,22 @@ const Releases = {
   const renumbered = c => { const l = c.list.filter(t => !real(t)); return l.length ? `Nur neue Nummer, Inhalt gleich: ${l.map(t => `${t.title} (${t.was.nr} ist jetzt ${t.nr})`).join(", ")}.` : ""; };
   const piece = s => s.op ? `<${s.op}>${esc(s.t)}</${s.op}>` : esc(s.t);
   // Eigenes Dokument ganz vorne im Release
-  const delta = (c, r) => `<section class="delta"><h2 id="r-${DELTA}" tabindex="-1">Änderungen${c ? ` gegenüber Release ${esc(c.from.n)}` : ""}</h2>
+  const delta = (c, r) => {
+    const old = c && Versions.book(c.from.id);
+    return `<section class="delta${Diff.split ? " wide" : ""}"><h2 id="r-${DELTA}" tabindex="-1">Änderungen${c ? ` gegenüber Release ${esc(c.from.n)}` : ""}</h2>
     ${!c ? "<p>Erste Version. Es gibt noch kein früheres Release zum Vergleichen.</p>" : `
     <p>${c.list.length ? `${esc(c.summary)}. ` : c.title || c.cover ? "" : "Keine Änderungen. "}Verglichen mit <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}.</p>
-    ${c.title ? `<p>Das Buch hieß vorher „${esc(c.title)}“.</p>` : ""}${c.cover ? "<p>Das Deckblatt wurde geändert.</p>" : ""}
-    ${c.list.some(real) ? `<ul>${c.list.filter(real).map(t => `<li>
+    ${c.title ? `<p>Das Buch hieß vorher „${esc(c.title)}“.</p>` : ""}${c.cover ? `<p>Das Deckblatt wurde geändert.</p>${old ? Diff.cover(old, Versions.book(r.id)) : ""}` : ""}
+    ${old && c.list.some(real) ? Diff.switch() : ""}${c.list.some(real) ? `<ul>${c.list.filter(real).map(t => `<li>
       <div class="kinds">${t.kinds.map(k => `<span class="kind ${k}">${Changes.KINDS[k]}</span>`).join("")}</div>
       <div><a href="#release-${esc(t.nr ? r.id : c.from.id)}-${esc(t.id)}">${esc(t.nr || t.was.nr)} ${esc(t.title ?? t.was.title)}</a>
         ${t.nr ? "" : `<p class="was">Link führt in Release ${esc(c.from.n)}.</p>`}${t.was && t.nr && was(t) ? `<p class="was">${esc(was(t))}</p>` : ""}
-        ${t.lines.map(l => `<p class="text line">${l.map(piece).join("")}</p>`).join("")}</div></li>`).join("")}</ul>` : ""}
+        ${old ? Diff.topic(t, old, Versions.book(r.id)) : t.lines.map(l => `<p class="text line">${l.map(piece).join("")}</p>`).join("")}</div></li>`).join("")}</ul>` : ""}
     ${renumbered(c) ? `<p class="was">${esc(renumbered(c))}</p>` : ""}`}</section>`;
+  };
+  // Für den genauen Vergleich braucht es auch das ältere Release. Bis es da ist, stehen die mit eingefrorenen Änderungen da
+  const redraw = () => { const id = Releases.current, box = document.querySelector("#release .delta"); if (id && box && Versions.book(id)) box.outerHTML = delta(Changes.of(id), Versions.book(id).release); };
+  Diff.onSwitch = () => { if (Review.current) Review.draw(); else redraw(); };
 
   Releases.drawList = () => {
     const all = Versions.releases(), books = [...new Set(all.map(r => r.book))];
@@ -49,6 +55,7 @@ const Releases = {
       if (known && !f) Versions.load(id);
       $("release").innerHTML = `<p class="loading">${known && !f?.error ? "Release wird geladen …" : esc(f?.error || "Dieses Release gibt es nicht.")} <a href="#releases">Alle Releases</a></p>`; return;
     }
+    if (r.changes && !Versions.book(r.changes.from.id)) Versions.load(r.changes.from.id).then(redraw);
     const c = Changes.of(r.id), marks = new Map(c?.list.filter(t => t.nr && real(t)).map(t => [t.id, t.kinds]));
     // Hinweis am Abschnitt selbst, zurück zum Änderungsdokument
     const hint = t => marks.has(t.id) ? `<p class="hint"><a href="#release-${esc(r.id)}-${DELTA}">${marks.get(t.id).map(k => Changes.KINDS[k]).join(", ")} seit Release ${esc(c.from.n)}</a></p>` : "";

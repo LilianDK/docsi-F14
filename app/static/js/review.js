@@ -1,0 +1,102 @@
+/* Prüfen vor dem Einfrieren, Adresse #pruefen-<Buch>: Working Version gegen das letzte Release, dann Notiz und Einfrieren.
+   Eingefroren wird nur der Stand, der hier zu sehen ist. Ändert jemand inzwischen etwas, wird der Vergleich neu geladen. */
+const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] || null };
+{
+  const $ = id => document.getElementById(id), { esc, when, bookIcon } = Docs;
+  let shown = null;        // { book, sig, c, old, now, stand, same }
+  let error = "", note = "", busy = false, ticket = 0, fresh = false;
+  const book = () => Docs.books().find(b => b.id === Review.current);
+  const sig = b => JSON.stringify([b.title, Store.data.covers[b.id], b.chapters]);
+  // „Angesehen“ gilt für genau diesen Inhalt: Ändert sich der Abschnitt noch einmal, ist das Häkchen wieder weg
+  const seen = new Set((() => { try { return JSON.parse(localStorage.getItem("docsi-seen")) || []; } catch { return []; } })());
+  const print = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const key = e => { const t = Diff.flat(shown.now).find(t => t.id === e.id); return `${shown.c.from.id}/${e.id}/${print(JSON.stringify([e.kinds, t?.title, t?.nr, t?.text, t?.tables]))}`; };
+  const real = c => c.list.filter(e => !e.kinds.includes("nummer"));
+
+  async function load() {
+    const b = book(), mine = ++ticket;
+    if (!b) return;
+    error = "";
+    try {
+      const found = await Versions.review(b);
+      if (mine !== ticket || Review.current !== b.id) return;
+      shown = { book: b.id, sig: sig(book()), ...found };
+    } catch (e) { if (mine !== ticket) return; error = e?.text || "Der Vergleich konnte nicht geladen werden."; }
+    draw();
+  }
+  const entry = e => {
+    const { c, old, now } = shown, done = seen.has(key(e)), edit = Store.data.edits[e.id], open = Docs.threads(e.id).filter(k => !k.done).length, bad = Links.broken(now).filter(l => l.id === e.id);
+    return `<details class="dtopic" id="v-${esc(e.id)}" data-id="${esc(e.id)}"${done ? "" : " open"}><summary><h2><span class="nr">${esc(e.nr || e.was.nr)}</span> ${Diff.title(e)}</h2><span class="kinds">${e.kinds.map(k => `<span class="kind ${k}">${Changes.KINDS[k]}</span>`).join("")}</span></summary>
+      <div class="dinfo"><p>${[Diff.moved(e), edit && edit.at > c.from.at && `Zuletzt geändert von ${Team.name(edit.who)}, ${when(edit.at)}.`].filter(Boolean).map(esc).join(" ")}
+        ${open ? `<a href="#${esc(e.id)}">${open === 1 ? "1 offener Kommentar" : `${open} offene Kommentare`}</a>` : ""}${bad.length ? ` <span class="bad">Defekter Link: ${bad.map(l => `„${esc(l.t)}“`).join(", ")}</span>` : ""}</p>
+        <label><input type="checkbox" data-seen="${esc(e.id)}"${done ? " checked" : ""}> Angesehen</label></div>
+      ${Diff.topic(e, old, now)}</details>`;
+  };
+  function draw() {
+    const b = book();
+    if (!b) return;
+    const last = Versions.releases(b.id).at(-1), n = (last?.n || 0) + 1, back = `<a href="${esc($("nav-docs").getAttribute("href"))}">Zurück zum Buch</a>`;
+    const top = extra => `<div class="rbar">${back}<span class="spacer"></span>${extra}</div>`, box = $("review");
+    if (!shown || shown.book !== b.id) { box.innerHTML = `${top("")}<div class="rpage"><p class="loading" role="status">${esc(error || "Vergleich wird geladen …")}</p></div>`; return; }
+    const { c, old, now, same } = shown, list = c ? real(c) : [], done = list.filter(e => seen.has(key(e))).length, all = Diff.flat(now);
+    const open = all.filter(t => Docs.threads(t.id).some(k => !k.done)), bad = Links.broken(now), numbers = c ? c.list.filter(e => e.kinds.includes("nummer")) : [];
+    const focus = document.activeElement?.id;
+    box.innerHTML = `${top(c ? `<span id="seen-count" role="status">${done} von ${list.length} angesehen</span>${Diff.switch()}<button type="button" id="to-freeze" class="go">Weiter zum Einfrieren</button>` : "")}
+      <div class="rpage${Diff.split ? " wide" : ""}">
+      ${fresh ? '<p class="box warn" role="status">Inzwischen hat sich das Buch geändert. Der Vergleich zeigt den neuen Stand.</p>' : ""}${error ? `<p class="box warn" role="alert">${esc(error)}</p>` : ""}
+      <p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p><h1 id="review-title" tabindex="-1">Release ${n} prüfen</h1>
+      <p class="intro">${same ? `Seit Release ${esc(last.n)} hat sich nichts geändert.` : !c ? "Das ist das erste Release dieses Buchs. Zum Vergleichen gibt es noch nichts." : `Working Version gegenüber <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}: ${esc(c.summary || "nur Titel oder Deckblatt geändert")}.`}</p>
+      ${c?.title ? `<p>Buchtitel: <del>${esc(c.title)}</del> <ins>${esc(now.title)}</ins></p>` : ""}
+      ${list.length ? `<nav aria-label="Geänderte Abschnitte"><ul class="dlist">${list.map(e => `<li><button type="button" data-go="${esc(e.id)}">${esc(e.nr || e.was.nr)} ${esc(e.title ?? e.was.title)}</button><span>${e.kinds.map(k => Changes.KINDS[k]).join(", ")}</span><span class="dseen" data-for="${esc(e.id)}">${seen.has(key(e)) ? "Angesehen" : ""}</span></li>`).join("")}</ul></nav>` : ""}
+      ${c?.cover ? `<section class="dtopic"><h2>Deckblatt</h2>${Diff.cover(old, now)}</section>` : ""}
+      ${list.map(entry).join("")}
+      ${numbers.length ? `<p class="was">Nur neue Nummer, Inhalt gleich: ${numbers.map(e => esc(`${e.title} (${e.was.nr} ist jetzt ${e.nr})`)).join(", ")}.</p>` : ""}
+      ${same ? "" : `<form id="freeze-form"><h2 id="freeze-title" tabindex="-1">Release ${n} einfrieren</h2>
+        ${open.length || bad.length ? `<ul class="dwarn">${bad.length ? `<li class="bad">${bad.length === 1 ? "Ein Link ist" : `${bad.length} Links sind`} defekt: ${bad.map(l => `<a href="#${esc(l.id)}">„${esc(l.t)}“ in ${esc(l.nr)} ${esc(l.title)}</a>`).join(", ")}</li>` : ""}${open.length ? `<li>Offene Kommentare in ${open.map(t => `<a href="#${esc(t.id)}">${esc(t.nr)} ${esc(t.title)}</a>`).join(", ")}</li>` : ""}</ul>` : ""}
+        <label for="freeze-note">Was ist neu? (optional)</label><input id="freeze-note" maxlength="200" autocomplete="off" value="${esc(note)}">
+        <button type="submit" class="go"${busy ? " disabled" : ""}>${busy ? "Wird eingefroren …" : `Release ${n} einfrieren`}</button><p class="was">Danach lässt es sich nicht mehr ändern.</p></form>`}</div>`;
+    if (focus && box.contains($(focus))) $(focus).focus({ preventScroll: true });
+  }
+  Review.show = () => { note = ""; fresh = false; shown = null; draw(); load(); };
+  Review.draw = draw;
+  // Neues vom Speicher: nur neu vergleichen, wenn sich das Buch geändert hat
+  Store.listeners.push(() => {
+    if (!Review.current || busy || !shown || !book()) return;
+    if (sig(book()) !== shown.sig) { shown.sig = sig(book()); fresh = true; load(); }
+  });
+  const count = () => { const l = real(shown.c); $("seen-count").textContent = `${l.filter(e => seen.has(key(e))).length} von ${l.length} angesehen`; };
+  $("review").addEventListener("change", e => {
+    const id = e.target.dataset.seen;
+    if (!id) return;
+    const k = key(shown.c.list.find(x => x.id === id));
+    if (e.target.checked) seen.add(k); else seen.delete(k);
+    try { localStorage.setItem("docsi-seen", JSON.stringify([...seen].slice(-500))); } catch {}
+    document.querySelector(`.dseen[data-for="${CSS.escape(id)}"]`).textContent = e.target.checked ? "Angesehen" : "";
+    count();
+    if (!e.target.checked) return;
+    // Abhaken klappt zu und geht zum nächsten
+    const now = e.target.closest("details"), next = [...document.querySelectorAll("#review details.dtopic")].find(d => d.open && d !== now && now.compareDocumentPosition(d) & 4);
+    now.open = false;
+    (next || $("freeze-title")).scrollIntoView({ block: "start" });
+    (next ? next.querySelector("summary") : $("freeze-title")).focus({ preventScroll: true });
+  });
+  $("review").addEventListener("input", e => { if (e.target.id === "freeze-note") note = e.target.value; });
+  $("review").addEventListener("click", e => {
+    const id = e.target.closest("[data-go]")?.dataset.go;
+    if (id) { const d = $("v-" + id); d.open = true; d.scrollIntoView(); d.querySelector("summary").focus({ preventScroll: true }); }
+    if (e.target.id === "to-freeze") { $("freeze-form").scrollIntoView(); $("freeze-note").focus({ preventScroll: true }); }
+  });
+  $("review").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (busy) return;
+    const b = book();
+    busy = true; error = ""; draw();
+    try {
+      const made = await Versions.freeze(b, note.trim(), shown.stand);
+      busy = false; shown = null;
+      if (Review.current === b.id) location.hash = "release-" + made.id;
+    } catch (x) {
+      busy = false; await load(); error = `Kein Release erstellt. ${x?.text || ""}`; draw(); scrollTo(0, 0);
+    }
+  });
+}
