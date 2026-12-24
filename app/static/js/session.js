@@ -1,0 +1,56 @@
+/* Start der App: anmelden oder einrichten, Projekt öffnen, dann erst die Bücher zeigen. Muss als letztes Skript geladen werden. */
+const Session = {
+  key: () => `docsi-project-${Store.me.id}`,
+  open(id) { try { localStorage.setItem(Session.key(), id); } catch {} location.hash = ""; location.reload(); },
+  lost() { if (!document.getElementById("login").hidden) return; Session.show(false); },
+  gone() { try { localStorage.removeItem(Session.key()); } catch {} location.reload(); }
+};
+{
+  const $ = id => document.getElementById(id), box = $("login"), form = $("login-form"), layout = document.querySelector(".layout");
+  let setup = false, before = null;
+
+  Session.show = first => {
+    setup = first; before = Store.me?.id || null;
+    box.hidden = false; layout.hidden = true; $("chat").hidden = true;
+    $("login-what").textContent = first ? "Einrichten" : "Anmelden";
+    $("login-help").textContent = first ? "Legen Sie das erste Konto an. Es darf alles verwalten. Der Einrichtungscode steht im Protokoll der App, bei Docker mit „docker compose logs app“." : "";
+    $("login-code").closest("label").hidden = !first; $("login-code").required = first;
+    $("login-password").autocomplete = first ? "new-password" : "current-password"; $("login-password").minLength = first ? 10 : 0;
+    $("login-go").textContent = first ? "Konto anlegen" : "Anmelden";
+    $("login-error").textContent = "";
+    if ($("intro").hidden) $(first ? "login-code" : "login-name").focus();
+  };
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("login-name").value, password = $("login-password").value;
+    $("login-go").disabled = true; $("login-error").textContent = "";
+    try {
+      const me = await Api.json("POST", setup ? "setup" : "login", { name, password, ...(setup && { code: $("login-code").value }) });
+      $("login-password").value = "";
+      if (before && before !== me.id) return location.reload();
+      box.hidden = true; layout.hidden = false;
+      if (before) { Store.me = me; Store.error = ""; await Store.poll(); } else await start(me);
+    } catch (e) { $("login-error").textContent = e.text || "Das hat nicht geklappt."; $("login-password").focus(); }
+    finally { $("login-go").disabled = false; }
+  });
+
+  async function start(me) {
+    Store.me = me;
+    document.body.classList.toggle("admin", me.admin);
+    Team.draw();
+    const list = Projects.list = await Api.json("GET", "projects");
+    let last; try { last = localStorage.getItem(Session.key()); } catch {}
+    const project = list.find(p => p.id === last) || list[0];
+    if (project) await Store.open(project);
+    layout.hidden = false;
+    Docs.start();
+  }
+  (async () => {
+    layout.hidden = true;
+    try {
+      const s = await Api.json("GET", "session");
+      Session.version = s.version;
+      if (s.account) await start(s.account); else Session.show(s.setup);
+    } catch (e) { layout.hidden = true; box.hidden = false; form.hidden = true; $("login-off").hidden = false; $("login-off").firstChild.textContent = e.text || "Die App konnte nicht starten. "; }
+  })();
+}

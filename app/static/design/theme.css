@@ -109,6 +109,7 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --pdf-link: #0b6a94;
   --pdf-added: #14663a;
   --pdf-removed: #a3261d;
+  --pdf-code: #eef4f7;         /* hinter Code */
   --pdf-cell-1: #d5ecf5;
   --pdf-cell-2: #d5f2e3;
   --pdf-cell-3: #fff1c4;

@@ -1,49 +1,29 @@
-// Alle Aufrufe an das Backend an einer Stelle
-import { settings } from "./dom.js";
-
-// Kennung dieses Browsers: trennt die Projekte, ist aber kein Zugriffsschutz.
-// Nicht crypto.randomUUID(): Das gibt es nur über https oder localhost.
-function workspaceId() {
-  let id = settings.get("workspace");
-  if (!/^[0-9a-f]{32}$/.test(id)) {
-    id = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    settings.set("workspace", id);
-  }
-  return String(id);
-}
-const WORKSPACE = workspaceId();
-
-async function send(path, options = {}) {
-  const r = await fetch(path, { ...options, headers: { ...options.headers, "X-Workspace": WORKSPACE } });
-  if (!r.ok) {
-    const { detail } = await r.json().catch(() => ({}));
-    throw new Error((Array.isArray(detail) ? detail.map((d) => d.msg).join("; ") : detail) || `Fehler ${r.status}`);
-  }
-  return r;
-}
-const request = async (path, options) => (await send(path, options)).json();
-
-export const api = {
-  health: () => request("api/health"),
-  releaseNotes: () => request("api/release-notes"),
-  audiences: () => request("api/audiences"),
-  projects: () => request("api/projects"),
-  project: (id) => request(`api/projects/${id}`),
-  deleteProject: (id) => request(`api/projects/${id}`, { method: "DELETE" }),
-  createProject(files, name) {
-    const body = new FormData();
-    for (const file of files) body.append("files", file);
-    body.append("name", name);
-    return request("api/projects", { method: "POST", body });
+/* Alle Aufrufe an den Server. Fehler kommen als { status, text, current }: status 0 = Server nicht erreichbar,
+   401 = abgemeldet, 409 = jemand anderes war schneller, current ist dann der Stand auf dem Server. */
+const Api = {
+  async send(method, path, body, more = {}) {
+    const form = body instanceof FormData;
+    let r;
+    try {
+      r = await fetch("api/" + path, { method, cache: "no-store", ...more, headers: { "X-Docsi": "1", ...(body && !form && { "Content-Type": "application/json" }), ...more.headers }, body: body && (form ? body : JSON.stringify(body)) });
+    } catch (e) { throw { status: 0, stopped: e?.name === "AbortError", text: "Der Server antwortet nicht." }; }
+    if (r.ok || r.status === 304) return r;
+    const d = await r.json().catch(() => ({}));
+    const text = Array.isArray(d.detail) ? "Eine Eingabe ist ungültig oder zu lang." : d.detail || `Fehler ${r.status}.`;
+    if (r.status === 401 && path !== "login") Session.lost();
+    throw { status: r.status, text, current: d.current };
   },
-  writePage: (id, audience) => request(`api/projects/${id}/pages/${audience}`, { method: "POST" }),
-  savePage: (id, audience, text) => request(`api/projects/${id}/pages/${audience}`,
-    { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }),
-  async exportZip(id, audiences, reference) {
-    const query = new URLSearchParams(audiences.map((a) => ["audience", a]));
-    query.set("reference", reference);
-    const r = await send(`api/projects/${id}/export?${query}`);
-    const name = (r.headers.get("Content-Disposition") || "").match(/filename="(.+)"/)?.[1] || "docs.zip";
-    return { blob: await r.blob(), name };
+  json: async (...a) => (await Api.send(...a)).json(),
+  form(fields) { const f = new FormData(); for (const [k, v] of fields) f.append(k, v); return f; },
+  // Datei vom Server speichern
+  async save(path) {
+    const r = await Api.send("GET", path), name = /filename="(.+)"/.exec(r.headers.get("Content-Disposition"))?.[1] || "docsi.zip";
+    Api.keep(await r.blob(), name);
   },
+  keep(blob, name) {
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  },
+  // Zufällige Kennung. Nicht crypto.randomUUID(), das gibt es nur über https oder localhost
+  id: bytes => [...crypto.getRandomValues(new Uint8Array(bytes))].map(b => b.toString(16).padStart(2, "0")).join("")
 };

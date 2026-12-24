@@ -1,120 +1,154 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>docsi-F14</title>
-  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <script>
-    // Theme vor dem ersten Rendern setzen (verhindert Aufblitzen)
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem("theme"); } catch (e) {}
-      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      document.documentElement.dataset.theme = t;
-    })();
-  </script>
-  <!-- Aussehen anpassen: css/theme.css (Schrift, Abstände, Ecken, Farben) -->
-  <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
+<meta charset="utf-8">
+<title>docsi-F14</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="design/marke.js"></script>
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="design/theme.css">
+<link rel="stylesheet" href="css/books.css">
+<link rel="stylesheet" href="css/dackel.css">
+<link rel="stylesheet" href="css/intro.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-name">docsi-F14</span>
-    <span class="version-line"><span id="version" class="version"></span>
-    <button id="notes-open" class="info-btn" type="button" title="Release Notes" aria-label="Release Notes anzeigen">i</button></span>
-  </div>
-  <button id="theme-toggle" class="ghost" type="button" aria-label="Farbmodus wechseln"></button>
-</header>
-
-<dialog id="notes" class="notes-dialog" aria-labelledby="notes-title">
-  <div class="notes-head">
-    <h2 id="notes-title">Release Notes</h2>
-    <button id="notes-close" class="icon" type="button" aria-label="Schließen">✕</button>
-  </div>
-  <div id="notes-body" class="notes-body"></div>
-</dialog>
-
-<main class="layout">
-<div class="page-head">
-  <h1>Dokumentation</h1>
-  <p class="lead">docsi-F14 erfasst ein Python-Projekt vollständig und schreibt daraus Seiten für verschiedene Zielgruppen.
-    Die Texte kommen von der internen KI und können Fehler enthalten, bitte vor dem Weitergeben prüfen.</p>
-</div>
-
-<section class="work">
-  <div id="health" class="notice" role="status">Status wird geprüft …</div>
-
-  <div class="acc panel">
-    <section class="acc-item" data-acc="project">
-      <button class="acc-head" type="button" aria-expanded="true" aria-controls="project-box">
-        <span class="acc-caret">▸</span> Projekt <span id="project-count" class="badge">0</span>
-      </button>
-      <div id="project-box" class="acc-body">
-        <label class="field">Name (optional)
-          <input id="project-name" class="input" maxlength="80" placeholder="sonst der Dateiname"></label>
-        <label id="drop" class="drop">
-          <input id="file-input" type="file" accept=".zip,.py" multiple hidden>
-          <strong>Projekt hochladen</strong>
-          <span>ZIP-Archiv oder Python-Dateien hierher ziehen oder klicken. Der Code wird nur gelesen, nie ausgeführt.</span>
-        </label>
-        <div id="project-msg" class="msg" role="status"></div>
-        <ul id="projects" class="projects"></ul>
-      </div>
-    </section>
-
-    <section class="acc-item" data-acc="coverage">
-      <button class="acc-head" type="button" aria-expanded="false" aria-controls="coverage-box">
-        <span class="acc-caret">▸</span> Vollständigkeit <span id="coverage-value" class="acc-meta label">–</span>
-      </button>
-      <div id="coverage-box" class="acc-body" hidden></div>
-    </section>
-
-    <section class="acc-item" data-acc="pages">
-      <button class="acc-head" type="button" aria-expanded="true" aria-controls="pages-box">
-        <span class="acc-caret">▸</span> Seiten nach Zielgruppe
-      </button>
-      <div id="pages-box" class="acc-body">
-        <div id="audiences" class="tabs" role="group" aria-label="Zielgruppe"></div>
-        <p id="audience-hint" class="hint"></p>
-        <textarea id="page-text" class="input mono page-text" spellcheck="true" aria-label="Text der Seite in Markdown" placeholder="Noch kein Text. Von der KI schreiben lassen oder selbst beginnen."></textarea>
-        <div id="page-msg" class="msg" role="status"></div>
-        <div class="panel-foot">
-          <button id="page-write" class="secondary" type="button">Mit KI schreiben</button>
-          <span class="spacer"></span>
-          <button id="page-save" class="primary" type="button">Speichern</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="acc-item" data-acc="export">
-      <button class="acc-head" type="button" aria-expanded="false" aria-controls="export-box">
-        <span class="acc-caret">▸</span> Exportieren
-      </button>
-      <div id="export-box" class="acc-body" hidden>
-        <p class="hint">Sphinx-Projekt als ZIP, daraus lassen sich HTML, PDF und EPUB bauen. Nicht gewählte Teile sind nicht enthalten.</p>
-        <div id="export-parts" class="checks"></div>
-        <div id="export-msg" class="msg" role="status"></div>
-        <div class="panel-foot"><button id="export" class="primary" type="button">ZIP herunterladen</button></div>
-      </div>
-    </section>
-  </div>
+<section id="intro" class="intro-page" aria-label="Einstieg" tabindex="-1" hidden>
+  <img src="design/bilder/einstieg.jpg" alt="">
+  <div class="intro-text"><p class="intro-name"></p><p class="intro-sub"></p></div>
+  <button id="enter" type="button">Öffnen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </section>
-
-<aside class="viewer" aria-label="Vorschau">
-  <div class="viewer-head">
-    <span class="label">Vorschau</span>
-    <span id="viewer-title" class="viewer-title">–</span>
-    <button id="view-toggle" class="secondary" type="button" hidden>Referenz zeigen</button>
-  </div>
-  <div id="viewer-empty" class="viewer-empty"><strong>Kein Projekt geöffnet</strong><span>Lade links ein Python-Projekt hoch.</span></div>
-  <div id="preview" class="preview" tabindex="0" hidden></div>
-</aside>
+<section id="login" class="login-page" aria-labelledby="login-what" hidden>
+  <form id="login-form" class="user" autocomplete="on"><p class="login-name"></p><h1 id="login-what"></h1><p id="login-help" class="edited"></p>
+    <label>Einrichtungscode<input id="login-code" maxlength="40" autocomplete="off"></label>
+    <label>Name<input id="login-name" maxlength="60" autocomplete="username" required></label>
+    <label>Passwort<input id="login-password" type="password" maxlength="200" required></label>
+    <p id="login-error" class="bad" role="alert"></p><button id="login-go" class="add" type="submit"></button></form>
+  <p id="login-off" hidden>Die App antwortet nicht. <a href="./">Noch einmal versuchen</a></p>
+</section>
+<div class="layout" hidden>
+<nav class="sidebar" aria-label="Menü und Bücher"><div class="inner">
+  <button id="brand" class="brand" type="button" title="Einstiegsbild zeigen"></button>
+  <a id="nav-project" class="project" href="#projekte" title="Projekt wechseln oder verwalten"><span>Projekte</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg></a>
+  <div class="menu"><a id="nav-docs" href="#">Dokumentation</a><a id="nav-releases" href="#releases">Releases</a><a id="nav-user" href="#user">User</a></div>
+  <input id="search" class="search" type="search" placeholder="In Büchern suchen" aria-label="In Büchern suchen" autocomplete="off">
+  <ul id="books" class="books"></ul>
+  <p id="none" class="none" hidden>Kein Kapitel gefunden.</p>
+</div></nav>
+<div class="page">
+<header class="topbar">
+  <div class="who"><div id="team" class="team" role="group" aria-label="Mein Tier"></div></div>
+  <a id="nav-account" class="mode" href="#konto">Konto</a>
+  <button id="sit" class="mode" type="button">Sitz!</button>
+  <button id="mode" class="mode" type="button"></button>
+</header>
+<div id="docs">
+  <main id="reader">
+    <div id="version" class="version"></div>
+    <div class="reader">
+    <article id="chapter"></article>
+    </div>
+  </main>
+</div>
+<main class="users" id="cover" hidden></main>
+<main class="users releases" id="releases" hidden>
+  <h1>Releases</h1>
+  <p class="intro">Eingefrorene Stände zum Weitergeben. Sie ändern sich nicht mehr. Weitergearbeitet wird in der Dokumentation.</p>
+  <div id="release-list"></div>
 </main>
-
-<script type="module" src="js/main.js"></script>
+<main class="release" id="release" hidden></main>
+<main class="users" id="users" hidden>
+  <h1>User</h1>
+  <p class="intro">Legen Sie fest, für wen dokumentiert wird. Zu jedem User gehört ein eigenes Buch. Die Beschreibung geht in den Prompt der KI ein, wenn sie daran schreibt.</p>
+  <div class="cols">
+    <section>
+      <div id="user-list"></div>
+      <p id="undo" class="undo" role="status" hidden><span></span><button id="undo-btn" type="button">Rückgängig</button></p>
+      <button id="user-add" class="add" type="button">User hinzufügen</button>
+      <p id="user-state" class="state" role="status"></p>
+    </section>
+    <section class="prompt"><h2>Vorschau für den Prompt</h2><pre id="prompt"></pre></section>
+  </div>
+</main>
+<main class="users pages" id="projects" hidden><div id="projects-body"></div><p id="project-state" class="state" role="status"></p></main>
+<main class="users pages" id="access" hidden>
+  <p class="from"><a href="#projekte">Projekte</a></p><h1>Zugriff</h1>
+  <p class="intro">Wer ein Buch nicht sehen darf, findet es weder in der Leiste noch über Suche, Links oder Chat. <span id="access-project"></span></p>
+  <p id="access-state" class="state" role="status"></p><div id="access-body"></div>
+  <form id="account-new" class="user" autocomplete="off"><h2>Neues Konto</h2>
+    <label>Name<input id="new-name" maxlength="60" required></label>
+    <label>Passwort, mindestens 10 Zeichen<input id="new-password" type="password" minlength="10" maxlength="200" autocomplete="new-password" required></label>
+    <button class="add" type="submit">Konto anlegen</button></form>
+</main>
+<main class="users pages" id="account" hidden>
+  <h1 id="account-name"></h1><p class="intro">Ihr Tier wählen Sie oben in der Leiste. Es steht mit Ihrem Namen an allem, was Sie schreiben.</p>
+  <p><button id="logout" class="add" type="button">Abmelden</button></p>
+  <form id="account-form" class="user"><h2>Passwort ändern</h2>
+    <label>Bisheriges Passwort<input id="old-password" type="password" maxlength="200" autocomplete="current-password" required></label>
+    <label>Neues Passwort, mindestens 10 Zeichen<input id="own-password" type="password" minlength="10" maxlength="200" autocomplete="new-password" required></label>
+    <button class="add" type="submit">Passwort ändern</button></form>
+  <p id="account-state" class="state" role="status"></p>
+  <section><h2>docsi-F14</h2><p id="app-version" class="meta"></p><details><summary>Was ist neu?</summary><div id="app-notes"></div></details></section>
+</main>
+</div>
+</div>
+<aside id="chat" class="chat" aria-label="Buch fragen" hidden>
+  <div class="chat-head"><h2 id="chat-title"></h2><button id="chat-close" type="button">Schließen</button></div>
+  <p id="chat-scope" class="chat-scope"></p>
+  <div id="chat-log" class="chat-log" role="log" tabindex="0" aria-label="Verlauf"></div>
+  <form id="chat-form"><textarea id="ask" rows="2" maxlength="2000" placeholder="Frage zu diesem Buch" aria-label="Frage zu diesem Buch"></textarea>
+    <div><button id="chat-send" class="go" type="submit">Fragen</button><button id="chat-clear" type="button">Verlauf löschen</button></div></form>
+</aside>
+<dialog id="link-box" class="link-box" aria-labelledby="link-what"><form id="link-form">
+  <h2 id="link-what"></h2>
+  <label for="link-target">Abschnitt suchen oder Webadresse einfügen</label>
+  <input id="link-target" autocomplete="off" maxlength="2000" placeholder="6.3, Backup oder https://…">
+  <ul id="link-list"></ul><p id="link-none" hidden>Kein Abschnitt in diesem Buch passt. Webadressen beginnen mit https://</p>
+  <div class="vrow"><button id="link-remove" type="button">Link entfernen</button><button id="link-cancel" type="button">Abbrechen</button></div></form></dialog>
+<dialog id="table-box" class="table-box" aria-label="Tabelle bearbeiten">
+  <label class="table-title">Titel der Tabelle<input id="table-caption" maxlength="300" autocomplete="off"></label>
+  <div class="table-tools" role="toolbar" aria-label="Werkzeuge">
+    <div><span>Zeile</span><button type="button" data-act="above">darüber</button><button type="button" data-act="below">darunter</button><button type="button" data-act="norow">löschen</button></div>
+    <div><span>Spalte</span><button type="button" data-act="before">links</button><button type="button" data-act="after">rechts</button><button type="button" data-act="nocol">löschen</button></div>
+    <div><span>Zellen</span><button type="button" data-act="merge">verbinden</button><button type="button" data-act="split">trennen</button></div>
+    <div><span>Text</span><button type="button" data-align="">links</button><button type="button" data-align="c">mittig</button><button type="button" data-align="r">rechts</button><button type="button" data-act="bold">fett</button><button type="button" data-act="code">Code</button></div>
+    <div class="fills"><span>Farbe</span><button type="button" data-fill="0" aria-label="Ohne Farbe"></button><button type="button" data-fill="1" class="f-1" aria-label="Türkis"></button><button type="button" data-fill="2" class="f-2" aria-label="Grün"></button><button type="button" data-fill="3" class="f-3" aria-label="Gelb"></button><button type="button" data-fill="4" class="f-4" aria-label="Rot"></button><button type="button" data-fill="5" class="f-5" aria-label="Grau"></button></div>
+    <div><label>Spaltenbreite <input id="table-width" type="number" min="3" max="97" placeholder="auto"> %</label><button type="button" data-act="auto">alle automatisch</button></div>
+    <div><label>Kopfzeilen <select id="table-head"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+    <div><label><input id="table-wide" type="checkbox"> Im PDF quer</label></div>
+  </div>
+  <div class="table-area"><table id="table-grid"></table></div>
+  <div id="table-latex" hidden><label for="table-code">LaTeX dieser Tabelle. Zum Einfügen durch Ihre eigene ersetzen</label><textarea id="table-code" rows="9" spellcheck="false"></textarea>
+    <div class="vrow"><button type="button" data-act="read">In Tabelle umwandeln</button><button type="button" data-act="copy">LaTeX kopieren</button></div></div>
+  <div class="vrow"><p id="table-state" class="vinfo" role="status"></p><button type="button" data-act="undo">Rückgängig</button><button type="button" data-act="redo">Wiederholen</button><button type="button" data-act="latex">LaTeX</button><button type="button" data-act="cancel">Abbrechen</button><button type="button" class="go" data-act="ok">Übernehmen</button></div>
+</dialog>
+<dialog id="password-box" class="link-box" aria-labelledby="password-who"><form id="password-form">
+  <h2 id="password-who"></h2><label for="password-new">Mindestens 10 Zeichen</label><input id="password-new" type="password" minlength="10" maxlength="200" autocomplete="new-password" required>
+  <p id="password-error" class="bad" role="alert"></p><div class="vrow"><button id="password-cancel" type="button">Abbrechen</button><button type="submit">Setzen</button></div></form></dialog>
+<button id="mark-btn" class="mark-btn" type="button" hidden>Kommentieren</button>
+<script src="js/intro.js"></script>
+<script src="js/scroll.js"></script>
+<script src="js/api.js"></script>
+<script src="js/store.js"></script>
+<script src="design/zeichnungen.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/links.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/team.js"></script>
+<script src="js/users.js"></script>
+<script src="js/tables.js"></script>
+<script src="js/latex.js"></script>
+<script src="js/table-editor.js"></script>
+<script src="js/versions.js"></script>
+<script src="js/changes.js"></script>
+<script src="js/anchors.js"></script>
+<script src="js/books.js"></script>
+<script src="js/covers.js"></script>
+<script src="js/releases.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/access.js"></script>
+<script src="js/dackel.js"></script>
+<script src="js/session.js"></script>
 </body>
 </html>

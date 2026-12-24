@@ -1,0 +1,62 @@
+/* Pixel-Dackel: läuft über die ganze Oberfläche und legt sich auf Kanten von Leisten, Büchern und Tabellen.
+   Er nimmt keine Klicks an. „Sitz!“ in der Kopfzeile hält ihn an, beim Tippen wartet er unten am Rand. */
+{
+  const { PAL, HEAD, TAIL, BODY, LEGS, LIE } = DACKEL;
+  const mix = tail => HEAD.map((r, y) => (tail[y] || "").padEnd(6, ".") + r.slice(6));
+  const frame = (rows, cls) => `<g class="${cls}">${Pixel.rects(rows, PAL, 14 - rows.length)}</g>`;
+  const el = document.createElement("div");
+  el.id = "dackel"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<svg viewBox="0 0 32 14" shape-rendering="crispEdges">${frame([...mix(TAIL[0]), ...BODY, ...LEGS[0]], "a")}${frame([...mix(TAIL[1]), ...BODY, ...LEGS[1]], "b")}${frame([...mix(TAIL[1]), ...BODY, ...LIE], "c")}${frame([...mix(TAIL[0]), ...BODY, ...LIE], "d")}</svg>`;
+  document.body.append(el);
+
+  const btn = document.getElementById("sit"), still = matchMedia("(prefers-reduced-motion: reduce)"), SPEED = 95;
+  const EDGES = ".topbar, .version, .rbar, .releases li, .book, .pager, .scroll, .note, .add, .prompt, .user";
+  let pos = { x: innerWidth * .6, y: innerHeight }, timer, way, sit = still.matches;
+  try { const s = localStorage.getItem("docsi-sit"); if (s) sit = s === "1"; } catch {}
+
+  const typing = () => /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName);
+  const ground = () => ({ x: Math.random() * (innerWidth - el.offsetWidth), y: innerHeight });
+  const put = (p, right) => { pos = p; el.style.transform = `translate(${p.x}px, ${p.y - el.offsetHeight}px) scaleX(${right ? 1 : -1})`; };
+  // Ziel: irgendwo auf einer sichtbaren Kante oder unten am Rand
+  function target() {
+    if (typing()) return ground();
+    const spots = [...document.querySelectorAll(EDGES)].map(e => {
+      const r = e.getBoundingClientRect(), low = e.matches(".topbar, .version, .rbar");
+      return { l: r.left, r: r.right - el.offsetWidth, y: low ? r.bottom : r.top };
+    }).filter(s => s.r > s.l && s.y > 60 && s.y < innerHeight);
+    if (!spots.length || Math.random() < .2) return ground();
+    const s = spots[Math.floor(Math.random() * spots.length)];
+    return { x: s.l + Math.random() * (s.r - s.l), y: s.y };
+  }
+  async function roam() {
+    clearTimeout(timer);
+    if (sit || document.hidden) return;
+    const to = target(), from = pos, right = to.x > from.x;
+    el.classList.add("walk");
+    put(to, right);
+    const s = right ? 1 : -1, h = el.offsetHeight, at = p => ({ transform: `translate(${p.x}px, ${p.y - h}px) scaleX(${s})` });
+    way = el.animate([at(from), at(to)], Math.max(300, Math.hypot(to.x - from.x, to.y - from.y) / SPEED * 1000));
+    const done = await way.finished.then(() => true, () => false);
+    if (!done) return;
+    el.classList.remove("walk");
+    timer = setTimeout(roam, 2500 + Math.random() * 4500);
+  }
+  // Anhalten, wo er gerade ist
+  function halt() {
+    clearTimeout(timer);
+    const r = el.getBoundingClientRect(), right = !/scaleX\(-1\)/.test(el.style.transform);
+    way?.cancel(); el.classList.remove("walk");
+    put({ x: r.left, y: r.bottom }, right);
+  }
+  const draw = () => { btn.textContent = sit ? "Lauf!" : "Sitz!"; btn.setAttribute("aria-label", sit ? "Lauf! Dackel laufen lassen" : "Sitz! Dackel anhalten"); };
+  btn.addEventListener("click", () => {
+    sit = !sit;
+    try { localStorage.setItem("docsi-sit", sit ? "1" : "0"); } catch {}
+    draw(); if (sit) halt(); else roam();
+  });
+  addEventListener("focusin", () => { if (typing() && !sit) { halt(); roam(); } });
+  document.addEventListener("visibilitychange", () => { if (sit) return; halt(); if (!document.hidden) roam(); });
+  addEventListener("resize", () => { halt(); put({ x: Math.min(pos.x, innerWidth - el.offsetWidth), y: Math.min(pos.y, innerHeight) }, true); if (!sit) timer = setTimeout(roam, 800); });
+  put(pos, false); draw();
+  if (!sit) timer = setTimeout(roam, 1200);
+}

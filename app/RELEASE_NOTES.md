@@ -5,12 +5,20 @@
 
 ## Zusammenfassung
 
-docsi-F14 erfasst Python-Projekte vollständig und macht daraus Dokumentation für verschiedene Zielgruppen. Die Texte schreibt ein KI-Modell auf der internen Infrastruktur, eine Anbindung an eine Public Cloud besteht nicht.
+docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als Bücher: eine vollständige Dokumentation und ein Buch je Zielgruppe. Beim Schreiben hilft ein KI-Modell auf der internen Infrastruktur, eine Anbindung an eine Public Cloud besteht nicht.
 
 ## Versionen
 
 ### 0.2.0
-- in Arbeit
+- Neue Oberfläche: Bücher mit nummerierten Kapiteln links, Einstiegsbild, heller und dunkler Modus, Dackel
+- Anmeldung mit Konten. Rechte gelten je Projekt und Buch: nur Releases, kommentieren oder bearbeiten
+- Unter „User“ Zielgruppen anlegen und beschreiben. Zu jeder gehört ein eigenes Buch, die Beschreibung geht in den Prompt ein
+- Gemeinsam in der Working Version schreiben und Textstellen kommentieren
+- Releases: eingefrorene Stände mit Deckblatt und Liste der Änderungen, als PDF oder Sphinx-Projekt
+- Tabellen mit verbundenen Zellen, Farben und Spaltenbreiten, Einfügen aus Excel, LaTeX einlesen und ausgeben
+- Chat je Buch, der nur dieses Buch kennt
+- Farben, Schriften, Bilder, Name und Logo an einer Stelle: app/static/design
+- Projekte aus 0.1.0 werden nicht übernommen, der Code lässt sich neu einlesen
 
 ### 0.1.0
 - Python-Projekt als ZIP oder einzelne Dateien hochladen, der Code wird nur gelesen und nie ausgeführt

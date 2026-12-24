@@ -1,0 +1,17 @@
+/* Einstiegsbild: liegt über der App und schiebt sich nach oben weg */
+.intro-page { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: var(--intro-page); color: var(--intro-text); transition: transform .9s cubic-bezier(.7, 0, .2, 1); cursor: pointer; }
+.intro-page:focus { outline: none; }
+.intro-page.away { transform: translateY(-100%); }
+.intro-page > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.intro-text { position: absolute; inset: 15vh 24px auto; text-align: center; }
+.intro-name { min-height: 1.1em; margin: 0; font: 400 var(--size-intro)/1.1 var(--serif); letter-spacing: -.03em; }
+.intro-name img { max-width: 80vw; max-height: 22vh; }
+.intro-name.typing::after { content: ""; display: inline-block; width: 3px; height: .72em; margin-left: .06em; background: currentColor; animation: caret .9s steps(1) infinite; }
+.intro-sub { margin: 10px 0 0; font: 400 var(--size-intro-sub)/1.4 var(--serif); text-wrap: balance; }
+#enter { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; min-width: 120px; min-height: 64px; border: 0; background: none; color: var(--intro-button); font: 600 var(--size-text) var(--font); text-shadow: 0 0 14px var(--intro-shadow), 0 1px 3px var(--intro-shadow); cursor: pointer; }
+#enter svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: nudge 2.4s ease-in-out infinite; }
+#enter:focus-visible { outline-color: var(--intro-button); }
+.entering { overflow: hidden; }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes nudge { 0%, 60%, 100% { transform: none; } 80% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .intro-page, #enter svg { transition: none; animation: none; } }

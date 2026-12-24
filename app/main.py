@@ -569,7 +569,8 @@ def export(project_id: Id, book: Key, account: Account, release: str | None = No
         if reference:
             books.require(c, account, project_id, book_template.CORE_ID, books.COMMENT)
             found = json.loads(project["inventory"]) if book == book_template.CORE_ID else None
-    name = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{project['name']}-{content['title']}-{version}").strip("-.")
+    plain = f"{project['name']}-{content['title']}-{version}".translate(str.maketrans(dict(zip("äöüÄÖÜß", ("ae", "oe", "ue", "Ae", "Oe", "Ue", "ss")))))
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", plain).strip("-.")
     return Response(sphinx_export.build_zip(project["name"], content, version, front, frozen and frozen["changes"], found if found and found["modules"] else None),
                     media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})
 

@@ -26,6 +26,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/data
+      # Aussehen: Änderungen in diesem Ordner gelten nach dem Neuladen der Seite, ohne neuen Build
+      - ./app/static/design:/srv/static/design:ro
 
   # Optional: lokales Sprachmodell mitstarten
   #   docker compose --profile ollama up -d

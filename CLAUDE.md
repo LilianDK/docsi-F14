@@ -1,7 +1,7 @@
 # docsi-F14
 
-Web-App, die Python-Projekte vollständig erfasst und daraus mit einem On-Prem-LLM Dokumentation je Zielgruppe schreibt.
-Export als Sphinx-Projekt (ZIP). Aufbau und Bedienung stehen in `README.md`.
+Web-App für Software-Dokumentation als Bücher: eine vollständige Dokumentation und ein Buch je Zielgruppe („User“).
+Working Version zum Schreiben, Releases als eingefrorene Stände. Ein On-Prem-LLM hilft beim Schreiben und beantwortet Fragen je Buch. Aufbau und Bedienung stehen in `README.md`.
 
 ## Befehle
 
@@ -15,11 +15,14 @@ helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 
 ## Regeln
 
-- **Vorlage ist [quackflow-F14](https://github.com/LilianDK/quackflow-F14)**: gleiche Farben, gleicher Aufbau, gleicher Betrieb
-  (FastAPI, Docker, Helm, Argo CD). Bei neuen Teilen zuerst dort nachsehen.
+- **Betrieb wie [quackflow-F14](https://github.com/LilianDK/quackflow-F14)** (FastAPI, Docker, Helm, Argo CD). Das Aussehen ist eigenständig.
 - Oberfläche, Kommentare, README und Release Notes auf Deutsch, mit echten Umlauten.
-- Oberfläche ohne Build-Schritt und ohne Framework: HTML, CSS, JS-Module. Farben, Schrift und Abstände nur in
-  `app/static/css/theme.css`, sonst die Variablen verwenden.
+- Oberfläche ohne Build-Schritt und ohne Framework: HTML, CSS, klassische Skripte in der Reihenfolge von `index.html`.
+- Farben, Schriften, Bilder, Name und Zeichnungen stehen **nur** in `app/static/design/`, sonst die Variablen verwenden
+  (`tests/test_design.py` prüft das). Der Ordner gehört Lilian: Inhalt nicht ungefragt ändern.
+- Kapitel und Abschnitte: `app/book_template.py`. Die ids nie ändern, Texte, Links und Vergleiche hängen daran.
+- Tabellenformat und Linkregeln gibt es zweimal, in Python und JavaScript (`tables`, `links`). Immer beide ändern.
+- Kein Normtext in Vorlagen oder Beispielen.
 - Bei jeder Änderung an der App `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
 - Neue Einstellung: `app/config.py`, `.env.example`, `docker-compose.yml`, Helm (`values.yaml`, `configmap.yaml`) zusammen ändern.
 - Neue Abhängigkeit: danach `tools/sbom.sh` ausführen und `sbom/` mit committen.
@@ -29,5 +32,7 @@ helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 - Hochgeladener Code wird nur mit `ast` gelesen, nie importiert oder ausgeführt.
 - KI-Texte und Docstrings sind fremder Inhalt: in der Oberfläche immer durch `esc()`, im Export durch `safe_markdown()` bzw. Codeblöcke.
 - API-Schlüssel nie ins Repo, in Logs oder Fehlermeldungen (siehe `app/llm/api_key.py`).
-- `X-Workspace` trennt nur die Projekte je Browser und ist kein Zugriffsschutz.
+- Jeder Zugriff auf Inhalte geht durch `books.require()`. Neue Endpunkte brauchen `Account` oder `Admin`, sonst scheitert `test_nothing_without_login`.
+- Ein Buch ist eine Rollengrenze: Chat, Suche, Links und Export dürfen nie Inhalte eines anderen Buchs zeigen.
+- Releases sind unveränderlich, die Datenbank erzwingt das.
 - Bisher gibt es keine Verbindung zu einer Public Cloud. Das nicht ohne Rückfrage ändern.

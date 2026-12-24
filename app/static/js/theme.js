@@ -1,16 +1,31 @@
-// Hell/Dunkel, im Browser gemerkt
-import { $, settings } from "./dom.js";
-
-function apply(theme) {
-  document.documentElement.dataset.theme = theme;
-  $("theme-toggle").textContent = theme === "dark" ? "☀ Hell" : "☾ Dunkel";
-}
-
-export function initTheme() {
-  apply(document.documentElement.dataset.theme || "light");
-  $("theme-toggle").addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    settings.set("theme", next);
-    apply(next);
+/* Heller und dunkler Modus, dazu Name oder Logo aus design/marke.js. Ohne eigene Auswahl gilt die Einstellung des Systems. */
+{
+  const root = document.documentElement, system = matchMedia("(prefers-color-scheme: dark)");
+  try { const m = localStorage.getItem("docsi-mode"); if (m === "light" || m === "dark") root.dataset.mode = m; } catch {}
+  const isDark = () => { const m = root.dataset.mode || root.dataset.theme; return m ? m === "dark" : system.matches; };
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>';
+  const MOON = '<path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>';
+  addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("mode");
+    const draw = () => {
+      const dark = isDark();
+      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${dark ? SUN : MOON}</svg><span>${dark ? "Hell" : "Dunkel"}</span>`;
+      const logo = dark && MARKE.logoDunkel || MARKE.logo;
+      for (const brand of document.querySelectorAll("#brand, .login-name")) {
+        brand.textContent = logo ? "" : MARKE.name;
+        if (logo) brand.append(Object.assign(new Image(), { src: "design/bilder/" + logo, alt: MARKE.name }));
+      }
+      btn.setAttribute("aria-label", dark ? "Hell: hellen Modus einschalten" : "Dunkel: dunklen Modus einschalten");
+    };
+    document.title = MARKE.name;
+    btn.addEventListener("click", () => {
+      root.dataset.mode = isDark() ? "light" : "dark";
+      try { localStorage.setItem("docsi-mode", root.dataset.mode); } catch {}
+      draw();
+    });
+    system.addEventListener("change", draw);
+    const themeWatch = new MutationObserver(draw);
+    themeWatch.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    draw();
   });
 }

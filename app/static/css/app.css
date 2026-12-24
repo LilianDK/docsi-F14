@@ -1,0 +1,70 @@
+/* Anmeldung, Projekte, Zugriff, Konto und die Kästen beim Bearbeiten. Farben und Schriften kommen aus design/theme.css */
+.login-page { position: relative; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+body:has(.login-page:not([hidden]))::before { background-position: center; }
+body:has(.login-page:not([hidden]))::after { background: none; }
+#login-form, #login-off { width: min(420px, 100%); margin: 0; padding: 36px 36px 32px; border: 1px solid var(--glass-edge); border-radius: var(--glass-radius); background: var(--veil); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+#login-form { gap: 14px; }
+#login-form h1 { margin: 0; font-size: var(--size-h2); }
+.login-name { margin: 0; color: var(--muted); font: 400 var(--size-lead) var(--serif); }
+.login-name img { max-width: 100%; height: var(--logo-height); }
+#login-form .add { justify-self: start; }
+.bad { color: var(--bad); }
+#login-form p:empty, #password-error:empty { display: none; }
+
+/* Offenes Projekt in der Leiste */
+.project { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0 20px; color: var(--shelf-text); font-size: var(--size-ui); font-weight: 600; text-decoration: none; }
+.project span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.project:hover, .project[aria-current] { color: var(--shelf-strong); }
+a.mode { text-decoration: none; }
+a.mode[aria-current] { color: var(--heading); }
+
+/* Schlichte Seiten */
+.pages > section, .pages .user, #projects-body > * { max-width: 720px; }
+.pages h2 { margin: 56px 0 12px; }
+.pages .user { gap: 14px; margin: 0; }
+.pages .user h2 { margin-bottom: 0; }
+.pages .user input { font: 400 var(--size-field)/1.5 var(--font); color: var(--text); }
+.pages .user .add { justify-self: start; margin: 8px 0 0; }
+.pages details { margin: 10px 0; }
+.pages summary { min-height: 36px; line-height: 36px; font-size: var(--size-ui); color: var(--muted); cursor: pointer; }
+.pages details ul { max-height: 300px; margin: 0; padding-left: 1.2em; overflow: auto; }
+.pages .link { display: inline-flex; align-items: center; color: var(--primary); text-decoration: none; }
+.pages .link:hover { text-decoration: underline; }
+.pages .link:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; }
+.pages .link input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.acts { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.plist { margin: 0; padding: 0; list-style: none; }
+.plist li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+.plist li:last-child { border-bottom: 1px solid var(--line); }
+.plist button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--primary); font: 400 var(--size-lead) var(--serif); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.plist [aria-current] button { color: var(--heading); }
+.plist button:hover { text-decoration: underline; }
+meter { width: 100%; height: 10px; }
+::file-selector-button { min-height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid var(--field); border-radius: var(--radius); background: none; color: var(--heading); font: 500 var(--size-small) var(--font); cursor: pointer; }
+.user input[type="file"] { border-bottom: 0; }
+
+/* Zugriff */
+#access { max-width: none; }
+#access-body .scroll table { min-width: 720px; max-width: 1200px; }
+#access-body :is(th, td) { vertical-align: middle; }
+.person { display: flex; align-items: center; gap: 12px; }
+.person .pixel { width: 26px; }
+#access-body select { min-height: 40px; max-width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; font-size: var(--size-small); }
+#access-body option { background: var(--surface); color: var(--text); }
+#access-body .off { opacity: .6; }
+
+/* Kästen beim Bearbeiten: Vorschlag der KI, gleichzeitige Änderung */
+.box { margin: 4px 0 18px; padding: 14px 18px 8px; border-radius: var(--radius); background: var(--quiet); font-size: var(--size-ui); }
+.box.warn { background: var(--mark); }
+.box > p { margin: 0 0 8px; }
+.box .link { margin-left: 0; }
+.box [role="status"] .link { margin-left: 14px; margin-right: 0; }
+.other { max-height: 420px; overflow: auto; margin: 0 0 8px; padding: 4px 0; }
+.loading { padding-top: 40px; }
+
+@media (max-width: 1000px) { .topbar .mode { padding-inline: 8px; } }
+@media (max-width: 640px) {
+  .project { min-height: 44px; }
+  #login-form { padding: 28px 24px; }
+}

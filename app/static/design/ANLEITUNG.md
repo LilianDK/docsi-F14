@@ -1,6 +1,7 @@
 # Aussehen von docsi-F14 ändern
 
-Alles liegt in diesem Ordner. Datei ändern, speichern, Seite im Browser neu laden (Strg+F5).
+Alles liegt in diesem Ordner. Datei ändern, speichern, Seite im Browser neu laden (F5). Mit Docker Compose geht das ohne neuen Build, weil der Ordner eingebunden ist.
+Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 
 | Was | Wo |
 | --- | --- |
