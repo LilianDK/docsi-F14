@@ -132,8 +132,7 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --logo-height: 34px;                         /* Höhe des Logos in der Leiste */
   --topbar-height: 64px;
   --bar-height: 56px;
-  --float: 16px;   /* Abstand der Glasfläche zum Rand */
-  --sidebar: clamp(296px, 26vw, 348px);     /* Breite der Leiste mit Abstand */
+  --sidebar: clamp(280px, 25vw, 332px);     /* Breite der Leiste */
   --gutter: clamp(20px, 5vw, 80px);
 }
 /* 5. FARBGLAS. Vorbild ist mundgeblasenes, milchiges Glas: Der Ton wandert durch die Fläche, zum Rand hin ist er satter,
@@ -152,9 +151,11 @@ body::before { background: url("bilder/hintergrund.jpg") left center / cover; }
   --cast: light-dark(rgb(46 112 136 / .17), rgb(1 10 14 / .5));          /* farbiger Schatten */
   --glass-foot: linear-gradient(to top, var(--clear) 0 6px, var(--clear-line) 13px, transparent 38px);
   --glass-shine: radial-gradient(46px 5px at 40px 6px, var(--shine), transparent), radial-gradient(16px 4px at calc(100% - 26px) 7px, var(--shine), transparent);
-  --glass-body: var(--glass-shine), var(--glass-foot), radial-gradient(80% 34% at 62% 46%, var(--tint-c), transparent), radial-gradient(130% 60% at 10% 0, var(--tint-a), transparent), radial-gradient(120% 55% at 90% 100%, var(--tint-b), transparent);
+  --glass-wall: radial-gradient(80% 34% at 62% 46%, var(--tint-c), transparent), radial-gradient(130% 60% at 10% 0, var(--tint-a), transparent), radial-gradient(120% 55% at 90% 100%, var(--tint-b), transparent);
+  --glass-body: var(--glass-shine), var(--glass-foot), var(--glass-wall);
   --glass-soft: var(--glass-shine), var(--glass-foot), radial-gradient(75% 460px at 100% 0, var(--soft-a), transparent), radial-gradient(60% 520px at 0 420px, var(--soft-b), transparent);
   --glass-edge: inset 0 0 0 1px var(--edge-near), inset 0 0 44px -4px var(--edge-far), inset 0 0 9px var(--edge-near);
+  --glass-side: inset -40px 0 44px -36px var(--edge-far), 14px 0 34px -14px var(--cast), 2px 0 6px -2px var(--cast);   /* linke Leiste: liegt am Fensterrand an, Schatten nur nach rechts */
   --glass-cast: 0 2px 5px var(--cast), -6px 20px 40px -8px var(--cast);
   /* Kleine eingelegte Glassteine: gefüllter Knopf, gewähltes Kapitel, Zähler */
   --stone: radial-gradient(120% 130% at 32% 0, light-dark(#3f7a92, #d3eef2), var(--action) 58%, light-dark(#275a70, #a3d2da));

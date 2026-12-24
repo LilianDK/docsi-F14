@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.6.1
+
+- Die linke Leiste schließt oben, links und unten bündig mit dem Fenster ab, ohne Rand und ohne Lücke.
+
 ### 0.6.0
 - Neues Aussehen wie milchiges Farbglas: sanfter Farbverlauf, satterer Rand, klarer Streifen unten, Knöpfe und Zähler wie kleine Glassteine
 
