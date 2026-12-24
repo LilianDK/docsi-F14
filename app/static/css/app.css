@@ -2,7 +2,7 @@
 .login-page { position: relative; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
 body:has(.login-page:not([hidden]))::before { background-position: center; }
 body:has(.login-page:not([hidden]))::after { background: none; }
-#login-form, #login-off { width: min(420px, 100%); margin: 0; padding: 36px 36px 32px; border: 0; border-radius: var(--radius); background: var(--veil); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+#login-form, #login-off { width: min(420px, 100%); margin: 0; padding: 36px 36px 32px; border: 0; border-radius: var(--radius); background: var(--glass-soft), var(--veil); box-shadow: var(--glass-edge), var(--glass-shadow), var(--glass-cast); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 #login-form { gap: 14px; }
 #login-form h1 { margin: 0; font-size: var(--size-h2); }
 .login-name { margin: 0; color: var(--muted); font: 400 var(--size-lead) var(--serif); }

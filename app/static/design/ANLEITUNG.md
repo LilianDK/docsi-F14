@@ -9,6 +9,7 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Schriftgrößen | `theme.css`, Teil 2 |
 | Rundung aller Ecken | `theme.css`, Teil 4 (`--radius`) |
 | Glas, Breite der Leiste | `theme.css`, Teil 3 (`--glass`, `--veil`) und Teil 4 |
+| Farbglas: Farbtöne, Rand, Lichtreflex, Glassteine | `theme.css`, Teil 5, die letzte Zahl ist die Stärke |
 | Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
 | Muster hinter der App | `bilder/hintergrund.jpg` und `bilder/hintergrund-dunkel.jpg` ersetzen |
 | Wie stark das Muster unter dem Text zu sehen ist | `theme.css`, Teil 3 (`--veil` für die Seite, `--sheet` für die weiße Fläche hinter dem Lesetext), kleinere Zahl = mehr Muster |
