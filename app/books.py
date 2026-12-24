@@ -35,6 +35,12 @@ def terms(c, project: str) -> dict[str, dict]:
     return {r["id"]: {"word": r["word"], "avoid": [a for a in r["avoid"].split("\n") if a]} for r in rows}
 
 
+def first_audience() -> None:
+    """Beim Einrichten der App gibt es schon eine Zielgruppe."""
+    with db.write() as c:
+        c.execute("INSERT OR IGNORE INTO audiences (id, name, description, position) VALUES (?, ?, ?, 0)", book_template.FIRST_AUDIENCE)
+
+
 def audiences(c) -> list[dict]:
     rows = c.execute("SELECT id, name, description, position FROM audiences WHERE removed = 0 ORDER BY position, id")
     return [dict(r) for r in rows]
@@ -288,3 +294,15 @@ def state(c, account: dict, project_id: str) -> dict:
         found = json.loads(project["inventory"])
         result["source"] = {"modules": len(found["modules"]), "notes": found["notes"], "coverage": inventory.coverage(found["modules"])}
     return result
+
+
+def content(c, account: dict, project_id: str, book: str, release_id: str | None) -> tuple[dict, str, dict | None]:
+    """Inhalt genau eines Buchs, nach Prüfung der Rechte: (Buch, Fassung, Release)."""
+    if release_id:
+        found = release(c, account, project_id, release_id)
+        if found["book"] != book:
+            raise NotFound("Das Release gehört zu einem anderen Buch.")
+        return found["content"], f"Release {found['n']}", found
+    require(c, account, project_id, book, COMMENT)
+    project_row(c, project_id)
+    return working(c, project_id, book), "Working Version", None

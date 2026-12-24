@@ -1,0 +1,167 @@
+/* Das Kapitel in der Mitte: lesen und bearbeiten, Tabellen, Vorschläge der KI und die Kopfzeile darüber */
+const Chapter = {};
+{
+  const { $, esc, bookIcon, when, find, num } = Book;
+  let seen = "";              // zuletzt gezeichneter Stand des Kapitels
+
+  // Typ und letzte Änderung stören beim Lesen: Den Typ gibt es beim Bearbeiten, beides beim Zeigen auf die Überschrift
+  const type = t => S.editing ? `<p class="type">DITA ${t.type}</p>` : "";
+  const about = t => { const e = Store.data.edits[t.id]; return S.editing ? "" : ` title="${esc(`DITA ${t.type}${e ? `, zuletzt geändert von ${Team.name(e.who)}, ${when(e.at)}` : ""}`)}"`; };
+
+  const sheet = (t, b) => Tables.html(t, esc, s => Links.html(s, b));
+
+  // Überschrift, beim Bearbeiten als Eingabefeld. Die Nummer kommt immer aus der Reihenfolge; leer = ursprüngliche Überschrift
+  const heading = (t, nr) => S.editing
+    ? `<span>${nr}</span><input class="edit-title" id="title-${t.id}" data-topic="${t.id}" aria-label="Überschrift ${nr}" maxlength="120" autocomplete="off" placeholder="${esc(t.base)}" value="${esc(t.title)}">`
+    : `<span class="nr">${nr} </span>${esc(t.title)}`;
+
+  // Unter dem Eingabefeld: wohin die Links im Text führen
+  const linked = (text, b) => Links.parse(text).filter(p => p.to).map(p => {
+    const g = Links.target(b, p.to);
+    return `<span class="${g ? "" : "broken"}">${esc(p.t)}${g ? ` führt zu ${esc(g.web ? g.href : `${g.nr} ${g.title}`)}` : ""}</span>`;
+  }).join("") || "Verlinken: Text markieren, dann Strg+K. Listen beginnen mit -, **fett** steht in Sternchen";
+
+  // Text eines Topics, beim Bearbeiten als Eingabefeld
+  const body = (t, b) => S.editing
+    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><textarea class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" rows="3">${esc(t.text.join("\n\n"))}</textarea><div class="bars" id="bars-${t.id}"></div></div>
+      <div class="linking"><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
+      <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div>`
+    : Tables.flow(t).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
+
+  // Zwei haben dieselbe Stelle geändert: beide Fassungen zeigen, einer entscheidet
+  const clash = (t, b) => {
+    const c = Store.clashes[t.id]?.theirs;
+    return !c ? "" : `<div class="box warn" role="alert"><p><b>${esc(Team.name(c.who))} hat diesen Abschnitt gleichzeitig geändert.</b> Ihr Text steht unten und ist noch nicht gespeichert. So lautet die andere Fassung:</p>
+      <div class="other">${c.title ? `<p><b>${esc(c.title)}</b></p>` : ""}${Tables.flow(Versions.topic({ ...c, id: t.id })).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || "Leer"}</div>
+      <p><button type="button" class="link" data-do="mine">Meine Fassung behalten</button><button type="button" class="link" data-do="theirs">Andere Fassung übernehmen</button></p></div>`;
+  };
+  // Vorschlag der KI: steht unter dem Text, bis ihn jemand übernimmt oder verwirft
+  const ideas = {};
+  const proposal = (t, b) => {
+    const i = ideas[t.id];
+    return !i ? "" : i.busy ? '<div class="box"><p role="status">Die KI schreibt. Das kann einige Minuten dauern, Sie können weiterarbeiten.</p></div>'
+      : i.error ? `<div class="box warn"><p role="alert">${esc(i.error)}</p><p><button type="button" class="link" data-do="ai">Noch einmal</button><button type="button" class="link" data-do="ai-drop">Schließen</button></p></div>`
+      : i.before ? '<div class="box"><p role="status">Der Vorschlag ist übernommen. Bitte prüfen.<button type="button" class="link" data-do="ai-undo">Rückgängig</button><button type="button" class="link" data-do="ai-drop">Schließen</button></p></div>'
+      : `<div class="box"><p><b>Vorschlag der KI.</b> Ersetzt den Text oben, vorhandene Tabellen bleiben.${i.truncated ? " Das Projekt ist sehr groß, die KI hat nicht alles gelesen." : ""}${i.cut_off ? " Die Antwort wurde abgeschnitten." : ""}</p>
+        <div class="other">${Tables.flow({ text: Markdown.paras(i.text), tables: [...Tables.of(t), ...i.tables] }).filter(x => !(x.n < Tables.of(t).length)).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("")}</div>
+        <p><button type="button" class="link" data-do="ai-take">Übernehmen</button><button type="button" class="link" data-do="ai-drop">Verwerfen</button></p></div>`;
+  };
+  // Nur neu zeichnen, wenn sich etwas geändert hat, sonst springen Fokus und Markierung
+  const boxes = (t, b) => { for (const [name, html] of [["clash", clash(t, b)], ["ai", proposal(t, b)]]) { const el = $(`${name}-${t.id}`); if (el && el.dataset.html !== html) el.innerHTML = el.dataset.html = html; } };
+  async function think(id, what) {
+    const { t } = Book.topic(id), show = () => { const f = Book.topic(id); if (f && $("ai-" + id)) boxes(f.t, f.b); }, i = ideas[id];
+    const save = v => { Store.put("edits", id, { ...Store.data.edits[id], ...v, who: Team.who, at: new Date().toISOString() }); draw(); drawVersion(); };
+    if (what === "ai") {
+      ideas[id] = { busy: true }; show();
+      try { await Store.flush(); const r = await Api.json("POST", Store.url(`/topics/${id}/draft`)); ideas[id] = { ...r, tables: r.tables.map(x => Tables.norm(x)) }; } catch (e) { ideas[id] = { error: e.text }; }
+      return show();
+    }
+    delete ideas[id];
+    if (what === "ai-take") { ideas[id] = { before: { text: Store.data.edits[id]?.text || "", tables: Tables.of(t) } }; return save({ text: i.text, tables: [...Tables.of(t), ...i.tables] }); }
+    if (what === "ai-undo") return save(i.before);
+    show(); $("edit-" + id)?.focus({ preventScroll: true });
+  }
+  // Beim Bearbeiten stehen die Tabellen nummeriert unter dem Textfeld
+  const tables = (t, b) => Tables.of(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>Tabelle ${n + 1}</b><button type="button" class="link" data-do="table-edit">Bearbeiten</button><button type="button" class="link" data-do="table-drop">Entfernen</button></p>${sheet(x, b)}</div>`).join("")
+    + (Tables.of(t).length ? '<p class="edited">Tabellen stehen am Ende des Abschnitts. Schreiben Sie [Tabelle 1] in einen eigenen Absatz, um die erste an diese Stelle zu setzen.</p>' : "");
+  function changeTable(id, n, what) {
+    const now = () => find(id), topic = f => f.sec ? f.c.sections.find(s => s.id === f.sec) : f.c, list = () => Tables.of(topic(now()));
+    const save = all => {
+      Store.put("edits", id, { ...Store.data.edits[id], tables: all, who: Team.who, at: new Date().toISOString() });
+      const at = $("tables-" + id);
+      if (at) at.innerHTML = at.dataset.html = tables({ tables: all }, now().b);
+      drawVersion(); Notes.draw();
+    };
+    if (what === "drop") return save(list().filter((_, i) => i !== n));
+    const before = JSON.stringify(list()[n]);
+    Tables.edit(what === "insert" ? Tables.norm(topic(now()).insert.table) : n === undefined ? Tables.empty() : list()[n], t => {
+      const all = list();
+      // Hat inzwischen jemand anderes diese Tabelle geändert, bleiben beide erhalten
+      if (n === undefined || JSON.stringify(all[n]) !== before) save([...all, t]); else save(all.with(n, t));
+      document.querySelector(`#tables-${CSS.escape(id)} [data-n="${n ?? all.length}"] button`)?.focus();
+    });
+  }
+
+  // Kopfzeile: links der Stand, rechts fragen und bearbeiten. Release erstellen steht unter „Mehr“
+  function drawVersion() {
+    const { b } = find(S.current), can = Store.canEdit(b.id), last = Versions.releases(b.id).at(-1), changed = Versions.changed(b);
+    const since = !last ? "Noch kein Release" : `${changed ? "Geändert seit" : "Unverändert seit"} <a href="#release-${esc(last.id)}">Release ${esc(last.n)}</a>`;
+    // Ruhig, solange man liest: Gespeichert steht nur beim Schreiben da, das Übrige unter „Mehr“
+    $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status" title="${esc(!last ? since : `${changed ? "Geändert" : "Unverändert"} seit Release ${last.n}`)}"><b>Working Version</b> ${S.editing || Store.error ? esc(Store.status()) : ""}</p>
+        <button class="ask-open" type="button">Buch fragen</button>
+        ${Store.level(b.id) > 2 ? `<button id="edit" type="button"${can ? "" : " disabled"}>${S.editing ? "Fertig" : "Bearbeiten"}</button>` : ""}</div>`;
+    $("since").innerHTML = since; $("since").hidden = false;
+    $("freeze").hidden = Store.level(b.id) < 3; $("freeze").disabled = !(can && changed);
+  }
+
+  // Was man vom Kapitel sieht. rev und Zeitpunkt gehören nicht dazu, sonst würde nach jedem Speichern neu gezeichnet
+  const look = (b, c) => b.title + JSON.stringify(c, (k, v) => k === "edit" ? undefined : v);
+  function draw() {
+    const { b, i, c } = find(S.current);
+    seen = look(b, c);
+    const prev = b.chapters[i - 1], next = b.chapters[i + 1];
+    $("chapter").innerHTML = `<p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p>
+      <section class="topic" data-topic="${c.id}"><div class="content"><h1 id="title" tabindex="-1"${c.sections ? "" : about(c)}>${heading(c, num(b, c))}</h1>
+      ${c.sections ? "" : type(c)}
+      ${body(c, b)}</div><div class="thread" data-topic="${c.id}"></div></section>
+      ${(c.sections || []).map(s => `<section class="topic" data-topic="${s.id}"><div class="content"><h2 id="${s.id}" tabindex="-1"${about(s)}>${heading(s, num(b, c, s))}</h2>${type(s)}${body(s, b)}</div><div class="thread" data-topic="${s.id}"></div></section>`).join("")}
+      <nav class="pager" aria-label="Blättern">
+        ${prev ? `<a href="#${prev.id}"><small>Voriges Kapitel</small>${num(b, prev)} ${esc(prev.title)}</a>` : ""}
+        ${next ? `<a class="next" href="#${next.id}"><small>Nächstes Kapitel</small>${num(b, next)} ${esc(next.title)}</a>` : ""}</nav>`;
+    Notes.draw();
+  }
+
+  $("version").addEventListener("click", e => {
+    if (e.target.id === "edit") {
+        S.editing = !S.editing;
+        Docs.drawBooks(); draw(); drawVersion();
+        (S.editing ? document.querySelector(".edit-title") : $("edit")).focus({ preventScroll: true });
+    }
+  });
+  $("freeze").addEventListener("click", () => { location.hash = "pruefen-" + find(S.current).b.id; });
+  $("chapter").addEventListener("input", e => {
+    const id = e.target.dataset.topic;
+    if (!id) return;
+    const title = e.target.matches(".edit-title");
+    Store.put("edits", id, { ...Store.data.edits[id], [title ? "title" : "text"]: e.target.value, who: Team.who, at: new Date().toISOString() }, 600);
+    if (title) Docs.drawBooks(); else $("links-" + id).innerHTML = linked(e.target.value, find(S.current).b);
+    drawVersion();
+    Notes.draw();
+  });
+  $("chapter").addEventListener("click", e => {
+    const what = e.target.dataset.do, id = e.target.closest(".topic")?.dataset.topic;
+    if (!what || !id) return;
+    if (what === "terms") location.hash = "woerter";
+    if (what === "link") Links.open($("edit-" + id), find(S.current).b);
+    if (what.startsWith("ai")) think(id, what);
+    if (what === "mine" || what === "theirs") { Store.decide(id, what === "mine"); draw(); drawVersion(); $("edit-" + id).focus({ preventScroll: true }); }
+    if (what.startsWith("table-")) { const n = e.target.closest("[data-n]")?.dataset.n; changeTable(id, n === undefined ? undefined : +n, what.slice(6)); }
+  });
+  $("chapter").addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && e.target.matches("textarea.edit")) { e.preventDefault(); Links.open(e.target, find(S.current).b); }
+  });
+
+  // Neues von anderen oder vom Speicher: nur das austauschen, woran hier gerade niemand schreibt
+  Chapter.refresh = f => {
+    if (S.editing) {
+      for (const el of document.querySelectorAll(".edit")) {
+        const t = [f.c, ...(f.c.sections || [])].find(t => t.id === el.dataset.topic), text = t.text.join("\n\n");
+        if (el !== document.activeElement && Markdown.paras(el.value).join("\n\n") !== text) { el.value = text; $("links-" + t.id).innerHTML = linked(text, f.b); }
+        boxes(t, f.b);
+        const html = tables(t, f.b), at = $("tables-" + t.id);
+        if (at.dataset.html !== html) { at.innerHTML = html; at.dataset.html = html; }
+      }
+      for (const el of document.querySelectorAll(".edit-title")) {
+        const t = [f.c, ...(f.c.sections || [])].find(t => t.id === el.dataset.topic);
+        if (el !== document.activeElement && (el.value.trim() || t.base) !== t.title) el.value = t.title;
+      }
+      Notes.draw();
+    } else {
+      const fresh = look(f.b, f.c) === seen;
+      if (!fresh && Notes.selection()) Notes.late = true;
+      if (fresh || S.commenting || Notes.late) Notes.draw(); else draw();
+    }
+    drawVersion();
+  };
+  Object.assign(Chapter, { draw, drawVersion, sheet });
+}

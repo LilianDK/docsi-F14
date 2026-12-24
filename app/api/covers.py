@@ -1,0 +1,64 @@
+"""Deckblätter und ihre Bilder."""
+from typing import Annotated
+
+from fastapi import APIRouter, File, HTTPException, Response, UploadFile
+from pydantic import BaseModel, Field, StringConstraints
+
+import books
+import database as db
+from api.common import Account, Id, Key
+
+router = APIRouter()
+
+
+Picture = Annotated[str, StringConstraints(pattern=r"^(none|[0-9a-f]{32})?$")]
+
+
+class Hide(BaseModel):
+    release: bool = False
+    audience: bool = False
+
+
+class CoverSettings(BaseModel):
+    title: str = Field("", max_length=120)
+    subtitle: str = Field("", max_length=160)
+    org: str = Field("", max_length=80)
+    contact: str = Field("", max_length=80)
+    level: str = Field("", max_length=40)
+    text: str = Field("", max_length=400)
+    image: Picture = ""
+    logo: Picture = ""
+    hide: Hide = Hide()
+
+
+class Cover(BaseModel):
+    settings: CoverSettings
+    rev: int = Field(ge=0)
+
+
+@router.put("/api/projects/{project_id}/books/{book}/cover")
+def save_cover(project_id: Id, book: Key, body: Cover, account: Account):
+    # Nur was vom Standard abweicht, damit ein unverändertes Deckblatt auch als unverändert gilt
+    settings = body.settings.model_dump(exclude_defaults=True)
+    with db.write() as c:
+        return books.save_cover(c, account, project_id, book, settings, body.rev)
+
+
+@router.post("/api/projects/{project_id}/books/{book}/images")
+def add_image(project_id: Id, book: Key, account: Account, file: UploadFile = File(...)):
+    data = file.file.read(books.MAX_IMAGE + 1)
+    if len(data) > books.MAX_IMAGE:
+        raise HTTPException(413, f"Bilder dürfen höchstens {books.MAX_IMAGE // 1024 // 1024} MB groß sein.")
+    if not books.image_type(data):
+        raise HTTPException(400, "Möglich sind PNG, JPG und WebP.")
+    with db.write() as c:
+        books.require(c, account, project_id, book, books.EDIT)
+        books.project_row(c, project_id)
+        return {"id": books.add_image(c, project_id, book, data)}
+
+
+@router.get("/api/projects/{project_id}/books/{book}/images/{image}")
+def get_image(project_id: Id, book: Key, image: Id, account: Account):
+    with db.read() as c:
+        data, kind = books.image(c, account, project_id, book, image)
+    return Response(data, media_type=kind, headers={"Cache-Control": "private, max-age=86400"})   # der Inhalt zu einer id ändert sich nie

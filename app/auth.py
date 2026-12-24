@@ -121,3 +121,8 @@ def logout(token: str | None) -> None:
     if token:
         with db.write() as c:
             c.execute("DELETE FROM sessions WHERE token = ?", (_token_hash(token),))
+
+
+def end_other_sessions(c, account: str, token: str | None) -> None:
+    """Meldet alle anderen Geräte dieses Kontos ab."""
+    c.execute("DELETE FROM sessions WHERE account = ? AND token != ?", (account, _token_hash(token or "")))

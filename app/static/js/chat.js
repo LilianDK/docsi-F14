@@ -70,7 +70,7 @@ const Chat = {};
   function toggle(on) {
     open = on; $("chat").hidden = !on; document.body.classList.toggle("asking", on);
     for (const b of document.querySelectorAll(".ask-open")) b.setAttribute("aria-expanded", on);
-    Docs.realign();
+    Notes.align();
     if (on) { draw(); $("ask").focus(); } else [...document.querySelectorAll(".ask-open")].find(b => b.offsetParent)?.focus();
   }
   Docs.onShow = () => { if (open) Docs.book() ? draw() : toggle(false); };

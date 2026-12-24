@@ -4,6 +4,7 @@
    terms (Wortliste) */
 const Store = {
   ready: false, error: "", saving: 0,
+  MAX_TEXT: 200000,              // Zeichen je Abschnitt, wie in app/api/writing.py
   me: null, project: null,       // Konto; { id, name, source } des offenen Projekts
   books: [], people: {},
   data: { audiences: {}, edits: {}, comments: {}, covers: {}, releases: {}, terms: {} },
@@ -23,7 +24,10 @@ const Store = {
   let etag = "", timer, writes = 0;
 
   const ROUTES = {
-    edits: (id, v, rev) => Api.json("PUT", Store.url(`/topics/${id}`), { title: v.title || "", text: v.text || "", tables: v.tables || [], rev }),
+    edits: async (id, v, rev) => {
+      if (v.text?.length > Store.MAX_TEXT) throw { status: 413, text: `Der Abschnitt ist mit ${v.text.length.toLocaleString("de-DE")} Zeichen zu lang, möglich sind ${Store.MAX_TEXT.toLocaleString("de-DE")}. Bitte auf mehrere Abschnitte verteilen. Ihr Text bleibt hier stehen, solange die Seite offen ist.` };
+      return Api.json("PUT", Store.url(`/topics/${id}`), { title: v.title || "", text: v.text || "", tables: v.tables || [], rev });
+    },
     covers: async (id, v, rev) => { const { rev: _, ...settings } = v, r = await Api.json("PUT", Store.url(`/books/${id}/cover`), { settings, rev }); return { ...r.settings, rev: r.rev }; },
     comments: async (id, v, old) => { if (!v) await Api.send("DELETE", Store.url(`/comments/${id}`)); else if (old) await Api.send("PATCH", Store.url(`/comments/${id}`), { done: v.done }); else { const { topic, text, parent, quote, before, after, start } = v; await Api.send("POST", Store.url("/comments"), { id, topic, text, parent, quote, before, after, start }); } },
     terms: async (id, v) => { await Api.send(v ? "PUT" : "DELETE", Store.url(`/terms/${id}`), v || undefined); },
@@ -66,11 +70,15 @@ const Store = {
       } else if (e.status === 0 || e.status === 401 || e.status >= 500) {   // später noch einmal, nichts geht verloren
         Store.error = e.status === 401 ? "Abgemeldet. Ihre letzte Änderung wird nach dem Anmelden gespeichert." : "Noch nicht gespeichert, der Server antwortet nicht. Wird gleich wiederholt.";
         q.tries = (q.tries || 0) + 1; q.wait = Math.min(30000, 2000 * q.tries);
-      } else { Store.error = `Nicht gespeichert. ${e.text}`; queue.delete(key); }
+      } else {
+        // Der Server nimmt die Änderung so nicht an. Geschriebenes bleibt trotzdem stehen, der nächste Versuch kommt mit der nächsten Änderung
+        Store.error = `Nicht gespeichert. ${e.text}`;
+        if (FIELDS[c]) { q.tries = 1; q.stuck = q.value; } else queue.delete(key);
+      }
     }
     q.busy = false; Store.saving--; writes++;
     apply(c);
-    if (queue.has(key) && !q.held) q.timer = setTimeout(send, q.wait || 0, key);
+    if (queue.has(key) && !q.held && q.stuck !== q.value) q.timer = setTimeout(send, q.wait || 0, key);
     q.wait = 0;
     Store.emit();
     if (!queue.size) poll();

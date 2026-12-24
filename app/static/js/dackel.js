@@ -48,7 +48,7 @@
     way?.cancel(); el.classList.remove("walk");
     put({ x: r.left, y: r.bottom }, right);
   }
-  const draw = () => { btn.textContent = sit ? "Dackel: Lauf!" : "Dackel: Sitz!"; btn.setAttribute("aria-label", sit ? "Lauf! Dackel laufen lassen" : "Sitz! Dackel anhalten"); };
+  const draw = () => { btn.textContent = sit ? "Dackel: Lauf!" : "Dackel: Sitz!"; };
   btn.addEventListener("click", () => {
     sit = !sit;
     try { localStorage.setItem("docsi-sit", sit ? "1" : "0"); } catch {}

@@ -97,7 +97,7 @@
   $("chapter").addEventListener("click", async e => {
     const bar = e.target.closest(".bar"), what = e.target.dataset.hint;
     if (bar) {
-      active = bar.dataset.key; Docs.unfold(); mark();
+      active = bar.dataset.key; Notes.unfold(); mark();
       const li = document.querySelector(`.hint[data-key="${active}"]`);
       li?.focus({ preventScroll: true }); li?.scrollIntoView({ block: "nearest" });
       return;
@@ -125,5 +125,5 @@
     }
   });
   addEventListener("resize", () => { for (const id of states.keys()) draw(id); });
-  Docs.onThreads = sync;
+  Notes.onDraw = sync;
 }

@@ -1,0 +1,14 @@
+// Barrierefreiheit prüfen (WCAG 2.2 AA, soweit automatisch prüfbar) in hell, dunkel und bei 400 % Zoom. Keine Ausgabe heißt: nichts gefunden.
+// Braucht eine laufende App mit Beispieldaten, dazu: npm i playwright axe-core. Aufruf: URL=… KONTO=… PASSWORT=… node tools/wcag.cjs
+// Von Hand bleibt: Tastaturwege, Vorlesen, Sinn von Alternativtexten, Bewegung des Dackels.
+const {chromium}=require('playwright');(async()=>{const U=process.env.URL || 'http://localhost:8770/';const b=await chromium.launch();const x=await b.newContext({viewport:{width:1440,height:900},locale:'de-DE',reducedMotion:'reduce',bypassCSP:true});const p=await x.newPage();p.setDefaultTimeout(5000);const w=t=>p.waitForTimeout(t),seen={};
+const run=async n=>{await p.addScriptTag({path: require.resolve('axe-core/axe.min.js')}).catch(()=>{});const r=await p.evaluate(()=>axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}));for(const v of r.violations)for(const o of v.nodes){const k=v.id+' | '+o.target.join(' ').replace(/kern-[a-z-]+|[0-9a-f]{32}/g,'*');if(!seen[k]){seen[k]=1;console.log(n,'|',v.impact,k.slice(0,150),'|',(o.any[0]?.message||o.all[0]?.message||o.none[0]?.message||'').slice(0,170))}}};
+await p.goto(U);await w(1200);await run('einstieg');await p.keyboard.press('Enter');await w(500);await run('anmeldung');
+await x.request.post(U+'api/login',{headers:{'X-Docsi':'1'},data:{name:process.env.KONTO,password:process.env.PASSWORT}});
+for(const m of ['light','dark']){await p.evaluate(m=>localStorage.setItem('docsi-mode',m),m);
+for(const h of ['kern-installation','kern-architecture','deckblatt-kern','releases','zielgruppen','woerter','projekte','zugriff','konto','pruefen-kern']){await p.goto(U+'#'+h);await p.reload();await w(700);await p.keyboard.press('Enter').catch(()=>{});await w(300);await run(m+' '+h);
+if(h==='kern-installation'){await p.click('#more');await run(m+' mehr');await p.keyboard.press('Escape');await p.click('#me');await run(m+' tier');await p.keyboard.press('Escape');await p.click('#find-open');await w(200);await run(m+' suche');await p.keyboard.press('Escape');await p.click('.ask-open');await w(300);await run(m+' chat');await p.click('#chat-close');await p.click('#edit');await w(300);await run(m+' bearbeiten');await p.click('[data-do=table-edit]');await w(300);await run(m+' tabelle');await p.keyboard.press('Escape');await w(200);await p.click('#edit').catch(()=>{});}
+if(h==='releases'){await p.click('#release-list a');await w(800);await run(m+' release')}}}
+// Zoom 400 % entspricht 320 px
+await p.setViewportSize({width:320,height:640});for(const h of ['kern-installation','releases','zielgruppen','zugriff','pruefen-kern','deckblatt-kern']){await p.goto(U+'#'+h);await w(500);const o=await p.evaluate(()=>document.documentElement.scrollWidth);if(o>320)console.log('320px',h,o)}
+await b.close()})().catch(e=>console.log('ABBRUCH',e.message.slice(0,300)))

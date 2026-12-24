@@ -1,4 +1,10 @@
+"""Einstellungen aus Umgebungsvariablen. Neue auch in .env.example, docker-compose.yml und im Helm-Chart eintragen."""
 import os
+from pathlib import Path
+
+HERE = Path(__file__).parent
+# Versionsnummer steht in app/VERSION (bei jeder Änderung hochzählen), Release Notes in app/RELEASE_NOTES.md
+VERSION = (HERE / "VERSION").read_text(encoding="utf-8").strip()
 
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")

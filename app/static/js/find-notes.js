@@ -6,7 +6,7 @@
   let state = "all", bookId = null;
 
   // Ein Treffer je Faden. Alle Suchwörter müssen im Faden vorkommen: Text, Stelle, Person oder Abschnitt
-  const hits = words => Docs.topics().flatMap(t => Docs.threads(t.id).flatMap(root => {
+  const hits = words => Docs.topics().flatMap(t => Book.threads(t.id).flatMap(root => {
     const all = [root, ...root.replies], low = k => `${k.text} ${k.quote || ""} ${Team.name(k.who)}`.toLowerCase();
     const whole = [t.nr, t.title, ...all.map(low)].join(" ").toLowerCase();
     if (!words.every(w => whole.includes(w))) return [];
@@ -31,11 +31,11 @@
     panel.innerHTML = panel.dataset.html = html;
     if (focus) ($(focus) || input).focus({ preventScroll: true });
   }
-  const open = on => { panel.hidden = !on; input.setAttribute("aria-expanded", on); draw(); };
+  const open = on => { panel.hidden = !on; draw(); };
   // Das Suchfeld steht erst da, wenn man es über die Lupe holt
   const search = on => {
     if (box.hidden !== on) return;
-    box.hidden = !on; toggle.setAttribute("aria-expanded", on); Docs.realign();
+    box.hidden = !on; toggle.setAttribute("aria-expanded", on); Notes.align();
     if (on) input.focus(); else open(false);
   };
   toggle.addEventListener("click", () => search(box.hidden));
@@ -55,7 +55,7 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.state) { state = b.dataset.state; return draw(); }
-    search(false); Docs.goNote(b.dataset.topic, b.dataset.id);
+    search(false); Notes.go(b.dataset.topic, b.dataset.id);
   });
   // Anderes Buch, andere Kommentare: Suche leeren
   Docs.onChapter = id => { if (id !== bookId) { bookId = id; input.value = ""; search(false); } draw(); };

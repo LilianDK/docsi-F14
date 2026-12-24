@@ -25,7 +25,7 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
     draw();
   }
   const entry = e => {
-    const { c, old, now } = shown, done = seen.has(key(e)), edit = Store.data.edits[e.id], open = Docs.threads(e.id).filter(k => !k.done).length, bad = Links.broken(now).filter(l => l.id === e.id);
+    const { c, old, now } = shown, done = seen.has(key(e)), edit = Store.data.edits[e.id], open = Book.threads(e.id).filter(k => !k.done).length, bad = Links.broken(now).filter(l => l.id === e.id);
     return `<details class="dtopic" id="v-${esc(e.id)}" data-id="${esc(e.id)}"${done ? "" : " open"}><summary><h2><span class="nr">${esc(e.nr || e.was.nr)}</span> ${Diff.title(e)}</h2><span class="kinds">${e.kinds.map(k => `<span class="kind ${k}">${Changes.KINDS[k]}</span>`).join("")}</span></summary>
       <div class="dinfo"><p>${[Diff.moved(e), edit && edit.at > c.from.at && `Zuletzt geändert von ${Team.name(edit.who)}, ${when(edit.at)}.`].filter(Boolean).map(esc).join(" ")}
         ${open ? `<a href="#${esc(e.id)}">${open === 1 ? "1 offener Kommentar" : `${open} offene Kommentare`}</a>` : ""}${bad.length ? ` <span class="bad">Defekter Link: ${bad.map(l => `„${esc(l.t)}“`).join(", ")}</span>` : ""}</p>
@@ -39,7 +39,7 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
     const top = extra => `<div class="rbar">${back}<span class="spacer"></span>${extra}</div>`, box = $("review");
     if (!shown || shown.book !== b.id) { box.innerHTML = `${top("")}<div class="rpage"><p class="loading" role="status">${esc(error || "Vergleich wird geladen …")}</p></div>`; return; }
     const { c, old, now, same } = shown, list = c ? real(c) : [], done = list.filter(e => seen.has(key(e))).length, all = Diff.flat(now);
-    const open = all.filter(t => Docs.threads(t.id).some(k => !k.done)), bad = Links.broken(now), numbers = c ? c.list.filter(e => e.kinds.includes("nummer")) : [];
+    const open = all.filter(t => Book.threads(t.id).some(k => !k.done)), bad = Links.broken(now), numbers = c ? c.list.filter(e => e.kinds.includes("nummer")) : [];
     const focus = document.activeElement?.id;
     box.innerHTML = `${top(c ? `<span id="seen-count" role="status">${done} von ${list.length} angesehen</span>${Diff.switch()}<button type="button" id="to-freeze" class="go">Weiter zum Einfrieren</button>` : "")}
       <div class="rpage${Diff.split ? " wide" : ""}">

@@ -10,6 +10,7 @@ pip install -r app/requirements-dev.txt
 cd app && python -m pytest -q                            # alle Tests, ohne echte KI und ohne Docker
 cd app && DATA_DIR=../data uvicorn main:app --port 8770 --reload
 uvicorn tools.mock_llm:app --port 11999                  # Fake-KI: LLM_BASE_URL=http://localhost:11999/v1, LLM_MODEL=mock
+KONTO=… PASSWORT=… node tools/wcag.cjs                  # Barrierefreiheit der laufenden App
 helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 ```
 
@@ -20,8 +21,11 @@ helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 - Oberfläche ohne Build-Schritt und ohne Framework: HTML, CSS, klassische Skripte in der Reihenfolge von `index.html`.
 - Farben, Schriften, Bilder, Name und Zeichnungen stehen **nur** in `app/static/design/`, sonst die Variablen verwenden
   (`tests/test_design.py` prüft das). Der Ordner gehört Lilian: Inhalt nicht ungefragt ändern.
+- Server: Endpunkte in `app/api/` (je Thema eine Datei), Regeln in den Modulen daneben. `api/accounts.py` und `auth.py` kennen keine Bücher.
+- Oberfläche: `book.js` (offenes Buch), `notes.js` (Kommentare), `chapter.js` (lesen und schreiben), `books.js` (Regal und Seitenwechsel).
 - Kapitel und Abschnitte: `app/book_template.py`. Die ids nie ändern, Texte, Links und Vergleiche hängen daran.
 - Tabellenformat und Linkregeln gibt es zweimal, in Python und JavaScript (`tables`, `links`). Immer beide ändern.
+- Barrierefreiheit nach WCAG 2.2 AA ist Pflicht: Tastatur, Fokus, Namen, Kontrast in hell und dunkel, 400 % Zoom. Vor jeder Auslieferung `tools/wcag.cjs`.
 - Kein Normtext in Vorlagen oder Beispielen.
 - Bei jeder Änderung an der App `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
 - Neue Einstellung: `app/config.py`, `.env.example`, `docker-compose.yml`, Helm (`values.yaml`, `configmap.yaml`) zusammen ändern.

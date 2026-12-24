@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.2
+- Ein zu langer Abschnitt geht nicht mehr verloren: Der Text bleibt stehen, und die App sagt, wie lang er höchstens sein darf
+- Der Code ist aufgeräumt und in kleinere Dateien geteilt. An der Bedienung ändert sich nichts
+
 ### 0.7.1
 - Ruhigere Oberfläche: Der Text steht auf einer hellen, einfarbigen Fläche bis an den Fensterrand. Das Muster liegt nur noch unten und läuft nach oben aus
 - Eine Kopfzeile statt zwei. Release erstellen, Konto, Hell und Dunkel und der Dackel stehen unter „Mehr“. Zu sehen ist nur das eigene Tier, ein Klick darauf zeigt die anderen

@@ -2,7 +2,7 @@
    nicht mit Kästen. Gelb steht nur für Kommentare. */
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: calc(var(--topbar-height) + 24px); }
+html { scroll-padding-block: calc(var(--topbar-height) + 24px) var(--pattern-height); }
 body { margin: 0; font: var(--size-field)/1.5 var(--font); color: var(--text); background: var(--page); overflow-x: clip; }
 /* Das Muster (design/theme.css) liegt nur am unteren Fensterrand und läuft nach oben aus. Es liegt über Text und Leiste,
    was unten ankommt, verschwindet also darin. Am Ende jeder Seite bleibt darum so viel Platz frei */

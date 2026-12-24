@@ -1,0 +1,67 @@
+"""Releases, Vergleich davor und Export als Sphinx-Projekt."""
+import json
+import re
+from typing import Annotated
+
+from fastapi import APIRouter, Response
+from pydantic import BaseModel, Field, StringConstraints
+
+import book_template
+import books
+import database as db
+import sphinx_export
+from api.common import Account, Id, Key
+
+router = APIRouter()
+
+
+FileName = Annotated[str, StringConstraints(pattern=r"^[\w. -]{0,80}$")]
+
+
+class Brand(BaseModel):
+    """Was gerade in static/design/marke.js steht. Dateien gelten nur, wenn es sie in static/design/bilder gibt."""
+    name: str = Field("docsi-F14", max_length=80)
+    logo: FileName = ""
+    image: FileName = "einstieg.jpg"
+
+
+class NewRelease(BaseModel):
+    note: str = Field("", max_length=200)
+    stand: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
+    brand: Brand = Brand()
+
+
+@router.post("/api/projects/{project_id}/books/{book}/releases")
+def create_release(project_id: Id, book: Key, body: NewRelease, account: Account):
+    with db.write() as c:
+        return books.freeze(c, account, project_id, book, body.note.strip(), body.brand.model_dump(), body.stand)
+
+
+@router.get("/api/projects/{project_id}/books/{book}/changes")
+def review_changes(project_id: Id, book: Key, account: Account):
+    """Working Version gegen das letzte Release, zum Prüfen vor dem Einfrieren."""
+    with db.read() as c:
+        return books.review(c, account, project_id, book)
+
+
+@router.get("/api/projects/{project_id}/releases/{release}")
+def get_release(project_id: Id, release: Id, account: Account):
+    with db.read() as c:
+        return books.release(c, account, project_id, release)
+
+
+@router.get("/api/projects/{project_id}/books/{book}/export")
+def export(project_id: Id, book: Key, account: Account, release: str | None = None, reference: bool = False):
+    """Ein Buch als Sphinx-Projekt. Die Referenz aus dem Code gibt es nur zur vollständigen Dokumentation."""
+    with db.read() as c:
+        content, version, frozen = books.content(c, account, project_id, book, release)
+        project = books.project_row(c, project_id)
+        front = books.front(c, project_id, book, content, frozen)
+        found = None
+        if reference:
+            books.require(c, account, project_id, book_template.CORE_ID, books.COMMENT)
+            found = json.loads(project["inventory"]) if book == book_template.CORE_ID else None
+    plain = f"{project['name']}-{content['title']}-{version}".translate(str.maketrans(dict(zip("äöüÄÖÜß", ("ae", "oe", "ue", "Ae", "Oe", "Ue", "ss")))))
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", plain).strip("-.")
+    return Response(sphinx_export.build_zip(project["name"], content, version, front, frozen and frozen["changes"], found if found and found["modules"] else None),
+                    media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})
