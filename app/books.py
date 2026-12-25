@@ -35,10 +35,15 @@ def terms(c, project: str) -> dict[str, dict]:
     return {r["id"]: {"word": r["word"], "avoid": [a for a in r["avoid"].split("\n") if a]} for r in rows}
 
 
-def first_audience() -> None:
-    """Beim Einrichten der App gibt es schon eine Zielgruppe."""
+def first_audiences() -> None:
+    """Auditor und Endnutzer gibt es von Anfang an. Wer sie entfernt oder umbenennt, bekommt sie nicht zurück."""
     with db.write() as c:
-        c.execute("INSERT OR IGNORE INTO audiences (id, name, description, position) VALUES (?, ?, ?, 0)", book_template.FIRST_AUDIENCE)
+        for audience_id, name, description in book_template.FIRST_AUDIENCES:
+            there = {r["id"]: r["name"].strip().lower() for r in c.execute("SELECT id, name FROM audiences")}
+            if audience_id in there or set(there.values()) & set(book_template.SAME_AUDIENCE.get(audience_id, ())):
+                continue
+            c.execute("INSERT INTO audiences (id, name, description, position) SELECT ?, ?, ?, COALESCE(MAX(position), -1) + 1 FROM audiences",
+                      (audience_id, name, description))
 
 
 def audiences(c) -> list[dict]:

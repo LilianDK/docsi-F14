@@ -9,6 +9,11 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.5
+
+- „Endnutzer“ und „Auditor“ gibt es von Anfang an als Zielgruppen, mit fertiger Beschreibung für die KI. Bestehende Installationen bekommen „Endnutzer“ einmalig dazu. Beide lassen sich umbenennen, anpassen und entfernen.
+- `tools/beispiel.py` legt ein Projekt „docsi-F14“ mit einer Beispiel-Dokumentation über die App selbst an.
+
 ### 0.7.4
 
 - Kleinere Schrift und engere Abstände. Größen stehen in `theme.css` und folgen der Schriftgröße im Browser.

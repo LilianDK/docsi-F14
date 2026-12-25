@@ -42,6 +42,7 @@ BUILD = os.getenv("APP_BUILD", "").strip()  # im Cluster der Image-Tag (sha-…)
 async def lifespan(_app: FastAPI):
     local_mode.refuse_network()
     auth.announce_setup()
+    books.first_audiences()
     yield
     tracing.flush()  # offene Langfuse-Traces beim Beenden senden
 

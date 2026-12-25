@@ -30,6 +30,8 @@ LOCAL_ACCOUNT="Mein Name" DATA_DIR=../data uvicorn main:app --host 127.0.0.1 --p
 
 `LOCAL_ACCOUNT` schaltet die Anmeldung ab. Die App startet so nur auf 127.0.0.1 und antwortet nur über localhost. Im Netz bleibt die Anmeldung Pflicht.
 
+Eine Beispiel-Dokumentation über die App selbst legt danach `python tools/beispiel.py http://localhost:8770` als eigenes Projekt an.
+
 ## Aussehen ändern
 
 Farben, Schriften, Bilder, Name, Logo, Tiere und Dackel stehen in [`app/static/design`](app/static/design/ANLEITUNG.md).

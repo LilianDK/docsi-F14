@@ -3,6 +3,7 @@ import sqlite3
 
 import books
 import config
+import database as db
 import pytest
 from conftest import release, write
 
@@ -106,7 +107,7 @@ def test_release_keeps_the_standard_picture(client, project, tmp_path, monkeypat
 def test_removed_user_comes_back_with_all_texts(client, project):
     write(client, project, "auditor-einleitung", "bleibt")
     client.delete("/api/audiences/auditor")
-    assert [b["id"] for b in client.get(project).json()["books"]] == ["kern"]
+    assert [b["id"] for b in client.get(project).json()["books"]] == ["kern", "endnutzer"]
     client.put("/api/audiences/auditor", json={"name": "Auditor", "description": "Prüft"})
     assert client.get(project).json()["edits"]["auditor-einleitung"]["text"] == "bleibt"
     assert client.put("/api/audiences/kern", json={"name": "x", "description": ""}).status_code == 404
@@ -183,3 +184,20 @@ def test_new_code_keeps_the_texts(client, project):
 def test_health_and_notes(client, fake_llm):
     assert client.get("/api/health").json()["llm"] == "ok"
     assert client.get("/api/session").json()["version"] in client.get("/api/release-notes").json()["markdown"]
+
+
+def test_first_audiences_are_there_once(client, project):
+    def names():
+        return [b["title"] for b in client.get(project).json()["books"]][1:]
+    assert names() == ["Dokumentation für Auditor", "Dokumentation für Endnutzer"]
+    client.delete("/api/audiences/endnutzer")
+    books.first_audiences()
+    assert names() == ["Dokumentation für Auditor"]   # entfernt bleibt entfernt
+
+
+def test_own_audience_for_users_is_not_doubled(client, project):
+    with db.write() as c:
+        c.execute("DELETE FROM audiences WHERE id = 'endnutzer'")
+    client.put(f"/api/audiences/u{'1' * 16}", json={"name": "Anwender", "description": "Meine"})
+    books.first_audiences()
+    assert [b["title"] for b in client.get(project).json()["books"]][1:] == ["Dokumentation für Auditor", "Dokumentation für Anwender"]

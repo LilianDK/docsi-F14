@@ -71,10 +71,16 @@ USER_CHAPTERS = [
 ]
 COLORS = 5   # so viele Buchfarben gibt es in static/design/theme.css (--book-1 bis --book-5)
 
-# Erste Zielgruppe beim Einrichten. Die Beschreibung ist ein Vorschlag und in der Oberfläche änderbar.
-FIRST_AUDIENCE = ("auditor", "Auditor", "Prüft, ob System und Dokumentation die Vorgaben erfüllen. Kennt Normen und Prüfverfahren, aber "
-                  "nicht dieses System. Braucht nachvollziehbare Nachweise: Versionen, Zuständigkeiten, Rechte, Protokolle, Änderungen "
-                  "und begründete Entscheidungen, jeweils mit Fundstelle.")
+# Zielgruppen, die es von Anfang an gibt. Die Beschreibungen sind Vorschläge und in der Oberfläche änderbar.
+FIRST_AUDIENCES = [
+    ("auditor", "Auditor", "Prüft, ob System und Dokumentation die Vorgaben erfüllen. Kennt Normen und Prüfverfahren, aber "
+     "nicht dieses System. Braucht nachvollziehbare Nachweise: Versionen, Zuständigkeiten, Rechte, Protokolle, Änderungen "
+     "und begründete Entscheidungen, jeweils mit Fundstelle."),
+    ("endnutzer", "Endnutzer", "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die "
+     "Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, "
+     "dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."),
+]
+SAME_AUDIENCE = {"endnutzer": ("endnutzer", "anwender", "nutzer", "benutzer")}   # heißt schon eine so, kommt keine zweite dazu
 
 
 def core() -> dict:
