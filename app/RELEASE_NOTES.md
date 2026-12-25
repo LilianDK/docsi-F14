@@ -15,6 +15,7 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 - Die Liste lässt sich nach Projekt und Buch filtern. PDF und Sphinx-Projekt gibt es direkt aus der Zeile.
 - Der Name einer PDF-Datei beginnt mit dem Projekt.
 - Notiz und Änderungen eines Release stehen im Release selbst.
+- „Buch fragen“ liest nur noch Bücher bis 8.000 Zeichen ganz. Mehr passt oft nicht in das Kontextfenster kleiner Modelle.
 
 ### 0.14.0
 

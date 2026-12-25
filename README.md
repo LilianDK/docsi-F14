@@ -125,7 +125,7 @@ Die Schwelle misst die App je Modell an den Beispielen in `app/similar_examples.
 **Buch fragen** sucht in großen Büchern die passenden Stellen (`app/rag.py`): nach Wörtern, nach Bedeutung (`LLM_EMBED_MODEL`) und über
 das Begriffsmodell. Dort erkennt es Begriffe der Frage, auch Synonyme, und folgt ihren Beziehungen. Es zählt nur, was bestätigt ist und was
 das Buch zeigen darf. Alles lässt sich unter Projekte › KI › „Suche einstellen“ ändern und dort mit einem Testfeld prüfen, mit und ohne
-Begriffsmodell nebeneinander. Bücher bis 12.000 Zeichen liest die KI ganz.
+Begriffsmodell nebeneinander. Bücher bis 8.000 Zeichen liest die KI ganz.
 
 Ein Reranker ist ein eigenes kleines Modell, das die Treffer neu ordnet. Er braucht einen Server mit `/v1/rerank`, den Ollama nicht anbietet.
 Zum Beispiel llama.cpp: `llama-server -m bge-reranker-v2-m3.gguf --reranking --port 8012`, dann `LLM_RERANK_BASE_URL=http://localhost:8012/v1`.

@@ -45,7 +45,7 @@ ModelName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1
 class Settings(BaseModel):
     """Alle Stellschrauben mit ihren Vorgaben. Adressen der Server stehen nicht hier, sondern nur in den Umgebungsvariablen."""
     model_config = ConfigDict(extra="ignore")
-    whole: int = Field(12_000, ge=0, le=400_000)     # Bücher bis zu dieser Länge gehen ganz an die KI, 0: immer suchen
+    whole: int = Field(8_000, ge=0, le=400_000)     # Bücher bis zu dieser Länge gehen ganz an die KI, 0: immer suchen
     size: int = Field(900, ge=200, le=4000)          # Zeichen je Stelle
     overlap: bool = False                            # letzten Absatz in der nächsten Stelle wiederholen
     words: bool = True
