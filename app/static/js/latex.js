@@ -37,14 +37,14 @@
   Tables.fromLatex = source => {
     const dropped = new Set(), src = source.replace(/\r\n?/g, "\n").replace(/(^|[^\\])((?:\\\\)*)%[^\n]*\n?\s*/g, "$1$2");
     const start = /\\begin\{(tabular\*?|tabularx|longtable)\}/.exec(src);
-    if (!start) return { table: null, dropped: [], error: "Keine Tabelle gefunden. Erwartet wird \\begin{tabular} … \\end{tabular}." };
+    if (!start) return { table: null, dropped: [], error: T("Keine Tabelle gefunden. Erwartet wird {a} … {b}.", { a: "\\begin{tabular}", b: "\\end{tabular}" }) };
     let i = start.index + start[0].length;
     if (start[1] === "tabular*" || start[1] === "tabularx") i = group(src, i)?.[1] ?? i;
     i = group(src, i, "[", "]")?.[1] ?? i;
     const spec = group(src, i);
-    if (!spec) return { table: null, dropped: [], error: "Die Spaltenangabe hinter \\begin{" + start[1] + "} fehlt oder ist nicht geschlossen." };
+    if (!spec) return { table: null, dropped: [], error: T("Die Spaltenangabe hinter {a} fehlt oder ist nicht geschlossen.", { a: `\\begin{${start[1]}}` }) };
     const end = src.indexOf(`\\end{${start[1]}}`, spec[1]);
-    if (end < 0) return { table: null, dropped: [], error: `\\end{${start[1]}} fehlt.` };
+    if (end < 0) return { table: null, dropped: [], error: T("{a} fehlt.", { a: `\\end{${start[1]}}` }) };
 
     // Zellinhalt in Text; cell sammelt Ausrichtung, Fett, Farbe
     const text = (s, cell) => {
@@ -144,7 +144,7 @@
             const w = group(s, k); if (w) k = w[1]; else if (s[k] === "*" || s[k] === "=") k++; else break;
             k = group(s, k, "[", "]")?.[1] ?? k;
             const t = group(s, k); if (!t) break;
-            if (+n[0] < 0) dropped.add("\\multirow mit negativer Zeilenzahl"); else cell.r = Math.max(1, +n[0] || 1);
+            if (+n[0] < 0) dropped.add(T("{a} mit negativer Zeilenzahl", { a: "\\multirow" })); else cell.r = Math.max(1, +n[0] || 1);
             s = t[0].trim() + s.slice(t[1]); again = true;
           }
           else if (m = /^\\(cellcolor|rowcolor)/.exec(s)) { const o = group(s, m[0].length, "[", "]"), c = group(s, o?.[1] ?? m[0].length); if (!c) break; if (m[1] === "rowcolor") rowFill = near(o?.[0], c[0]); else cell.f = near(o?.[0], c[0]); s = s.slice(c[1]).trim(); again = true; }
@@ -181,11 +181,11 @@
       add(ch); k++;
     }
     finish(true);
-    if (!g.length) return { table: null, dropped: [], error: "Die Tabelle enthält keine Zeilen." };
+    if (!g.length) return { table: null, dropped: [], error: T("Die Tabelle enthält keine Zeilen.") };
     const out = /\\caption(?:\[[^\]]*\])?/.exec(src.slice(0, start.index) + src.slice(end));
     if (!caption && out) { const all = src.slice(0, start.index) + src.slice(end), c = group(all, out.index + out[0].length); if (c) caption = clean(text(c[0], {})); }
     // multirow: die Plätze darunter sind in LaTeX leere Zellen
-    g.forEach((r, i) => r.forEach((c, j) => { if (c?.r > 1) { c.r = Math.min(c.r, g.length - i); for (let a = 1; a < c.r; a++) for (let b = 0; b < c.c; b++) if (g[i + a]) { const x = g[i + a][j + b]; if (x?.t) dropped.add(`Text unter \\multirow („${x.t}“)`); g[i + a][j + b] = null; } } }));
+    g.forEach((r, i) => r.forEach((c, j) => { if (c?.r > 1) { c.r = Math.min(c.r, g.length - i); for (let a = 1; a < c.r; a++) for (let b = 0; b < c.c; b++) if (g[i + a]) { const x = g[i + a][j + b]; if (x?.t) dropped.add(T("Text unter {a} („{b}“)", { a: "\\multirow", b: x.t })); g[i + a][j + b] = null; } } }));
     const n = Math.max(...g.map(r => r.length)), w = cols.length === n && cols.every(c => c.w > 0) ? Tables.share(cols.map(c => c.w)) : [];
     const wide = /\\begin\{(landscape|sidewaystable\*?)\}/.test(src);
     return { table: Tables.norm({ caption, head, widths: w, wide, rows: g.map(r => Array.from(r, c => c === undefined ? Tables.cell() : c)) }), dropped: [...dropped] };

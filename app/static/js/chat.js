@@ -13,12 +13,12 @@ const Chat = {};
   const key = b => b.key || b.id;   // jedes Buch und jedes Release hat seinen eigenen Verlauf
   const link = (b, id) => b.release ? `release-${b.release.id}-${id}` : id;
   const turns = id => load()[id] ||= [];
-  const version = b => b.release ? `Release ${b.release.n}` : "Working Version";
+  const version = b => b.release ? T("Release {a}", { a: b.release.n }) : T("Working Version");
 
   // Alle Abschnitte dieses einen Buchs mit Nummer
   const topics = b => b.chapters.flatMap((c, i) => [c, ...(c.sections || [])].map((t, j) => ({
     id: t.id, nr: j ? `${i + 1}.${j}` : `${i + 1}`, title: t.title,
-    text: [...t.text.filter(p => !Tables.spot(p)).map(p => Links.plain(Markdown.bare(p), b, g => !g ? "Link defekt" : g.web ? g.href : `siehe [${g.nr}]`)), ...Tables.of(t).flatMap(x => Tables.lines(x)).map(p => Links.plain(p, b, g => !g ? "Link defekt" : g.web ? g.href : `siehe [${g.nr}]`))].join("\n")
+    text: [...t.text.filter(p => !Tables.spot(p)).map(p => Links.plain(Markdown.bare(p), b, g => !g ? T("Link defekt") : g.web ? g.href : `siehe [${g.nr}]`)), ...Tables.of(t).flatMap(x => Tables.lines(x)).map(p => Links.plain(p, b, g => !g ? T("Link defekt") : g.web ? g.href : `siehe [${g.nr}]`))].join("\n")
   })));
   const STOP = new Set("aber alle auch auf aus bei das dass dem den der des die ein eine einem einen einer für gibt hat ich ihr ist kann man mit nach nicht oder sich sie sind steht über und uns unter von was welche welcher welches wann warum wer werden wie wir wird worum zum zur".split(" "));
   const words = q => [...new Set(q.toLowerCase().match(/[\p{L}\p{N}_-]{3,}/gu) || [])].filter(w => !STOP.has(w));
@@ -49,12 +49,12 @@ const Chat = {};
     shownId = id;
     $("chat-title").textContent = b.title;
     drawLimit(b);
-    $("chat-scope").textContent = `Durchsucht nur dieses Buch, gerade ${b.release ? "" : "die "}${version(b)}. Den Verlauf sehen nur Sie.`;
+    $("chat-scope").textContent = `${T("Durchsucht nur dieses Buch, gerade")} ${b.release ? "" : `${T("die")} `}${T("{a}. Den Verlauf sehen nur Sie.", { a: version(b) })}`;
     $("chat-log").innerHTML = list.map(m => m.role === "user" ? `<p class="q">${esc(m.text)}</p>`
       : m.hits ? `<div class="a"><p>${esc(m.text)}</p>${m.hits.length ? `<ul>${m.hits.map(h => `<li><a href="#${esc(h.id)}">${esc(h.nr)} ${esc(h.title)}</a></li>`).join("")}</ul>` : ""}</div>`
       : `<div class="a${m.error ? " err" : ""}">${m.error ? `<p>${esc(m.text)}</p>` : answer(m, b)}</div>`).join("")
-      + (run ? `<div class="a"><p id="chat-live">${esc(run.text || "Die KI liest das Buch …")}</p></div>` : "");
-    $("chat-send").textContent = run ? "Stopp" : "Fragen";
+      + (run ? `<div class="a"><p id="chat-live">${esc(run.text || T("Die KI liest das Buch …"))}</p></div>` : "");
+    $("chat-send").textContent = run ? T("Stopp") : T("Fragen");
     $("chat-clear").hidden = !list.length || !!run;
     $("chat-log").scrollTop = $("chat-log").scrollHeight;
   }
@@ -73,8 +73,8 @@ const Chat = {};
     } catch (e) {
       // Ohne KI hilft wenigstens die Stichwortsuche in diesem Buch
       const hits = e.status === 502 ? rank(b, q).filter(t => t.score).slice(0, 5).map(({ id, nr, title }) => ({ id: link(b, id), nr, title })) : [];
-      if (hits.length) list.push({ role: "assistant", hits, text: `${e.text}\n\nDie Stichwortsuche in diesem Buch findet:` });
-      else list.push({ role: "assistant", error: true, text: e.stopped ? "Angehalten." : e.text || "Die Antwort ist fehlgeschlagen. Bitte noch einmal fragen." });
+      if (hits.length) list.push({ role: "assistant", hits, text: `${e.text}\n\n${T("Die Stichwortsuche in diesem Buch findet:")}` });
+      else list.push({ role: "assistant", error: true, text: e.stopped ? T("Angehalten.") : e.text || T("Die Antwort ist fehlgeschlagen. Bitte noch einmal fragen.") });
     }
     delete running[k];
     log[k] = list.slice(-60); save(); draw();

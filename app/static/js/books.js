@@ -3,10 +3,10 @@
   const { $, esc, store, bookIcon, when, books, find, num, openNotes } = Book;
   let open = null, query = "";   // aufgeklapptes Buch, Suche im Regal
 
-  const label = (b, c, s) => `<span class="num">${num(b, c, s)}</span> <span>${esc((s || c).title)}</span>`;
+  const label = (b, c, s) => `<span class="num">${num(b, c, s)}</span> <span${T.doc}>${esc((s || c).title)}</span>`;
   const badge = c => {
     const n = openNotes(c);
-    return n ? `<span class="badge" title="Offene Kommentare" aria-label="${n} offene Kommentare">${n}</span>` : "";
+    return n ? `<span class="badge" title="${T("Offene Kommentare")}" aria-label="${T("{a} offene Kommentare", { a: n })}">${n}</span>` : "";
   };
   const hit = (b, c) => [b.title, c.title, ...c.text.map(p => Links.plain(Markdown.bare(p))), ...Tables.of(c).flatMap(x => Tables.lines(x)), ...(c.sections || []).flatMap(s => [s.title, ...s.text.map(p => Links.plain(Markdown.bare(p))), ...Tables.of(s).flatMap(x => Tables.lines(x))])].join(" ").toLowerCase().includes(query);
 
@@ -14,17 +14,17 @@
   const folds = new Map();
   const unfolded = c => folds.get(c.id) ?? c.id === S.current;
   const cur = (is, what) => S.view === "docs" && is ? ` aria-current="${what}"` : "";
-  const chapterRow = (b, c) => `<li><div class="row">${c.sections ? `<button type="button" class="fold" id="fold-${c.id}" data-fold="${c.id}" aria-expanded="${unfolded(c)}" aria-label="Unterkapitel von ${esc(c.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}
+  const chapterRow = (b, c) => `<li><div class="row">${c.sections ? `<button type="button" class="fold" id="fold-${c.id}" data-fold="${c.id}" aria-expanded="${unfolded(c)}" aria-label="${T("Unterkapitel von {a}", { a: esc(c.title) })}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : ""}
     <a href="#${c.id}"${cur(c.id === S.current, "page")}>${label(b, c)}${badge(c)}</a></div>${c.sections && unfolded(c) ? `<ul>${c.sections.map(s => `<li><a href="#${s.id}"${cur(s.id === S.section, "location")}>${label(b, c, s)}</a></li>`).join("")}</ul>` : ""}</li>`;
 
   function drawBooks() {
     const rows = books().map(b => ({ b, list: query ? b.chapters.filter(c => hit(b, c)) : b.chapters })).filter(r => r.list.length);
     $("books").innerHTML = rows.map(({ b, list }) => {
       const isOpen = !!query || open === b.id;
-            return `<li><button class="book" type="button" id="book-${b.id}" data-id="${b.id}" title="${esc(b.title)}, ${b.chapters.length} Kapitel" aria-expanded="${isOpen}">${bookIcon(b)}<span><b>${esc(b.title)}</b>${query ? `<small>${list.length} Treffer</small>` : ""}</span></button>
-        ${isOpen ? `<ul class="chapters" >${query ? "" : `<li><div class="row"><a href="#deckblatt-${b.id}"${S.view === "cover" && Covers.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>Deckblatt</span></a></div></li>`}${list.map(c => chapterRow(b, c)).join("")}${!query && Lists.any(b) ? `<li><div class="row"><a href="#verzeichnisse-${b.id}"${S.view === "lists" && Lists.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>Verzeichnisse</span></a></div></li>` : ""}${query ? "" : `<li><div class="row"><a href="#begriffe-${b.id}"${S.view === "concepts" && Concepts.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Begriffsmodell")}</span></a></div></li>`}</ul>` : ""}</li>`;
+            return `<li><button class="book" type="button" id="book-${b.id}" data-id="${b.id}" title="${T("{a}, {b} Kapitel", { a: esc(b.title), b: b.chapters.length })}" aria-expanded="${isOpen}">${bookIcon(b)}<span><b${T.doc}>${esc(b.title)}</b>${query ? `<small>${T("{a} Treffer", { a: list.length })}</small>` : ""}</span></button>
+        ${isOpen ? `<ul class="chapters" >${query ? "" : `<li><div class="row"><a href="#deckblatt-${b.id}"${S.view === "cover" && Covers.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Deckblatt")}</span></a></div></li>`}${list.map(c => chapterRow(b, c)).join("")}${!query && Lists.any(b) ? `<li><div class="row"><a href="#verzeichnisse-${b.id}"${S.view === "lists" && Lists.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Verzeichnisse")}</span></a></div></li>` : ""}${query ? "" : `<li><div class="row"><a href="#begriffe-${b.id}"${S.view === "concepts" && Concepts.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Begriffsmodell")}</span></a></div></li>`}</ul>` : ""}</li>`;
     }).join("");
-    $("none").textContent = !Store.project ? "" : Store.books.length ? "Kein Kapitel gefunden." : "Für Ihr Konto gibt es hier fertige Releases.";
+    $("none").textContent = !Store.project ? "" : Store.books.length ? T("Kein Kapitel gefunden.") : T("Für Ihr Konto gibt es hier fertige Releases.");
     $("none").hidden = rows.length > 0;
   }
 
@@ -97,7 +97,7 @@
   // Neues von anderen oder vom Speicher: nur das austauschen, woran hier gerade niemand schreibt
   function refresh() {
     if (!Store.me) return;
-    $("nav-project").firstChild.textContent = Store.project?.name || "Projekte";
+    $("nav-project").firstChild.textContent = Store.project?.name || T("Projekte");
     if (S.view === "projects") Projects.draw();
     if (S.view === "releases") Releases.drawList();
     if (S.view === "release" && !$("release-title")) show(location.hash.slice(1));   // Speicher hat erst jetzt geantwortet

@@ -34,20 +34,20 @@ const Notes = {};
     for (const { el, marks } of jobs) { Anchors.clear(el); for (const m of marks) Anchors.mark(el, ...m); }
   }
 
-  const buttons = (k, root) => !Store.canWrite() ? "" : `${root ? `<button type="button" data-do="reply">Antworten</button><button type="button" data-do="done">${k.done ? "Wieder öffnen" : "Erledigt"}</button>` : ""}${k.who === Team.who && !k.replies?.length ? '<button type="button" data-do="delete">Löschen</button>' : ""}`;
+  const buttons = (k, root) => !Store.canWrite() ? "" : `${root ? `<button type="button" data-do="reply">${T("Antworten")}</button><button type="button" data-do="done">${k.done ? T("Wieder öffnen") : T("Erledigt")}</button>` : ""}${k.who === Team.who && !k.replies?.length ? `<button type="button" data-do="delete">${T("Löschen")}</button>` : ""}`;
   const said = k => `${Team.icon(k.who) || "<span></span>"}<div><p class="by"><b>${esc(Team.name(k.who))}</b> <span>${esc(when(k.at))}</span></p><p class="text">${esc(k.text)}</p>`;
   const note = k => `<li class="note${k.done ? " done" : ""}" data-id="${esc(k.id)}">
-      ${k.quote ? `<button type="button" class="quote${found[k.id] === null ? " lost" : ""}" data-do="jump">${esc(k.quote)}</button>${found[k.id] === null && !S.editing ? '<p class="gone">Diese Stelle wurde geändert oder gelöscht.</p>' : ""}` : ""}
+      ${k.quote ? `<button type="button" class="quote${found[k.id] === null ? " lost" : ""}" data-do="jump">${esc(k.quote)}</button>${found[k.id] === null && !S.editing ? `<p class="gone">${T("Diese Stelle wurde geändert oder gelöscht.")}</p>` : ""}` : ""}
       <div class="said">${said(k)}${buttons(k, true)}</div></div>
       ${k.replies.map(a => `<div class="said reply" data-id="${esc(a.id)}">${said(a)}${buttons(a)}</div></div>`).join("")}</li>`;
 
   // Kommentarspalte ein- und ausklappen. Der Griff zeigt, wie viele Kommentare in diesem Kapitel offen sind
   function drawFold() {
     const n = openNotes(find(S.current).c), folded = isFolded(), btn = $("notes-fold");
-    const name = `Kommentare ${folded ? "ausklappen" : "einklappen"}`;
+    const name = folded ? T("Kommentare ausklappen") : T("Kommentare einklappen");
     $("reader").classList.toggle("notes-off", folded);
     btn.setAttribute("aria-expanded", !folded); btn.title = name;
-    btn.setAttribute("aria-label", `${name}, ${n} offen`);
+    btn.setAttribute("aria-label", T("{a}, {b} offen", { a: name, b: n }));
     btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${folded ? "M4 5h16v11H11l-5 4v-4H4z" : "m9 6 6 6-6 6"}"/></svg>${folded && n ? `<span class="badge">${n}</span>` : ""}`;
   }
   const isFolded = () => !(peek || S.commenting || (!closed && (opened || S.editing || openNotes(find(S.current).c))));
@@ -82,8 +82,8 @@ const Notes = {};
       if (!el.firstChild) el.innerHTML = '<div class="hints"></div><div class="tlist"></div><div class="tform"></div>';
       const wasOpen = el.querySelector("details")?.open;
       const html = `${openOnes.length ? `<ul class="notes">${openOnes.map(note).join("")}</ul>` : ""}
-        ${done.length ? `<details${wasOpen ? " open" : ""}><summary>${done.length} erledigt</summary><ul class="notes">${done.map(note).join("")}</ul></details>` : ""}
-        ${e ? `<p class="edited last">Zuletzt geändert von ${esc(Team.name(e.who))}, ${esc(when(e.at))}</p>` : ""}`;
+        ${done.length ? `<details${wasOpen ? " open" : ""}><summary>${T("{a} erledigt", { a: done.length })}</summary><ul class="notes">${done.map(note).join("")}</ul></details>` : ""}
+        ${e ? `<p class="edited last">${T("Zuletzt geändert von {a}, {b}", { a: esc(Team.name(e.who)), b: esc(when(e.at)) })}</p>` : ""}`;
       const list = el.children[1];
       if (list.dataset.html !== html) { list.innerHTML = html; list.dataset.html = html; }
       const form = el.lastChild, c = S.commenting?.topic === id ? S.commenting : null, key = c ? JSON.stringify([c.parent, c.anchor]) : "";
@@ -91,8 +91,8 @@ const Notes = {};
         form.dataset.key = key;
         const to = c?.parent && Store.data.comments[c.parent];
         form.innerHTML = c
-          ? `<form>${c.anchor ? `<p class="quote">${esc(c.anchor.quote)}</p>` : ""}<label for="note-${id}">${to ? `Antwort an ${esc(Team.name(to.who))}` : c.anchor ? "Kommentar zur Stelle" : "Kommentar zum Abschnitt"}</label><textarea id="note-${id}" rows="2" maxlength="2000">${esc(drafts[id] || "")}</textarea><button type="submit" class="go">Speichern</button><button type="button" data-do="cancel">Abbrechen</button></form>`
-          : '<button type="button" class="link" data-do="open">Abschnitt kommentieren</button>';
+          ? `<form>${c.anchor ? `<p class="quote">${esc(c.anchor.quote)}</p>` : ""}<label for="note-${id}">${to ? T("Antwort an {a}", { a: esc(Team.name(to.who)) }) : c.anchor ? T("Kommentar zur Stelle") : T("Kommentar zum Abschnitt")}</label><textarea id="note-${id}" rows="2" maxlength="2000">${esc(drafts[id] || "")}</textarea><button type="submit" class="go">${T("Speichern")}</button><button type="button" data-do="cancel">${T("Abbrechen")}</button></form>`
+          : `<button type="button" class="link" data-do="open">${T("Abschnitt kommentieren")}</button>`;
       }
       if (!c) form.firstChild.disabled = !Store.canWrite();
     }

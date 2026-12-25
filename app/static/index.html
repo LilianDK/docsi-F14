@@ -41,6 +41,7 @@
     <label>Passwort<input id="login-password" type="password" maxlength="200" aria-describedby="login-rule" required></label>
     <p id="login-rule" class="edited">Mindestens 10 Zeichen.</p>
     <p id="login-error" class="bad" role="alert"></p><button id="login-go" class="add" type="submit"></button></form>
+  <p><button class="link language" type="button"></button></p>
   <p id="login-off" hidden>Die App antwortet nicht. <a href="./">Noch einmal versuchen</a></p>
 </main>
 <div class="layout" hidden>
@@ -66,6 +67,7 @@
       <button id="mode" type="button"></button>
       <button id="text-width" type="button"></button>
       <button id="sit" type="button">Sitz!</button>
+      <button class="language" type="button"></button>
     </div></div>
 </header>
 <div id="docs">
@@ -214,9 +216,11 @@
   <details><summary>Bestandteile und Lizenzen</summary><div id="about-parts"></div></details>
   <div class="vrow"><button id="about-close" type="button">Schließen</button></div></dialog>
 <button id="mark-btn" class="mark-btn" type="button" hidden>Kommentieren</button>
+<script src="js/text.js"></script>
+<script src="js/en.js"></script>
+<script src="js/language.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/scroll.js"></script>
-<script src="js/text.js"></script>
 <script src="js/api.js"></script>
 <script src="js/store.js"></script>
 <script src="design/zeichnungen.js"></script>

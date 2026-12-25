@@ -44,15 +44,15 @@ const Sheets = { current: null, parse: hash => /^abgleich-([0-9a-f]{32})$/.exec(
   // Abschnitt einer hochgeladenen Datei, so wie er in der Dokumentation aussähe
   const preview = r => `<div class="spread">${Tables.flow({ ...r.data, text: Markdown.paras(r.data.text) }).map(x => x.table ? Chapter.sheet(x.table, Versions.working(Store.books.find(b => b.id === "kern"))) : Markdown.html(x.p, null)).join("")}</div>`;
   const effect = r => {
-    if (r.data && r.state === "open" && r.where) return `<p>${T("Passt in")} ${link(r.topic, r.where)}</p>${r.note ? `<p class="why">${esc(r.note)}</p>` : ""}${r.filled ? `<p class="why">${T("Dort steht schon Text. Der neue kommt dahinter.")}</p>` : ""}`;
+    if (r.data && r.state === "open" && r.where) return `<p>${T("Passt in")} ${link(r.topic, r.where)}</p>${r.note ? `<p class="why">${esc(T.said(r.note))}</p>` : ""}${r.filled ? `<p class="why">${T("Dort steht schon Text. Der neue kommt dahinter.")}</p>` : ""}`;
     const spots = r.spots.map(s => `<li>${link(s.topic, s.where)}${s.where.book !== "kern" ? ` <span class="meta">${esc(books().find(b => b.id === s.where.book)?.title || "")}</span>` : ""}
-      ${s.verdict === "changed" ? `<span class="meta">${T("Hier angepasst")}</span>` : s.gone ? `<span class="meta">${T("Seitdem geändert")}</span>` : s.reason ? `<span class="why">${esc(s.reason)}</span>` : ""}</li>`).join("");
+      ${s.verdict === "changed" ? `<span class="meta">${T("Hier angepasst")}</span>` : s.gone ? `<span class="meta">${T("Seitdem geändert")}</span>` : s.reason ? `<span class="why">${esc(T.said(s.reason))}</span>` : ""}</li>`).join("");
     if (r.found) return `<p>${T("Steht in")} ${link(r.found.id, r.found)}</p>${spots && r.change === "changed" ? `<ul>${spots}</ul>` : ""}`;
     if (r.state === "done" && ["gone", "stale"].includes(r.change)) return `<p>${T("Steht nicht mehr in der Dokumentation")}</p>`;
     if (spots) return `<ul>${spots}</ul>`;
     if (r.search === "waiting") return `<p class="meta">${T("Wird geprüft …")}</p>`;
     if (r.where) return `<p>${T("Fehlt in")} ${link(r.topic, r.where)}</p>`;
-    return `${r.note ? `<p class="${r.search === "failed" ? "bad" : "meta"}">${esc(r.note)}</p>` : ""}${r.state === "open" && !r.note ? `<p><b>${T("Passt zu keinem Kapitel")}</b></p>` : ""}`;
+    return `${r.note ? `<p class="${r.search === "failed" ? "bad" : "meta"}">${esc(T.said(r.note))}</p>` : ""}${r.state === "open" && !r.note ? `<p><b>${T("Passt zu keinem Kapitel")}</b></p>` : ""}`;
   };
   const change = (a, b) => (Diff.words(a, b) || [{ op: "del", t: a }, { op: "ins", t: b }]).map(s => s.op ? `<${s.op}>${esc(Links.plain(s.t))}</${s.op}>` : esc(Links.plain(s.t))).join("").replace(/<\/del><ins>/g, "</del> <ins>");
   const topics = (id, chosen) => `<select id="${id}"><option value="">${T("Bitte wählen")}</option>${books().filter(b => Store.canEdit(b.id)).map(b => `<optgroup label="${esc(b.title)}">${b.chapters.flatMap((c, i) => [[c, `${i + 1}`], ...(c.sections || []).map((s, j) => [s, `${i + 1}.${j + 1}`])]).map(([t, nr]) => `<option value="${t.id}"${t.id === chosen ? " selected" : ""}>${nr} ${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}</select>`;
@@ -67,7 +67,7 @@ const Sheets = { current: null, parse: hash => /^abgleich-([0-9a-f]{32})$/.exec(
   }
   const proposal = r => {
     if (r.state === "ignored") return `<p>${esc(r.reason)}</p>`;
-    if (r.state === "later") return `<p class="meta">${T("Weiter in {b}", { b: esc(r.reason) })}</p>`;
+    if (r.state === "later") return `<p class="meta">${T("Weiter in {b}", { b: esc(T.said(r.reason)) })}</p>`;
     if (r.state === "done") return r.who ? `<p class="meta">${esc(r.who)}, ${esc(when(r.at))}</p>` : "";
     const swaps = r.spots.map(s => s.suggestion && !s.gone ? `<p class="proposal">${change(s.text, s.suggestion)}</p>${s.can && !sheet.closed ? act("apply", T("Vorschlag einsetzen"), ` data-spot="${s.index}"`) : ""}` : "").join("");
     if (swaps) return swaps;
@@ -96,7 +96,7 @@ const Sheets = { current: null, parse: hash => /^abgleich-([0-9a-f]{32})$/.exec(
       ${s.first && !s.closed ? `<p class="edited">${T("Erster Stand: Verglichen wird der ganze Code mit der Dokumentation. Ab dem nächsten Stand stehen hier nur noch Änderungen.")}</p>` : ""}
       ${s.waiting ? `<p class="edited">${T("Die KI prüft noch {n} Zeilen.", { n: s.waiting })}</p>` : ""}
       ${s.commits.length ? `<details><summary>${T("Commits")}: ${s.commits.length}</summary><ul>${s.commits.map(c => `<li><code>${esc(c.sha)}</code> ${esc(c.title)}</li>`).join("")}</ul></details>` : ""}
-      ${s.notes.length || s.skipped ? `<details><summary>${s.source === "document" ? T("Hinweise zur Datei") : T("Nicht verglichen")}</summary><ul>${s.skipped ? `<li>${T("{n} Test-Dateien", { n: s.skipped })}</li>` : ""}${s.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
+      ${s.notes.length || s.skipped ? `<details><summary>${s.source === "document" ? T("Hinweise zur Datei") : T("Nicht verglichen")}</summary><ul>${s.skipped ? `<li>${T("{n} Test-Dateien", { n: s.skipped })}</li>` : ""}${s.notes.map(n => `<li>${esc(T.said(n))}</li>`).join("")}</ul></details>` : ""}
       <div class="cbar"><label class="field">${T("Stand")}<select id="s-state">${[["open", STATES.open], ["none", T("Offen, passt zu keinem Kapitel")], ["done", STATES.done], ["ignored", STATES.ignored], ...(s.counts.later ? [["later", STATES.later]] : []), ["", T("Alle")]].map(([k, l]) => `<option value="${k}"${k === state ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         <label class="field">${T("Art")}<select id="s-kind"><option value="">${T("Alle")}</option>${kinds.map(k => `<option value="${k}"${k === kind ? " selected" : ""}>${KINDS[k]}</option>`).join("")}</select></label>
         <p class="acts">${s.closed ? "" : `${act("close", T("Blatt abschließen"), s.counts.open ? ` disabled title="${T("Erst, wenn nichts mehr offen ist")}"` : "")}`}${act("excel", "Excel")}${act("pdf", "PDF")}${failed && !s.closed ? act("again", T("Prüfung wiederholen")) : ""}</p></div>

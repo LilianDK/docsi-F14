@@ -36,13 +36,13 @@ const Diagrams = {
 {
   const { esc } = Links, root = document.documentElement;
   const alt = source => { const { title, descr } = Diagrams.parse(source); return descr || (title ? `Abbildung: ${title}` : "Abbildung ohne Beschreibung"); };
-  Diagrams.html = (source, b) => `<figure class="figure" data-diagram="${esc(source)}" data-book="${esc(b?.id || "kern")}"${Diagrams.isPicture(source) ? " data-picture" : ""}><div class="drawing"></div><figcaption><span>${esc(Diagrams.caption(source, b))}</span><button type="button" class="link" data-zoom>Vergrößern</button></figcaption></figure>`;
+  Diagrams.html = (source, b) => `<figure class="figure" data-diagram="${esc(source)}" data-book="${esc(b?.id || "kern")}"${Diagrams.isPicture(source) ? " data-picture" : ""}><div class="drawing"></div><figcaption><span>${esc(Diagrams.caption(source, b))}</span><button type="button" class="link" data-zoom>${T("Vergrößern")}</button></figcaption></figure>`;
 
   // ---------- Zeichnen ----------
   let ready, busy = Promise.resolve(), count = 0;
   const done = new Map();   // Farben + Quelltext -> { url, svg, w, h } oder { error }
   const load = () => ready ||= new Promise((ok, no) => {
-    const s = Object.assign(document.createElement("script"), { src: "vendor/mermaid.min.js", onload: ok, onerror: () => { ready = null; no(new Error("Das Zeichenprogramm ließ sich nicht laden.")); } });
+    const s = Object.assign(document.createElement("script"), { src: "vendor/mermaid.min.js", onload: ok, onerror: () => { ready = null; no(new Error(T("Das Zeichenprogramm ließ sich nicht laden."))); } });
     document.head.append(s);
   });
   // Werte aus theme.css, ausgerechnet für hell oder dunkel
@@ -97,7 +97,7 @@ const Diagrams = {
     });
     const { svg } = await window.mermaid.render(id, Diagrams.parse(source).code);
     const doc = new DOMParser().parseFromString(svg, "image/svg+xml"), el = doc.documentElement;
-    if (el.tagName !== "svg") throw new Error("Das Bild ist beschädigt.");
+    if (el.tagName !== "svg") throw new Error(T("Das Bild ist beschädigt."));
     const box = el.getAttribute("viewBox")?.split(/[\s,]+/).map(Number), w = Math.ceil(box?.[2] || parseFloat(el.getAttribute("width")) || 600), h = Math.ceil(box?.[3] || parseFloat(el.getAttribute("height")) || 400);
     el.setAttribute("width", w); el.setAttribute("height", h); el.style.maxWidth = "none";
     const style = doc.createElementNS("http://www.w3.org/2000/svg", "style"); style.textContent = await fontRule(); el.prepend(style);
@@ -108,7 +108,7 @@ const Diagrams = {
   Diagrams.render = (source, light = false, book = "kern") => {
     const file = Diagrams.isPicture(source) && Diagrams.parse(source).file, key = file ? `${Store.project?.id} ${book} ${file}` : mode(light) + "\n" + source;
     if (!done.has(key)) {
-      const job = file ? fetched(source, book).catch(e => { done.delete(key); return { error: e?.status === 404 ? "Die Datei fehlt in diesem Buch." : e?.text || "Die Datei ist beschädigt." }; }).then(r => { if (!r.error) done.set(key, r); return r; })
+      const job = file ? fetched(source, book).catch(e => { done.delete(key); return { error: e?.status === 404 ? T("Die Datei fehlt in diesem Buch.") : e?.text || T("Die Datei ist beschädigt.") }; }).then(r => { if (!r.error) done.set(key, r); return r; })
         : busy.then(() => draw(source, light)).catch(e => {
         document.getElementById(`dfigure-${count}`)?.remove();
         return { error: String(e?.message || e).split("\n").slice(0, 4).join("\n").slice(0, 400) };
@@ -131,7 +131,7 @@ const Diagrams = {
   function show(fig, r) {
     const source = fig.dataset.diagram, at = fig.querySelector(".drawing");
     fig.classList.toggle("broken-figure", !!r.error);
-    if (r.error) at.innerHTML = `<p class="bad">${Diagrams.isPicture(source) ? "Dieses Bild lässt sich nicht zeigen." : `Dieses Diagramm lässt sich nicht zeichnen.</p>${Markdown.code(source)}<p>`}</p><p class="edited">${esc(r.error)}</p>`;
+    if (r.error) at.innerHTML = `<p class="bad">${Diagrams.isPicture(source) ? T("Dieses Bild lässt sich nicht zeigen.") : `${T("Dieses Diagramm lässt sich nicht zeichnen.")}</p>${Markdown.code(source)}<p>`}</p><p class="edited">${esc(r.error)}</p>`;
     else at.innerHTML = `<img src="${r.url}" width="${r.w}" height="${r.h}" alt="${esc(alt(source))}">`;
   }
   async function fill(fig) {
@@ -140,7 +140,7 @@ const Diagrams = {
     fig.dataset.done = now;
     const r = Diagrams.render(source, false, fig.dataset.book);
     if (!(r instanceof Promise)) return show(fig, r);
-    if (!fig.querySelector("img")) fig.querySelector(".drawing").innerHTML = '<p class="edited">Abbildung wird geladen …</p>';
+    if (!fig.querySelector("img")) fig.querySelector(".drawing").innerHTML = `<p class="edited">${T("Abbildung wird geladen …")}</p>`;
     const out = await r;
     if (fig.isConnected && fig.dataset.done === now) show(fig, out);
   }
@@ -196,26 +196,26 @@ const Diagrams = {
 
   // ---------- Fenster „Diagramm bearbeiten“ ----------
   const START = {
-    prozess: ["Prozess", "flowchart LR\n    start([Antrag geht ein]) --> pruefen{Vollständig?}\n    pruefen -- ja --> bearbeiten[Bearbeiten]\n    pruefen -- nein --> rueckfrage[Rückfrage stellen]\n    rueckfrage --> pruefen\n    bearbeiten --> ende([Erledigt])"],
-    bausteine: ["Bausteine", "flowchart LR\n    person([Person]) --> web[Weboberfläche]\n    subgraph server [Server]\n        web --> dienst[Dienst]\n        dienst --> daten[(Datenbank)]\n    end\n    dienst -. optional .-> extern[Anderes System]"],
-    ablauf: ["Ablauf zwischen Beteiligten", "sequenceDiagram\n    actor Person\n    participant App\n    participant Datenbank\n    Person->>App: Suche starten\n    App->>Datenbank: Treffer lesen\n    Datenbank-->>App: Liste\n    App-->>Person: Ergebnis zeigen"],
-    daten: ["Datenmodell", "erDiagram\n    KUNDE ||--o{ BESTELLUNG : gibt_auf\n    BESTELLUNG ||--|{ POSITION : enthaelt\n    KUNDE {\n        text name\n        text ort\n    }"],
-    zustand: ["Zustände", "stateDiagram-v2\n    [*] --> Entwurf\n    Entwurf --> Pruefung: einreichen\n    Pruefung --> Entwurf: zurückgeben\n    Pruefung --> Fertig: freigeben\n    Fertig --> [*]"],
-    c4: ["C4: System im Umfeld", "C4Context\n    Person(nutzer, \"Nutzer\", \"arbeitet mit dem System\")\n    System(system, \"Unser System\", \"erledigt die Aufgabe\")\n    System_Ext(extern, \"Anderes System\", \"liefert Daten\")\n    Rel(nutzer, system, \"nutzt\")\n    Rel(system, extern, \"fragt ab\")"]
+    prozess: [T("Prozess"), "flowchart LR\n    start([Antrag geht ein]) --> pruefen{Vollständig?}\n    pruefen -- ja --> bearbeiten[Bearbeiten]\n    pruefen -- nein --> rueckfrage[Rückfrage stellen]\n    rueckfrage --> pruefen\n    bearbeiten --> ende([Erledigt])"],
+    bausteine: [T("Bausteine"), "flowchart LR\n    person([Person]) --> web[Weboberfläche]\n    subgraph server [Server]\n        web --> dienst[Dienst]\n        dienst --> daten[(Datenbank)]\n    end\n    dienst -. optional .-> extern[Anderes System]"],
+    ablauf: [T("Ablauf zwischen Beteiligten"), "sequenceDiagram\n    actor Person\n    participant App\n    participant Datenbank\n    Person->>App: Suche starten\n    App->>Datenbank: Treffer lesen\n    Datenbank-->>App: Liste\n    App-->>Person: Ergebnis zeigen"],
+    daten: [T("Datenmodell"), "erDiagram\n    KUNDE ||--o{ BESTELLUNG : gibt_auf\n    BESTELLUNG ||--|{ POSITION : enthaelt\n    KUNDE {\n        text name\n        text ort\n    }"],
+    zustand: [T("Zustände"), "stateDiagram-v2\n    [*] --> Entwurf\n    Entwurf --> Pruefung: einreichen\n    Pruefung --> Entwurf: zurückgeben\n    Pruefung --> Fertig: freigeben\n    Fertig --> [*]"],
+    c4: [T("C4: System im Umfeld"), "C4Context\n    Person(nutzer, \"Nutzer\", \"arbeitet mit dem System\")\n    System(system, \"Unser System\", \"erledigt die Aufgabe\")\n    System_Ext(extern, \"Anderes System\", \"liefert Daten\")\n    Rel(nutzer, system, \"nutzt\")\n    Rel(system, extern, \"fragt ab\")"]
   };
   const $ = id => document.getElementById(id), box = $("diagram-box"), kinds = $("diagram-kind"), code = $("diagram-code"), look = $("diagram-look");
-  kinds.innerHTML = `<option value="">Vorlage wählen</option>${Object.entries(START).map(([k, [name]]) => `<option value="${k}">${esc(name)}</option>`).join("")}`;
+  kinds.innerHTML = `<option value="">${T("Vorlage wählen")}</option>${Object.entries(START).map(([k, [name]]) => `<option value="${k}">${esc(name)}</option>`).join("")}`;
   let finish = null, wait, turn = 0;
   const now = () => Diagrams.write({ title: $("diagram-title").value, descr: $("diagram-descr").value, code: code.value });
   async function preview() {
     const mine = ++turn, source = now();
-    if (!code.value.trim()) { look.innerHTML = ""; $("diagram-state").textContent = "Wählen Sie eine Vorlage oder schreiben Sie Mermaid."; return; }
+    if (!code.value.trim()) { look.innerHTML = ""; $("diagram-state").textContent = T("Wählen Sie eine Vorlage oder schreiben Sie Mermaid."); return; }
     const r = await Diagrams.render(source);
     if (mine !== turn || !box.open) return;
     // Bei einem Tippfehler bleibt das letzte Bild stehen
-    if (r.error) { $("diagram-state").textContent = `Noch nicht lesbar. ${r.error}`; return; }
+    if (r.error) { $("diagram-state").textContent = T("Noch nicht lesbar. {a}", { a: r.error }); return; }
     look.innerHTML = `<img src="${r.url}" width="${r.w}" height="${r.h}" alt="">`;
-    $("diagram-state").textContent = $("diagram-descr").value.trim() ? "" : "Bitte noch beschreiben, was zu sehen ist. Vorleseprogramme lesen diesen Satz vor.";
+    $("diagram-state").textContent = $("diagram-descr").value.trim() ? "" : T("Bitte noch beschreiben, was zu sehen ist. Vorleseprogramme lesen diesen Satz vor.");
   }
   Diagrams.edit = (source, save) => {
     const p = Diagrams.parse(source || "");
@@ -228,7 +228,7 @@ const Diagrams = {
   kinds.addEventListener("change", () => {
     const pick = START[kinds.value]; if (!pick) return;
     // Eigenes bleibt stehen: Eine Vorlage ersetzt nur Leeres oder eine unveränderte Vorlage
-    if (code.value.trim() && !Object.values(START).some(([, c]) => c === code.value)) { $("diagram-state").textContent = "Im Feld steht schon ein eigenes Diagramm. Leeren Sie es zuerst, dann passt die Vorlage hinein."; kinds.value = ""; return; }
+    if (code.value.trim() && !Object.values(START).some(([, c]) => c === code.value)) { $("diagram-state").textContent = T("Im Feld steht schon ein eigenes Diagramm. Leeren Sie es zuerst, dann passt die Vorlage hinein."); kinds.value = ""; return; }
     code.value = pick[1]; preview();
   });
   code.addEventListener("keydown", e => { if (e.key === "Enter" && !e.ctrlKey) { const row = /^[ \t]*/.exec(code.value.slice(0, code.selectionStart).split("\n").at(-1))[0]; if (row) { e.preventDefault(); code.setRangeText("\n" + row, code.selectionStart, code.selectionEnd, "end"); code.dispatchEvent(new Event("input", { bubbles: true })); } } });

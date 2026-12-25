@@ -14,12 +14,12 @@ const Session = {
     box.hidden = false; layout.hidden = true; $("chat").hidden = true;
     const code = first && /^#einrichten-(\w+)$/.exec(location.hash)?.[1];   // fertiger Link aus der Startausgabe
     if (code) { $("login-code").value = code; history.replaceState(null, "", location.pathname); }
-    $("login-what").textContent = first ? "Willkommen" : "Anmelden";
-    $("login-help").textContent = first ? "Legen Sie Ihr Konto an. Damit sieht das Team, wer was geschrieben hat. Das erste Konto darf alles verwalten." : "";
+    $("login-what").textContent = first ? T("Willkommen") : T("Anmelden");
+    $("login-help").textContent = first ? T("Legen Sie Ihr Konto an. Damit sieht das Team, wer was geschrieben hat. Das erste Konto darf alles verwalten.") : "";
     $("login-code").closest("label").hidden = $("login-where").hidden = !first || !!code; $("login-code").required = first;
     $("login-password").autocomplete = first ? "new-password" : "current-password"; $("login-password").minLength = first ? 10 : 0;
     $("login-rule").hidden = !first;
-    $("login-go").textContent = first ? "Konto anlegen" : "Anmelden";
+    $("login-go").textContent = first ? T("Konto anlegen") : T("Anmelden");
     $("login-error").textContent = "";
     if ($("intro").hidden) $(first && !code ? "login-code" : "login-name").focus();
   };
@@ -33,7 +33,7 @@ const Session = {
       if (before && before !== me.id) return location.reload();
       box.hidden = true; layout.hidden = false;
       if (before) { Store.me = me; Store.error = ""; await Store.poll(); } else await start(me);
-    } catch (e) { $("login-error").textContent = e.text || "Das hat nicht geklappt."; if (setup) $("login-code").closest("label").hidden = $("login-where").hidden = false; $("login-password").focus(); }
+    } catch (e) { $("login-error").textContent = e.text || T("Das hat nicht geklappt."); if (setup) $("login-code").closest("label").hidden = $("login-where").hidden = false; $("login-password").focus(); }
     finally { $("login-go").disabled = false; }
   });
 
@@ -53,7 +53,7 @@ const Session = {
     const list = $("local-people");
     $("account-form").hidden = $("logout").hidden = true;
     list.hidden = people.length < 2;
-    list.innerHTML = `<p>Als wer arbeiten?</p>${people.map(p => `<button type="button" data-id="${p.id}" aria-pressed="${p.id === me.id}">${Links.esc(p.name)}</button>`).join("")}`;
+    list.innerHTML = `<p>${T("Als wer arbeiten?")}</p>${people.map(p => `<button type="button" data-id="${p.id}" aria-pressed="${p.id === me.id}">${Links.esc(p.name)}</button>`).join("")}`;
     list.addEventListener("click", async e => {
       const id = e.target.closest("button")?.dataset.id;
       if (!id || id === me.id) return;
@@ -67,6 +67,6 @@ const Session = {
       Session.version = s.version; About.show(s.version);
       if (s.local) local(s.local, s.account);
       if (s.account) await start(s.account); else Session.show(s.setup);
-    } catch (e) { layout.hidden = true; box.hidden = false; form.hidden = true; $("login-off").hidden = false; $("login-off").firstChild.textContent = e.text || "Die App konnte nicht starten. "; }
+    } catch (e) { layout.hidden = true; box.hidden = false; form.hidden = true; $("login-off").hidden = false; $("login-off").firstChild.textContent = e.text || T("Die App konnte nicht starten.") + " "; }
   })();
 }

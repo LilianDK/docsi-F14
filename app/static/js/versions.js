@@ -37,7 +37,7 @@ const Versions = {
     await Store.flush(); await Store.poll();
     const r = await Api.json("GET", Store.url(`/books/${b.id}/changes`)), id = r.changes?.from.id;
     if (id) await this.load(id);
-    if (id && !this.book(id)) throw { text: this.loaded[id]?.error || "Das letzte Release konnte nicht geladen werden." };
+    if (id && !this.book(id)) throw { text: this.loaded[id]?.error || T("Das letzte Release konnte nicht geladen werden.") };
     return { c: r.changes, stand: r.stand, same: r.same, old: id ? this.book(id) : null, now: { ...Docs.books().find(x => x.id === b.id), cover: Covers.get(b.id) } };
   },
   // stand: der geprüfte Inhalt. Hat er sich geändert, lehnt der Server ab

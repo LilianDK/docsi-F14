@@ -30,7 +30,7 @@ const Covers = {
   };
   Covers.html = (b, id = "") => {
     const m = Covers.of(b);
-    return `<div class="sheet">${m.image ? `<img class="sheet-pic" src="${esc(m.image)}" alt="">` : '<div class="sheet-pic"></div>'}
+    return `<div class="sheet"${T.doc}>${m.image ? `<img class="sheet-pic" src="${esc(m.image)}" alt="">` : '<div class="sheet-pic"></div>'}
       <div class="sheet-body">${m.logo ? `<img class="sheet-logo" src="${esc(m.logo)}" alt="${esc(m.brand)}">` : m.brand ? `<p class="sheet-brand">${esc(m.brand)}</p>` : ""}
         <h1${id && ` id="${id}" tabindex="-1"`}${m.title.length > 45 ? ' class="long"' : ""}>${esc(m.title)}</h1>
         ${m.subtitle ? `<p class="sheet-sub">${esc(m.subtitle)}</p>` : ""}${m.text ? `<p class="sheet-text">${esc(m.text)}</p>` : ""}</div>
@@ -66,12 +66,12 @@ const Covers = {
   };
 
   // Einstellen
-  const FIELDS = [["title", "Titel", 120], ["subtitle", "Untertitel", 160], ["org", "Organisation", 80], ["contact", "Ansprechpartner", 80], ["level", "Vertraulichkeit", 40], ["text", "Freier Text", 400]];
+  const FIELDS = [["title", T("Titel"), 120], ["subtitle", T("Untertitel"), 160], ["org", T("Organisation"), 80], ["contact", T("Ansprechpartner"), 80], ["level", T("Vertraulichkeit"), 40], ["text", T("Freier Text"), 400]];
   const LEVELS = ["Öffentlich", "Intern", "Vertraulich", "Streng vertraulich"];
   const book = () => Docs.books().find(b => b.id === Covers.current);
   const put = (change, delay) => Store.put("covers", Covers.current, { ...Store.data.covers[Covers.current], ...change }, delay);
   const choice = (key, name) => `<div class="pick" role="group" aria-label="${name}"><span>${name}</span>
-    <button type="button" data-key="${key}" data-set="">Standard</button><button type="button" data-key="${key}" data-file>Eigenes hochladen</button><button type="button" data-key="${key}" data-set="none">Ohne</button></div>`;
+    <button type="button" data-key="${key}" data-set="">${T("Standard")}</button><button type="button" data-key="${key}" data-file>${T("Eigenes hochladen")}</button><button type="button" data-key="${key}" data-set="none">${T("Ohne")}</button></div>`;
   let shown = null, busy = "";
   Covers.draw = () => {
     const b = book();
@@ -79,16 +79,16 @@ const Covers = {
     const c = Covers.get(b.id) || {}, can = Store.canEdit(b.id);
     if (shown !== b.id) {
       shown = b.id; busy = "";
-      $("cover").innerHTML = `<p class="from">${bookIcon(b)}<span></span></p><h1 id="cover-title" tabindex="-1">Deckblatt</h1>
-        <p class="intro">Steht ganz vorne in jedem Release und im PDF. Leere Felder erscheinen nicht.</p>
+      $("cover").innerHTML = `<p class="from">${bookIcon(b)}<span></span></p><h1 id="cover-title" tabindex="-1">${T("Deckblatt")}</h1>
+        <p class="intro">${T("Steht ganz vorne in jedem Release und im PDF. Leere Felder erscheinen nicht.")}</p>
         <div class="cols"><form id="cover-form" class="user" autocomplete="off">
-          ${choice("image", "Bild")}${choice("logo", "Logo oder Name")}
+          ${choice("image", T("Bild"))}${choice("logo", T("Logo oder Name"))}
           ${FIELDS.map(([k, name, max]) => `<label>${name}${k === "text" ? `<textarea data-k="${k}" maxlength="${max}" rows="3"></textarea>` : `<input data-k="${k}" maxlength="${max}"${k === "level" ? ' list="levels"' : ""}>`}</label>`).join("")}
           <datalist id="levels">${LEVELS.map(l => `<option value="${l}">`).join("")}</datalist>
-          <label class="tick"><input type="checkbox" data-hide="release"> Release und Datum zeigen</label>
-          ${b.audience ? '<label class="tick"><input type="checkbox" data-hide="audience"> Zielgruppe zeigen</label>' : ""}
+          <label class="tick"><input type="checkbox" data-hide="release"> ${T("Release und Datum zeigen")}</label>
+          ${b.audience ? `<label class="tick"><input type="checkbox" data-hide="audience"> ${T("Zielgruppe zeigen")}</label>` : ""}
           <input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden><p id="cover-state" class="state" role="status"></p></form>
-        <section class="prompt" id="cover-sheet" aria-label="Vorschau"></section></div>`;
+        <section class="prompt" id="cover-sheet" aria-label="${T("Vorschau")}"></section></div>`;
     }
     $("cover").querySelector(".from span").textContent = b.title;
     for (const el of $("cover-form").elements) {
@@ -117,13 +117,13 @@ const Covers = {
   });
   async function upload(key, file) {
     const id = Covers.current, src = URL.createObjectURL(file);
-    busy = "Bild wird hochgeladen …"; Covers.draw();
+    busy = T("Bild wird hochgeladen …"); Covers.draw();
     let problem = "";
     try {
       const ref = await keep(src, key === "logo" ? 800 : 1800, key === "logo" || /png|svg/.test(file.type) ? "image/png" : "image/jpeg");
       Store.put("covers", id, { ...Store.data.covers[id], [key]: ref });
     } catch (e) {
-      problem = e?.text || "Dieses Bild konnte nicht übernommen werden. Möglich sind PNG, JPG, WebP und SVG.";
+      problem = e?.text || T("Dieses Bild konnte nicht übernommen werden. Möglich sind PNG, JPG, WebP und SVG.");
     }
     URL.revokeObjectURL(src);
     busy = ""; Covers.draw();

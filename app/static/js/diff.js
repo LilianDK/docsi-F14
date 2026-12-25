@@ -60,10 +60,10 @@ const Diff = {
   flat: b => b.chapters.flatMap((c, i) => [c, ...(c.sections || [])].map((t, j) => ({ ...t, nr: j ? `${i + 1}.${j}` : `${i + 1}` })))
 };
 {
-  const { esc } = Docs, SIGN = { "": "", del: "−", ins: "+", mix: "±" }, NAME = { del: "Entfernt", ins: "Neu", mix: "Geändert" };
+  const { esc } = Docs, SIGN = { "": "", del: "−", ins: "+", mix: "±" }, NAME = { del: T("Entfernt"), ins: T("Neu"), mix: T("Geändert") };
   const sign = op => `<span class="dsign"${op ? ` role="img" aria-label="${NAME[op]}"` : ' aria-hidden="true"'}>${SIGN[op]}</span>`;
   // Links lesbar, mit Nummer und Titel aus dem jeweiligen Stand
-  const say = (t, b) => esc(Links.plain(t, b, g => !g ? "Link defekt" : `Link zu ${g.web ? g.href : `${g.nr} ${g.title}`}`));
+  const say = (t, b) => esc(Links.plain(t, b, g => !g ? T("Link defekt") : `${T("Link zu")} ${g.web ? g.href : `${g.nr} ${g.title}`}`));
   const side = (pieces, op, b) => pieces.filter(s => !s.op || s.op === op).map(s => s.op ? `<${op}>${say(s.t, b)}</${op}>` : say(s.t, b)).join("");
   const lined = t => [...t.text.filter(p => !Tables.spot(p)).flatMap(p => Markdown.bare(p).split("\n")).filter(l => l.trim()), ...(t.steps || [])];
 
@@ -81,14 +81,14 @@ const Diff = {
   const text = (o, t, before, now) => {
     const a = o ? lined(o) : [], b = t ? lined(t) : [], mixed = new Map();
     const rows = Diff.pair(a, b, (i, j) => { const w = Diff.words(a[i], b[j]); if (w) mixed.set(`${i}/${j}`, w); return !!w; });
-    if (!rows.some(r => r.op)) return o && t && o.text.join("\n\n") !== t.text.join("\n\n") ? '<p class="was">Nur die Formatierung wurde geändert.</p>' : "";
-    const cell = (op, html) => `<div class="dline${op ? " " + op : ""}">${sign(op)}<div class="text">${html}</div></div>`, none = '<div class="dline none"></div>';
+    if (!rows.some(r => r.op)) return o && t && o.text.join("\n\n") !== t.text.join("\n\n") ? `<p class="was">${T("Nur die Formatierung wurde geändert.")}</p>` : "";
+    const cell = (op, html) => `<div class="dline${op ? " " + op : ""}">${sign(op)}<div class="text"${T.doc}>${html}</div></div>`, none = '<div class="dline none"></div>';
     const draw = list => list.map(r => {
       const w = mixed.get(`${r.i}/${r.j}`), left = r.i === undefined ? null : r.op === "mix" ? side(w, "del", before) : say(a[r.i], before), right = r.j === undefined ? null : r.op === "mix" ? side(w, "ins", now) : say(b[r.j], now);
       if (!Diff.split) return r.op === "" ? cell("", right) : (left === null ? "" : cell("del", left)) + (right === null ? "" : cell("ins", right));
       return (left === null ? none : cell(r.op && "del", left)) + (right === null ? none : cell(r.op && "ins", right));
     }).join("");
-    return `<div class="dtext${Diff.split ? " split" : ""}">${fold(rows, draw, (n, html) => `<details><summary>${n} Zeilen unverändert</summary><div class="${Diff.split ? "split" : ""}">${html}</div></details>`)}</div>`;
+    return `<div class="dtext${Diff.split ? " split" : ""}">${fold(rows, draw, (n, html) => `<details><summary>${T("{a} Zeilen unverändert", { a: n })}</summary><div class="${Diff.split ? "split" : ""}">${html}</div></details>`)}</div>`;
   };
 
   // Tabellen Zelle für Zelle. Zeilen und Spalten werden über ihren Inhalt zugeordnet
@@ -96,7 +96,7 @@ const Diff = {
   const table = (o, t, before, now) => {
     if (JSON.stringify(o) === JSON.stringify(t)) return "";
     const A = o ? grid(o) : [], B = t ? grid(t) : [], head = (t || o).head, name = (t || o).caption;
-    if (o && t && o.caption === t.caption && JSON.stringify(A) === JSON.stringify(B)) return `<p class="was">${name ? `Tabelle „${esc(name)}“` : "Tabelle"}: Nur die Gestaltung wurde geändert.</p>`;
+    if (o && t && o.caption === t.caption && JSON.stringify(A) === JSON.stringify(B)) return `<p class="was">${name ? T("Tabelle „{a}“", { a: esc(name) }) : T("Tabelle")}${T(": Nur die Gestaltung wurde geändert.")}</p>`;
     const key = (g, n) => g[0]?.map((_, j) => JSON.stringify(g.slice(0, Math.max(1, n)).map(r => r[j]))) || [];
     const share = (x, y) => { const s = x.filter((v, k) => v === y[k] && v.trim()).length; return s / Math.max(1, Math.min(x.filter(v => v.trim()).length, y.filter(v => v.trim()).length)); };
     const col = (g, j) => g.map(r => r[j]);
@@ -118,8 +118,8 @@ const Diff = {
     };
     const draw = list => list.map(r => { const tag = r.keep ? "th" : "td"; return `<tr class="${r.op === "mix" ? "" : r.op}"><td class="dsign">${sign(r.op)}</td>${cols.map(c => { const [op, html] = inner(r, c); return `<${tag}${op ? ` class="${op}"` : ""}>${html}</${tag}>`; }).join("")}</tr>`; }).join("");
     const caption = !o || !t || o.caption === t.caption ? esc(name) : `${o.caption ? `<del>${esc(o.caption)}</del> ` : ""}${t.caption ? `<ins>${esc(t.caption)}</ins>` : ""}`;
-    const body = fold(rows, draw, (n, html) => `</tbody><tbody><tr class="dmore"><td colspan="${cols.length + 1}"><button type="button" class="link" data-more>${n} Zeilen unverändert</button></td></tr></tbody><tbody hidden>${html}</tbody><tbody>`);
-    return `<div class="scroll" role="region" tabindex="0" aria-label="Vergleich der Tabelle ${esc(name)}"><table class="dtable"><caption>${!o ? "Neue Tabelle. " : !t ? "Tabelle entfernt. " : ""}${shift && o && t ? "Spalten geändert. " : ""}${caption}</caption><tbody>${body}</tbody></table></div>`;
+    const body = fold(rows, draw, (n, html) => `</tbody><tbody><tr class="dmore"><td colspan="${cols.length + 1}"><button type="button" class="link" data-more>${T("{a} Zeilen unverändert", { a: n })}</button></td></tr></tbody><tbody hidden>${html}</tbody><tbody>`);
+    return `<div class="scroll" role="region" tabindex="0" aria-label="${T("Vergleich der Tabelle {a}", { a: esc(name) })}"><table class="dtable"><caption>${!o ? T("Neue Tabelle.") + " " : !t ? T("Tabelle entfernt.") + " " : ""}${shift && o && t ? T("Spalten geändert.") + " " : ""}${caption}</caption><tbody>${body}</tbody></table></div>`;
   };
   const tables = (o, t, before, now) => {
     const a = o ? Tables.of(o) : [], left = a.map((_, i) => i), out = [];
@@ -130,22 +130,22 @@ const Diff = {
     return [...out, ...left.map(i => table(a[i], null, before, now))].join("");
   };
 
-  const FIELDS = { title: "Titel", subtitle: "Untertitel", text: "Text", org: "Organisation", contact: "Ansprechpartner", level: "Vertraulichkeit" };
+  const FIELDS = { title: T("Titel"), subtitle: T("Untertitel"), text: T("Text"), org: T("Organisation"), contact: T("Ansprechpartner"), level: T("Vertraulichkeit") };
   // Überschrift, Texte und Tabellen eines Abschnitts. c ist der Eintrag aus der Liste der Änderungen
   Diff.topic = (c, before, now) => {
     const get = b => Diff.flat(b).find(t => t.id === c.id), o = get(before), t = get(now);
     return text(o, t, before, now) + tables(o, t, before, now);
   };
   Diff.title = c => c.was && c.nr && c.was.title !== c.title ? `<del>${esc(c.was.title)}</del> <ins>${esc(c.title)}</ins>` : esc(c.title ?? c.was.title);
-  Diff.moved = c => c.was && c.nr && c.was.nr !== c.nr ? `Vorher ${c.was.nr}.` : "";
+  Diff.moved = c => c.was && c.nr && c.was.nr !== c.nr ? T("Vorher {a}.", { a: c.was.nr }) : "";
   Diff.cover = (before, now) => {
     const a = before.cover || {}, b = now.cover || {}, x = f => (a[f] || "").trim(), y = f => (b[f] || "").trim();
     const rows = Object.entries(FIELDS).filter(([f]) => x(f) !== y(f)).map(([f, name]) => `<dt>${name}</dt><dd>${x(f) ? `<del>${esc(x(f))}</del> ` : ""}${y(f) ? `<ins>${esc(y(f))}</ins>` : ""}</dd>`);
-    for (const [f, name] of [["image", "Bild"], ["logo", "Logo"]]) if (x(f) !== y(f)) rows.push(`<dt>${name}</dt><dd>${y(f) === "none" ? "entfernt" : y(f) ? "ausgetauscht" : "wieder das Standardbild"}</dd>`);
-    if (JSON.stringify(a.hide || {}) !== JSON.stringify(b.hide || {})) rows.push("<dt>Angaben</dt><dd>Eingeblendete Zeilen geändert</dd>");
+    for (const [f, name] of [["image", T("Bild")], ["logo", T("Logo")]]) if (x(f) !== y(f)) rows.push(`<dt>${name}</dt><dd>${y(f) === "none" ? T("entfernt") : y(f) ? T("ausgetauscht") : T("wieder das Standardbild")}</dd>`);
+    if (JSON.stringify(a.hide || {}) !== JSON.stringify(b.hide || {})) rows.push(`<dt>${T("Angaben")}</dt><dd>${T("Eingeblendete Zeilen geändert")}</dd>`);
     return `<dl class="dcover">${rows.join("")}</dl>`;
   };
-  Diff.switch = () => `<div class="dswitch" role="group" aria-label="Darstellung"><button type="button" data-split="" aria-pressed="${!Diff.split}">Untereinander</button><button type="button" data-split="1" aria-pressed="${Diff.split}">Nebeneinander</button></div>`;
+  Diff.switch = () => `<div class="dswitch" role="group" aria-label="${T("Darstellung")}"><button type="button" data-split="" aria-pressed="${!Diff.split}">${T("Untereinander")}</button><button type="button" data-split="1" aria-pressed="${Diff.split}">${T("Nebeneinander")}</button></div>`;
 
   document.addEventListener("click", e => {
     const more = e.target.closest("[data-more]"), mode = e.target.closest("[data-split]");

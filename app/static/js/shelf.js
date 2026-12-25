@@ -7,8 +7,8 @@
   function set(closed, keep) {
     root.classList.toggle("shelf-off", closed);
     btn.setAttribute("aria-expanded", !closed);
-    btn.setAttribute("aria-label", closed ? "Menü ausklappen" : "Menü einklappen");
-    btn.title = `Menü ${closed ? "ausklappen" : "einklappen"} (Strg+M)`;
+    btn.setAttribute("aria-label", closed ? T("Menü ausklappen") : T("Menü einklappen"));
+    btn.title = `${closed ? T("Menü ausklappen") : T("Menü einklappen")} ${T("(Strg+M)")}`;
     btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${phone.matches ? closed ? "M4 7h16M4 12h16M4 17h16" : "m6 6 12 12M18 6 6 18" : closed ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"}"/></svg>`;
     if (keep && !phone.matches) { off = closed; try { localStorage.setItem("docsi-shelf", closed ? "zu" : "auf"); } catch {} }
     dispatchEvent(new Event("resize"));   // Kommentare und Hinweise neu ausrichten

@@ -2,7 +2,7 @@
 {
   const $ = id => document.getElementById(id), { esc, when } = Docs;
   const box = $("find-notes"), input = $("note-q"), panel = $("note-hits"), toggle = $("find-open");
-  const STATES = { all: ["Alle", () => true], open: ["Offen", h => !h.root.done], done: ["Erledigt", h => h.root.done] };
+  const STATES = { all: [T("Alle"), () => true], open: [T("Offen"), h => !h.root.done], done: [T("Erledigt"), h => h.root.done] };
   let state = "all", bookId = null;
 
   // Ein Treffer je Faden. Alle Suchwörter müssen im Faden vorkommen: Text, Stelle, Person oder Abschnitt
@@ -23,9 +23,9 @@
   function draw() {
     if (panel.hidden) return;
     const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean), all = hits(words), list = all.filter(STATES[state][1]);
-    const html = `<div class="kinds2" role="group" aria-label="Welche Kommentare">${Object.entries(STATES).map(([id, [name, is]]) => `<button type="button" id="note-${id}" data-state="${id}" aria-pressed="${id === state}">${name} ${all.filter(is).length}</button>`).join("")}</div>
+    const html = `<div class="kinds2" role="group" aria-label="${T("Welche Kommentare")}">${Object.entries(STATES).map(([id, [name, is]]) => `<button type="button" id="note-${id}" data-state="${id}" aria-pressed="${id === state}">${name} ${all.filter(is).length}</button>`).join("")}</div>
       ${list.length ? `<ul>${list.map(({ t, root, k }) => `<li><button type="button" id="hit-${esc(k.id)}" data-topic="${t.id}" data-id="${esc(root.id)}">
-        <small>${esc(t.nr)} ${esc(t.title)}${root.done ? ", erledigt" : ""}</small>${root.quote ? `<i>${show(root.quote, words)}</i>` : ""}<span>${show(k.text, words)}</span><small>${show(Team.name(k.who), words)}, ${esc(when(k.at))}</small></button></li>`).join("")}</ul>` : `<p>${words.length ? "Kein Kommentar gefunden." : "Hier gibt es noch keine Kommentare."}</p>`}`;
+        <small>${esc(t.nr)} ${esc(t.title)}${root.done ? `, ${T("erledigt")}` : ""}</small>${root.quote ? `<i>${show(root.quote, words)}</i>` : ""}<span>${show(k.text, words)}</span><small>${show(Team.name(k.who), words)}, ${esc(when(k.at))}</small></button></li>`).join("")}</ul>` : `<p>${words.length ? T("Kein Kommentar gefunden.") : T("Hier gibt es noch keine Kommentare.")}</p>`}`;
     if (panel.dataset.html === html) return;
     const focus = panel.contains(document.activeElement) && document.activeElement.id;
     panel.innerHTML = panel.dataset.html = html;

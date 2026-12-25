@@ -27,14 +27,15 @@ const Lists = {
     const list = (name, rows) => rows.length ? `<${tag}>${name}</${tag}><ol class="lists">${rows.map(r => `<li><a href="${esc(link(r.topic))}">${esc(r.label)}</a></li>`).join("")}</ol>` : "";
     return list("Abbildungen", figures) + list("Tabellen", tables)
       + (abbr.length ? `<${tag}>Abkürzungen</${tag}><dl class="lists">${abbr.map(a => `<div><dt>${esc(a.short)}</dt><dd>${esc(a.long)}${a.note ? `<p>${esc(a.note)}</p>` : ""}</dd></div>`).join("")}</dl>` : "")
-      + (terms.length ? `<${tag}>${T("Begriffe")}</${tag}><dl class="lists glossary">${terms.map(e => `<div><dt>${esc(e.name)}${e.short ? ` <span class="meta">${esc(e.short)}</span>` : ""}</dt><dd>${esc(e.note)}${e.links.length ? `<p class="meta">${esc(e.links.join(", "))}</p>` : ""}</dd></div>`).join("")}</dl>` : "");
+      + (terms.length ? `<${tag}>${"Begriffe"}</${tag}><dl class="lists glossary">${terms.map(e => `<div><dt>${esc(e.name)}${e.short ? ` <span class="meta">${esc(e.short)}</span>` : ""}</dt><dd>${esc(e.note)}${e.links.length ? `<p class="meta">${esc(e.links.join(", "))}</p>` : ""}</dd></div>`).join("")}</dl>` : "");
   },
   draw() {
     const { $, esc, books, bookIcon } = Book, b = books().find(b => b.id === this.current), box = $("lists-body");
     if (!b) return;
-    const html = `<p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p><h1 id="lists-title" tabindex="-1">Verzeichnisse</h1>
-      <p class="intro">Nummern und Reihenfolge ergeben sich von selbst aus dem Buch.${b.level > 2 ? ' Abkürzungen pflegen Sie in der <a href="#woerter">Wortliste</a>, hier stehen nur die aus diesem Buch.' : ""}</p>
-      ${this.html(b, "h2", id => `#${id}`) || "<p>Noch keine Abbildung, Tabelle oder Abkürzung.</p>"}`;
+    const wrap = html => html && `<div${T.doc}>${html}</div>`;
+    const html = `<p class="from">${bookIcon(b)}<span${T.doc}>${esc(b.title)}</span></p><h1 id="lists-title" tabindex="-1">${T("Verzeichnisse")}</h1>
+      <p class="intro">${T("Nummern und Reihenfolge ergeben sich von selbst aus dem Buch.")}${b.level > 2 ? ` ${T("Abkürzungen pflegen Sie in der {a}, hier stehen nur die aus diesem Buch.", { a: `<a href="#woerter">${T("Wortliste")}</a>` })}` : ""}</p>
+      ${wrap(this.html(b, "h2", id => `#${id}`)) || `<p>${T("Noch keine Abbildung, Tabelle oder Abkürzung.")}</p>`}`;
     if (box.dataset.html !== html) box.innerHTML = box.dataset.html = html;
   }
 };

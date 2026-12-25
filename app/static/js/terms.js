@@ -13,9 +13,9 @@ const Terms = {};
       let el = [...box.children].find(e => e.dataset.id === id);
       if (!el) {
         el = document.createElement("div"); el.className = "term"; el.dataset.id = id;
-        el.innerHTML = `<label>Abkürzung<input maxlength="20" autocomplete="off" data-k="short" id="short-${id}"></label><label>Dieses Wort gilt<input maxlength="80" autocomplete="off" data-k="word" id="word-${id}"></label>
-          <label>Dafür nicht, mit Komma getrennt<input maxlength="800" autocomplete="off" data-k="avoid" id="avoid-${id}"></label><button type="button" class="link">Entfernen</button>
-          <label class="term-note">Erklärung (optional)<input maxlength="300" autocomplete="off" data-k="note" id="note-${id}"></label>`;
+        el.innerHTML = `<label>${T("Abkürzung")}<input maxlength="20" autocomplete="off" data-k="short" id="short-${id}"></label><label>${T("Dieses Wort gilt")}<input maxlength="80" autocomplete="off" data-k="word" id="word-${id}"></label>
+          <label>${T("Dafür nicht, mit Komma getrennt")}<input maxlength="800" autocomplete="off" data-k="avoid" id="avoid-${id}"></label><button type="button" class="link">${T("Entfernen")}</button>
+          <label class="term-note">${T("Erklärung (optional)")}<input maxlength="300" autocomplete="off" data-k="note" id="note-${id}"></label>`;
       }
       const now = { ...all[id], avoid: all[id].avoid.join(", ") };
       for (const f of el.querySelectorAll("input")) { if (f !== document.activeElement && f.value !== now[f.dataset.k]) f.value = now[f.dataset.k]; f.readOnly = !Store.canWrite(); }
@@ -30,7 +30,7 @@ const Terms = {};
     $("term-none").hidden = !!rows.length;
     $("term-add").disabled = !Store.canWrite();
     $("term-undo").hidden = !removed;
-    if (removed) $("term-undo").firstChild.textContent = `„${removed.word || removed.short || "Ohne Wort"}“ entfernt.`;
+    if (removed) $("term-undo").firstChild.textContent = T("„{a}“ entfernt.", { a: removed.word || removed.short || T("Ohne Wort") })+" ";
     $("term-state").textContent = Store.status();
     found(Object.values(all));
   }
@@ -38,7 +38,7 @@ const Terms = {};
   function found(terms) {
     if ($("terms").hidden) return;
     const list = Abbr.suggest(Docs.books().filter(b => b.level > 2), terms), box = $("term-found");
-    const html = list.map(a => `<li><b>${Links.esc(a.short)}</b><span>${a.long ? Links.esc(a.long) : `${a.count} Mal im Text`}</span><button type="button" class="link" data-short="${Links.esc(a.short)}" data-long="${Links.esc(a.long)}" aria-label="${Links.esc(a.short)} aufnehmen">Aufnehmen</button></li>`).join("");
+    const html = list.map(a => `<li><b>${Links.esc(a.short)}</b><span>${a.long ? Links.esc(a.long) : T("{a} Mal im Text", { a: a.count })}</span><button type="button" class="link" data-short="${Links.esc(a.short)}" data-long="${Links.esc(a.long)}" aria-label="${T("{a} aufnehmen", { a: Links.esc(a.short) })}">${T("Aufnehmen")}</button></li>`).join("");
     box.hidden = !list.length;
     if (box.dataset.html !== html) box.querySelector("ul").innerHTML = box.dataset.html = html;
   }

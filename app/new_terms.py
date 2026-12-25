@@ -24,15 +24,17 @@ from api.common import LLM_ERRORS
 
 CORE = book_template.CORE_ID
 MOST = 30        # Wörter je Anfrage an die KI
+ROUND = 2        # erhöhen, wenn sich die Frage an die KI ändert: Dann beurteilt sie offene Vorschläge neu
 SPECIAL = re.compile(r"(?<![\w/.-])(?:[A-ZÄÖÜ]\w*(?:-[A-ZÄÖÜ0-9]\w*)+|[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)+|[A-ZÄÖÜ][a-zäöüß]+(?:[A-Z][a-z]+)+|[A-Z]{2,}[A-Z0-9]*)(?![\w/]|\.\w|-\w)")
 NOUN = re.compile(r"(?<=[a-zäöüß0-9,;“)] )[A-ZÄÖÜ][a-zäöüß]{4,}(?![\w/-]|\.\w)")   # mitten im Satz groß geschrieben
+UMLAUTS = str.maketrans("äöü", "aou")
 _log = logging.getLogger("docsi.new_terms")
 
 
 def stem(word: str) -> str:
-    """„Releases“ und „Release“ sind dasselbe Wort."""
+    """„Releases“ und „Release“ sind dasselbe Wort, „Stände“ und „Stand“ auch."""
     low = word.lower()
-    return low if "_" in low or len(low) < 6 else re.sub(r"(?:ern|en|er|es|e|n|s)$", "", low)
+    return low if "_" in low or len(low) < 5 else re.sub(r"(?:ern|en|er|es|e|n|s)$", "", low.translate(UMLAUTS))
 
 
 @lru_cache(2000)
@@ -63,11 +65,13 @@ def collect(prose: dict[str, dict[str, str]]) -> list[dict]:
         count = seen.total()
         if count < (2 if key in special else 3) or key not in special and len(where[key]) < 2:
             continue
-        word = max(seen, key=lambda w: (seen[w], -len(w)))
+        word = min(seen, key=lambda w: (len(w), -seen[w], w))   # die Grundform ist die kürzeste
         book = CORE if any(b == CORE for b, _ in where[key]) else min(b for b, _ in where[key])
         texts = [prose[book][t] for t in prose[book] if (book, t) in where[key]]
-        says = next((re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", s.strip()) for t in texts for s in re.split(r"(?<=[.!?])\s+|\n", t) if word in s), "")
-        found.append({"key": key, "word": word, "special": key in special, "book": book, "says": says[:240], "count": count})
+        lines = [re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", s.strip())[:240] for t in texts for s in re.split(r"(?<=[.!?])\s+|\n", t) if any(w in s for w in seen)]
+        # Ganze Sätze erklären mehr als Tabellenzellen und Stichpunkte
+        lines = sorted(dict.fromkeys(lines), key=lambda s: not (s.endswith((".", "!", "?")) and s.count(" ") > 3))
+        found.append({"key": key, "word": word, "special": key in special, "book": book, "says": lines[0] if lines else "", "lines": lines[:3], "count": count})
     return sorted(found, key=lambda f: (-f["count"], f["key"]))
 
 
@@ -82,7 +86,8 @@ def _known(c, project: str) -> dict[str, dict]:
 def _fresh(c, project: str) -> list[dict]:
     known = _known(c, project)
     names = {stem(w) for e in known.values() for w in concepts.words(e)}
-    decided = {r["key"] for r in c.execute("SELECT key FROM term_hints WHERE project = ? AND (status != 'open' OR judged = 1)", (project,))}
+    decided = {stem(r["word"]) for r in c.execute("SELECT word, status, judged, data FROM term_hints WHERE project = ?", (project,))
+               if r["status"] != "open" or r["judged"] and json.loads(r["data"]).get("round") == ROUND}
     prose = {b: _prose(books.working(c, project, b)) for b in books.templates(c)}
     found = [f for f in collect(prose) if f["key"] not in decided and f["key"] not in names]
     return [f for f in found if not concepts.used(known, f["word"])]
@@ -104,18 +109,24 @@ async def look(project: str) -> None:
         with db.write() as c:
             if not c.execute("SELECT 1 FROM projects WHERE id = ?", (project,)).fetchone():
                 return
+            old = [(r["id"], r["key"], stem(r["word"])) for r in c.execute("SELECT id, key, word FROM term_hints WHERE project = ? AND status = 'open'", (project,))]
             for f in found:
                 says = judged.get(f["key"]) if judged is not None else None
                 if judged is None and not f["special"]:
                     continue   # ohne KI lässt sich ein Alltagswort nicht erkennen, beim nächsten Mal wieder
+                c.executemany("DELETE FROM term_hints WHERE id = ?", [(i,) for i, key, now in old if now == f["key"] != key])   # früher nach anderer Regel gebildet
                 status = "open" if judged is None or says else "noise"
                 c.execute("INSERT INTO term_hints (id, project, key, word, book, status, judged, data, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (project, key) DO UPDATE SET "
                           "word = excluded.word, book = excluded.book, status = excluded.status, judged = excluded.judged, data = excluded.data WHERE status = 'open'",
-                          (db.new_id(), project, f["key"], f["word"], f["book"], status, int(judged is not None), db.dumps({"says": f["says"], **(says or {})}), db.now()))
+                          (db.new_id(), project, f["key"], f["word"], f["book"], status, int(judged is not None), db.dumps({"says": f["says"], "round": ROUND, **(says or {})}), db.now()))
     await asyncio.to_thread(store)
 
 
 vectors.also.append(look)
+
+
+def _plain(text: str) -> str:
+    return " ".join(re.findall(r"\w+", text.lower()))
 
 
 async def _judge(found: list[dict], model: dict) -> dict[str, dict] | None:
@@ -126,7 +137,10 @@ async def _judge(found: list[dict], model: dict) -> dict[str, dict] | None:
         answer = await llm.ask("llm-new-terms", llm.term_messages(found, list(names)[:300], kinds), llm.settings())
         rows = json.JSONDecoder().raw_decode(answer["text"][answer["text"].index("{"):])[0]["begriffe"]
         by = {f["word"].lower(): f["key"] for f in found}
-        return {by[r["wort"].lower()]: {"kind": r.get("art") if r.get("art") in kinds else "", "note": str(r.get("erklaerung") or "")[:600], "same": names.get(r.get("synonym_von"), "")}
+        lines = {f["key"]: _plain(" ".join(f["lines"])) for f in found}
+        def note(key: str, text: str) -> str:
+            return "" if _plain(text) in lines[key] else text[:600]   # abgeschrieben ist nicht erklärt
+        return {by[r["wort"].lower()]: {"kind": r.get("art") if r.get("art") in kinds else "", "note": note(by[r["wort"].lower()], str(r.get("erklaerung") or "")), "same": names.get(r.get("synonym_von"), "")}
                 for r in rows if isinstance(r, dict) and str(r.get("wort", "")).lower() in by}
     except LLM_ERRORS:
         return None
@@ -162,10 +176,11 @@ def read(c, account: dict, project: str) -> dict:
                 places[key].append({"id": topic, "nr": flat[topic]["nr"], "title": flat[topic]["title"], "book": template["title"]})
     known = {stem(w) for e in _known(c, project).values() for w in concepts.words(e)}
     for r in rows:
-        if places[r["key"]] and r["key"] not in known:
+        key = stem(r["word"])
+        if places[key] and key not in known:
             says = json.loads(r["data"])
             result["terms"].append({"id": r["id"], "word": r["word"], "says": says["says"], "kind": says.get("kind", ""), "note": says.get("note", ""),
-                                    "same": says.get("same", "") if says.get("same") in model["concept"] else "", "places": places[r["key"]][:8], "more": max(0, len(places[r["key"]]) - 8)})
+                                    "same": says.get("same", "") if says.get("same") in model["concept"] else "", "places": places[key][:8], "more": max(0, len(places[key]) - 8)})
     return result
 
 

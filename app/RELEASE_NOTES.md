@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.16.0
+
+- Die Oberfläche gibt es jetzt auch auf Englisch. Umschalten lässt sie sich unter „Mehr“ und auf der Anmeldeseite, je Browser. Bücher, PDF und Export bleiben in ihrer Sprache.
+- Vorleseprogramme sprechen den Text der Dokumentation auch bei englischer Oberfläche deutsch.
+- Bei neuen Begriffen fasst docsi Einzahl und Mehrzahl zusammen, auch mit Umlaut wie bei „Stand“ und „Stände“.
+- Die KI bekommt für die Erklärung eines neuen Begriffs mehrere Textstellen. Abgeschriebene Sätze zählen nicht mehr als Erklärung. Offene Vorschläge beurteilt sie einmal neu.
+
 ### 0.15.1
 
 - Die Token-Grenze der KI lässt sich in docsi einstellen, unter Projekte bei KI auf der Seite „KI und Suche einstellen“. Bei Ollama schickt docsi den Wert mit jeder Anfrage mit, am KI-Server ändert sich nichts.

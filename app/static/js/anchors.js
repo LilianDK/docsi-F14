@@ -40,7 +40,7 @@ const Anchors = {
     return null;
   },
   // Stelle im aktuellen Text wiederfinden; null, wenn sie geändert oder gelöscht wurde
-  find({ quote, before = "", after = "", start = 0 }, text) {
+  find({ quote, beforebefore = "", afterafter = "", startstart = 0 }, text) {
     let best = null;
     for (let i = text.indexOf(quote); quote && i >= 0; i = text.indexOf(quote, i + 1)) {
       let score = 0;

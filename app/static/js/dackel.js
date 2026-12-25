@@ -59,7 +59,7 @@
     way?.cancel(); el.classList.remove("walk");
     put({ x: r.left, y: r.bottom }, right);
   }
-  const draw = () => { btn.textContent = sit ? "Dackel: Lauf!" : "Dackel: Sitz!"; };
+  const draw = () => { btn.textContent = sit ? T("Dackel: Lauf!") : T("Dackel: Sitz!"); };
   btn.addEventListener("click", () => {
     sit = !sit;
     try { localStorage.setItem("docsi-sit", sit ? "1" : "0"); } catch {}

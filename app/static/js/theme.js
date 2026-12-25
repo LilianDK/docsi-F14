@@ -10,13 +10,13 @@
     const btn = document.getElementById("mode");
     const draw = () => {
       const dark = isDark();
-      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${dark ? SUN : MOON}</svg><span>${dark ? "Hell" : "Dunkel"}</span>`;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${dark ? SUN : MOON}</svg><span>${dark ? T("Hell") : T("Dunkel")}</span>`;
       const logo = dark && MARKE.logoDunkel || MARKE.logo;
       for (const brand of document.querySelectorAll("#brand, .login-name")) {
         brand.textContent = logo ? "" : MARKE.name;
         if (logo) brand.append(Object.assign(new Image(), { src: "design/bilder/" + logo, alt: MARKE.name }));
       }
-      btn.setAttribute("aria-label", dark ? "Hell: hellen Modus einschalten" : "Dunkel: dunklen Modus einschalten");
+      btn.setAttribute("aria-label", dark ? T("Hell: hellen Modus einschalten") : T("Dunkel: dunklen Modus einschalten"));
     };
     document.title = MARKE.name;
     btn.addEventListener("click", () => {
@@ -25,7 +25,7 @@
       draw();
     });
     const width = document.getElementById("text-width"), narrow = () => root.dataset.text === "schmal";
-    const drawWidth = () => { width.textContent = narrow() ? "Text breiter" : "Text schmaler"; };
+    const drawWidth = () => { width.textContent = narrow() ? T("Text breiter") : T("Text schmaler"); };
     width.addEventListener("click", () => {
       if (narrow()) delete root.dataset.text; else root.dataset.text = "schmal";
       try { localStorage.setItem("docsi-text", narrow() ? "schmal" : "breit"); } catch {}

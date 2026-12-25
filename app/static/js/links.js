@@ -27,7 +27,7 @@ const Links = {
     return this.parse(text).map(p => {
       if (!p.to) return this.esc(p.t);
       const g = this.target(b, p.to);
-      return !g ? `<span class="broken" title="Den verlinkten Abschnitt gibt es in diesem Buch nicht">${this.esc(p.t)}</span>`
+      return !g ? `<span class="broken" title="${T("Den verlinkten Abschnitt gibt es in diesem Buch nicht")}">${this.esc(p.t)}</span>`
         : g.web ? `<a class="web" href="${this.esc(g.href)}" target="_blank" rel="noopener noreferrer">${this.esc(p.t)}</a>`
         : `<a href="${this.esc(g.href)}" title="${this.esc(`${g.nr} ${g.title}`)}">${this.esc(p.t)}</a>`;
     }).join("");
@@ -53,14 +53,14 @@ Links.open = (area, b) => {
   };
   const draw = () => {
     const q = input.value.trim(), low = q.toLowerCase(), url = web(q);
-    choices = url ? [{ to: url, t: q, label: `Webadresse ${url}` }]
+    choices = url ? [{ to: url, t: q, label: T("Webadresse {a}", { a: url }) }]
       : list.filter(t => !low || t.nr.startsWith(low) || `${t.nr} ${t.title}`.toLowerCase().includes(low)).map(t => ({ to: "#" + t.id, t: t.title, label: `${t.nr} ${t.title}` }));
     $("link-list").innerHTML = choices.map((c, i) => `<li><button type="button" data-i="${i}"${old?.to === c.to ? ' aria-current="true"' : ""}>${Links.esc(c.label)}</button></li>`).join("");
     $("link-none").hidden = choices.length > 0;
   };
   const write = (t, to) => { box.close(); spot.set(t, to); };
   const pick = c => c && write((text || c.t).replace(/[[\]]/g, ""), c.to);
-  $("link-what").textContent = text ? `„${text}“ verlinken` : "Link einfügen";
+  $("link-what").textContent = text ? T("„{a}“ verlinken", { a: text }) : T("Link einfügen");
   $("link-remove").hidden = !old;
   input.value = now?.web ? now.href : ""; draw();
   input.oninput = draw;

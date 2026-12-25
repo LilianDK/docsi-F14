@@ -23,6 +23,7 @@
 .edit .callout[data-name]::before { content: attr(data-name); }
 .edit a { color: var(--primary); text-decoration: underline; }
 .edit.blank > p:first-child::before { content: "Hier schreiben"; float: left; height: 0; color: var(--muted); pointer-events: none; }
+html[lang="en"] .edit.blank > p:first-child::before { content: "Write here"; }
 
 /* Leiste an der Markierung */
 .tools { position: absolute; z-index: 20; display: flex; width: max-content; align-items: center; padding: 3px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-dialog); }

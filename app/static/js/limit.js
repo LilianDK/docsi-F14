@@ -1,7 +1,7 @@
 /* Token-Grenze der KI auf der Seite „KI und Suche einstellen“: Wert eingeben, auf dem Rechner prüfen, speichern. Rechnen tut der Server (llm/limit.py). */
 const Limit = {};
 {
-  const { $, esc } = Book, n = x => x.toLocaleString("de-DE");
+  const { $, esc } = Book, n = x => x.toLocaleString(T.locale);
   let info = null, tried = "", bad = false;
   const now = () => !info.now ? T("Die Grenze ist noch nicht bekannt. docsi schickt höchstens {chars} Zeichen je Anfrage.", { chars: n(info.chars) })
     : (info.context ? T("Eingestellt sind {n} Token.", { n: n(info.context) }) : T("Der KI-Server nutzt gerade {n} Token.", { n: n(info.now) })) + " " + T("Damit passen rund {chars} Zeichen in eine Anfrage, der Rest bleibt für die Antwort.", { chars: n(info.chars) });

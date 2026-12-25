@@ -2,7 +2,7 @@
 const Team = {
   get who() { return Store.me?.id; },
   icon(id) { const t = TEAM.find(t => t.id === Store.people[id]?.animal); return t ? Pixel.svg(t.px, t.pal) : ""; },
-  name: id => Store.people[id]?.name || "Unbekannt"
+  name: id => Store.people[id]?.name || T("Unbekannt")
 };
 {
   const el = document.getElementById("team"), own = document.getElementById("me");
@@ -11,12 +11,12 @@ const Team = {
     const me = Store.me;
     if (!me) return;
     if (Store.people[me.id]) Store.people[me.id] = { name: me.name, animal: me.animal };
-    const html = TEAM.map(t => `<button type="button" id="team-${t.id}" data-id="${t.id}" aria-pressed="${t.id === me.animal}" title="Als ${t.name} schreiben">${Pixel.svg(t.px, t.pal)}<span>${t.id === me.animal ? Links.esc(me.name) : t.name}</span></button>`).join("");
+    const html = TEAM.map(t => `<button type="button" id="team-${t.id}" data-id="${t.id}" aria-pressed="${t.id === me.animal}" title="${T("Als {a} schreiben", { a: T(t.name) })}">${Pixel.svg(t.px, t.pal)}<span>${t.id === me.animal ? Links.esc(me.name) : T(t.name)}</span></button>`).join("");
     if (html === shown) return;
     const focus = document.activeElement?.id;
     el.innerHTML = shown = html;
     const t = TEAM.find(t => t.id === me.animal) || TEAM[0];
-    own.innerHTML = Pixel.svg(t.px, t.pal); own.title = `${me.name}, Tier wechseln`; own.setAttribute("aria-label", own.title);
+    own.innerHTML = Pixel.svg(t.px, t.pal); own.title = T("{a}, Tier wechseln", { a: me.name }); own.setAttribute("aria-label", own.title);
     if (focus?.startsWith("team-")) document.getElementById(focus)?.focus({ preventScroll: true });
   };
   el.addEventListener("click", async e => {

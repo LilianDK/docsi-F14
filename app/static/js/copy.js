@@ -16,8 +16,8 @@
     if (!btn || btn.classList.contains("done")) return;
     const code = btn.parentElement.querySelector("pre"), shape = btn.innerHTML;
     if (await copy(code.textContent, btn)) {
-      btn.classList.add("done"); btn.firstElementChild.innerHTML = ICON; spoken.textContent = "Code kopiert.";
+      btn.classList.add("done"); btn.firstElementChild.innerHTML = ICON; spoken.textContent = T("Code kopiert.");
       setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = shape; spoken.textContent = ""; }, 1800);
-    } else { getSelection().selectAllChildren(code); spoken.textContent = "Kopieren ist hier gesperrt. Der Code ist markiert, bitte Strg+C drücken."; }
+    } else { getSelection().selectAllChildren(code); spoken.textContent = T("Kopieren ist hier gesperrt. Der Code ist markiert, bitte Strg+C drücken."); }
   });
 }

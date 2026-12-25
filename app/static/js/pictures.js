@@ -7,9 +7,9 @@ const Pictures = {};
   const MAX_SIDE = 3000, MAX_BYTES = 8 * 1024 * 1024;
   let finish, book, file, blob, svg, url, turn = 0;
 
-  const show = src => { look.innerHTML = src ? '<img alt="">' : ""; if (src) look.firstChild.src = src; $("picture-draw").textContent = svg ? "Zeichnung ändern" : src ? "Neu zeichnen" : "Zeichnen"; };
+  const show = src => { look.innerHTML = src ? '<img alt="">' : ""; if (src) look.firstChild.src = src; $("picture-draw").textContent = svg ? T("Zeichnung ändern") : src ? T("Neu zeichnen") : T("Zeichnen"); };
   const drawing = text => /\scontent="[^"]*&lt;mxfile/.test(text) ? text : "";
-  const hint = () => say(!look.firstChild ? "" : $("picture-descr").value.trim() ? "" : "Bitte noch beschreiben, was zu sehen ist. Vorleseprogramme lesen diesen Satz vor.");
+  const hint = () => say(!look.firstChild ? "" : $("picture-descr").value.trim() ? "" : T("Bitte noch beschreiben, was zu sehen ist. Vorleseprogramme lesen diesen Satz vor."));
   // Fotos werden neu geschrieben: höchstens 3000 Pixel, ohne Aufnahmeort und andere versteckte Angaben
   async function smaller(f) {
     const src = URL.createObjectURL(f);
@@ -22,16 +22,16 @@ const Pictures = {};
   }
   async function take(f) {
     const mine = ++turn;
-    say("Bild wird gelesen …");
+    say(T("Bild wird gelesen …"));
     try {
       const vector = f.type === "image/svg+xml", next = vector ? f : await smaller(f), text = vector ? await f.text() : "";
       if (mine !== turn) return;
-      if (next.size > MAX_BYTES) return say("Dieses Bild ist zu groß. Möglich sind 8 MB.");
+      if (next.size > MAX_BYTES) return say(T("Dieses Bild ist zu groß. Möglich sind 8 MB."));
       blob = next; svg = drawing(text);
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(blob); show(url); hint();
       if (!$("picture-title").value && f.name && !/^image\.\w+$/.test(f.name)) $("picture-title").value = f.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " ");
-    } catch { if (mine === turn) say("Diese Datei lässt sich nicht als Bild lesen. Möglich sind PNG, JPG, WebP und SVG."); }
+    } catch { if (mine === turn) say(T("Diese Datei lässt sich nicht als Bild lesen. Möglich sind PNG, JPG, WebP und SVG.")); }
   }
 
   // source: vorhandener Block oder undefined. first: gleich ein eingefügtes Bild
@@ -58,14 +58,14 @@ const Pictures = {};
   $("picture-cancel").addEventListener("click", () => box.close());
   $("picture-form").addEventListener("submit", async e => {
     e.preventDefault();
-    if (!blob && !file) return say("Wählen Sie eine Datei oder zeichnen Sie etwas.");
+    if (!blob && !file) return say(T("Wählen Sie eine Datei oder zeichnen Sie etwas."));
     const btn = $("picture-save"), mine = turn; btn.disabled = true;
     try {
-      if (blob) { say("Bild wird gespeichert …"); file = (await Api.json("POST", Store.url(`/books/${book}/images`), Api.form([["file", blob]]))).id; blob = null; }
+      if (blob) { say(T("Bild wird gespeichert …")); file = (await Api.json("POST", Store.url(`/books/${book}/images`), Api.form([["file", blob]]))).id; blob = null; }
       if (mine !== turn) return;   // inzwischen abgebrochen
       const title = $("picture-title").value, descr = $("picture-descr").value;
       box.close(); finish(Diagrams.write({ title, descr, file }));
-    } catch (e) { say(e.text || "Das Bild ließ sich nicht speichern."); } finally { btn.disabled = false; }
+    } catch (e) { say(e.text || T("Das Bild ließ sich nicht speichern.")); } finally { btn.disabled = false; }
   });
 
   // ---------- Zeichnen mit draw.io ----------
@@ -77,7 +77,7 @@ const Pictures = {};
     const more = new URLSearchParams({ embed: 1, proto: "json", offline: 1, stealth: 1, pwa: 0, lang: "de", ui: "min", spin: 1, libraries: 1, noSaveBtn: 1, noExitBtn: 1, plugins: 0, math: 0, dark: 0 });
     frame = Object.assign(document.createElement("iframe"), { title: "draw.io", src: `vendor/drawio/index.html?${more}` });
     frame.setAttribute("sandbox", "allow-scripts allow-modals");
-    dirty = ready = false; ask.textContent = "Abbrechen"; $("draw-save").disabled = true; $("draw-state").textContent = "draw.io wird geladen …";
+    dirty = ready = false; ask.textContent = T("Abbrechen"); $("draw-save").disabled = true; $("draw-state").textContent = T("draw.io wird geladen …");
     draw.showModal(); at.replaceChildren(frame);
   });
   addEventListener("message", e => {
@@ -85,7 +85,7 @@ const Pictures = {};
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.event === "init") tell({ action: "load", autosave: 1, xml: svg ? `data:image/svg+xml;base64,${pack(svg)}` : "" });
     if (m.event === "load") { ready = true; $("draw-save").disabled = false; $("draw-state").textContent = ""; frame.focus(); }
-    if (m.event === "autosave") { dirty = true; ask.textContent = "Abbrechen"; }
+    if (m.event === "autosave") { dirty = true; ask.textContent = T("Abbrechen"); }
     if (m.event === "export" && typeof m.data === "string" && m.data.startsWith("data:image/svg+xml")) done(m.data);
   });
   async function done(data) {
@@ -96,9 +96,9 @@ const Pictures = {};
     $("picture-title").focus();
   }
   // resetEditor schließt zuerst ab, was gerade getippt wird
-  $("draw-save").addEventListener("click", () => { if (ready) { $("draw-state").textContent = "Wird übernommen …"; tell({ action: "resetEditor" }); tell({ action: "export", format: "xmlsvg", spinKey: "saving" }); } });
+  $("draw-save").addEventListener("click", () => { if (ready) { $("draw-state").textContent = T("Wird übernommen …"); tell({ action: "resetEditor" }); tell({ action: "export", format: "xmlsvg", spinKey: "saving" }); } });
   // Erst beim zweiten Klick verwerfen, wenn schon etwas gezeichnet ist
-  ask.addEventListener("click", () => { if (dirty && ask.textContent === "Abbrechen") { ask.textContent = "Zeichnung verwerfen"; return; } draw.close(); });
-  draw.addEventListener("cancel", e => { if (dirty) { e.preventDefault(); ask.textContent = "Zeichnung verwerfen"; ask.focus(); } });
+  ask.addEventListener("click", () => { if (dirty && ask.textContent === T("Abbrechen")) { ask.textContent = T("Zeichnung verwerfen"); return; } draw.close(); });
+  draw.addEventListener("cancel", e => { if (dirty) { e.preventDefault(); ask.textContent = T("Zeichnung verwerfen"); ask.focus(); } });
   draw.addEventListener("close", () => { at.replaceChildren(); frame = null; });
 }

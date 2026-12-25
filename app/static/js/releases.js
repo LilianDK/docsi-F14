@@ -10,22 +10,22 @@ const Releases = {
 
   const LISTS = "verzeichnisse", DELTA = "aenderungen";   // Adresse des Änderungsdokuments: #release-<id>-aenderungen
   // „Hieß vorher …“, „Vorher 6.3“
-  const was = t => [t.kinds.includes("umbenannt") && `Hieß vorher „${t.was.title}“.`, t.was.nr !== t.nr && `Vorher ${t.was.nr}.`].filter(Boolean).join(" ");
+  const was = (t, say = T) => [t.kinds.includes("umbenannt") && say("Hieß vorher „{a}“.", { a: t.was.title }), t.was.nr !== t.nr && say("Vorher {a}.", { a: t.was.nr })].filter(Boolean).join(" ");
   // Abschnitte, bei denen sich nur die Nummer verschoben hat, stehen gesammelt in einer Zeile
   const real = t => !t.kinds.includes("nummer");
-  const renumbered = c => { const l = c.list.filter(t => !real(t)); return l.length ? `Nur neue Nummer, Inhalt gleich: ${l.map(t => `${t.title} (${t.was.nr} ist jetzt ${t.nr})`).join(", ")}.` : ""; };
+  const renumbered = (c, say = T) => { const l = c.list.filter(t => !real(t)); return l.length ? `${say("Nur neue Nummer, Inhalt gleich:")} ${l.map(t => say("{a} ({b} ist jetzt {c})", { a: t.title, b: t.was.nr, c: t.nr })).join(", ")}.` : ""; };
   const piece = s => s.op ? `<${s.op}>${esc(s.t)}</${s.op}>` : esc(s.t);
   // Eigenes Dokument ganz vorne im Release
   const delta = (c, r) => {
     const old = c && Versions.book(c.from.id);
-    return `<section class="delta${Diff.split ? " wide" : ""}"><h2 id="r-${DELTA}" tabindex="-1">Änderungen${c ? ` gegenüber Release ${esc(c.from.n)}` : ""}</h2>
-    ${!c ? "<p>Erste Version. Es gibt noch kein früheres Release zum Vergleichen.</p>" : `
-    <p>${c.list.length ? `${esc(c.summary)}. ` : c.title || c.cover || c.abbr || c.concepts ? "" : "Keine Änderungen. "}Verglichen mit <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}.</p>
-    ${c.title ? `<p>Das Buch hieß vorher „${esc(c.title)}“.</p>` : ""}${c.cover ? `<p>Das Deckblatt wurde geändert.</p>${old ? Diff.cover(old, Versions.book(r.id)) : ""}` : ""}${c.abbr ? "<p>Das Abkürzungsverzeichnis wurde geändert.</p>" : ""}${c.concepts ? `<p>${esc(Changes.concepts(c.concepts))}</p>` : ""}
+    return `<section class="delta${Diff.split ? " wide" : ""}"><h2 id="r-${DELTA}" tabindex="-1">${T("Änderungen")}${c ? ` ${T("gegenüber Release {a}", { a: esc(c.from.n) })}` : ""}</h2>
+    ${!c ? `<p>${T("Erste Version. Es gibt noch kein früheres Release zum Vergleichen.")}</p>` : `
+    <p>${c.list.length ? `${esc(Changes.counted(c.summary))}. ` : c.title || c.cover || c.abbr || c.concepts ? "" : T("Keine Änderungen.") + " "}${T("Verglichen mit")} <a href="#release-${esc(c.from.id)}">${T("Release {a}", { a: esc(c.from.n) })}</a> ${T("vom {a}.", { a: esc(when(c.from.at)) })}</p>
+    ${c.title ? `<p>${T("Das Buch hieß vorher „{a}“.", { a: esc(c.title) })}</p>` : ""}${c.cover ? `<p>${T("Das Deckblatt wurde geändert.")}</p>${old ? Diff.cover(old, Versions.book(r.id)) : ""}` : ""}${c.abbr ? `<p>${T("Das Abkürzungsverzeichnis wurde geändert.")}</p>` : ""}${c.concepts ? `<p>${esc(Changes.concepts(c.concepts, T))}</p>` : ""}
     ${old && c.list.some(real) ? Diff.switch() : ""}${c.list.some(real) ? `<ul>${c.list.filter(real).map(t => `<li>
-      <div class="kinds">${t.kinds.map(k => `<span class="kind ${k}">${Changes.KINDS[k]}</span>`).join("")}</div>
+      <div class="kinds">${t.kinds.map(k => `<span class="kind ${k}">${T(Changes.KINDS[k])}</span>`).join("")}</div>
       <div><a href="#release-${esc(t.nr ? r.id : c.from.id)}-${esc(t.id)}">${esc(t.nr || t.was.nr)} ${esc(t.title ?? t.was.title)}</a>
-        ${t.nr ? "" : `<p class="was">Link führt in Release ${esc(c.from.n)}.</p>`}${t.was && t.nr && was(t) ? `<p class="was">${esc(was(t))}</p>` : ""}
+        ${t.nr ? "" : `<p class="was">${T("Link führt in Release {a}.", { a: esc(c.from.n) })}</p>`}${t.was && t.nr && was(t) ? `<p class="was">${esc(was(t))}</p>` : ""}
         ${old ? Diff.topic(t, old, Versions.book(r.id)) : t.lines.map(l => `<p class="text line">${l.map(piece).join("")}</p>`).join("")}</div></li>`).join("")}</ul>` : ""}
     ${renumbered(c) ? `<p class="was">${esc(renumbered(c))}</p>` : ""}`}</section>`;
   };
@@ -38,8 +38,8 @@ const Releases = {
   const options = (list, chosen, every) => `<option value="">${every}</option>${list.map(([id, name]) => `<option value="${esc(id)}"${id === chosen ? " selected" : ""}>${esc(name)}</option>`).join("")}`;
   const select = (key, label, list, every) => list.length > 1 ? `<label>${label}<select id="releases-${key}">${options(list, only[key], every)}</select></label>` : "";
   const names = pick => [...new Map(all.map(pick))].sort((a, b) => a[1].localeCompare(b[1], "de"));
-  const row = r => { const what = esc(`${r.title}, Release ${r.n}, ${r.project.name}`); return `<tr data-id="${esc(r.id)}">
-    <td data-l="${T("Release")}"><span><a href="#release-${esc(r.id)}" aria-label="${what}">Release ${esc(r.n)}</a>${r.latest ? ` <span class="tag">${T("Aktuell")}</span>` : ""}</span></td>
+  const row = r => { const what = esc(T("{a}, Release {b}, {c}", { a: r.title, b: r.n, c: r.project.name })); return `<tr data-id="${esc(r.id)}">
+    <td data-l="${T("Release")}"><span><a href="#release-${esc(r.id)}" aria-label="${what}">${T("Release {a}", { a: esc(r.n) })}</a>${r.latest ? ` <span class="tag">${T("Aktuell")}</span>` : ""}</span></td>
     <td data-l="${T("Projekt")}">${esc(r.project.name)}</td><td data-l="${T("Buch")}">${esc(r.title)}</td><td data-l="${T("Datum")}">${esc(when(r.at))}</td>
     <td data-l="${T("Herunterladen")}"><span><button type="button" class="link" data-get="pdf" aria-label="${T("PDF")}: ${what}">${T("PDF")}</button><button type="button" class="link" data-get="sphinx" aria-label="${T("Sphinx-Projekt")}: ${what}">${T("Sphinx")}</button></span></td></tr>`; };
   const say = text => { $("releases-state").textContent = text; };
@@ -52,7 +52,7 @@ const Releases = {
     const focus = document.activeElement?.id;
     $("release-list").innerHTML = !all.length ? `<p>${T("Noch kein Release.")}${Store.books.some(b => b.level > 2) ? ` ${T("Öffnen Sie in der Dokumentation ein Buch und klicken Sie auf „Release erstellen“.")}` : ""}</p>`
       : `<div class="rfilter">${select("project", T("Projekt"), projects, T("Alle Projekte"))}${select("book", T("Buch"), books, T("Alle Bücher"))}</div>
-        ${list.length ? `<div class="scroll" tabindex="0" role="region" aria-label="${T("Releases")}"><table class="plain rlist"><thead><tr>${["Release", "Projekt", "Buch", "Datum", "Herunterladen"].map(h => `<th scope="col">${T(h)}</th>`).join("")}</tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : `<p>${T("Kein Release passt zu dieser Auswahl.")}</p>`}`;
+        ${list.length ? `<div class="scroll" tabindex="0" role="region" aria-label="${T("Releases")}"><table class="plain rlist"><thead><tr>${[T("Release"), T("Projekt"), T("Buch"), T("Datum"), T("Herunterladen")].map(h => `<th scope="col">${T(h)}</th>`).join("")}</tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : `<p>${T("Kein Release passt zu dieser Auswahl.")}</p>`}`;
     if (focus?.startsWith("releases-")) $(focus)?.focus();
   }
   Releases.drawList = async fresh => {
@@ -85,23 +85,23 @@ const Releases = {
     if (!b) {
       const id = Releases.current, f = Versions.loaded[id], known = !!Store.data.releases[id];
       if (known && !f) Versions.load(id);
-      $("release").innerHTML = `<p class="loading">${known && !f?.error ? "Release wird geladen …" : esc(f?.error || "Dieses Release gibt es nicht.")} <a href="#releases">Alle Releases</a></p>`; return;
+      $("release").innerHTML = `<p class="loading">${known && !f?.error ? T("Release wird geladen …") : esc(f?.error || T("Dieses Release gibt es nicht."))} <a href="#releases">${T("Alle Releases")}</a></p>`; return;
     }
     if (r.changes && !Versions.book(r.changes.from.id)) Versions.load(r.changes.from.id).then(redraw);
     const c = Changes.of(r.id), marks = new Map(c?.list.filter(t => t.nr && real(t)).map(t => [t.id, t.kinds]));
     // Hinweis am Abschnitt selbst, zurück zum Änderungsdokument
-    const hint = t => marks.has(t.id) ? `<p class="hint"><a href="#release-${esc(r.id)}-${DELTA}">${marks.get(t.id).map(k => Changes.KINDS[k]).join(", ")} seit Release ${esc(c.from.n)}</a></p>` : "";
+    const hint = t => marks.has(t.id) ? `<p class="hint"><a href="#release-${esc(r.id)}-${DELTA}">${marks.get(t.id).map(k => T(Changes.KINDS[k])).join(", ")} ${T("seit Release {a}", { a: esc(c.from.n) })}</a></p>` : "";
     const chapters = numbered(b), link = t => `#release-${r.id}-${t.id}`;
     const text = t => Chapter.reading(t, b), lists = Lists.html(b, "h3", id => `#release-${r.id}-${id}`);
-    $("release").innerHTML = `<div class="rbar"><a href="#releases">Alle Releases</a><span class="spacer"></span>
-        <button class="ask-open" type="button">Release fragen</button><button id="sphinx" type="button" title="Quelltext zum Bauen von HTML, PDF oder EPUB">Sphinx-Projekt</button><button id="pdf" class="go" type="button">PDF herunterladen</button><span id="pdf-state" role="status"></span></div>
+    $("release").innerHTML = `<div class="rbar"><a href="#releases">${T("Alle Releases")}</a><span class="spacer"></span>
+        <button class="ask-open" type="button">${T("Release fragen")}</button><button id="sphinx" type="button" title="${T("Quelltext zum Bauen von HTML, PDF oder EPUB")}">${T("Sphinx-Projekt")}</button><button id="pdf" class="go" type="button">${T("PDF herunterladen")}</button><span id="pdf-state" role="status"></span></div>
       <header>${Covers.html(b, "release-title")}
-        <p>Release ${esc(r.n)}, ${esc(when(r.at))}, erstellt von ${esc(Team.name(r.who))}</p>${r.note ? `<p class="text">${esc(r.note)}</p>` : ""}</header>
-      <nav aria-label="Inhalt"><ol><li><a href="#release-${esc(r.id)}-${DELTA}"><b>Änderungen${c ? ` gegenüber Release ${esc(c.from.n)}` : ""}</b></a></li>${chapters.map(c => `<li><a href="${esc(link(c))}">${c.nr} ${esc(c.title)}</a></li>`).join("")}${lists ? `<li><a href="#release-${esc(r.id)}-${LISTS}">Verzeichnisse</a></li>` : ""}</ol></nav>
+        <p>${T("Release {a}, {b}, erstellt von {c}", { a: esc(r.n), b: esc(when(r.at)), c: esc(Team.name(r.who)) })}</p>${r.note ? `<p class="text">${esc(r.note)}</p>` : ""}</header>
+      <nav aria-label="${T("Inhalt")}"><ol><li><a href="#release-${esc(r.id)}-${DELTA}"><b>${T("Änderungen")}${c ? ` ${T("gegenüber Release {a}", { a: esc(c.from.n) })}` : ""}</b></a></li>${chapters.map(c => `<li><a href="${esc(link(c))}">${c.nr} ${esc(c.title)}</a></li>`).join("")}${lists ? `<li><a href="#release-${esc(r.id)}-${LISTS}">${T("Verzeichnisse")}</a></li>` : ""}</ol></nav>
       ${delta(c, r)}
-      ${chapters.map(c => `<section><h2 id="r-${esc(c.id)}" tabindex="-1">${c.nr} ${esc(c.title)}</h2>${hint(c)}${text(c)}
+      ${chapters.map(c => `<section${T.doc}><h2 id="r-${esc(c.id)}" tabindex="-1">${c.nr} ${esc(c.title)}</h2>${hint(c)}${text(c)}
         ${c.sections.map(s => `<h3 id="r-${esc(s.id)}" tabindex="-1">${s.nr} ${esc(s.title)}</h3>${hint(s)}${text(s)}`).join("")}</section>`).join("")}
-      ${lists ? `<section><h2 id="r-${LISTS}" tabindex="-1">Verzeichnisse</h2>${lists}</section>` : ""}`;
+      ${lists ? `<section${T.doc}><h2 id="r-${LISTS}" tabindex="-1">Verzeichnisse</h2>${lists}</section>` : ""}`;
   };
 
   // PDF mit Deckblatt, Inhaltsverzeichnis und Seitenzahlen. pdfmake (0.2.20) liegt in vendor und wird erst beim ersten Mal geladen
@@ -113,7 +113,7 @@ const Releases = {
   const INK = { del: { decoration: "lineThrough", color: ink("removed") }, ins: { bold: true, color: ink("added") } };
   const deltaPdf = c => [
     { text: c ? `Änderungen gegenüber Release ${c.from.n}` : "Änderungen", style: "h1", tocItem: true, pageBreak: "before" },
-    { text: !c ? "Erste Version. Es gibt noch kein früheres Release zum Vergleichen." : `${c.list.length ? c.summary + ". " : c.title || c.cover || c.abbr || c.concepts ? "" : "Keine Änderungen. "}Verglichen mit Release ${c.from.n} vom ${when(c.from.at)}.`, margin: [0, 0, 0, 8] },
+    { text: !c ? "Erste Version. Es gibt noch kein früheres Release zum Vergleichen." : `${c.list.length ? c.summary + ". " : c.title || c.cover || c.abbr || c.concepts ? "" : "Keine Änderungen. "}Verglichen mit Release ${c.from.n} vom ${when(c.from.at, "de-DE")}.`, margin: [0, 0, 0, 8] },
     ...(c?.title ? [{ text: `Das Buch hieß vorher „${c.title}“.`, margin: [0, 0, 0, 8] }] : []),
     ...(c?.cover ? [{ text: "Das Deckblatt wurde geändert.", margin: [0, 0, 0, 8] }] : []),
     ...(c?.abbr ? [{ text: "Das Abkürzungsverzeichnis wurde geändert.", margin: [0, 0, 0, 8] }] : []),
@@ -121,9 +121,9 @@ const Releases = {
     ...(c?.list.some(t => t.lines.length) ? [{ text: ["Im Text: ", { text: "entfernt", ...INK.del }, ", ", { text: "neu", ...INK.ins }], style: "small" }] : []),
     ...(c?.list || []).filter(real).flatMap(t => [
       { text: [{ text: `${t.nr || t.was.nr} ${t.title ?? t.was.title}`, bold: true, ...(t.nr && { linkToDestination: t.id, color: ink("link") }) }, `   ${t.kinds.map(k => Changes.KINDS[k]).join(", ")}`], margin: [0, 12, 0, 2], headlineLevel: 2 },
-      ...(t.was && t.nr && was(t) ? [{ text: was(t), style: "small" }] : []),
+      ...(t.was && t.nr && was(t, T.german) ? [{ text: was(t, T.german), style: "small" }] : []),
       ...t.lines.map(l => ({ text: l.flatMap((s, i) => [...(s.op === "ins" && l[i - 1]?.op === "del" ? [" "] : []), { text: s.t, ...INK[s.op] }]), margin: [10, 0, 0, 4] }))]),
-    ...(c && renumbered(c) ? [{ text: renumbered(c), style: "small", margin: [0, 14, 0, 0] }] : [])
+    ...(c && renumbered(c, T.german) ? [{ text: renumbered(c, T.german), style: "small", margin: [0, 14, 0, 0] }] : [])
   ];
   const layout = (b, cover, drawn) => {
     const r = b.release;
@@ -187,16 +187,16 @@ const Releases = {
   $("release").addEventListener("click", async e => {
     if (e.target.id === "sphinx") {
       const { book, id } = Store.data.releases[Releases.current];
-      $("pdf-state").textContent = "Wird erstellt …";
-      try { await Api.save(Store.url(`/books/${book}/export?release=${id}`)); $("pdf-state").textContent = "Sphinx-Projekt gespeichert."; } catch (e) { $("pdf-state").textContent = e.text; }
+      $("pdf-state").textContent = T("Wird erstellt …");
+      try { await Api.save(Store.url(`/books/${book}/export?release=${id}`)); $("pdf-state").textContent = T("Sphinx-Projekt gespeichert."); } catch (e) { $("pdf-state").textContent = e.text; }
     }
     if (e.target.id !== "pdf") return;
     const btn = e.target, state = $("pdf-state"), b = Versions.book(Releases.current);
-    btn.disabled = true; state.textContent = "PDF wird erstellt …";
+    btn.disabled = true; state.textContent = T("PDF wird erstellt …");
     try {
       await keep(b, Store.project.name);
       state.textContent = "PDF gespeichert.";
-    } catch { state.textContent = "Das PDF konnte nicht erstellt werden."; }
+    } catch { state.textContent = T("Das PDF konnte nicht erstellt werden."); }
     btn.disabled = false;
   });
 }

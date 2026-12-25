@@ -21,42 +21,42 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
       const found = await Versions.review(b);
       if (mine !== ticket || Review.current !== b.id) return;
       shown = { book: b.id, sig: sig(book()), ...found };
-    } catch (e) { if (mine !== ticket) return; error = e?.text || "Der Vergleich konnte nicht geladen werden."; }
+    } catch (e) { if (mine !== ticket) return; error = e?.text || T("Der Vergleich konnte nicht geladen werden."); }
     draw();
   }
   const entry = e => {
     const { c, old, now } = shown, done = seen.has(key(e)), edit = Store.data.edits[e.id], open = Book.threads(e.id).filter(k => !k.done).length, bad = Links.broken(now).filter(l => l.id === e.id);
-    return `<details class="dtopic" id="v-${esc(e.id)}" data-id="${esc(e.id)}"${done ? "" : " open"}><summary><h2><span class="nr">${esc(e.nr || e.was.nr)}</span> ${Diff.title(e)}</h2><span class="kinds">${e.kinds.map(k => `<span class="kind ${k}">${Changes.KINDS[k]}</span>`).join("")}</span></summary>
-      <div class="dinfo"><p>${[Diff.moved(e), edit && edit.at > c.from.at && `Zuletzt geändert von ${Team.name(edit.who)}, ${when(edit.at)}.`].filter(Boolean).map(esc).join(" ")}
-        ${open ? `<a href="#${esc(e.id)}">${open === 1 ? "1 offener Kommentar" : `${open} offene Kommentare`}</a>` : ""}${bad.length ? ` <span class="bad">Defekter Link: ${bad.map(l => `„${esc(l.t)}“`).join(", ")}</span>` : ""}</p>
-        <label><input type="checkbox" data-seen="${esc(e.id)}"${done ? " checked" : ""}> Angesehen</label></div>
+    return `<details class="dtopic" id="v-${esc(e.id)}" data-id="${esc(e.id)}"${done ? "" : " open"}><summary><h2><span class="nr">${esc(e.nr || e.was.nr)}</span> ${Diff.title(e)}</h2><span class="kinds">${e.kinds.map(k => `<span class="kind ${k}">${T(Changes.KINDS[k])}</span>`).join("")}</span></summary>
+      <div class="dinfo"><p>${[Diff.moved(e), edit && edit.at > c.from.at && T("Zuletzt geändert von {a}, {b}.", { a: Team.name(edit.who), b: when(edit.at) })].filter(Boolean).map(esc).join(" ")}
+        ${open ? `<a href="#${esc(e.id)}">${open === 1 ? T("1 offener Kommentar") : T("{a} offene Kommentare", { a: open })}</a>` : ""}${bad.length ? ` <span class="bad">${T("Defekter Link:")} ${bad.map(l => `„${esc(l.t)}“`).join(", ")}</span>` : ""}</p>
+        <label><input type="checkbox" data-seen="${esc(e.id)}"${done ? " checked" : ""}> ${T("Angesehen")}</label></div>
       ${Diff.topic(e, old, now)}</details>`;
   };
   function draw() {
     const b = book();
     if (!b) return;
-    const last = Versions.releases(b.id).at(-1), n = (last?.n || 0) + 1, back = `<a href="${esc($("nav-docs").getAttribute("href"))}">Zurück zum Buch</a>`;
+    const last = Versions.releases(b.id).at(-1), n = (last?.n || 0) + 1, back = `<a href="${esc($("nav-docs").getAttribute("href"))}">${T("Zurück zum Buch")}</a>`;
     const top = extra => `<div class="rbar">${back}<span class="spacer"></span>${extra}</div>`, box = $("review");
-    if (!shown || shown.book !== b.id) { box.innerHTML = `${top("")}<div class="rpage"><p class="loading" role="status">${esc(error || "Vergleich wird geladen …")}</p></div>`; return; }
+    if (!shown || shown.book !== b.id) { box.innerHTML = `${top("")}<div class="rpage"><p class="loading" role="status">${esc(error || T("Vergleich wird geladen …"))}</p></div>`; return; }
     const { c, old, now, same } = shown, list = c ? real(c) : [], done = list.filter(e => seen.has(key(e))).length, all = Diff.flat(now);
     const open = all.filter(t => Book.threads(t.id).some(k => !k.done)), bad = Links.broken(now), numbers = c ? c.list.filter(e => e.kinds.includes("nummer")) : [];
     const focus = document.activeElement?.id;
-    box.innerHTML = `${top(c ? `<span id="seen-count" role="status">${done} von ${list.length} angesehen</span>${Diff.switch()}<button type="button" id="to-freeze" class="go">Weiter zum Einfrieren</button>` : "")}
+    box.innerHTML = `${top(c ? `<span id="seen-count" role="status">${T("{a} von {b} angesehen", { a: done, b: list.length })}</span>${Diff.switch()}<button type="button" id="to-freeze" class="go">${T("Weiter zum Einfrieren")}</button>` : "")}
       <div class="rpage${Diff.split ? " wide" : ""}">
-      ${fresh ? '<p class="box warn" role="status">Inzwischen hat sich das Buch geändert. Der Vergleich zeigt den neuen Stand.</p>' : ""}${error ? `<p class="box warn" role="alert">${esc(error)}</p>` : ""}
-      <p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p><h1 id="review-title" tabindex="-1">Release ${n} prüfen</h1>
-      <p class="intro">${same ? `Seit Release ${esc(last.n)} hat sich nichts geändert.` : !c ? "Das ist das erste Release dieses Buchs. Zum Vergleichen gibt es noch nichts." : `Working Version gegenüber <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}: ${esc(c.summary || "nur Titel, Deckblatt oder Verzeichnisse geändert")}.`}</p>
-      ${c?.title ? `<p>Buchtitel: <del>${esc(c.title)}</del> <ins>${esc(now.title)}</ins></p>` : ""}
-      ${list.length ? `<nav aria-label="Geänderte Abschnitte"><ul class="dlist">${list.map(e => `<li><button type="button" data-go="${esc(e.id)}">${esc(e.nr || e.was.nr)} ${esc(e.title ?? e.was.title)}</button><span>${e.kinds.map(k => Changes.KINDS[k]).join(", ")}</span><span class="dseen" data-for="${esc(e.id)}">${seen.has(key(e)) ? "Angesehen" : ""}</span></li>`).join("")}</ul></nav>` : ""}
-      ${c?.cover ? `<section class="dtopic"><h2>Deckblatt</h2>${Diff.cover(old, now)}</section>` : ""}
-      ${c?.abbr ? '<section class="dtopic"><h2>Abkürzungen</h2><p>Das Abkürzungsverzeichnis hat sich geändert.</p></section>' : ""}
-      ${c?.concepts ? `<section class="dtopic"><h2>Begriffsmodell</h2><p>${esc(Changes.concepts(c.concepts))}</p></section>` : ""}
+      ${fresh ? `<p class="box warn" role="status">${T("Inzwischen hat sich das Buch geändert. Der Vergleich zeigt den neuen Stand.")}</p>` : ""}${error ? `<p class="box warn" role="alert">${esc(error)}</p>` : ""}
+      <p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p><h1 id="review-title" tabindex="-1">${T("Release {a} prüfen", { a: n })}</h1>
+      <p class="intro">${same ? T("Seit Release {a} hat sich nichts geändert.", { a: esc(last.n) }) : !c ? T("Das ist das erste Release dieses Buchs. Zum Vergleichen gibt es noch nichts.") : `${T("Working Version gegenüber")} <a href="#release-${esc(c.from.id)}">${T("Release {a}", { a: esc(c.from.n) })}</a> ${T("vom {a}:", { a: esc(when(c.from.at)) })} ${esc(Changes.counted(c.summary) || T("nur Titel, Deckblatt oder Verzeichnisse geändert"))}.`}</p>
+      ${c?.title ? `<p>${T("Buchtitel:")} <del>${esc(c.title)}</del> <ins>${esc(now.title)}</ins></p>` : ""}
+      ${list.length ? `<nav aria-label="${T("Geänderte Abschnitte")}"><ul class="dlist">${list.map(e => `<li><button type="button" data-go="${esc(e.id)}">${esc(e.nr || e.was.nr)} ${esc(e.title ?? e.was.title)}</button><span>${e.kinds.map(k => T(Changes.KINDS[k])).join(", ")}</span><span class="dseen" data-for="${esc(e.id)}">${seen.has(key(e)) ? T("Angesehen") : ""}</span></li>`).join("")}</ul></nav>` : ""}
+      ${c?.cover ? `<section class="dtopic"><h2>${T("Deckblatt")}</h2>${Diff.cover(old, now)}</section>` : ""}
+      ${c?.abbr ? `<section class="dtopic"><h2>${T("Abkürzungen")}</h2><p>${T("Das Abkürzungsverzeichnis hat sich geändert.")}</p></section>` : ""}
+      ${c?.concepts ? `<section class="dtopic"><h2>${T("Begriffsmodell")}</h2><p>${esc(Changes.concepts(c.concepts, T))}</p></section>` : ""}
       ${list.map(entry).join("")}
-      ${numbers.length ? `<p class="was">Nur neue Nummer, Inhalt gleich: ${numbers.map(e => esc(`${e.title} (${e.was.nr} ist jetzt ${e.nr})`)).join(", ")}.</p>` : ""}
-      ${same ? "" : `<form id="freeze-form"><h2 id="freeze-title" tabindex="-1">Release ${n} einfrieren</h2>
-        ${open.length || bad.length ? `<ul class="dwarn">${bad.length ? `<li class="bad">${bad.length === 1 ? "Ein Link ist" : `${bad.length} Links sind`} defekt: ${bad.map(l => `<a href="#${esc(l.id)}">„${esc(l.t)}“ in ${esc(l.nr)} ${esc(l.title)}</a>`).join(", ")}</li>` : ""}${open.length ? `<li>Offene Kommentare in ${open.map(t => `<a href="#${esc(t.id)}">${esc(t.nr)} ${esc(t.title)}</a>`).join(", ")}</li>` : ""}</ul>` : ""}
-        <label for="freeze-note">Was ist neu? (optional)</label><input id="freeze-note" maxlength="200" autocomplete="off" value="${esc(note)}">
-        <button type="submit" class="go"${busy ? " disabled" : ""}>${busy ? "Wird eingefroren …" : `Release ${n} einfrieren`}</button><p class="was">Danach lässt es sich nicht mehr ändern.</p></form>`}</div>`;
+      ${numbers.length ? `<p class="was">${T("Nur neue Nummer, Inhalt gleich:")} ${numbers.map(e => esc(T("{a} ({b} ist jetzt {c})", { a: e.title, b: e.was.nr, c: e.nr }))).join(", ")}.</p>` : ""}
+      ${same ? "" : `<form id="freeze-form"><h2 id="freeze-title" tabindex="-1">${T("Release {a} einfrieren", { a: n })}</h2>
+        ${open.length || bad.length ? `<ul class="dwarn">${bad.length ? `<li class="bad">${bad.length === 1 ? T("Ein Link ist") : T("{a} Links sind", { a: bad.length })} ${T("defekt:")} ${bad.map(l => `<a href="#${esc(l.id)}">${T("„{a}“ in {b} {c}", { a: esc(l.t), b: esc(l.nr), c: esc(l.title) })}</a>`).join(", ")}</li>` : ""}${open.length ? `<li>${T("Offene Kommentare in")} ${open.map(t => `<a href="#${esc(t.id)}">${esc(t.nr)} ${esc(t.title)}</a>`).join(", ")}</li>` : ""}</ul>` : ""}
+        <label for="freeze-note">${T("Was ist neu? (optional)")}</label><input id="freeze-note" maxlength="200" autocomplete="off" value="${esc(note)}">
+        <button type="submit" class="go"${busy ? " disabled" : ""}>${busy ? T("Wird eingefroren …") : T("Release {a} einfrieren", { a: n })}</button><p class="was">${T("Danach lässt es sich nicht mehr ändern.")}</p></form>`}</div>`;
     if (focus && box.contains($(focus))) $(focus).focus({ preventScroll: true });
   }
   Review.show = () => { note = ""; fresh = false; shown = null; draw(); load(); };
@@ -66,14 +66,14 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
     if (!Review.current || busy || !shown || !book()) return;
     if (sig(book()) !== shown.sig) { shown.sig = sig(book()); fresh = true; load(); }
   });
-  const count = () => { const l = real(shown.c); $("seen-count").textContent = `${l.filter(e => seen.has(key(e))).length} von ${l.length} angesehen`; };
+  const count = () => { const l = real(shown.c); $("seen-count").textContent = T("{a} von {b} angesehen", { a: l.filter(e => seen.has(key(e))).length, b: l.length }); };
   $("review").addEventListener("change", e => {
     const id = e.target.dataset.seen;
     if (!id) return;
     const k = key(shown.c.list.find(x => x.id === id));
     if (e.target.checked) seen.add(k); else seen.delete(k);
     try { localStorage.setItem("docsi-seen", JSON.stringify([...seen].slice(-500))); } catch {}
-    document.querySelector(`.dseen[data-for="${CSS.escape(id)}"]`).textContent = e.target.checked ? "Angesehen" : "";
+    document.querySelector(`.dseen[data-for="${CSS.escape(id)}"]`).textContent = e.target.checked ? T("Angesehen") : "";
     count();
     if (!e.target.checked) return;
     // Abhaken klappt zu und geht zum nächsten
@@ -98,7 +98,7 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
       busy = false; shown = null;
       if (Review.current === b.id) location.hash = "release-" + made.id;
     } catch (x) {
-      busy = false; await load(); error = `Kein Release erstellt. ${x?.text || ""}`; draw(); scrollTo(0, 0);
+      busy = false; await load(); error = `${T("Kein Release erstellt.")} ${x?.text || ""}`; draw(); scrollTo(0, 0);
     }
   });
 }

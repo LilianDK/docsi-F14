@@ -16,7 +16,7 @@ const Book = (() => {
 
   // Form aus design/zeichnungen.js, Farbe je Buch aus design/theme.css
   const bookIcon = b => `<svg class="book-icon" viewBox="${BUCH.viewBox}" fill="${b.color}" aria-hidden="true"><path d="${BUCH.form}"/></svg>`;
-  const when = at => new Date(at).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  const when = (at, locale = T.locale) => new Date(at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
 
   const books = () => Store.books.map(b => Versions.working(b));
   const find = id => {

@@ -6,8 +6,8 @@ const Chapter = {};
   let seen = "";              // zuletzt gezeichneter Stand des Kapitels
 
   // Typ und letzte Änderung stören beim Lesen: Den Typ gibt es beim Bearbeiten, beides beim Zeigen auf die Überschrift
-  const type = t => S.editing ? `<p class="type">DITA ${t.type}</p>` : "";
-  const about = t => { const e = Store.data.edits[t.id]; return S.editing ? "" : ` title="${esc(`DITA ${t.type}${e ? `, zuletzt geändert von ${Team.name(e.who)}, ${when(e.at)}` : ""}`)}"`; };
+  const type = t => S.editing ? `<p class="type">${T("DITA {a}", { a: t.type })}</p>` : "";
+  const about = t => { const e = Store.data.edits[t.id]; return S.editing ? "" : ` title="${esc(`DITA ${t.type}${e ? T(", zuletzt geändert von {a}, {b}", { a: Team.name(e.who), b: when(e.at) }) : ""}`)}"`; };
 
   // nr: Nummer im Buch, fehlt bei allem, was noch nicht darin steht
   const sheet = (t, b, nr) => Tables.html(t, esc, s => Links.html(s, b), Tables.label(t, nr));
@@ -16,39 +16,39 @@ const Chapter = {};
 
   // Überschrift, beim Bearbeiten als Eingabefeld. Die Nummer kommt immer aus der Reihenfolge; leer = ursprüngliche Überschrift
   const heading = (t, nr) => S.editing
-    ? `<span>${nr}</span><input class="edit-title" id="title-${t.id}" data-topic="${t.id}" aria-label="Überschrift ${nr}" maxlength="120" autocomplete="off" placeholder="${esc(t.base)}" value="${esc(t.title)}">`
+    ? `<span>${nr}</span><input class="edit-title"${T.doc} id="title-${t.id}" data-topic="${t.id}" aria-label="${T("Überschrift {a}", { a: nr })}" maxlength="120" autocomplete="off" placeholder="${esc(t.base)}" value="${esc(t.title)}">`
     : `<span class="nr">${nr} </span>${esc(t.title)}`;
 
   // Unter dem Eingabefeld: wohin die Links im Text führen
   const linked = (text, b) => Links.parse(text).filter(p => p.to).map(p => {
     const g = Links.target(b, p.to);
-    return `<span class="${g ? "" : "broken"}">${esc(p.t)}${g ? ` führt zu ${esc(g.web ? g.href : `${g.nr} ${g.title}`)}` : ""}</span>`;
+    return `<span class="${g ? "" : "broken"}">${esc(p.t)}${g ? ` ${T("führt zu")} ${esc(g.web ? g.href : `${g.nr} ${g.title}`)}` : ""}</span>`;
   }).join("") || "";
 
   // Text eines Topics, beim Bearbeiten als Eingabefeld
   const body = (t, b) => S.editing
-    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
-      <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">Formatieren</button><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button><button type="button" class="link" data-do="picture-new">Bild hinzufügen</button><button type="button" class="link" data-do="figure-new">Diagramm hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
+    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit"${T.doc} id="edit-${t.id}" data-topic="${t.id}" aria-label="${T("Text: {a}", { a: esc(t.title) })}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
+      <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">${T("Formatieren")}</button><button type="button" class="link" data-do="link">${T("Verlinken")}</button><button type="button" class="link" data-do="table-new">${T("Tabelle hinzufügen")}</button><button type="button" class="link" data-do="picture-new">${T("Bild hinzufügen")}</button><button type="button" class="link" data-do="figure-new">${T("Diagramm hinzufügen")}</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(T(t.insert.label))}</button>` : ""}${Store.level("kern") > 1 ? `<button type="button" class="link" data-do="ai">${T("Mit KI schreiben")}</button>` : ""}<button type="button" class="link" data-do="terms">${T("Wortliste")}</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div><div class="tables" id="figures-${t.id}">${figures(t, b)}</div>`
-    : reading(t, b) || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
+    : reading(t, b) || `<p class="text empty">${T("Noch kein Text. {a}", { a: esc(t.hint) })}</p>`;
 
   // Zwei haben dieselbe Stelle geändert: beide Fassungen zeigen, einer entscheidet
   const clash = (t, b) => {
     const c = Store.clashes[t.id]?.theirs;
-    return !c ? "" : `<div class="box warn" role="alert"><p><b>${esc(Team.name(c.who))} hat diesen Abschnitt gleichzeitig geändert.</b> Ihr Text steht unten und ist noch nicht gespeichert. So lautet die andere Fassung:</p>
-      <div class="other">${c.title ? `<p><b>${esc(c.title)}</b></p>` : ""}${Tables.flow(Versions.topic({ ...c, id: t.id })).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || "Leer"}</div>
-      <p><button type="button" class="link" data-do="mine">Meine Fassung behalten</button><button type="button" class="link" data-do="theirs">Andere Fassung übernehmen</button></p></div>`;
+    return !c ? "" : `<div class="box warn" role="alert"><p><b>${T("{a} hat diesen Abschnitt gleichzeitig geändert.", { a: esc(Team.name(c.who)) })}</b> ${T("Ihr Text steht unten und ist noch nicht gespeichert. So lautet die andere Fassung:")}</p>
+      <div class="other">${c.title ? `<p><b>${esc(c.title)}</b></p>` : ""}${Tables.flow(Versions.topic({ ...c, id: t.id })).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || T("Leer")}</div>
+      <p><button type="button" class="link" data-do="mine">${T("Meine Fassung behalten")}</button><button type="button" class="link" data-do="theirs">${T("Andere Fassung übernehmen")}</button></p></div>`;
   };
   // Vorschlag der KI: steht unter dem Text, bis ihn jemand übernimmt oder verwirft
   const ideas = {};
   const proposal = (t, b) => {
     const i = ideas[t.id];
-    return !i ? "" : i.busy ? '<div class="box"><p role="status">Die KI schreibt. Das kann einige Minuten dauern, Sie können weiterarbeiten.</p></div>'
-      : i.error ? `<div class="box warn"><p role="alert">${esc(i.error)}</p><p><button type="button" class="link" data-do="ai">Noch einmal</button><button type="button" class="link" data-do="ai-drop">Schließen</button></p></div>`
-      : i.before ? '<div class="box"><p role="status">Der Vorschlag ist übernommen. Bitte prüfen.<button type="button" class="link" data-do="ai-undo">Rückgängig</button><button type="button" class="link" data-do="ai-drop">Schließen</button></p></div>'
-      : `<div class="box"><p><b>Vorschlag der KI.</b> Ersetzt den Text oben, vorhandene Tabellen bleiben.${i.truncated ? " Das Projekt ist sehr groß, die KI hat nicht alles gelesen." : ""}${i.cut_off ? " Die Antwort wurde abgeschnitten." : ""}</p>
+    return !i ? "" : i.busy ? `<div class="box"><p role="status">${T("Die KI schreibt. Das kann einige Minuten dauern, Sie können weiterarbeiten.")}</p></div>`
+      : i.error ? `<div class="box warn"><p role="alert">${esc(i.error)}</p><p><button type="button" class="link" data-do="ai">${T("Noch einmal")}</button><button type="button" class="link" data-do="ai-drop">${T("Schließen")}</button></p></div>`
+      : i.before ? `<div class="box"><p role="status">${T("Der Vorschlag ist übernommen. Bitte prüfen.")}<button type="button" class="link" data-do="ai-undo">${T("Rückgängig")}</button><button type="button" class="link" data-do="ai-drop">${T("Schließen")}</button></p></div>`
+      : `<div class="box"><p><b>${T("Vorschlag der KI.")}</b> ${T("Ersetzt den Text oben, vorhandene Tabellen bleiben.")}${i.truncated ? " " + T("Das Projekt ist sehr groß, die KI hat nicht alles gelesen.") : ""}${i.cut_off ? " " + T("Die Antwort wurde abgeschnitten.") : ""}</p>
         <div class="other">${Tables.flow({ text: Markdown.paras(i.text), tables: [...Tables.of(t), ...i.tables] }).filter(x => !(x.n < Tables.of(t).length)).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("")}</div>
-        <p><button type="button" class="link" data-do="ai-take">Übernehmen</button><button type="button" class="link" data-do="ai-drop">Verwerfen</button></p></div>`;
+        <p><button type="button" class="link" data-do="ai-take">${T("Übernehmen")}</button><button type="button" class="link" data-do="ai-drop">${T("Verwerfen")}</button></p></div>`;
   };
   // Nur neu zeichnen, wenn sich etwas geändert hat, sonst springen Fokus und Markierung
   const boxes = (t, b) => { for (const [name, html] of [["clash", clash(t, b)], ["ai", proposal(t, b)]]) { const el = $(`${name}-${t.id}`); if (el && el.dataset.html !== html) el.innerHTML = el.dataset.html = html; } };
@@ -66,8 +66,8 @@ const Chapter = {};
     show(); Editor.focus($("edit-" + id));
   }
   // Beim Bearbeiten stehen die Tabellen nummeriert unter dem Textfeld
-  const tables = (t, b) => Tables.of(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>Tabelle ${Tables.number(b, t.id, n)}</b><span>Platzhalter im Text: [Tabelle ${n + 1}]</span><button type="button" class="link" data-do="table-edit">Bearbeiten</button><button type="button" class="link" data-do="table-drop">Entfernen</button></p>${sheet(x, b, Tables.number(b, t.id, n))}</div>`).join("")
-    + (Tables.of(t).length ? '<p class="edited">Tabellen stehen am Ende des Abschnitts. Schreiben Sie den Platzhalter in einen eigenen Absatz, dann steht die Tabelle dort. Die Nummern im Buch zählen von selbst weiter.</p>' : "");
+  const tables = (t, b) => Tables.of(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>${T("Tabelle {a}", { a: Tables.number(b, t.id, n) })}</b><span>${T("Platzhalter im Text: [Tabelle {a}]", { a: n + 1 })}</span><button type="button" class="link" data-do="table-edit">${T("Bearbeiten")}</button><button type="button" class="link" data-do="table-drop">${T("Entfernen")}</button></p>${sheet(x, b, Tables.number(b, t.id, n))}</div>`).join("")
+    + (Tables.of(t).length ? `<p class="edited">${T("Tabellen stehen am Ende des Abschnitts. Schreiben Sie den Platzhalter in einen eigenen Absatz, dann steht die Tabelle dort. Die Nummern im Buch zählen von selbst weiter.")}</p>` : "");
   function changeTable(id, n, what) {
     const now = () => find(id), topic = f => f.sec ? f.c.sections.find(s => s.id === f.sec) : f.c, list = () => Tables.of(topic(now()));
     const named = t => t.caption.trim() ? t : { ...t, caption: topic(now()).title };   // neue Tabellen haben sofort eine Beschriftung
@@ -88,7 +88,7 @@ const Chapter = {};
   }
 
   // Abbildungen stehen als Codeblock im Text, siehe diagrams.js. Zu sehen sind sie dort, hier lassen sie sich ändern
-  const figures = (t, b) => Diagrams.ofTopic(t).map((x, n, all) => `<p class="linking" data-n="${n}"><b>${esc(Diagrams.caption(x, b))}</b><button type="button" class="link" data-do="figure-edit">Bearbeiten</button>${all.length > 1 || t.text.length > 1 ? '<button type="button" class="link" data-do="figure-up">Nach oben</button><button type="button" class="link" data-do="figure-down">Nach unten</button>' : ""}<button type="button" class="link" data-do="figure-drop">Entfernen</button></p>`).join("");
+  const figures = (t, b) => Diagrams.ofTopic(t).map((x, n, all) => `<p class="linking" data-n="${n}"><b>${esc(Diagrams.caption(x, b))}</b><button type="button" class="link" data-do="figure-edit">${T("Bearbeiten")}</button>${all.length > 1 || t.text.length > 1 ? `<button type="button" class="link" data-do="figure-up">${T("Nach oben")}</button><button type="button" class="link" data-do="figure-down">${T("Nach unten")}</button>` : ""}<button type="button" class="link" data-do="figure-drop">${T("Entfernen")}</button></p>`).join("");
   const showFigures = id => { const f = Book.topic(id), at = $("figures-" + id); if (!f || !at) return; const html = figures(f.t, f.b); if (at.dataset.html !== html) at.innerHTML = at.dataset.html = html; };
   // Text in Teile zerlegen, jede Abbildung ist ein eigener Teil
   const parts = text => Markdown.paras(text).flatMap(p => p.split(/^([ \t]*(`{3,}|~{3,})[ \t]*(?:mermaid|bild)[ \t]*\n[\s\S]*?(?:^[ \t]*\2.*$|(?![\s\S])))/gim).filter((x, i) => i % 3 !== 2 && x.trim()).map(x => x.replace(/^\n+|\n+$/g, "")));
@@ -118,11 +118,11 @@ const Chapter = {};
   // Kopfzeile: links der Stand, rechts fragen und bearbeiten. Release erstellen steht unter „Mehr“
   function drawVersion() {
     const { b } = find(S.current), can = Store.canEdit(b.id), last = Versions.releases(b.id).at(-1), changed = Versions.changed(b);
-    const since = !last ? "Noch kein Release" : `${changed ? "Geändert seit" : "Unverändert seit"} <a href="#release-${esc(last.id)}">Release ${esc(last.n)}</a>`;
+    const since = !last ? T("Noch kein Release") : `${changed ? T("Geändert seit") : T("Unverändert seit")} <a href="#release-${esc(last.id)}">${T("Release {a}", { a: esc(last.n) })}</a>`;
     // Ruhig, solange man liest: Gespeichert steht nur beim Schreiben da, das Übrige unter „Mehr“
-    $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status" title="${esc(!last ? since : `${changed ? "Geändert" : "Unverändert"} seit Release ${last.n}`)}"><b>Working Version</b> ${S.editing || Store.error ? esc(Store.status()) : ""}</p>
-        <button class="ask-open" type="button">Buch fragen</button>
-        ${Store.level(b.id) > 2 ? `<button id="edit" type="button"${can ? "" : " disabled"}>${S.editing ? "Fertig" : "Bearbeiten"}</button>` : ""}</div>`;
+    $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status" title="${esc(!last ? since : `${changed ? T("Geändert") : T("Unverändert")} ${T("seit Release {a}", { a: last.n })}`)}"><b>${T("Working Version")}</b> ${S.editing || Store.error ? esc(Store.status()) : ""}</p>
+        <button class="ask-open" type="button">${T("Buch fragen")}</button>
+        ${Store.level(b.id) > 2 ? `<button id="edit" type="button"${can ? "" : " disabled"}>${S.editing ? T("Fertig") : T("Bearbeiten")}</button>` : ""}</div>`;
     $("since").innerHTML = since; $("since").hidden = false;
     $("freeze").hidden = Store.level(b.id) < 3; $("freeze").disabled = !(can && changed);
   }
@@ -133,14 +133,14 @@ const Chapter = {};
     const { b, i, c } = find(S.current);
     seen = look(b, c);
     const prev = b.chapters[i - 1], next = b.chapters[i + 1];
-    $("chapter").innerHTML = `<p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p>
-      <section class="topic" data-topic="${c.id}"><div class="content"><h1 id="title" tabindex="-1"${c.sections ? "" : about(c)}>${heading(c, num(b, c))}</h1>
+    $("chapter").innerHTML = `<p class="from">${bookIcon(b)}<span${T.doc}>${esc(b.title)}</span></p>
+      <section class="topic" data-topic="${c.id}"><div class="content"${S.editing ? "" : T.doc}><h1 id="title" tabindex="-1"${c.sections ? "" : about(c)}>${heading(c, num(b, c))}</h1>
       ${c.sections ? "" : type(c)}
       ${body(c, b)}</div><div class="thread" data-topic="${c.id}"></div></section>
-      ${(c.sections || []).map(s => `<section class="topic" data-topic="${s.id}"><div class="content"><h2 id="${s.id}" tabindex="-1"${about(s)}>${heading(s, num(b, c, s))}</h2>${type(s)}${body(s, b)}</div><div class="thread" data-topic="${s.id}"></div></section>`).join("")}
-      <nav class="pager" aria-label="Blättern">
-        ${prev ? `<a href="#${prev.id}"><small>Voriges Kapitel</small>${num(b, prev)} ${esc(prev.title)}</a>` : ""}
-        ${next ? `<a class="next" href="#${next.id}"><small>Nächstes Kapitel</small>${num(b, next)} ${esc(next.title)}</a>` : ""}</nav>`;
+      ${(c.sections || []).map(s => `<section class="topic" data-topic="${s.id}"><div class="content"${S.editing ? "" : T.doc}><h2 id="${s.id}" tabindex="-1"${about(s)}>${heading(s, num(b, c, s))}</h2>${type(s)}${body(s, b)}</div><div class="thread" data-topic="${s.id}"></div></section>`).join("")}
+      <nav class="pager" aria-label="${T("Blättern")}">
+        ${prev ? `<a href="#${prev.id}"><small>${T("Voriges Kapitel")}</small><span${T.doc}>${num(b, prev)} ${esc(prev.title)}</span></a>` : ""}
+        ${next ? `<a class="next" href="#${next.id}"><small>${T("Nächstes Kapitel")}</small><span${T.doc}>${num(b, next)} ${esc(next.title)}</span></a>` : ""}</nav>`;
     for (const el of $("chapter").querySelectorAll(".edit")) Editor.mount(el, [c, ...(c.sections || [])].find(t => t.id === el.dataset.topic).text.join("\n\n"));
     Notes.draw();
   }

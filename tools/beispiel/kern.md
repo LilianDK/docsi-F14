@@ -74,7 +74,7 @@ Tabelle: Bausteine des Servers | 26,74
 | `sphinx_export.py` | Gibt ein Buch als Sphinx-Projekt aus |
 | `llm/` | Prompts und Anbindung an das Sprachmodell |
 
-Die Oberfläche besteht aus HTML, CSS und JavaScript ohne Build-Schritt. Farben, Schriften und Bilder stehen gesammelt im Ordner `static/design`.
+Die Oberfläche besteht aus HTML, CSS und JavaScript ohne Build-Schritt. Farben, Schriften und Bilder stehen gesammelt im Ordner `static/design`, die englischen Texte in `static/js/en.js`.
 
 ## kern-schnittstellen
 [Tabelle 1]

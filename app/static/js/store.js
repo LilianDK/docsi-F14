@@ -18,7 +18,7 @@ const Store = {
   // Bild eines Buchs. „kern@<Projekt>“ meint das Buch eines anderen Projekts, sonst gilt das offene
   picture(book, file) { const [id, home = Store.project.id] = book.split("@"); return `projects/${home}/books/${id}/images/${file}`; },
   newId: () => Api.id(16),
-  status() { return this.error || (this.saving ? "Speichert …" : "Gespeichert"); }
+  status() { return this.error || (this.saving ? T("Speichert …") : T("Gespeichert")); }
 };
 {
   const queue = new Map(), snaps = {}, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -27,7 +27,7 @@ const Store = {
 
   const ROUTES = {
     edits: async (id, v, rev) => {
-      if (v.text?.length > Store.MAX_TEXT) throw { status: 413, text: `Der Abschnitt ist mit ${v.text.length.toLocaleString("de-DE")} Zeichen zu lang, möglich sind ${Store.MAX_TEXT.toLocaleString("de-DE")}. Bitte auf mehrere Abschnitte verteilen. Ihr Text bleibt hier stehen, solange die Seite offen ist.` };
+      if (v.text?.length > Store.MAX_TEXT) throw { status: 413, text: T("Der Abschnitt ist mit {a} Zeichen zu lang, möglich sind {b}. Bitte auf mehrere Abschnitte verteilen. Ihr Text bleibt hier stehen, solange die Seite offen ist.", { a: v.text.length.toLocaleString(T.locale), b: Store.MAX_TEXT.toLocaleString(T.locale) }) };
       return Api.json("PUT", Store.url(`/topics/${id}`), { title: v.title || "", text: v.text || "", tables: v.tables || [], rev });
     },
     covers: async (id, v, rev) => { const { rev: _, ...settings } = v, r = await Api.json("PUT", Store.url(`/books/${id}/cover`), { settings, rev }); return { ...r.settings, rev: r.rev }; },
@@ -70,11 +70,11 @@ const Store = {
         (snaps[c] ||= {})[id] = theirs;
         if (m.clash && c === "edits") { q.held = true; Store.clashes[id] = { theirs }; } else { q.value = m.out; q.base = theirs; }
       } else if (e.status === 0 || e.status === 401 || e.status >= 500) {   // später noch einmal, nichts geht verloren
-        Store.error = e.status === 401 ? "Abgemeldet. Ihre letzte Änderung wird nach dem Anmelden gespeichert." : "Noch nicht gespeichert, der Server antwortet nicht. Wird gleich wiederholt.";
+        Store.error = e.status === 401 ? T("Abgemeldet. Ihre letzte Änderung wird nach dem Anmelden gespeichert.") : T("Noch nicht gespeichert, der Server antwortet nicht. Wird gleich wiederholt.");
         q.tries = (q.tries || 0) + 1; q.wait = Math.min(30000, 2000 * q.tries);
       } else {
         // Der Server nimmt die Änderung so nicht an. Geschriebenes bleibt trotzdem stehen, der nächste Versuch kommt mit der nächsten Änderung
-        Store.error = `Nicht gespeichert. ${e.text}`;
+        Store.error = T("Nicht gespeichert. {a}", { a: e.text });
         if (FIELDS[c]) { q.tries = 1; q.stuck = q.value; } else queue.delete(key);
       }
     }
@@ -96,12 +96,12 @@ const Store = {
   // Alles Offene jetzt speichern. Wirft, wenn etwas nicht gespeichert werden konnte
   Store.flush = async () => {
     for (let n = 0; queue.size && n < 100; n++) {
-      if ([...queue.values()].some(q => q.held)) throw { text: "Erst entscheiden, welcher Text gilt. Zwei Personen haben dieselbe Stelle geändert." };
+      if ([...queue.values()].some(q => q.held)) throw { text: T("Erst entscheiden, welcher Text gilt. Zwei Personen haben dieselbe Stelle geändert.") };
       if ([...queue.values()].some(q => q.tries)) throw { text: Store.error };
       for (const k of queue.keys()) send(k);
       await new Promise(r => setTimeout(r, 50));
     }
-    if (queue.size || Store.error) throw { text: Store.error || "Das Speichern dauert zu lange. Bitte noch einmal versuchen." };
+    if (queue.size || Store.error) throw { text: Store.error || T("Das Speichern dauert zu lange. Bitte noch einmal versuchen.") };
   };
   // Beide haben dieselbe Stelle geändert: meinen Text behalten oder den anderen nehmen
   Store.decide = (id, mine) => {
@@ -139,7 +139,7 @@ const Store = {
       }
     } catch (e) {
       if (e.status === 404) return Session.gone();
-      if (e.status !== 401) { Store.offline = true; Store.error ||= "Der Server antwortet nicht."; fresh = true; }
+      if (e.status !== 401) { Store.offline = true; Store.error ||= T("Der Server antwortet nicht."); fresh = true; }
     }
     if (fresh) Store.emit();
     timer = setTimeout(poll, document.hidden ? 60000 : 4000);

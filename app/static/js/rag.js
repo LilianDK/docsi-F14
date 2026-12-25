@@ -23,7 +23,7 @@ const Rag = {};
       ${part(T("Begriffsmodell"), T("Erkennt Begriffe der Frage, auch Synonyme und Wörter, die man nicht verwenden soll. Folgt dann ihren Beziehungen. Es zählt nur, was bestätigt ist."),
         tick("graph", T("Über das Begriffsmodell suchen"), s.graph) + number("hops", T("Schritte über Beziehungen"), 0, 3, T("0 heißt: nur die Begriffe der Frage selbst."))
         + tick("facts", T("Gefundene Beziehungen auch an die KI geben"), s.facts)
-        + (verbs.length ? `<div role="group" aria-labelledby="rag-verbs"><p id="rag-verbs" class="edited">${T("Diesen Beziehungen folgen")}</p><div class="rag-verbs">${verbs.map(v => `<label class="tick"><input type="checkbox" data-verb="${esc(v.id)}"${s.without.includes(v.id) ? "" : " checked"}>${esc(v.texts.de.name)}</label>`).join("")}</div></div>` : ""))}
+        + (verbs.length ? `<div role="group" aria-labelledby="rag-verbs"><p id="rag-verbs" class="edited">${T("Diesen Beziehungen folgen")}</p><div class="rag-verbs">${verbs.map(v => `<label class="tick"><input type="checkbox" data-verb="${esc(v.id)}"${s.without.includes(v.id) ? "" : " checked"}>${esc((v.texts[T.language] || v.texts.de).name)}</label>`).join("")}</div></div>` : ""))}
       ${part(T("Reranker"), T("Liest Frage und Stelle zusammen und ordnet neu. Das verbessert die Auswahl und kostet etwas Zeit."),
         `<label>${T("Womit")}<select id="rag-rerank">${[["off", T("Ohne Reranker")], ["server", info.reranker ? T("Reranker-Modell") : T("Reranker-Modell, noch kein Server eingestellt")], ["model", T("Antwortmodell, langsamer")]].map(([v, l]) => `<option value="${v}"${v === s.rerank ? " selected" : ""}>${l}</option>`).join("")}</select></label>`
         + (info.reranker ? "" : `<p class="edited">${T("Den Server trägt der Betrieb in LLM_RERANK_BASE_URL ein. Bis dahin entfällt dieser Schritt.")}</p>`) + model("rerank_model", T("Reranker-Modell"), std.rerank_model))}
@@ -44,11 +44,11 @@ const Rag = {};
 
   // ---------- Testfeld ----------
   const spot = (r, i) => { const s = r.spots[i]; return `<a href="#${esc(s.topic)}">${esc(s.nr)} ${esc(s.title)}</a> <span class="why">${esc(s.text.slice(0, 160))}${s.text.length > 160 ? " …" : ""}</span>`; };
-  const step = (r, s) => `<details><summary>${NAMES[s.name]}: ${s.hits.length} ${s.hits.length === 1 ? T("Stelle") : T("Stellen")}${s.ms ? `, ${(s.ms / 1000).toLocaleString("de-DE", { maximumFractionDigits: 2 })} s` : ""}</summary>
-    ${s.note ? `<p>${esc(s.note)}</p>` : ""}${s.model ? `<p class="meta">${T("Modell")}: ${esc(s.model)}</p>` : ""}
+  const step = (r, s) => `<details><summary>${NAMES[s.name]}: ${s.hits.length} ${s.hits.length === 1 ? T("Stelle") : T("Stellen")}${s.ms ? `, ${(s.ms / 1000).toLocaleString(T.locale, { maximumFractionDigits: 2 })} s` : ""}</summary>
+    ${s.note ? `<p>${esc(T.said(s.note))}</p>` : ""}${s.model ? `<p class="meta">${T("Modell")}: ${esc(s.model)}</p>` : ""}
     ${s.concepts?.length ? `<p>${T("Begriffe")}: ${s.concepts.map(c => c.weight === 1 ? `<b>${esc(c.name)}</b>` : esc(c.name)).join(", ")}</p>` : ""}${s.facts?.length ? `<ul>${s.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
-    ${s.hits.length ? `<ol>${s.hits.map(h => `<li>${spot(r, h.spot)} <span class="meta">${h.score.toLocaleString("de-DE", { maximumFractionDigits: 3 })}</span></li>`).join("")}</ol>` : ""}</details>`;
-  const side = (title, r, other) => `<section class="rag-side"><h3>${title}</h3><p class="meta">${T("{n} von {total} Stellen gehen an die KI, zusammen {chars} Zeichen mit Inhaltsverzeichnis", { n: r.picked.length, total: r.total, chars: r.chars.toLocaleString("de-DE") })}</p>
+    ${s.hits.length ? `<ol>${s.hits.map(h => `<li>${spot(r, h.spot)} <span class="meta">${h.score.toLocaleString(T.locale, { maximumFractionDigits: 3 })}</span></li>`).join("")}</ol>` : ""}</details>`;
+  const side = (title, r, other) => `<section class="rag-side"><h3>${title}</h3><p class="meta">${T("{n} von {total} Stellen gehen an die KI, zusammen {chars} Zeichen mit Inhaltsverzeichnis", { n: r.picked.length, total: r.total, chars: r.chars.toLocaleString(T.locale) })}</p>
     ${r.picked.length ? `<ol>${r.picked.map(i => `<li>${spot(r, i)}${other && !other.picked.includes(i) ? ` <span class="tag">${T("Nur hier")}</span>` : ""}</li>`).join("")}</ol>` : `<p>${T("Keine Stelle gefunden.")}</p>`}
     ${r.answer ? `<h4>${T("Antwort")}</h4><p class="rag-answer">${esc(r.answer)}</p>` : ""}<h4>${T("Schritte")}</h4>${r.steps.map(s => step(r, s)).join("")}</section>`;
   const shown = () => busy ? `<p>${T("Wird gesucht …")}</p>` : result ? `<div class="rag-sides">${side(result.without ? T("Mit Begriffsmodell") : T("Ohne Begriffsmodell"), result.with, result.without)}${result.without ? side(T("Ohne Begriffsmodell"), result.without, result.with) : ""}</div>` : "";

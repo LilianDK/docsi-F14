@@ -25,7 +25,7 @@ Tables.edit = (start, done) => {
     grid.innerHTML = `${t.widths.length ? `<colgroup>${t.widths.map(w => `<col width="${w}%">`).join("")}</colgroup>` : ""}<tbody>${t.rows.map((r, i) => `<tr>${r.map((c, j) => {
       if (!c) return "";
       const end = j + (c.c || 1) - 1, cls = [i < t.head && "head", c.a && "a-" + c.a, c.b && "b", c.m && "m", c.f && "f-" + c.f].filter(Boolean).join(" ");
-      return `<td data-i="${i}" data-j="${j}"${c.c ? ` colspan="${c.c}"` : ""}${c.r ? ` rowspan="${c.r}"` : ""} class="${cls}"><div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Zeile ${i + 1}, Spalte ${j + 1}">${esc(c.t)}</div>${!i && end < r.length - 1 ? `<span class="grip" data-col="${end}"></span>` : ""}</td>`;
+      return `<td data-i="${i}" data-j="${j}"${c.c ? ` colspan="${c.c}"` : ""}${c.r ? ` rowspan="${c.r}"` : ""} class="${cls}"><div contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="${T("Zeile {a}, Spalte {b}", { a: i + 1, b: j + 1 })}">${esc(c.t)}</div>${!i && end < r.length - 1 ? `<span class="grip" data-col="${end}"></span>` : ""}</td>`;
     }).join("")}</tr>`).join("")}</tbody>`;
     $("table-head").value = Math.min(t.head, 5); $("table-wide").checked = t.wide;
     if (document.activeElement !== $("table-caption")) $("table-caption").value = t.caption;
@@ -46,18 +46,18 @@ Tables.edit = (start, done) => {
   const ACTS = {
     above: () => change(Tables.addRow(t, area()[0])), below: () => { const i = area()[2] + 1; change(Tables.addRow(t, i)); sel = [i, sel[1], i, sel[1]]; draw(true); },
     before: () => change(Tables.addCol(t, area()[1])), after: () => { const j = area()[3] + 1; change(Tables.addCol(t, j)); sel = [sel[0], j, sel[0], j]; draw(true); },
-    norow: () => change(Tables.dropRows(t, area()[0], area()[2]), "Eine Zeile muss bleiben."), nocol: () => change(Tables.dropCols(t, area()[1], area()[3]), "Eine Spalte muss bleiben."),
-    merge: () => change(Tables.merge(t, sel), "Kopfzeilen und Inhalt lassen sich nicht verbinden."), split: () => change(Tables.split(t, sel)),
+    norow: () => change(Tables.dropRows(t, area()[0], area()[2]), T("Eine Zeile muss bleiben.")), nocol: () => change(Tables.dropCols(t, area()[1], area()[3]), T("Eine Spalte muss bleiben.")),
+    merge: () => change(Tables.merge(t, sel), T("Kopfzeilen und Inhalt lassen sich nicht verbinden.")), split: () => change(Tables.split(t, sel)),
     bold: () => change(Tables.set(t, sel, { b: first().b ? 0 : 1 })), code: () => change(Tables.set(t, sel, { m: first().m ? 0 : 1 })),
     undo: () => step(past, future), redo: () => step(future, past),
     auto: () => { change({ ...Tables.copy(t), widths: [] }); },
     latex: () => { const p = $("table-latex"); p.hidden = !p.hidden; if (!p.hidden) { $("table-code").value = Tables.toLatex(t); $("table-code").focus(); $("table-code").select(); } },
-    copy: async () => { const f = $("table-code"); f.select(); let ok = false; try { await navigator.clipboard.writeText(f.value); ok = true; } catch { ok = document.execCommand("copy"); } say(ok ? "LaTeX kopiert." : "Kopieren ist hier gesperrt. Der Text ist markiert, bitte Strg+C drücken."); },
+    copy: async () => { const f = $("table-code"); f.select(); let ok = false; try { await navigator.clipboard.writeText(f.value); ok = true; } catch { ok = document.execCommand("copy"); } say(ok ? T("LaTeX kopiert.") : T("Kopieren ist hier gesperrt. Der Text ist markiert, bitte Strg+C drücken.")); },
     read: () => {
       const r = Tables.fromLatex($("table-code").value);
       if (!r.table) return say(r.error);
       sel = [0, 0, 0, 0]; change(r.table); $("table-latex").hidden = true;
-      say(r.dropped.length ? `Übernommen. Nicht unterstützt, bitte prüfen: ${r.dropped.join(", ")}` : "Aus LaTeX übernommen.");
+      say(r.dropped.length ? `${T("Übernommen. Nicht unterstützt, bitte prüfen:")} ${r.dropped.join(", ")}` : T("Aus LaTeX übernommen."));
     },
     cancel: () => box.close(),
     ok: () => { box.close(); done(Tables.norm(t)); }
@@ -122,9 +122,9 @@ Tables.edit = (start, done) => {
     if (!part) return;
     e.preventDefault();
     const [i, j] = area();
-    if (part.rows.length * part.rows[0].length > 20000) return say("Diese Tabelle ist zu groß.");
+    if (part.rows.length * part.rows[0].length > 20000) return say(T("Diese Tabelle ist zu groß."));
     change(Tables.insert(t, part, i, j)); sel = [i, j, i + part.rows.length - 1, j + part.rows[0].length - 1]; paint();
-    say(`${part.rows.length} Zeilen und ${part.rows[0].length} Spalten eingefügt.`);
+    say(T("{a} Zeilen und {b} Spalten eingefügt.", { a: part.rows.length, b: part.rows[0].length }));
   };
   grid.onkeydown = e => {
     const [i1, j1, i2, j2] = area(), many = i1 !== i2 || j1 !== j2, h = t.rows.length, w = t.rows[0].length;
@@ -156,7 +156,7 @@ Tables.edit = (start, done) => {
     if (k === "y") { e.preventDefault(); ACTS.redo(); }
   };
   // Escape schließt nur, wenn nichts verloren geht
-  box.oncancel = e => { if (past.length) { e.preventDefault(); say("Es gibt Änderungen. Bitte „Übernehmen“ oder „Abbrechen“ wählen."); } };
+  box.oncancel = e => { if (past.length) { e.preventDefault(); say(T("Es gibt Änderungen. Bitte „Übernehmen“ oder „Abbrechen“ wählen.")); } };
   $("table-latex").hidden = true; say();
   box.showModal(); draw(true);
 };

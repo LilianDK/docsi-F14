@@ -3,11 +3,12 @@
 const Concepts = { current: null, parse: hash => /^begriffe-([\w-]+)$/.exec(hash)?.[1] || null };
 {
   const { $, esc, store, books, bookIcon } = Book, box = $("concepts-body"), detail = $("concept-detail");
-  let model = null, book = null, chosen = null, editing = null, problem = "", lang = store.get("begriffe-sprache") || "de", view = store.get("begriffe-ansicht") || "table";
+  let model = null, book = null, chosen = null, editing = null, problem = "", lang = store.get("begriffe-sprache") || T.language, view = store.get("begriffe-ansicht") || "table";
   let query = "", kind = "", state = "", zoom = 0;   // zoom 0: so groß, dass alles hineinpasst, aber lesbar bleibt
 
   const say = (text, bad) => { $("concept-state").textContent = text; $("concept-state").classList.toggle("bad", !!bad); };
   const text = e => e.texts[lang] || e.texts.de, name = e => text(e).name, by = (list, id) => model[list].find(e => e.id === id);
+  const languages = () => Object.entries(model.languages).map(([l, label]) => [l, T.said(label)]);
   const kindName = id => { const k = by("kinds", id); return k ? name(k) : id; };
   const note = e => e.notes?.[lang] || text(e).note;
   const verb = (l, back) => { const v = by("verbs", l.verb), t = v && text(v); return !t ? l.verb : back ? t.inverse || `← ${t.name}` : t.name; };
@@ -26,7 +27,7 @@ const Concepts = { current: null, parse: hash => /^begriffe-([\w-]+)$/.exec(hash
     return `<div class="scroll"><table class="concepts"><thead><tr><th scope="col">${T("Begriff")}</th><th scope="col">${T("Art")}</th><th scope="col">${T("Erklärung")}</th><th scope="col">${T("Beziehungen")}</th></tr></thead><tbody>
       ${list.map(e => `<tr${e.id === chosen ? ' class="on"' : ""}><th scope="row"><button type="button" class="cname" data-id="${e.id}" id="cname-${e.id}" aria-pressed="${e.id === chosen}">${esc(name(e))}</button>${text(e).short ? ` <span class="meta">${esc(text(e).short)}</span>` : ""}
         ${others.map(l => e.texts[l] && e.texts[l].name !== name(e) ? `<small lang="${l}">${esc(e.texts[l].name)}</small>` : "").join("")}${tags(e)}</th>
-        <td>${esc(kindName(e.kind))}</td><td>${esc(note(e))}</td><td>${relations(e.id).slice(0, 4).map(r => `<span class="rel">${esc(verb(r.l, r.back))} <b>${esc(name(by("concepts", r.other)))}</b></span>`).join("")}${relations(e.id).length > 4 ? `<span class="rel meta">${T("und {n} weitere", { n: relations(e.id).length - 4 })}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+        <td>${esc(kindName(e.kind))}</td><td${lang === T.language ? "" : T.doc}>${esc(note(e))}</td><td>${relations(e.id).slice(0, 4).map(r => `<span class="rel">${esc(verb(r.l, r.back))} <b>${esc(name(by("concepts", r.other)))}</b></span>`).join("")}${relations(e.id).length > 4 ? `<span class="rel meta">${T("und {n} weitere", { n: relations(e.id).length - 4 })}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
   }
   function graph(list) {
     const ids = new Set(list.map(e => e.id)), one = chosen && by("concepts", chosen) ? chosen : null;
@@ -45,7 +46,7 @@ const Concepts = { current: null, parse: hash => /^begriffe-([\w-]+)$/.exec(hash
     const top = `<p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p><h1 id="concepts-title" tabindex="-1">${T("Begriffsmodell")}</h1>
       <p class="intro">${b.id === "kern" ? T("Die Begriffe dieses Projekts, was sie bedeuten und wie sie zusammenhängen. Sie gelten für alle Bücher, in jeder Sprache.") : T("Die Begriffe aus diesem Buch. Sie gelten im ganzen Projekt, hier lassen sie sich ausblenden oder anders erklären.")}</p>
       ${master && open ? `<div class="box"><p>${T("{n} Einträge sind Vorschläge. Andere Bücher und die Schreibhilfe nutzen nur, was bestätigt ist.", { n: open })}</p><p class="acts"><button type="button" class="link" data-confirm>${T("Alle angezeigten bestätigen")}</button></p></div>` : ""}`;
-    const bar = `<div class="cbar">${pick("view", view, [["table", T("Tabelle")], ["graph", T("Graph")]])}${pick("lang", lang, Object.entries(model.languages))}
+    const bar = `<div class="cbar">${pick("view", view, [["table", T("Tabelle")], ["graph", T("Graph")]])}${pick("lang", lang, languages())}
       <label class="field">${T("Suchen")}<input type="search" id="c-query" autocomplete="off"></label>
       <label class="field">${T("Art")}<select id="c-kind"><option value="">${T("Alle")}</option>${model.kinds.map(k => `<option value="${k.id}"${k.id === kind ? " selected" : ""}>${esc(name(k))}</option>`).join("")}</select></label>
       <label class="field">${T("Stand")}<select id="c-state">${[["", T("Alle")], ...(master ? [["open", T("Vorschläge")]] : []), ["planned", T("Geplant")], ...(model.hidden.length ? [["hidden", T("Nicht in diesem Buch")]] : [])].map(([k, l]) => `<option value="${k}"${k === state ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>`;
@@ -72,7 +73,7 @@ const Concepts = { current: null, parse: hash => /^begriffe-([\w-]+)$/.exec(hash
 
   // Arten und Beziehungsarten: eine Zeile je Eintrag, gespeichert wird beim Verlassen eines Felds
   function conf(sort, list) {
-    const cols = Object.entries(model.languages).flatMap(([l, label]) => [["name", l, T(sort === "kind" ? "Art, {l}" : "Beziehung, {l}", { l: label })], ...(sort === "verb" ? [["inverse", l, T("Umgekehrt, {l}", { l: label })]] : [])]);
+    const cols = languages().flatMap(([l, label]) => [["name", l, T(sort === "kind" ? "Art, {l}" : "Beziehung, {l}", { l: label })], ...(sort === "verb" ? [["inverse", l, T("Umgekehrt, {l}", { l: label })]] : [])]);
     return `<h2>${sort === "kind" ? T("Arten") : T("Beziehungsarten")}</h2><div class="scroll"><table class="conf"><thead><tr>${cols.map(c => `<th scope="col">${esc(c[2])}</th>`).join("")}<td></td></tr></thead><tbody>
       ${list.map(k => `<tr data-sort="${sort}" data-key="${k.id}">${cols.map(([f, l, label]) => `<td><input id="conf-${sort}-${k.id}-${f}-${l}" data-f="${f}" data-l="${l}" maxlength="60" aria-label="${esc(label)}" value="${esc(k.texts[l]?.[f] || "")}"></td>`).join("")}<td><button type="button" class="link" data-drop="${sort}" aria-label="${T("{name} entfernen", { name: esc(name(k)) })}">${T("Entfernen")}</button></td></tr>`).join("")}</tbody></table></div>
       <p><button type="button" class="link" data-add="${sort}">${sort === "kind" ? T("Art hinzufügen") : T("Beziehungsart hinzufügen")}</button></p>`;
@@ -88,7 +89,7 @@ const Concepts = { current: null, parse: hash => /^begriffe-([\w-]+)$/.exec(hash
     const from = p => p.source === "doku" && topic(p) ? `<a href="#${p.topic}">${esc(topic(p).t.title)}</a>` : `<code>${esc(p.file)}${p.line ? `, ${T("Zeile")} ${p.line}` : ""}</code>`;
     detail.innerHTML = `<div class="chead"><h2 id="concept-name" tabindex="-1">${esc(name(e))}</h2><button type="button" class="link" data-close>${T("Schließen")}</button></div>
       <p class="meta">${esc(kindName(e.kind))}${text(e).short ? ` · ${esc(text(e).short)}` : ""} ${tags(e)}</p>${note(e) ? `<p>${esc(note(e))}</p>` : ""}
-      <dl>${Object.entries(model.languages).filter(([l]) => l !== lang && e.texts[l]).map(([l, label]) => `<dt>${esc(label)}</dt><dd lang="${l}">${esc(e.texts[l].name)}</dd>`).join("")}
+      <dl>${languages().filter(([l]) => l !== lang && e.texts[l]).map(([l, label]) => `<dt>${esc(label)}</dt><dd lang="${l}">${esc(e.texts[l].name)}</dd>`).join("")}
       ${text(e).also.length ? `<dt>${T("Auch")}</dt><dd>${esc(text(e).also.join(", "))}</dd>` : ""}${text(e).avoid.length ? `<dt>${T("Nicht")}</dt><dd>${esc(text(e).avoid.join(", "))}</dd>` : ""}</dl>
       ${rel.length ? `<h3>${T("Beziehungen")}</h3><ul>${rel.map(r => `<li><span>${esc(verb(r.l, r.back))} <button type="button" class="link" data-id="${r.other}">${esc(name(by("concepts", r.other)))}</button>${r.l.confirmed ? "" : `<span class="tag open">${T("Vorschlag")}</span>`}${r.l.planned ? `<span class="tag">${T("Geplant")}</span>` : ""}</span>
         ${master ? `<span class="acts">${r.l.confirmed ? "" : `<button type="button" class="link" data-ok-link="${r.l.id}">${T("Bestätigen")}</button>`}<button type="button" class="link" data-share="${r.l.id}" aria-pressed="${r.l.shared}">${r.l.shared ? T("In allen Büchern") : T("In andere Bücher")}</button><button type="button" class="link" data-cut="${r.l.id}">${T("Entfernen")}</button></span>` : ""}</li>`).join("")}</ul>` : ""}
@@ -106,11 +107,11 @@ const Concepts = { current: null, parse: hash => /^begriffe-([\w-]+)$/.exec(hash
   }
   const edit = e => form({ form: "concept", id: e?.id || "", rev: e?.rev || 0 }, `<h2>${e ? T("Begriff bearbeiten") : T("Neuer Begriff")}</h2>
     <label>${T("Art")}<select id="f-kind">${model.kinds.map(k => `<option value="${k.id}"${k.id === e?.kind ? " selected" : ""}>${esc(name(k))}</option>`).join("")}</select></label>
-    ${Object.entries(model.languages).map(([l, label]) => { const t = e?.texts[l] || { name: "", short: "", also: [], avoid: [], note: "" }; return `<fieldset><legend>${esc(label)}</legend>${field(T("Begriff"), `f-name-${l}`, t.name, 80)}${field(T("Abkürzung"), `f-short-${l}`, t.short, 20)}${field(T("Auch, mit Komma getrennt"), `f-also-${l}`, t.also.join(", "), 800)}${field(T("Nicht verwenden, mit Komma getrennt"), `f-avoid-${l}`, t.avoid.join(", "), 800)}${field(T("Erklärung, gilt für alle Bücher"), `f-note-${l}`, t.note, 600, true)}</fieldset>`; }).join("")}
+    ${languages().map(([l, label]) => { const t = e?.texts[l] || { name: "", short: "", also: [], avoid: [], note: "" }; return `<fieldset><legend>${esc(label)}</legend>${field(T("Begriff"), `f-name-${l}`, t.name, 80)}${field(T("Abkürzung"), `f-short-${l}`, t.short, 20)}${field(T("Auch, mit Komma getrennt"), `f-also-${l}`, t.also.join(", "), 800)}${field(T("Nicht verwenden, mit Komma getrennt"), `f-avoid-${l}`, t.avoid.join(", "), 800)}${field(T("Erklärung, gilt für alle Bücher"), `f-note-${l}`, t.note, 600, true)}</fieldset>`; }).join("")}
     <label class="tick"><input type="checkbox" id="f-planned"${e?.planned ? " checked" : ""}>${T("Geplant, gibt es noch nicht")}</label>`);
   const relate = e => form({ form: "link", id: e.id }, `<h2>${esc(name(e))}</h2><label>${T("Beziehung")}<select id="f-verb">${model.verbs.map(v => `<option value="${v.id}">${esc(name(v))}</option>`).join("")}</select></label>
     <label>${T("Begriff")}<select id="f-target">${model.concepts.filter(o => o.id !== e.id).sort((a, b) => name(a).localeCompare(name(b), lang)).map(o => `<option value="${o.id}">${esc(name(o))}</option>`).join("")}</select></label>`);
-  const explain = e => form({ form: "note", id: e.id }, `<h2>${esc(name(e))}</h2><p class="edited">${T("Diese Erklärung gilt nur in diesem Buch. Leer gilt die allgemeine.")}</p>${Object.entries(model.languages).map(([l, label]) => field(`${T("Erklärung")}, ${esc(label)}`, `f-own-${l}`, e.notes[l] || "", 600, true)).join("")}`);
+  const explain = e => form({ form: "note", id: e.id }, `<h2>${esc(name(e))}</h2><p class="edited">${T("Diese Erklärung gilt nur in diesem Buch. Leer gilt die allgemeine.")}</p>${languages().map(([l, label]) => field(`${T("Erklärung")}, ${esc(label)}`, `f-own-${l}`, e.notes[l] || "", 600, true)).join("")}`);
 
   // ---------- Laden und Speichern ----------
   async function load() {

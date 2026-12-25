@@ -6,10 +6,10 @@ const Api = {
     let r;
     try {
       r = await fetch("api/" + path, { method, cache: "no-store", ...more, headers: { "X-Docsi": "1", ...(body && !form && { "Content-Type": "application/json" }), ...more.headers }, body: body && (form ? body : JSON.stringify(body)) });
-    } catch (e) { throw { status: 0, stopped: e?.name === "AbortError", text: "Der Server antwortet nicht." }; }
+    } catch (e) { throw { status: 0, stopped: e?.name === "AbortError", text: T("Der Server antwortet nicht.") }; }
     if (r.ok || r.status === 304) return r;
     const d = await r.json().catch(() => ({}));
-    const text = Array.isArray(d.detail) ? "Eine Eingabe ist ungültig oder zu lang." : d.detail || `Fehler ${r.status}.`;
+    const text = Array.isArray(d.detail) ? T("Eine Eingabe ist ungültig oder zu lang.") : T.said(d.detail) || T("Fehler {a}.", { a: r.status });
     if (r.status === 401 && path !== "login") Session.lost();
     throw { status: r.status, text, current: d.current };
   },

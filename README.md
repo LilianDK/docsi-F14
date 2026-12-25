@@ -46,6 +46,11 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
+## Sprache der Oberfläche
+
+Unter **Mehr** und auf der Anmeldeseite wechselt die Oberfläche zwischen Deutsch und Englisch, je Browser. Die Dokumentation selbst ändert sich dadurch nicht. Die englischen Texte stehen in
+`app/static/js/en.js`.
+
 ## Begriffsmodell
 
 Jedes Buch hat die Seite **Begriffsmodell** mit Begriffen, Arten und Beziehungen, als Tabelle und als Graph, auf Deutsch und Englisch. Pflegen darf es, wer die vollständige

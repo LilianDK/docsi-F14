@@ -2,7 +2,7 @@
    **fett**, *kursiv*, ~~durchgestrichen~~, `Code` und [Text]{u rot auf-grau} für Unterstreichung und Farben. \* steht für das Zeichen selbst.
    Alles andere bleibt wörtlich stehen. HTML entsteht nur hier und immer aus maskiertem Text. Dieselben Regeln stehen in app/marks.py. */
 const Markdown = {
-  INKS: { tuerkis: "Türkis", gruen: "Grün", rot: "Rot", violett: "Violett", grau: "Grau" },   // Farben dazu in design/theme.css
+  INKS: { tuerkis: T("Türkis"), gruen: T("Grün"), rot: T("Rot"), violett: T("Violett"), grau: T("Grau") },   // Farben dazu in design/theme.css
   TONES: { hinweis: "Hinweis", tipp: "Tipp", achtung: "Achtung" },
   // Absätze. Leerzeilen in einem Codeblock trennen nicht
   paras(text) {
@@ -89,7 +89,7 @@ const Markdown = {
     return names ? `<span class="${names}">${html}</span>` : html;
   },
   inline: (text, b) => Markdown.pieces(text).map(p => Markdown.dress(p, p.m ? `<code>${Links.esc(p.t)}</code>` : p.to ? Links.html(p.raw, b) : Abbr.html(p.t, b))).join(""),
-  code: text => `<div class="snippet"><pre class="code" tabindex="0">${Links.esc(text)}</pre><button type="button" class="copy" aria-label="Code kopieren" title="Code kopieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg></button></div>`,
+  code: text => `<div class="snippet"><pre class="code" tabindex="0">${Links.esc(text)}</pre><button type="button" class="copy" aria-label="${T("Code kopieren")}" title="${T("Code kopieren")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg></button></div>`,
   html: (p, b) => Markdown.blocks(p).map(x => x.kind === "h" ? `<h3 class="sub">${Markdown.inline(x.t, b && { ...b, seen: null })}</h3>` : x.kind === "code" ? Diagrams.is(x) ? Diagrams.html(x.t, b) : Markdown.code(x.t)
     : x.kind === "note" ? `<blockquote class="callout ${x.tone}"><b>${Markdown.TONES[x.tone]}</b><p class="text">${Markdown.inline(x.t, b)}</p></blockquote>`
     : x.items ? `<${x.kind}${x.kind === "ol" && x.start > 1 ? ` start="${x.start}"` : ""}>${x.items.map(i => `<li>${Markdown.inline(i, b)}</li>`).join("")}</${x.kind}>` : `<p class="text">${Markdown.inline(x.t, b)}</p>`).join("")

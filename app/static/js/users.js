@@ -15,9 +15,9 @@ const Users = {
       if (!el) {
         el = document.createElement("div");
         el.className = "user"; el.dataset.id = u.id;
-        el.innerHTML = `<label>Name<input maxlength="60" autocomplete="off" data-k="name"></label>
-          <label>Beschreibung<textarea rows="3" maxlength="2000" data-k="desc" placeholder="Was macht diese Zielgruppe, was weiß sie schon, was braucht sie?"></textarea></label>
-          <button type="button">Entfernen</button>`;
+        el.innerHTML = `<label>${T("Name")}<input maxlength="60" autocomplete="off" data-k="name"></label>
+          <label>${T("Beschreibung")}<textarea rows="3" maxlength="2000" data-k="desc" placeholder="${T("Was macht diese Zielgruppe, was weiß sie schon, was braucht sie?")}"></textarea></label>
+          <button type="button">${T("Entfernen")}</button>`;
         for (const f of el.querySelectorAll("[data-k]")) f.id = f.dataset.k + "-" + u.id;
       }
       for (const f of el.querySelectorAll("[data-k]")) {
@@ -34,8 +34,8 @@ const Users = {
     }
     $("user-add").disabled = !Store.canWrite();
     $("undo").hidden = !removed;
-    if (removed) $("undo").firstChild.textContent = `„${removed.name || "Ohne Namen"}“ entfernt.`;
-    $("prompt").textContent = list.map(u => `Zielgruppe: ${u.name.trim() || "Ohne Namen"}\nBeschreibung: ${u.desc.trim() || "fehlt noch"}`).join("\n\n") || "Noch keine Zielgruppe angelegt.";
+    if (removed) $("undo").firstChild.textContent = T("„{a}“ entfernt.", { a: removed.name || T("Ohne Namen") })+" ";
+    $("prompt").textContent = list.map(u => `Zielgruppe: ${u.name.trim() || "Ohne Namen"}\nBeschreibung: ${u.desc.trim() || "fehlt noch"}`).join("\n\n") || T("Noch keine Zielgruppe angelegt.");
     $("user-state").textContent = Store.status();
   }
   const byEl = el => Users.list.find(u => u.id === el.closest(".user").dataset.id);

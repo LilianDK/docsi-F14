@@ -115,3 +115,32 @@ def test_release_freezes_confirmed_concepts_without_internals(client, project, m
     changes = reader.get(f"{project}/releases/{second}").json()["changes"]
     assert changes["concepts"] == {"neu": ["NUR-IM-KERN"], "geaendert": [], "entfallen": []} and changes["list"] == []
     assert reader.get(f"{project}/releases/{first}").json()["content"]["concepts"] == frozen
+
+
+def test_base_form_and_several_passages():
+    prose = {"kern": {"a": "Es gibt drei Stände. Alle Stände bleiben, ein Stand ist neu.", "b": "Feste Stände\nJeder Stand hat eine feste Nummer im Buch."}}
+    found, = new_terms.collect(prose)
+    assert found["word"] == "Stand" and new_terms.stem("Fragen") == new_terms.stem("Frage")
+    assert found["says"].endswith(".") and len(found["lines"]) == 3
+
+
+def test_copied_sentence_is_no_explanation(client, project, fake_llm):
+    write(client, project, "kern-backup", TEXT)
+    fake_llm.answer = answer(("Delta-Sheet", "Danach prüft jemand das Delta-Sheet", ""))
+    run(project)
+    term, = terms(client, project)
+    assert term["note"] == "" and "Delta-Sheet" in term["says"]
+
+
+def test_a_new_round_judges_open_ones_again(client, project, fake_llm, monkeypatch):
+    write(client, project, "kern-backup", TEXT)
+    fake_llm.answer = answer(("Delta-Sheet", "Liste der Unterschiede.", ""))
+    run(project)
+    asked = len(fake_llm.requests)
+    run(project)
+    assert len(fake_llm.requests) == asked and terms(client, project)[0]["note"] == "Liste der Unterschiede."
+    fake_llm.answer = answer(("Delta-Sheet", "Liste aller Unterschiede zum Code.", ""))
+    monkeypatch.setattr(new_terms, "ROUND", new_terms.ROUND + 1)
+    run(project)
+    term, = terms(client, project)
+    assert term["note"] == "Liste aller Unterschiede zum Code."

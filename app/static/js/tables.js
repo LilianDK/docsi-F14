@@ -178,7 +178,7 @@ const Tables = {
       const tag = i < t.head ? "th" : "td", cls = [c.a && "a-" + c.a, c.b && "b", c.m && "m", c.f && "f-" + c.f].filter(Boolean).join(" ");
       return `<${tag}${i < t.head ? ` scope="${c.c ? "colgroup" : "col"}"` : ""}${c.c ? ` colspan="${c.c}"` : ""}${c.r ? ` rowspan="${c.r}"` : ""}${cls && ` class="${cls}"`}${plain && i ? ` data-l="${esc(t.rows[0][j].t)}"` : ""}>${text(c.t)}</${tag}>`;
     }).join("")}</tr>`;
-    return `<div class="scroll" role="region" tabindex="0" aria-label="${esc(title || "Tabelle")}"><table class="${plain ? "plain" : ""}${n > 4 ? " many" : ""}">
+    return `<div class="scroll" role="region" tabindex="0" aria-label="${esc(title || T("Tabelle"))}"><table class="${plain ? "plain" : ""}${n > 4 ? " many" : ""}">
       ${title ? `<caption>${esc(title)}</caption>` : ""}${t.widths.length ? `<colgroup>${t.widths.map(w => `<col width="${w}%">`).join("")}</colgroup>` : ""}
       ${t.head ? `<thead>${t.rows.slice(0, t.head).map(row).join("")}</thead>` : ""}<tbody>${t.rows.slice(t.head).map((r, i) => row(r, i + t.head)).join("")}</tbody></table></div>`;
   },

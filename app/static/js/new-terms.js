@@ -13,8 +13,8 @@ const NewTerms = {};
   const join = t => `<form class="take" data-form="join"><label>${T("„{word}“ ist ein anderes Wort für", { word: esc(t.word) })}${pick("term-same", data.concepts, t.same)}</label>
     <p class="acts"><button type="submit" class="add">${T("Zuordnen")}</button><button type="button" class="link" data-act="close">${T("Abbrechen")}</button></p></form>`;
   const entry = t => `<li data-id="${t.id}" tabindex="-1"><h3>${esc(t.word)}</h3>
-    ${t.note ? `<p>${esc(t.note)}</p>` : t.says ? `<p class="edited">„${esc(t.says)}“</p>` : ""}${same(t) ? `<p>${T("Vielleicht dasselbe wie")} <b>${esc(same(t).name)}</b></p>` : ""}
-    <p class="meta">${T("Steht in")} ${t.places.map(p => `<a href="#${esc(p.id)}" title="${esc(p.book)}">${esc(p.nr)} ${esc(p.title)}</a>`).join(", ")}${t.more ? ` ${T("und {n} weiteren", { n: t.more })}` : ""}</p>
+    ${t.note ? `<p${T.doc}>${esc(t.note)}</p>` : t.says ? `<p class="edited"${T.doc}>„${esc(t.says)}“</p>` : ""}${same(t) ? `<p>${T("Vielleicht dasselbe wie")} <b>${esc(same(t).name)}</b></p>` : ""}
+    <p class="meta">${T("Steht in")} ${t.places.map(p => `<a href="#${esc(p.id)}" title="${esc(p.book)}"${T.doc}>${esc(p.nr)} ${esc(p.title)}</a>`).join(", ")}${t.more ? ` ${T("und {n} weiteren", { n: t.more })}` : ""}</p>
     ${form?.id === t.id ? (form.what === "add" ? add(t) : join(t)) : `<p class="acts">${same(t) ? act("join", T("Zuordnen"), t.word) + act("add", T("Als eigenen Begriff aufnehmen"), t.word) : act("add", T("Aufnehmen"), t.word) + (data.concepts.length ? act("join", T("Anderes Wort für …"), t.word) : "")}${act("ignore", T("Ignorieren"), t.word)}</p>`}</li>`;
   function draw() {
     const list = data?.terms || [];

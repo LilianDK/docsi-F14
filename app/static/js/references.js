@@ -3,9 +3,9 @@
 const References = { list: [], inbox: null };
 {
   const $ = id => document.getElementById(id), esc = Links.esc, WAIT = 15000;
-  const KINDS = References.KINDS = { decision: "Entscheidung", requirement: "Anforderung", risk: "Risiko", assumption: "Annahme", issue: "Problem" };
-  const day = References.day = d => d ? new Date(d + "T12:00").toLocaleDateString("de-DE", { dateStyle: "medium" }) : "";
-  References.from = r => `${r.meeting ? `„${r.meeting}“` : "einer Besprechung"}${r.date ? `, ${day(r.date)}` : ""}`;
+  const KINDS = References.KINDS = { decision: T("Entscheidung"), requirement: T("Anforderung"), risk: T("Risiko"), assumption: T("Annahme"), issue: T("Problem") };
+  const day = References.day = d => d ? new Date(d + "T12:00").toLocaleDateString(T.locale, { dateStyle: "medium" }) : "";
+  References.from = r => `${r.meeting ? `„${r.meeting}“` : T("einer Besprechung")}${r.date ? `, ${day(r.date)}` : ""}`;
   // Was man von einer Stelle liest, ohne Auszeichnung und Leerraum
   const flat = s => Links.plain(Markdown.bare(s)).replace(/^\s*(?:[-*•]|\d+[.)]|#{1,6})\s+/gm, "").replace(/`{3,}/g, "").replace(/\s+/g, "");
   let project = null, asked = 0, seen = "", open = new Set();
@@ -21,9 +21,9 @@ const References = { list: [], inbox: null };
     while (at && at.parentElement !== content) at = at.parentElement;
     return at || content.lastElementChild;
   }
-  const card = r => `<summary>${r.status === "found" ? `${r.sure ? "Widerspruch" : "Möglicher Widerspruch"} zu: ` : ""}${KINDS[r.term]} aus ${esc(References.from(r))}</summary>
-    <div>${esc(r.says)}</div>${r.kind === "table" ? `<div class="edited">Betrifft die Zeile: ${esc(r.text)}</div>` : ""}
-    <div class="acts">${References.inbox ? `<a class="link" href="#eingang" data-entry="${r.entry}">${r.status === "found" ? "Im Eingang prüfen" : "Im Eingang ansehen"}</a>` : ""}${r.status === "confirmed" && r.can ? `<button type="button" class="link" data-ref="${r.id}">Verweis entfernen</button>` : ""}</div>`;
+  const card = r => `<summary>${r.status === "found" ? `${r.sure ? T("Widerspruch") : T("Möglicher Widerspruch")} ${T("zu:")} ` : ""}${T("{a} aus {b}", { a: KINDS[r.term], b: esc(References.from(r)) })}</summary>
+    <div>${esc(r.says)}</div>${r.kind === "table" ? `<div class="edited">${T("Betrifft die Zeile: {a}", { a: esc(r.text) })}</div>` : ""}
+    <div class="acts">${References.inbox ? `<a class="link" href="#eingang" data-entry="${r.entry}">${r.status === "found" ? T("Im Eingang prüfen") : T("Im Eingang ansehen")}</a>` : ""}${r.status === "confirmed" && r.can ? `<button type="button" class="link" data-ref="${r.id}">${T("Verweis entfernen")}</button>` : ""}</div>`;
 
   const watch = new MutationObserver(() => draw());
   function draw() {
@@ -43,7 +43,7 @@ const References = { list: [], inbox: null };
   function nav() {
     const { inbox } = References, a = $("nav-inbox");
     a.hidden = !inbox?.use;
-    a.innerHTML = `Eingang${inbox?.open ? ` <span class="badge" title="Offene Ergebnisse" aria-label="${inbox.open} offen">${inbox.open}</span>` : ""}`;
+    a.innerHTML = `${T("Eingang")}${inbox?.open ? ` <span class="badge" title="${T("Offene Ergebnisse")}" aria-label="${T("{a} offen", { a: inbox.open })}">${inbox.open}</span>` : ""}`;
   }
   References.load = async () => {
     if (!Store.project || !Store.books.length) return;

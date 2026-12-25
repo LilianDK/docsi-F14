@@ -4,15 +4,15 @@ const Toolbar = {};
 {
   const bar = document.getElementById("toolbar"), esc = Links.esc;
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  const BLOCKS = [["p", "", "Text"], ["h", "", "Zwischenüberschrift"], ["ul", "", "Liste"], ["ol", "", "Nummerierte Liste"], ...Object.entries(Markdown.TONES).map(([t, name]) => ["note", t, name]), ["code", "", "Codeblock"]];
+  const BLOCKS = [["p", "", T("Text")], ["h", "", T("Zwischenüberschrift")], ["ul", "", T("Liste")], ["ol", "", T("Nummerierte Liste")], ...Object.entries(Markdown.TONES).map(([t, name]) => ["note", t, T(name)]), ["code", "", T("Codeblock")]];
   const swatch = (k, id, name) => `<button type="button" class="${k === "c" ? `ink-${id}` : `wash-${id}`}" data-mark="${k}" data-value="${id}" aria-label="${name}" title="${name}">A</button>`;
-  bar.innerHTML = [["b", "Fett (Strg+B)", "<b>F</b>"], ["i", "Kursiv (Strg+I)", "<i>K</i>"], ["u", "Unterstrichen (Strg+U)", "<u>U</u>"], ["s", "Durchgestrichen", "<s>D</s>"], ["m", "Code im Satz", svg("m9 7-5 5 5 5M15 7l5 5-5 5")]]
+  bar.innerHTML = [["b", T("Fett (Strg+B)"), `<b>${T("F")}</b>`], ["i", T("Kursiv (Strg+I)"), `<i>${T("K")}</i>`], ["u", T("Unterstrichen (Strg+U)"), "<u>U</u>"], ["s", T("Durchgestrichen"), `<s>${T("D")}</s>`], ["m", T("Code im Satz"), svg("m9 7-5 5 5 5M15 7l5 5-5 5")]]
     .map(([k, name, look]) => `<button type="button" data-mark="${k}" data-value="1" aria-label="${name.replace(/ \(.*/, "")}" title="${name}">${look}</button>`).join("")
-    + `<button type="button" data-link aria-label="Verlinken" title="Verlinken (Strg+K)">${svg("M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1")}</button>
-    <button type="button" data-open="tools-color" aria-haspopup="true" aria-expanded="false">Farbe</button><button type="button" data-open="tools-block" aria-haspopup="true" aria-expanded="false">Absatz</button>
-    <button type="button" data-clear aria-label="Formatierung entfernen" title="Formatierung entfernen">${svg("M6 5h12M12 5l-2 9M5 19h7M15 15l5 5M20 15l-5 5")}</button>
-    <div id="tools-color" class="tools-more" hidden><div role="group" aria-label="Textfarbe"><span>Text</span>${Object.entries(Markdown.INKS).map(x => swatch("c", ...x)).join("")}</div><div role="group" aria-label="Hintergrund"><span>Hintergrund</span>${Object.entries(Markdown.INKS).map(x => swatch("g", ...x)).join("")}</div></div>
-    <div id="tools-block" class="tools-more list" hidden role="group" aria-label="Absatz">${BLOCKS.map(([k, t, name]) => `<button type="button" data-block="${k}" data-tone="${t}">${esc(name)}</button>`).join("")}</div>`;
+    + `<button type="button" data-link aria-label="${T("Verlinken")}" title="${T("Verlinken (Strg+K)")}">${svg("M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1")}</button>
+    <button type="button" data-open="tools-color" aria-haspopup="true" aria-expanded="false">${T("Farbe")}</button><button type="button" data-open="tools-block" aria-haspopup="true" aria-expanded="false">${T("Absatz")}</button>
+    <button type="button" data-clear aria-label="${T("Formatierung entfernen")}" title="${T("Formatierung entfernen")}">${svg("M6 5h12M12 5l-2 9M5 19h7M15 15l5 5M20 15l-5 5")}</button>
+    <div id="tools-color" class="tools-more" hidden><div role="group" aria-label="${T("Textfarbe")}"><span>${T("Text")}</span>${Object.entries(Markdown.INKS).map(x => swatch("c", ...x)).join("")}</div><div role="group" aria-label="${T("Hintergrund")}"><span>${T("Hintergrund")}</span>${Object.entries(Markdown.INKS).map(x => swatch("g", ...x)).join("")}</div></div>
+    <div id="tools-block" class="tools-more list" hidden role="group" aria-label="${T("Absatz")}">${BLOCKS.map(([k, t, name]) => `<button type="button" data-block="${k}" data-tone="${t}">${esc(name)}</button>`).join("")}</div>`;
   let area = null, pinned = false, wait, down = false;
   const buttons = () => [...bar.querySelectorAll("button")].filter(b => !b.closest("[hidden]"));
   const more = id => { for (const b of bar.querySelectorAll("[data-open]")) { const on = b.dataset.open === id; b.setAttribute("aria-expanded", on); document.getElementById(b.dataset.open).hidden = !on; } };
