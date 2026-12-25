@@ -9,6 +9,14 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.15.0
+
+- Kommen in der Dokumentation neue Begriffe öfter vor, fragt docsi im Eingang nach: aufnehmen, einem vorhandenen Begriff zuordnen oder ignorieren. Ignorierte kommen nicht wieder.
+- Die KI siebt Alltagswörter aus und schlägt eine Erklärung vor. Ohne KI erscheinen nur auffällige Wörter wie „Delta-Sheet“ oder „LLM_MODEL“.
+- Ein Release enthält jetzt das Begriffsmodell seines Buchs, mit Erklärungen und Beziehungen, auch im PDF und im Sphinx-Projekt. Es steht nur darin, was bestätigt und nicht nur geplant ist.
+- Der Vergleich nennt Begriffe, die neu sind, sich geändert haben oder entfallen sind.
+- „Release fragen“ nutzt das Begriffsmodell, das mit dem Release eingefroren wurde.
+
 ### 0.14.1
 
 - Die Seite „Releases“ ist jetzt eine einfache Liste über alle Projekte, die ein Konto lesen darf: Release, Projekt, Buch, Datum und Downloads, das neueste oben.

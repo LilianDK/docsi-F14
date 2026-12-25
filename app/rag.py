@@ -221,6 +221,13 @@ def graph_of(c, account: dict, project: str, book: str) -> dict:
     return {"concepts": known, "links": [x for x in found["links"] if x["confirmed"] and x["source"] in known and x["target"] in known], "verbs": {v["id"]: v for v in found["verbs"]}}
 
 
+def frozen_graph(book: dict) -> dict | None:
+    """Das Begriffsmodell, das mit einem Release eingefroren wurde. None: Das Release hat keins."""
+    model = book.get("concepts")
+    return model and {"concepts": {e["id"]: {"texts": {k: {**t, "avoid": []} for k, t in e["texts"].items()}} for e in model["concepts"]},
+                      "links": [{**x, "planned": False} for x in model["links"]], "verbs": {k: {"texts": t} for k, t in model["verbs"].items()}}
+
+
 def _named(entry: dict) -> dict:
     """Beim Suchen zählen auch Wörter, die man nicht schreiben soll. Gerade danach fragen Leute."""
     return {"texts": {k: {**t, "also": [*t["also"], *t["avoid"]]} for k, t in entry["texts"].items()}}

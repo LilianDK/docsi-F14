@@ -125,14 +125,20 @@ def test_graph_shows_only_what_the_book_may_show(client, project, server, member
     assert "Beziehungen aus dem Begriffsmodell" not in str(server["asked"][-1])
 
 
-def test_facts_never_come_with_a_release(client, project, server):
+def test_a_release_knows_only_its_own_concepts(client, project, server):
     fill(client, project)
+    first = release(client, project)
     concept(client, project, "app", "Zentrale")
     concept(client, project, "store", "Tresor")
     link(client, project, "app", "nutzt", "store")
-    first = release(client, project)
     ask(client, project, "Was nutzt die Zentrale?", release=first)
     assert "Zentrale nutzt" not in server["asked"][-1]["messages"][0]["content"]
+    second = release(client, project)
+    concept(client, project, "spaeter", "Nachzügler")
+    link(client, project, "app", "nutzt", "spaeter")
+    ask(client, project, "Was nutzt die Zentrale?", release=second)
+    sent = server["asked"][-1]["messages"][0]["content"]
+    assert "Zentrale nutzt Tresor" in sent and "Nachzügler" not in sent
 
 
 def test_only_confirmed_concepts_count(client, project):

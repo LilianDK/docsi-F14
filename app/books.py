@@ -12,6 +12,7 @@ from pathlib import Path
 import abbreviations
 import book_template
 import changes
+import concepts
 import database as db
 import figures
 import inventory
@@ -175,7 +176,7 @@ def working(c, project: str, book_id: str) -> dict:
                 **({"tables": own} if own else {}), **({"sections": [fill(s) for s in topic["sections"]]} if topic.get("sections") else {})}
     result = {"title": book["title"], "audience": book["audience"], "cover": cover(c, project, book_id)["settings"],
               "chapters": [fill(t) for t in book["chapters"]]}
-    return {**result, "abbr": abbreviations.of_book(result, vocabulary(c, project))}
+    return {**result, "abbr": abbreviations.of_book(result, vocabulary(c, project)), "concepts": concepts.of_book(c, project, book_id, result)}
 
 
 FROZEN = ("id", "type", "title", "text", "tables")   # Felder eines Abschnitts, die in ein Release dürfen
@@ -188,7 +189,8 @@ def _frozen(topic: dict) -> dict:
 def _content(book: dict) -> str:
     """Was ein Release festhält: nur, was hier aufgezählt ist. Beschreibung der Zielgruppe, Kommentare und interne Verweise bleiben draußen."""
     return db.dumps({**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]],
-                     **({"abbr": [{k: a[k] for k in ("short", "long", "note")} for a in book["abbr"]]} if book.get("abbr") else {})})
+                     **({"abbr": [{k: a[k] for k in ("short", "long", "note")} for a in book["abbr"]]} if book.get("abbr") else {}),
+                     **({"concepts": book["concepts"]} if book.get("concepts") else {})})
 
 
 def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:
@@ -356,7 +358,7 @@ def _release_meta(row, book: dict | None) -> dict:
     delta = json.loads(row["changes"])
     return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, "title": json.loads(row["content"])["title"],
             "color": book["color"] if book else "other", "icon": book["icon"] if book else "user",
-            "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "other": bool(delta["title"] or delta["cover"] or delta.get("abbr"))}}
+            "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "other": bool(delta["title"] or delta["cover"] or delta.get("abbr") or delta.get("concepts"))}}
 
 
 def all_releases(c, account: dict) -> list[dict]:

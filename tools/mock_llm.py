@@ -54,6 +54,10 @@ async def chat(req: Request):
     if "<diff>" in prompt:   # Code-Abgleich: eine Änderung erklären
         answer = {"aussage": "Im Eingang bleiben beim Ändern alle Zeilen erhalten.", "dokumentation": "inbox" in prompt.split("</datei>")[0]}
         return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}]}
+    if "<neue-woerter>" in prompt:   # Neue Begriffe: jedes zweite Wort gilt als Fachbegriff
+        words = re.findall(r"^- (.+?): (.*)$", prompt.split("<neue-woerter>")[1], re.M)
+        rows = [{"wort": w, "art": "komponente", "erklaerung": says[:80], "synonym_von": ""} for w, says in words[::2]]
+        return {"choices": [{"message": {"content": json.dumps({"begriffe": rows}, ensure_ascii=False)}, "finish_reason": "stop"}]}
     if prompt.startswith("<stellen>"):   # Buch fragen: Das Antwortmodell ordnet die Stellen
         return {"choices": [{"message": {"content": json.dumps({"reihenfolge": [int(n) for n in re.findall(r"^\((\d+)\)", prompt, re.M)][::-1]})}, "finish_reason": "stop"}]}
     if "<zweiter" in prompt:   # Schreibhilfe: ein Hinweis soll geprüft werden

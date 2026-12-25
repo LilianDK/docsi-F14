@@ -45,11 +45,12 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
       <div class="rpage${Diff.split ? " wide" : ""}">
       ${fresh ? '<p class="box warn" role="status">Inzwischen hat sich das Buch geändert. Der Vergleich zeigt den neuen Stand.</p>' : ""}${error ? `<p class="box warn" role="alert">${esc(error)}</p>` : ""}
       <p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p><h1 id="review-title" tabindex="-1">Release ${n} prüfen</h1>
-      <p class="intro">${same ? `Seit Release ${esc(last.n)} hat sich nichts geändert.` : !c ? "Das ist das erste Release dieses Buchs. Zum Vergleichen gibt es noch nichts." : `Working Version gegenüber <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}: ${esc(c.summary || "nur Titel oder Deckblatt geändert")}.`}</p>
+      <p class="intro">${same ? `Seit Release ${esc(last.n)} hat sich nichts geändert.` : !c ? "Das ist das erste Release dieses Buchs. Zum Vergleichen gibt es noch nichts." : `Working Version gegenüber <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}: ${esc(c.summary || "nur Titel, Deckblatt oder Verzeichnisse geändert")}.`}</p>
       ${c?.title ? `<p>Buchtitel: <del>${esc(c.title)}</del> <ins>${esc(now.title)}</ins></p>` : ""}
       ${list.length ? `<nav aria-label="Geänderte Abschnitte"><ul class="dlist">${list.map(e => `<li><button type="button" data-go="${esc(e.id)}">${esc(e.nr || e.was.nr)} ${esc(e.title ?? e.was.title)}</button><span>${e.kinds.map(k => Changes.KINDS[k]).join(", ")}</span><span class="dseen" data-for="${esc(e.id)}">${seen.has(key(e)) ? "Angesehen" : ""}</span></li>`).join("")}</ul></nav>` : ""}
       ${c?.cover ? `<section class="dtopic"><h2>Deckblatt</h2>${Diff.cover(old, now)}</section>` : ""}
       ${c?.abbr ? '<section class="dtopic"><h2>Abkürzungen</h2><p>Das Abkürzungsverzeichnis hat sich geändert.</p></section>' : ""}
+      ${c?.concepts ? `<section class="dtopic"><h2>Begriffsmodell</h2><p>${esc(Changes.concepts(c.concepts))}</p></section>` : ""}
       ${list.map(entry).join("")}
       ${numbers.length ? `<p class="was">Nur neue Nummer, Inhalt gleich: ${numbers.map(e => esc(`${e.title} (${e.was.nr} ist jetzt ${e.nr})`)).join(", ")}.</p>` : ""}
       ${same ? "" : `<form id="freeze-form"><h2 id="freeze-title" tabindex="-1">Release ${n} einfrieren</h2>

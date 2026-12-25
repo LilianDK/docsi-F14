@@ -55,7 +55,28 @@ def compare(before: dict, now: dict) -> dict:
             result.append({"id": t["id"], "nr": None, "title": None, "was": {"nr": t["nr"], "title": t["title"]}, "kinds": ["entfallen"],
                            "lines": [[{"op": "del", "t": say(p, before)}] for p in _read(t)]})
     return {"title": before["title"] if before["title"] != now["title"] else None, "cover": before.get("cover") != now.get("cover"),
-            "abbr": before.get("abbr", []) != now.get("abbr", []), "list": result}
+            "abbr": before.get("abbr", []) != now.get("abbr", []), "concepts": _concepts(before, now), "list": result}
+
+
+def _concepts(before: dict, now: dict) -> dict | None:
+    """Namen der Begriffe, die dazukamen, sich änderten oder wegfielen: {neu, geaendert, entfallen}. None: alles gleich."""
+    old, new = before.get("concepts") or {}, now.get("concepts") or {}
+    if old == new:
+        return None
+
+    def read(model: dict) -> dict:
+        ways = lambda key: sorted((x["source"], x["verb"], x["target"]) for x in model.get("links", []) if key in (x["source"], x["target"]))   # noqa: E731
+        return {e["id"]: (e, ways(e["id"])) for e in model.get("concepts", [])}
+    a, b = read(old), read(new)
+    name = lambda e: e[0]["texts"]["de"]["name"]   # noqa: E731
+    return {"neu": [name(b[k]) for k in b if k not in a], "geaendert": [name(b[k]) for k in b if k in a and a[k] != b[k]], "entfallen": [name(a[k]) for k in a if k not in b]}
+
+
+def concepts_text(found: dict) -> str:
+    """„Begriffsmodell: neu Port, Server.“ Dasselbe in static/js/changes.js."""
+    few = lambda names: ", ".join(names[:12]) + (f" und {len(names) - 12} weitere" if len(names) > 12 else "")   # noqa: E731
+    parts = [f"{word} {few(found[k])}" for k, word in (("neu", "neu"), ("geaendert", "geändert"), ("entfallen", "entfallen")) if found[k]]
+    return "Begriffsmodell: " + ("; ".join(parts) or "Bezeichnungen geändert") + "."
 
 
 def _read(topic: dict) -> list[str]:
@@ -86,6 +107,8 @@ def as_text(changes: dict | None) -> str:
         rows.append("Das Deckblatt wurde geändert.")
     if changes.get("abbr"):
         rows.append("Das Abkürzungsverzeichnis wurde geändert.")
+    if changes.get("concepts"):
+        rows.append(concepts_text(changes["concepts"]))
     return "\n".join(rows) if len(rows) > 1 else rows[0] + "\nKeine."
 
 

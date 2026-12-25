@@ -20,8 +20,8 @@ const Releases = {
     const old = c && Versions.book(c.from.id);
     return `<section class="delta${Diff.split ? " wide" : ""}"><h2 id="r-${DELTA}" tabindex="-1">Änderungen${c ? ` gegenüber Release ${esc(c.from.n)}` : ""}</h2>
     ${!c ? "<p>Erste Version. Es gibt noch kein früheres Release zum Vergleichen.</p>" : `
-    <p>${c.list.length ? `${esc(c.summary)}. ` : c.title || c.cover || c.abbr ? "" : "Keine Änderungen. "}Verglichen mit <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}.</p>
-    ${c.title ? `<p>Das Buch hieß vorher „${esc(c.title)}“.</p>` : ""}${c.cover ? `<p>Das Deckblatt wurde geändert.</p>${old ? Diff.cover(old, Versions.book(r.id)) : ""}` : ""}${c.abbr ? "<p>Das Abkürzungsverzeichnis wurde geändert.</p>" : ""}
+    <p>${c.list.length ? `${esc(c.summary)}. ` : c.title || c.cover || c.abbr || c.concepts ? "" : "Keine Änderungen. "}Verglichen mit <a href="#release-${esc(c.from.id)}">Release ${esc(c.from.n)}</a> vom ${esc(when(c.from.at))}.</p>
+    ${c.title ? `<p>Das Buch hieß vorher „${esc(c.title)}“.</p>` : ""}${c.cover ? `<p>Das Deckblatt wurde geändert.</p>${old ? Diff.cover(old, Versions.book(r.id)) : ""}` : ""}${c.abbr ? "<p>Das Abkürzungsverzeichnis wurde geändert.</p>" : ""}${c.concepts ? `<p>${esc(Changes.concepts(c.concepts))}</p>` : ""}
     ${old && c.list.some(real) ? Diff.switch() : ""}${c.list.some(real) ? `<ul>${c.list.filter(real).map(t => `<li>
       <div class="kinds">${t.kinds.map(k => `<span class="kind ${k}">${Changes.KINDS[k]}</span>`).join("")}</div>
       <div><a href="#release-${esc(t.nr ? r.id : c.from.id)}-${esc(t.id)}">${esc(t.nr || t.was.nr)} ${esc(t.title ?? t.was.title)}</a>
@@ -113,10 +113,11 @@ const Releases = {
   const INK = { del: { decoration: "lineThrough", color: ink("removed") }, ins: { bold: true, color: ink("added") } };
   const deltaPdf = c => [
     { text: c ? `Änderungen gegenüber Release ${c.from.n}` : "Änderungen", style: "h1", tocItem: true, pageBreak: "before" },
-    { text: !c ? "Erste Version. Es gibt noch kein früheres Release zum Vergleichen." : `${c.list.length ? c.summary + ". " : c.title || c.cover || c.abbr ? "" : "Keine Änderungen. "}Verglichen mit Release ${c.from.n} vom ${when(c.from.at)}.`, margin: [0, 0, 0, 8] },
+    { text: !c ? "Erste Version. Es gibt noch kein früheres Release zum Vergleichen." : `${c.list.length ? c.summary + ". " : c.title || c.cover || c.abbr || c.concepts ? "" : "Keine Änderungen. "}Verglichen mit Release ${c.from.n} vom ${when(c.from.at)}.`, margin: [0, 0, 0, 8] },
     ...(c?.title ? [{ text: `Das Buch hieß vorher „${c.title}“.`, margin: [0, 0, 0, 8] }] : []),
     ...(c?.cover ? [{ text: "Das Deckblatt wurde geändert.", margin: [0, 0, 0, 8] }] : []),
     ...(c?.abbr ? [{ text: "Das Abkürzungsverzeichnis wurde geändert.", margin: [0, 0, 0, 8] }] : []),
+    ...(c?.concepts ? [{ text: Changes.concepts(c.concepts), margin: [0, 0, 0, 8] }] : []),
     ...(c?.list.some(t => t.lines.length) ? [{ text: ["Im Text: ", { text: "entfernt", ...INK.del }, ", ", { text: "neu", ...INK.ins }], style: "small" }] : []),
     ...(c?.list || []).filter(real).flatMap(t => [
       { text: [{ text: `${t.nr || t.was.nr} ${t.title ?? t.was.title}`, bold: true, ...(t.nr && { linkToDestination: t.id, color: ink("link") }) }, `   ${t.kinds.map(k => Changes.KINDS[k]).join(", ")}`], margin: [0, 12, 0, 2], headlineLevel: 2 },
@@ -144,12 +145,13 @@ const Releases = {
       : { text: rich(x.t, s => Markdown.pieces(s)), margin: [0, 0, 0, 8] };
     const body = t => Tables.flow(t).flatMap(x => x.table ? [grid(x.table, Tables.number(b, t.id, x.n))] : Markdown.blocks(x.p).map(part));
     // Verzeichnisse hinter dem Inhalt, mit Seitenzahlen. Diagramme, die sich nicht zeichnen lassen, haben keine Sprungmarke
-    const { figures: shots, tables: grids, abbr } = Lists.of(b), figures = [...new Set(Diagrams.ofBook(b))];
+    const { figures: shots, tables: grids, abbr, terms } = Lists.of(b), figures = [...new Set(Diagrams.ofBook(b))];
     const directory = (name, rows) => rows.length ? [{ text: name, style: "h2", headlineLevel: 2 }, { layout: "noBorders", margin: [0, 0, 0, 12], table: { widths: ["*", "auto"], body: rows.map(x => [
       { text: x.label, linkToDestination: x.key, margin: [0, 1, 8, 1] }, { text: [{ pageReference: x.key }], alignment: "right", margin: [0, 1, 0, 1] }]) } }] : [];
     const directories = () => {
       const rows = [...directory("Abbildungen", shots.filter(x => once.has(x.key))), ...directory("Tabellen", grids),
-        ...(abbr.length ? [{ text: "Abkürzungen", style: "h2", headlineLevel: 2 }, { layout: "noBorders", table: { widths: ["auto", "*"], body: abbr.map(a => [{ text: a.short, bold: true, margin: [0, 1, 12, 1] }, { text: Abbr.full(a), margin: [0, 1, 0, 1] }]) } }] : [])];
+        ...(abbr.length ? [{ text: "Abkürzungen", style: "h2", headlineLevel: 2 }, { layout: "noBorders", table: { widths: ["auto", "*"], body: abbr.map(a => [{ text: a.short, bold: true, margin: [0, 1, 12, 1] }, { text: Abbr.full(a), margin: [0, 1, 0, 1] }]) } }] : []),
+        ...(terms.length ? [{ text: "Begriffe", style: "h2", headlineLevel: 2 }, ...terms.map(e => ({ margin: [0, 0, 0, 6], stack: [{ text: [{ text: e.name, bold: true }, e.short ? ` (${e.short})` : "", e.note ? `: ${e.note}` : ""] }, ...(e.links.length ? [{ text: e.links.join(", "), style: "small" }] : [])] }))] : [])];
       return rows.length ? [{ text: "Verzeichnisse", style: "h1", pageBreak: "before" }, ...rows] : [];
     };
     // Breite Tabellen bekommen eigene Seiten im Querformat, danach geht es hochkant weiter

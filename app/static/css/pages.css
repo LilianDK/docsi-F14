@@ -23,6 +23,7 @@
 .lists a { display: block; padding: 8px 0; text-decoration: none; overflow-wrap: anywhere; }
 .lists a:hover { text-decoration: underline; }
 .lists div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 24px; padding: 8px 0; }
+.lists.glossary div { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); }
 .lists dt { font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
 .lists dd { margin: 0; }
 .lists dd p { margin: 2px 0 0; font-size: var(--size-small); color: var(--muted); }

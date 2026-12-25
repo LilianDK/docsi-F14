@@ -82,6 +82,10 @@ CREATE TABLE IF NOT EXISTS concepts (
 CREATE TABLE IF NOT EXISTS concept_books (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, concept TEXT NOT NULL, book TEXT NOT NULL,
   show INTEGER, notes TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (project, concept, book));
+-- Neue Begriffe, nach denen docsi im Eingang fragt. noise: von der KI ausgesiebt, judged: von ihr geprüft
+CREATE TABLE IF NOT EXISTS term_hints (
+  id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, key TEXT NOT NULL, word TEXT NOT NULL, book TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open', judged INTEGER NOT NULL, data TEXT NOT NULL, who TEXT, at TEXT NOT NULL, UNIQUE (project, key));
 -- Eingang: Ergebnisse aus Besprechungen, geschickt von bloodhound. Der Schlüssel dazu liegt nur als Hash hier
 CREATE TABLE IF NOT EXISTS inbox_keys (id TEXT PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS inbox_senders (

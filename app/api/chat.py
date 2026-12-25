@@ -40,12 +40,12 @@ def _collect(account: dict, project: str, book: str, body: Scope) -> dict:
         only, comments = rag.within(content, body.topics), "no" if frozen else body.comments
         return {"book": content, "version": version, "only": only, "text": comments != "only",
                 "extra": rag.comments(c, project, content, only) if comments != "no" else [],
-                "graph": rag.graph_of(c, account, project, book), "frozen": bool(frozen),
+                "graph": frozen and rag.frozen_graph(content) or rag.graph_of(c, account, project, book), "facts": not frozen or bool(content.get("concepts")),
                 "delta": changes.as_text(frozen["changes"]) if frozen else None, "settings": rag.load(c)}
 
 
 async def _prepare(project: str, found: dict, question: str, before: str, settings: rag.Settings) -> dict:
-    if found["frozen"]:   # Beziehungen gehören zur Working Version. In einem Release helfen sie nur beim Finden
+    if not found["facts"]:   # Ein Release ohne eigenes Begriffsmodell: Das heutige hilft nur beim Finden
         settings = settings.model_copy(update={"facts": False})
     return await rag.prepare(project, found["book"], found["extra"], found["graph"], found["delta"], question, before, settings, found["only"], found["text"])
 

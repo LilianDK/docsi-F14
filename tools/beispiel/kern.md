@@ -68,6 +68,7 @@ Tabelle: Bausteine des Servers | 26,74
 | `repos.py` | Holt den Stand eines Branches von GitLab oder GitHub |
 | `changes.py` | Vergleicht zwei Fassungen eines Buchs |
 | `similar.py`, `style.py` | Schreibhilfe: Doppeltes, passende Links, klare Sprache |
+| `new_terms.py` | Schlägt neue Begriffe aus der Dokumentation im Eingang vor |
 | `rag.py` | Sucht für „Buch fragen“ nach Wörtern, Bedeutung und Begriffsmodell |
 | `tables.py`, `links.py` | Regeln für Tabellen und Links |
 | `sphinx_export.py` | Gibt ein Buch als Sphinx-Projekt aus |

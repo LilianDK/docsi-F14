@@ -2,7 +2,7 @@
 
 Begriffe gelten im ganzen Projekt. Jedes Buch zeigt davon nur, was darin vorkommt, und kann Begriffe ausblenden, dazunehmen oder anders erklären.
 Eingelesenes ist ein Vorschlag. In die anderen Bücher, zur Schreibhilfe und zur KI kommt nur, was eine Person bestätigt hat.
-Das Modell gehört zur Working Version und steht nicht in Releases (siehe books.FROZEN).
+In ein Release kommt mit, was of_book() aufzählt: nur Bestätigtes, ohne Geplantes und ohne Fundstellen.
 """
 import json
 import re
@@ -142,7 +142,7 @@ FIRST = {
 
 
 # ---------- Lesen ----------
-def _rows(c, project: str) -> dict[str, dict[str, dict]]:
+def entries(c, project: str) -> dict[str, dict[str, dict]]:
     """sort -> id -> Eintrag."""
     found = {sort: {} for sort in MODELS}
     for r in c.execute("SELECT * FROM concepts WHERE project = ? ORDER BY sort, id", (project,)):
@@ -169,6 +169,49 @@ def used(entries: dict[str, dict], text: str) -> set[str]:
     return {key for m in re.finditer(rf"(?<!\w)({names})(?:e?[ns]|e|er|ern)?(?!\w)", text.lower()) for key in known[m[1]]}
 
 
+def of_book(c, project: str, book: str, now: dict) -> dict:
+    """Was ein Release vom Begriffsmodell festhält: {kinds, verbs, concepts, links}, leer ohne bestätigte Begriffe. now: das Buch.
+
+    Geplantes, Fundstellen und Wörter, die man nicht schreiben soll, gehen nur das Team etwas an und bleiben draußen.
+    """
+    rows = {sort: {} for sort in MODELS}
+    for r in c.execute("SELECT sort, id, data FROM concepts WHERE project = ? AND confirmed = 1 ORDER BY sort, id", (project,)):
+        rows[r["sort"]][r["id"]] = json.loads(r["data"])
+    known = {k: v for k, v in rows["concept"].items() if not v["planned"]}
+    if not known:
+        return {}
+    for sort, first in FIRST.items():
+        rows[sort] = rows[sort] or first
+    topics = {t["id"] for t in links.flat(now)}
+    here = lambda entry: any(p["source"] == "doku" and p["topic"] in topics for p in entry["places"])   # noqa: E731
+    inside = set(known) if book == CORE else used(known, abbreviations.visible(now)) | {k for k, v in known.items() if here(v)}
+    own = {r["concept"]: r for r in c.execute("SELECT concept, show, notes FROM concept_books WHERE project = ? AND book = ?", (project, book))}
+    shown = []
+    for key, entry in known.items():
+        mine = own.get(key)
+        if key in inside if not mine or mine["show"] is None else mine["show"]:
+            notes = json.loads(mine["notes"]) if mine else {}
+            shown.append({"id": key, "kind": entry["kind"], "texts": {code: {**{f: t[f] for f in ("name", "short", "also")}, "note": notes.get(code) or t["note"]} for code, t in entry["texts"].items()}})
+    ids = {e["id"] for e in shown}
+    ways = [{f: v[f] for f in ("source", "verb", "target")} for v in rows["link"].values() if {v["source"], v["target"]} <= ids and not v["planned"] and (book == CORE or v["shared"] or here(v))]
+    names = lambda sort, wanted: {k: {code: {f: t[f] for f in ("name", "inverse") if f in t} for code, t in rows[sort][k]["texts"].items()} for k in sorted(wanted) if k in rows[sort]}   # noqa: E731
+    return {"kinds": names("kind", {e["kind"] for e in shown}), "verbs": names("verb", {w["verb"] for w in ways}), "concepts": shown, "links": ways} if shown else {}
+
+
+def glossary(model: dict, code: str = MAIN) -> list[dict]:
+    """[{name, short, note, links}] nach Namen, links als Sätze: „nutzt Datenbank“, „wird genutzt von Server“. Dasselbe in static/js/lists.js."""
+    names = {e["id"]: (e["texts"].get(code) or e["texts"][MAIN])["name"] for e in model.get("concepts", [])}
+    ways: dict[str, list[str]] = {}
+    for x in model.get("links", []):
+        texts = model["verbs"].get(x["verb"], {})
+        verb = texts.get(code) or texts.get(MAIN) or {"name": x["verb"]}
+        ways.setdefault(x["source"], []).append(f"{verb['name']} {names[x['target']]}")
+        if verb.get("inverse"):
+            ways.setdefault(x["target"], []).append(f"{verb['inverse']} {names[x['source']]}")
+    found = [{"name": names[e["id"]], "short": (e["texts"].get(code) or e["texts"][MAIN])["short"], "note": (e["texts"].get(code) or e["texts"][MAIN])["note"], "links": ways.get(e["id"], [])} for e in model.get("concepts", [])]
+    return sorted(found, key=lambda e: e["name"].lower())
+
+
 def read(c, account: dict, project: str, book: str) -> dict:
     """Das Modell, wie dieses Buch es zeigt. Das Buch ist die Rollengrenze: Ein Konto sieht nur Fundstellen aus Büchern, die es lesen darf."""
     books.require(c, account, project, book, books.COMMENT)
@@ -176,7 +219,7 @@ def read(c, account: dict, project: str, book: str) -> dict:
     now, templates = books.working(c, project, book), books.templates(c)
     topics = {t["id"]: b for b, template in templates.items() for t in links.flat(template)}
     master, core, edit = levels.get(CORE, 0) >= books.EDIT, book == CORE, levels[book] >= books.EDIT
-    rows = _rows(c, project)
+    rows = entries(c, project)
     own = {r["concept"]: r for r in c.execute("SELECT * FROM concept_books WHERE project = ? AND book = ?", (project, book))}
 
     def places(entry: dict) -> list[dict]:
@@ -238,7 +281,7 @@ def save(c, account: dict, project: str, sort: str, key: str, body: BaseModel, r
     """Anlegen (rev 0) oder ändern. Was eine Person schreibt, gilt als bestätigt."""
     _master(c, account, project)
     _keep_first(c, project)
-    rows, data = _rows(c, project), body.model_dump()
+    rows, data = entries(c, project), body.model_dump()
     there = rows[sort].get(key)
     if (there["rev"] if there else 0) != rev:
         raise books.Conflict("Jemand anderes hat diesen Eintrag inzwischen geändert. Bitte neu laden.")
@@ -251,10 +294,29 @@ def save(c, account: dict, project: str, sort: str, key: str, body: BaseModel, r
     return {"rev": rev + 1}
 
 
+def slug(name: str) -> str:
+    plain = name.lower().translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}))
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")[:50].strip("-") or "begriff"
+
+
+def also(c, account: dict, project: str, key: str, word: str) -> None:
+    """Ein Synonym in der Hauptsprache ergänzen. Der Rest des Eintrags bleibt, auch ob er bestätigt ist."""
+    _master(c, account, project)
+    entry = entries(c, project)["concept"].get(key)
+    if not entry:
+        raise books.NotFound("Diesen Begriff gibt es nicht mehr.")
+    text = entry["texts"][MAIN]
+    if word.lower() not in {w.lower() for w in (text["name"], *text["also"])}:
+        if len(text["also"]) >= 20:
+            raise books.Conflict("Dieser Begriff hat schon 20 Synonyme, mehr gehen nicht.")
+        text["also"].append(word)
+        _put(c, project, "concept", key, {k: v for k, v in entry.items() if k not in ("confirmed", "rev")}, entry["confirmed"], account["id"])
+
+
 def remove(c, account: dict, project: str, sort: str, key: str) -> None:
     _master(c, account, project)
     _keep_first(c, project)
-    rows = _rows(c, project)
+    rows = entries(c, project)
     if key not in rows[sort]:
         raise books.NotFound("Diesen Eintrag gibt es nicht mehr.")
     uses = {"kind": ("concept", "kind"), "verb": ("link", "verb")}.get(sort)
@@ -320,7 +382,7 @@ def load(c, account: dict, project: str, file: File) -> dict:
     """Als Vorschläge übernehmen: {new, changed, same, kept}. kept: Was eine Person bestätigt oder geändert hat, bleibt, wie es ist."""
     _master(c, account, project)
     touched = {(r["sort"], r["id"]) for r in c.execute("SELECT sort, id FROM concepts WHERE project = ? AND who IS NOT NULL", (project,))}
-    rows, count = _rows(c, project), dict.fromkeys(("new", "changed", "same", "kept"), 0)
+    rows, count = entries(c, project), dict.fromkeys(("new", "changed", "same", "kept"), 0)
     stored = {(r["sort"], r["id"]): json.loads(r["data"]) for r in c.execute("SELECT sort, id, data FROM concepts WHERE project = ?", (project,))}
     todo = [(sort, item) for sort in MODELS for item in getattr(file, sort)]
     for sort in MODELS:

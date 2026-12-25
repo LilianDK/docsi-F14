@@ -22,6 +22,7 @@ import conflicts
 import database as db
 import links
 import llm
+import new_terms
 import spots as places
 import style
 import tables
@@ -226,7 +227,8 @@ def references(c, account: dict, project: str) -> dict:
     refs = [{**{k: r[k] for k in ("id", "topic", "kind", "text", "status", "entry", "term", "says", "meeting", "date")}, "sure": bool(r["sure"]), "can": levels[r["book"]] >= books.EDIT}
             for r in rows if levels.get(r["book"], 0) >= books.COMMENT and (r["status"] == "confirmed" or inside)]
     count = c.execute("SELECT COUNT(*) AS every, COALESCE(SUM(status = 'open'), 0) AS open FROM inbox WHERE project = ?", (project,)).fetchone()
-    return {"refs": refs, "inbox": {**dict(count), "use": bool(count["every"] or c.execute("SELECT 1 FROM inbox_senders WHERE project = ?", (project,)).fetchone())} if inside else None}
+    words = new_terms.count(c, account, project)
+    return {"refs": refs, "inbox": {"every": count["every"], "open": count["open"] + words, "use": bool(count["every"] or words or c.execute("SELECT 1 FROM inbox_senders WHERE project = ?", (project,)).fetchone())} if inside else None}
 
 
 # ---------- Entscheiden ----------

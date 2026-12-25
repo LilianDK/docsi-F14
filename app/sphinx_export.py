@@ -5,6 +5,7 @@ import zipfile
 from pathlib import Path
 
 import changes
+import concepts
 import figures
 import links
 import marks
@@ -111,6 +112,10 @@ def _lists_page(book: dict, topics: list[dict], order: dict[str, int], counted: 
     if book.get("abbr"):
         rows = (f"- **{_escape(a['short'])}**: {_escape(a['long'])}" + (f". {_escape(a['note'])}" if a["note"] else "") for a in book["abbr"])
         parts += ["## Abkürzungen", "\n".join(rows)]
+    if book.get("concepts"):
+        rows = ("- **" + _escape(e["name"]) + "**" + (f" ({_escape(e['short'])})" if e["short"] else "") + (f": {_escape(e['note'])}" if e["note"] else "")
+                + (f"  \n  *{_escape(', '.join(e['links']))}*" if e["links"] else "") for e in concepts.glossary(book["concepts"]))
+        parts += ["## Begriffe", "\n".join(rows)]
     return "\n\n".join(["# Verzeichnisse", *parts]) + "\n" if parts else ""
 
 
@@ -196,6 +201,8 @@ def _changes_page(delta: dict) -> str:
         rows.append("Das Deckblatt wurde geändert.\n")
     if delta.get("abbr"):
         rows.append("Das Abkürzungsverzeichnis wurde geändert.\n")
+    if delta.get("concepts"):
+        rows.append(_escape(changes.concepts_text(delta["concepts"])) + "\n")
     if delta["title"]:
         rows.append(f"Das Buch hieß vorher „{_escape(delta['title'])}“.\n")
     marks = {"": "{}", "del": "[entfernt: {}]", "ins": "[neu: {}]"}

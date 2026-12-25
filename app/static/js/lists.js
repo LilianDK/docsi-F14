@@ -6,16 +6,28 @@ const Lists = {
   of(b) {
     const topics = b.chapters.flatMap(c => [c, ...(c.sections || [])]), figures = new Map();
     for (const t of topics) for (const x of Diagrams.ofTopic(t)) if (!figures.has(x)) figures.set(x, { label: Diagrams.caption(x, b), topic: t.id });
-    return { figures: [...figures.values()].map((f, i) => ({ ...f, key: `fig-${i + 1}` })), abbr: b.abbr || [],
+    return { figures: [...figures.values()].map((f, i) => ({ ...f, key: `fig-${i + 1}` })), abbr: b.abbr || [], terms: b.release ? Lists.terms(b.concepts) : [],
       tables: topics.flatMap(t => Tables.flow(t).filter(x => x.table).map(x => ({ label: Tables.label(x.table, Tables.number(b, t.id, x.n)), topic: t.id, key: `tab-${Tables.number(b, t.id, x.n)}` }))) };
+  },
+  // Eingefrorenes Begriffsmodell als Glossar mit Beziehungen: [{ name, short, note, links }]. Dasselbe in concepts.py, glossary()
+  terms(model) {
+    if (!model) return [];
+    const text = x => x.de || Object.values(x)[0], names = Object.fromEntries(model.concepts.map(e => [e.id, text(e.texts).name])), ways = {};
+    for (const x of model.links) {
+      const verb = text(model.verbs[x.verb] || { de: { name: x.verb } });
+      (ways[x.source] ||= []).push(`${verb.name} ${names[x.target]}`);
+      if (verb.inverse) (ways[x.target] ||= []).push(`${verb.inverse} ${names[x.source]}`);
+    }
+    return model.concepts.map(e => ({ name: names[e.id], short: text(e.texts).short, note: text(e.texts).note, links: ways[e.id] || [] })).sort((a, b) => a.name.localeCompare(b.name, "de"));
   },
   any: b => { const l = Lists.of(b); return !!(l.figures.length || l.tables.length || l.abbr.length); },
   // tag: Ebene der Überschriften, link: Adresse eines Abschnitts
   html(b, tag, link) {
-    const { esc } = Links, { figures, tables, abbr } = this.of(b);
+    const { esc } = Links, { figures, tables, abbr, terms } = this.of(b);
     const list = (name, rows) => rows.length ? `<${tag}>${name}</${tag}><ol class="lists">${rows.map(r => `<li><a href="${esc(link(r.topic))}">${esc(r.label)}</a></li>`).join("")}</ol>` : "";
     return list("Abbildungen", figures) + list("Tabellen", tables)
-      + (abbr.length ? `<${tag}>Abkürzungen</${tag}><dl class="lists">${abbr.map(a => `<div><dt>${esc(a.short)}</dt><dd>${esc(a.long)}${a.note ? `<p>${esc(a.note)}</p>` : ""}</dd></div>`).join("")}</dl>` : "");
+      + (abbr.length ? `<${tag}>Abkürzungen</${tag}><dl class="lists">${abbr.map(a => `<div><dt>${esc(a.short)}</dt><dd>${esc(a.long)}${a.note ? `<p>${esc(a.note)}</p>` : ""}</dd></div>`).join("")}</dl>` : "")
+      + (terms.length ? `<${tag}>${T("Begriffe")}</${tag}><dl class="lists glossary">${terms.map(e => `<div><dt>${esc(e.name)}${e.short ? ` <span class="meta">${esc(e.short)}</span>` : ""}</dt><dd>${esc(e.note)}${e.links.length ? `<p class="meta">${esc(e.links.join(", "))}</p>` : ""}</dd></div>`).join("")}</dl>` : "");
   },
   draw() {
     const { $, esc, books, bookIcon } = Book, b = books().find(b => b.id === this.current), box = $("lists-body");

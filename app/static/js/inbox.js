@@ -56,7 +56,7 @@ const Inbox = { goal: null };
   function draw() {
     if (!data) return;
     const open = data.entries.filter(e => e.status === "open"), of = k => open.filter(e => e.kind === k), rest = open.filter(e => e.kind === "related" || e.kind === "new");
-    const html = !data.entries.length ? "<p>Noch nichts angekommen.</p>" : `${open.length ? "" : "<p>Alles bearbeitet.</p>"}
+    const html = !data.entries.length ? "<p>Aus Besprechungen ist noch nichts angekommen.</p>" : `${open.length ? "" : "<p>Alles bearbeitet.</p>"}
       ${of("conflict").length ? `<section><h2>Widersprüche</h2>${byMeeting(of("conflict"))}</section>` : ""}
       ${rest.length ? `<section><h2>Offen</h2>${byMeeting(rest)}</section>` : ""}
       ${fold("known", "Schon dokumentiert", of("known"))}${fold("done", "Erledigt und abgelehnt", data.entries.filter(e => e.status !== "open"))}`;
@@ -84,10 +84,11 @@ const Inbox = { goal: null };
     clearTimeout(timer);
     if (S.view !== "inbox") return;
     try { data = await Api.json("GET", Store.url("/inbox")); draw(); } catch (e) { say(e.text, true); }
+    NewTerms.refresh();
     timer = setTimeout(load, data?.entries.some(e => e.search === "waiting" && e.status === "open") ? 3000 : 30000);
   }
   Inbox.show = async () => {
-    say(""); if (!data) $("inbox-body").innerHTML = shown = "<p>Wird geladen …</p>";
+    NewTerms.show(); say(""); if (!data) $("inbox-body").innerHTML = shown = "<p>Wird geladen …</p>";
     const goal = Inbox.goal; Inbox.goal = null;
     await load();
     const e = goal && data?.entries.find(e => e.id === goal);

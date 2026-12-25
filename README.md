@@ -127,6 +127,8 @@ das Begriffsmodell. Dort erkennt es Begriffe der Frage, auch Synonyme, und folgt
 das Buch zeigen darf. Alles lässt sich unter Projekte › KI › „Suche einstellen“ ändern und dort mit einem Testfeld prüfen, mit und ohne
 Begriffsmodell nebeneinander. Bücher bis 8.000 Zeichen liest die KI ganz.
 
+Neue Begriffe, die in der Dokumentation öfter vorkommen, schlägt docsi im Eingang vor (`app/new_terms.py`).
+
 Ein Reranker ist ein eigenes kleines Modell, das die Treffer neu ordnet. Er braucht einen Server mit `/v1/rerank`, den Ollama nicht anbietet.
 Zum Beispiel llama.cpp: `llama-server -m bge-reranker-v2-m3.gguf --reranking --port 8012`, dann `LLM_RERANK_BASE_URL=http://localhost:8012/v1`.
 Mit vLLM geht es genauso. Ohne Server entfällt der Schritt, oder das Antwortmodell übernimmt ihn (langsamer).
