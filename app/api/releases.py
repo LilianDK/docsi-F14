@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 import book_template
 import books
+import check
 import database as db
 import figures
 import sphinx_export
@@ -30,12 +31,14 @@ class NewRelease(BaseModel):
     note: str = Field("", max_length=200)
     stand: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
     brand: Brand = Brand()
+    why: str = Field("", max_length=500)   # warum offene Punkte der Prüfung so bleiben
 
 
 @router.post("/api/projects/{project_id}/books/{book}/releases")
 def create_release(project_id: Id, book: Key, body: NewRelease, account: Account):
     with db.write() as c:
-        return books.freeze(c, account, project_id, book, body.note.strip(), body.brand.model_dump(), body.stand)
+        points = check.left(c, account, project_id, book, body.why.strip())
+        return books.freeze(c, account, project_id, book, body.note.strip(), body.brand.model_dump(), body.stand, points)
 
 
 @router.get("/api/projects/{project_id}/books/{book}/changes")

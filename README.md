@@ -44,7 +44,7 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 2. **Zielgruppen beschreiben**: für wen dokumentiert wird. Zu jeder Zielgruppe entsteht ein Buch.
 3. **Zugriff vergeben**: je Konto und Buch nur Releases lesen, kommentieren oder bearbeiten.
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
-5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
+5. **Release erstellen**: prüft zuerst das ganze Buch auf Doppeltes, Widersprüche, defekte Links und offene Punkte, zeigt dann den Vergleich mit dem letzten Release und friert das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
 ## Aufbau eines Buchs
 
@@ -145,6 +145,7 @@ Embedding-Modell (`LLM_EMBED_MODEL`, Standard `bge-m3`) findet sie dieselbe Auss
 Wörter. Läuft Ollama direkt auf dem Rechner, genügt `ollama pull bge-m3`. Was gerade gilt, steht auf der Seite Projekte unter KI.
 „KI fragen“ an einem Hinweis nutzt das große Modell (`LLM_MODEL`): Es beurteilt den Treffer und schlägt eine Lösung vor.
 Die Schwelle misst die App je Modell an den Beispielen in `app/similar_examples.json`.
+Die Prüfung vor dem Release sucht mit denselben Mitteln im ganzen Buch. Über 1.500 Absätze vergleicht sie nur noch Wörter und sagt das auch.
 
 **Buch fragen** sucht in großen Büchern die passenden Stellen (`app/rag.py`): nach Wörtern, nach Bedeutung (`LLM_EMBED_MODEL`) und über
 das Begriffsmodell. Dort erkennt es Begriffe der Frage, auch Synonyme, und folgt ihren Beziehungen. Es zählt nur, was bestätigt ist und was

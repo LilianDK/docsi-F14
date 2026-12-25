@@ -99,6 +99,7 @@ const Releases = {
       <header>${Covers.html(b, "release-title")}
         <p>${T("Release {a}, {b}, erstellt von {c}", { a: esc(r.n), b: esc(when(r.at)), c: esc(Team.name(r.who)) })}</p>${r.note ? `<p class="text">${esc(r.note)}</p>` : ""}</header>
       <nav aria-label="${T("Inhalt")}"><ol><li><a href="#release-${esc(r.id)}-${DELTA}"><b>${T("Änderungen")}${c ? ` ${T("gegenüber Release {a}", { a: esc(c.from.n) })}` : ""}</b></a></li>${chapters.map(c => `<li><a href="${esc(link(c))}">${c.nr} ${esc(c.title)}</a></li>`).join("")}${lists ? `<li><a href="#release-${esc(r.id)}-${LISTS}">${T("Verzeichnisse")}</a></li>` : ""}</ol></nav>
+      ${Check.left(b.release)}
       ${delta(c, r)}
       ${chapters.map(c => `<section${T.doc}><h2 id="r-${esc(c.id)}" tabindex="-1">${c.nr} ${esc(c.title)}</h2>${hint(c)}${text(c)}
         ${c.sections.map(s => `<h3 id="r-${esc(s.id)}" tabindex="-1">${s.nr} ${esc(s.title)}</h3>${hint(s)}${text(s)}`).join("")}</section>`).join("")}

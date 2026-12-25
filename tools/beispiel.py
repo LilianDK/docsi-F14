@@ -210,7 +210,7 @@ def main(base: str) -> None:
             app.send("PATCH", f"{project}/comments/{body['id']}", {"done": True})
     for book, book_id in ids.items():
         if book_id:
-            app.send("POST", f"{project}/books/{book_id}/releases", {"note": f"Erster Stand zu Version {session['version']}"})
+            app.send("POST", f"{project}/books/{book_id}/releases", {"why": "Beispiel", "note": f"Erster Stand zu Version {session['version']}"})
     for topic, old, new in LATER:
         body = saved[topic]
         if old:

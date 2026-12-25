@@ -51,6 +51,13 @@ CREATE TABLE IF NOT EXISTS releases (
 CREATE TABLE IF NOT EXISTS vectors (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, model TEXT NOT NULL, hash TEXT NOT NULL, data BLOB NOT NULL,
   PRIMARY KEY (project, model, hash));
+-- Prüfung vor dem Release: ähnliche Absätze je Buch für einen Stand, dazu Urteil der KI und Begründung je Punkt (key = genau dieser Wortlaut)
+CREATE TABLE IF NOT EXISTS checks (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, stand TEXT NOT NULL, model TEXT NOT NULL, pairs TEXT NOT NULL,
+  PRIMARY KEY (project, book));
+CREATE TABLE IF NOT EXISTS check_notes (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, key TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'null',
+  reason TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '', at TEXT NOT NULL DEFAULT '', PRIMARY KEY (project, book, key));
 CREATE TABLE IF NOT EXISTS hidden_hints (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   topic TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (project, account, topic, key));
@@ -114,7 +121,8 @@ CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SEL
 
 # Spalten, die nach der ersten Version dazukamen: CREATE TABLE IF NOT EXISTS ergänzt sie in einer vorhandenen Datenbank nicht
 ADDED = (("terms", "short", "TEXT NOT NULL DEFAULT ''"), ("terms", "note", "TEXT NOT NULL DEFAULT ''"),
-         ("sheet_rows", "data", "TEXT NOT NULL DEFAULT ''"), ("projects", "removed", "TEXT"), ("projects", "remover", "TEXT"))
+         ("sheet_rows", "data", "TEXT NOT NULL DEFAULT ''"), ("projects", "removed", "TEXT"), ("projects", "remover", "TEXT"),
+         ("releases", "points", "TEXT NOT NULL DEFAULT '[]'"))
 
 _ready: set[Path] = set()
 

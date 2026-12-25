@@ -84,7 +84,7 @@ def word_pattern(term: str) -> str:
     return r"(?<![\w-])" + re.escape(base if len(base) >= 5 else term) + r"(?:en|es|e|n|s)?(?![\w-])"
 
 
-def _wrong_words(text: str, terms: list[dict]) -> list[tuple[str, str]]:
+def wrong_words(text: str, terms: list[dict]) -> list[tuple[str, str]]:
     """(gefundenes Wort, richtiges Wort). Code zählt nicht, dort steht oft ein fester Name."""
     clear, found = _CODE.sub(" ", links.LINK.sub(lambda m: m[1], text)), []
     for t in terms:
@@ -100,7 +100,7 @@ def notes(paragraph: str, kind: str, terms: list[dict]) -> list[str]:
         return []
     paragraph = marks.bare(paragraph, code=True)   # gezählt wird, was man liest
     items, most, found = _items(paragraph), limit(kind), []
-    found += [f"Statt „{wrong}“ heißt es hier „{right}“." for wrong, right in _wrong_words(paragraph, terms)[:3]]
+    found += [f"Statt „{wrong}“ heißt es hier „{right}“." for wrong, right in wrong_words(paragraph, terms)[:3]]
     every = [s for i in items for s in sentences(i)]
     long = sorted((s for s in every if count(s) > most + SLACK), key=count, reverse=True)
     if long:

@@ -61,5 +61,20 @@ del + ins { margin-left: 4px; }
 #freeze-form input { width: 100%; min-height: 44px; margin-bottom: 18px; padding: 9px 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; color: var(--text); }
 #freeze-form input:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
 #freeze-form .go { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius); background: var(--action); color: var(--on-action); font-size: var(--size-ui); font-weight: 600; cursor: pointer; }
-.dwarn { margin: 0 0 20px; padding-left: 1.2em; font-size: var(--size-ui); }
-.dwarn .bad { color: var(--bad); }
+
+/* Interne Prüfung (js/check.js) */
+.check { margin-bottom: 40px; font-family: var(--font); }
+.check .intro { margin-bottom: 12px; }
+.release .clist { margin: 16px 0; padding: 0; list-style: none; }
+.release .cpoint { white-space: normal; margin: 0 0 16px; padding: 14px 20px 16px; border-radius: var(--radius); background: var(--sheet); font-size: var(--size-ui); }
+.release .cpoint h3 { margin: 0 0 6px; font: 600 var(--size-ui) var(--font); }
+.release .cpoint p { margin: 6px 0; }
+.release .cpoint blockquote { margin: 6px 0 10px; padding: 2px 0 2px 14px; border-left: 2px solid var(--line); font: 400 var(--size-text)/1.55 var(--serif); overflow-wrap: anywhere; white-space: pre-line; }
+.check button:not(.go) { min-height: 36px; padding: 0 12px; border: 1px solid var(--field); border-radius: var(--radius); background: none; color: var(--primary); font: 500 var(--size-small) var(--font); cursor: pointer; }
+.cdo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cwhy { margin-top: 12px; }
+.cwhy > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.cwhy input { flex: 1 1 220px; min-width: 0; }
+.cfold { margin: 12px 0; font: 400 var(--size-ui) var(--font); }
+.cfold summary { min-height: 36px; padding: 6px 0; font-weight: 500; cursor: pointer; }
+.release .cfold li { white-space: normal; margin: 6px 0; }

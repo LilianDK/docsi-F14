@@ -152,6 +152,6 @@ def write(client, project: str, topic: str, text: str, rev: int = 0, title: str 
 
 
 def release(client, project: str, book: str = "kern", **body) -> str:
-    response = client.post(f"{project}/books/{book}/releases", json=body)
+    response = client.post(f"{project}/books/{book}/releases", json={"why": "Für den Test", **body})
     assert response.status_code == 200, response.text
     return response.json()["id"]

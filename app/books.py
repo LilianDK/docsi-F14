@@ -325,8 +325,9 @@ def review(c, account: dict, project: str, book: str) -> dict:
     return {"stand": _stand(content), "same": bool(last) and delta is None, "changes": delta}
 
 
-def freeze(c, account: dict, project: str, book: str, note: str, brand: dict, stand: str | None = None) -> dict:
-    """brand: Name, Logo und Bild aus static/design/marke.js, wie die Oberfläche sie zeigt. stand: der geprüfte Inhalt aus review()."""
+def freeze(c, account: dict, project: str, book: str, note: str, brand: dict, stand: str | None = None, points: list[dict] = ()) -> dict:
+    """brand: Name, Logo und Bild aus static/design/marke.js, wie die Oberfläche sie zeigt. stand: der geprüfte Inhalt aus review().
+    points: was bei der Prüfung offen blieb, aus check.left()."""
     require(c, account, project, book, EDIT)
     project_row(c, project)
     now = complete(c, project, book)
@@ -336,9 +337,9 @@ def freeze(c, account: dict, project: str, book: str, note: str, brand: dict, st
     if last and not delta:
         raise Conflict("Seit dem letzten Release hat sich nichts geändert.")
     release = {"id": db.new_id(), "n": last["n"] + 1 if last else 1}
-    c.execute("INSERT INTO releases (id, project, book, n, at, note, who, content, look, changes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    c.execute("INSERT INTO releases (id, project, book, n, at, note, who, content, look, changes, points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
               (release["id"], project, book, release["n"], db.now(), note, account["id"], content,
-               db.dumps(_freeze_look(c, project, book, now, brand)), db.dumps(delta)))
+               db.dumps(_freeze_look(c, project, book, now, brand)), db.dumps(delta), db.dumps(list(points))))
     return release
 
 
@@ -347,7 +348,9 @@ def release(c, account: dict, project: str, release_id: str) -> dict:
     if not row:
         raise NotFound("Dieses Release gibt es nicht.")
     require(c, account, project, row["book"], RELEASES)
-    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, **{k: json.loads(row[k]) for k in ("content", "look", "changes")}}
+    # Offene Punkte der Prüfung sind intern: Sie sieht nur, wer auch die Working Version lesen darf
+    points = json.loads(row["points"]) if levels(c, account, project).get(row["book"], 0) >= COMMENT else []
+    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, **{k: json.loads(row[k]) for k in ("content", "look", "changes")}, "points": points}
 
 
 def front(c, project: str, book_id: str, content: dict, found: dict | None) -> dict:

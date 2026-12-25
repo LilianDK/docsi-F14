@@ -46,7 +46,7 @@ import local_mode
 import tables
 import tracing
 import vectors
-from api import accounts, chat, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sbom, sheets, writing
+from api import accounts, chat, check, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sbom, sheets, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 from sbom import SbomError
@@ -109,7 +109,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets, new_terms, outline, sbom):
+for part in (accounts, projects, writing, comments, covers, releases, chat, check, limit, inbox, concepts, sheets, new_terms, outline, sbom):
     app.include_router(part.router)
 
 

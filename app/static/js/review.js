@@ -1,10 +1,10 @@
-/* Prüfen vor dem Einfrieren, Adresse #pruefen-<Buch>: Working Version gegen das letzte Release, dann Notiz und Einfrieren.
+/* Prüfen vor dem Einfrieren, Adresse #pruefen-<Buch>: interne Prüfung (js/check.js), Vergleich mit dem letzten Release, dann Notiz und Einfrieren.
    Eingefroren wird nur der Stand, der hier zu sehen ist. Ändert jemand inzwischen etwas, wird der Vergleich neu geladen. */
 const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] || null };
 {
   const $ = id => document.getElementById(id), { esc, when, bookIcon } = Docs;
   let shown = null;        // { book, sig, c, old, now, stand, same }
-  let error = "", note = "", busy = false, ticket = 0, fresh = false;
+  let error = "", note = "", why = "", busy = false, ticket = 0, fresh = false;
   const book = () => Docs.books().find(b => b.id === Review.current);
   const sig = b => JSON.stringify([b.title, Store.data.covers[b.id], b.chapters]);
   // „Angesehen“ gilt für genau diesen Inhalt: Ändert sich der Abschnitt noch einmal, ist das Häkchen wieder weg
@@ -38,13 +38,15 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
     const last = Versions.releases(b.id).at(-1), n = (last?.n || 0) + 1, back = `<a href="${esc($("nav-docs").getAttribute("href"))}">${T("Zurück zum Buch")}</a>`;
     const top = extra => `<div class="rbar">${back}<span class="spacer"></span>${extra}</div>`, box = $("review");
     if (!shown || shown.book !== b.id) { box.innerHTML = `${top("")}<div class="rpage"><p class="loading" role="status">${esc(error || T("Vergleich wird geladen …"))}</p></div>`; return; }
-    const { c, old, now, same } = shown, list = c ? real(c) : [], done = list.filter(e => seen.has(key(e))).length, all = Diff.flat(now);
-    const open = all.filter(t => Book.threads(t.id).some(k => !k.done)), bad = Links.broken(now), numbers = c ? c.list.filter(e => e.kinds.includes("nummer")) : [];
+    const { c, old, now, same } = shown, list = c ? real(c) : [], done = list.filter(e => seen.has(key(e))).length, left = Check.open().length;
+    const numbers = c ? c.list.filter(e => e.kinds.includes("nummer")) : [];
     const focus = document.activeElement?.id;
     box.innerHTML = `${top(c ? `<span id="seen-count" role="status">${T("{a} von {b} angesehen", { a: done, b: list.length })}</span>${Diff.switch()}<button type="button" id="to-freeze" class="go">${T("Weiter zum Einfrieren")}</button>` : "")}
       <div class="rpage${Diff.split ? " wide" : ""}">
       ${fresh ? `<p class="box warn" role="status">${T("Inzwischen hat sich das Buch geändert. Der Vergleich zeigt den neuen Stand.")}</p>` : ""}${error ? `<p class="box warn" role="alert">${esc(error)}</p>` : ""}
       <p class="from">${bookIcon(b)}<span>${esc(b.title)}</span></p><h1 id="review-title" tabindex="-1">${T("Release {a} prüfen", { a: n })}</h1>
+      ${Check.html(now)}
+      <h2 id="compare-title">${c ? T("Vergleich mit Release {a}", { a: esc(c.from.n) }) : T("Vergleich")}</h2>
       <p class="intro">${same ? T("Seit Release {a} hat sich nichts geändert.", { a: esc(last.n) }) : !c ? T("Das ist das erste Release dieses Buchs. Zum Vergleichen gibt es noch nichts.") : `${T("Working Version gegenüber")} <a href="#release-${esc(c.from.id)}">${T("Release {a}", { a: esc(c.from.n) })}</a> ${T("vom {a}:", { a: esc(when(c.from.at)) })} ${esc(Changes.counted(c.summary) || T("nur Titel, Deckblatt oder Verzeichnisse geändert"))}.`}</p>
       ${c?.title ? `<p>${T("Buchtitel:")} <del>${esc(c.title)}</del> <ins>${esc(now.title)}</ins></p>` : ""}
       ${list.length ? `<nav aria-label="${T("Geänderte Abschnitte")}"><ul class="dlist">${list.map(e => `<li><button type="button" data-go="${esc(e.id)}">${esc(e.nr || e.was.nr)} ${esc(e.title ?? e.was.title)}</button><span>${e.kinds.map(k => T(Changes.KINDS[k])).join(", ")}</span><span class="dseen" data-for="${esc(e.id)}">${seen.has(key(e)) ? T("Angesehen") : ""}</span></li>`).join("")}</ul></nav>` : ""}
@@ -54,17 +56,17 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
       ${list.map(entry).join("")}
       ${numbers.length ? `<p class="was">${T("Nur neue Nummer, Inhalt gleich:")} ${numbers.map(e => esc(T("{a} ({b} ist jetzt {c})", { a: e.title, b: e.was.nr, c: e.nr }))).join(", ")}.</p>` : ""}
       ${same ? "" : `<form id="freeze-form"><h2 id="freeze-title" tabindex="-1">${T("Release {a} einfrieren", { a: n })}</h2>
-        ${open.length || bad.length ? `<ul class="dwarn">${bad.length ? `<li class="bad">${bad.length === 1 ? T("Ein Link ist") : T("{a} Links sind", { a: bad.length })} ${T("defekt:")} ${bad.map(l => `<a href="#${esc(l.id)}">${T("„{a}“ in {b} {c}", { a: esc(l.t), b: esc(l.nr), c: esc(l.title) })}</a>`).join(", ")}</li>` : ""}${open.length ? `<li>${T("Offene Kommentare in")} ${open.map(t => `<a href="#${esc(t.id)}">${esc(t.nr)} ${esc(t.title)}</a>`).join(", ")}</li>` : ""}</ul>` : ""}
+        ${left ? `<label for="freeze-why">${left === 1 ? T("Warum bleibt der offene Punkt der Prüfung so?") : T("Warum bleiben die {a} offenen Punkte der Prüfung so?", { a: left })}</label><input id="freeze-why" maxlength="500" required autocomplete="off" aria-describedby="freeze-why-more" value="${esc(why)}"><p class="was" id="freeze-why-more">${T("Gilt für alle Punkte ohne eigene Begründung und steht am Release. Zu sehen ist es nur für alle, die auch die Working Version lesen dürfen.")}</p>` : ""}
         <label for="freeze-note">${T("Was ist neu? (optional)")}</label><input id="freeze-note" maxlength="200" autocomplete="off" value="${esc(note)}">
-        <button type="submit" class="go"${busy ? " disabled" : ""}>${busy ? T("Wird eingefroren …") : T("Release {a} einfrieren", { a: n })}</button><p class="was">${T("Danach lässt es sich nicht mehr ändern.")}</p></form>`}</div>`;
+        <button type="submit" class="go"${busy || !Check.ready() ? " disabled" : ""}>${busy ? T("Wird eingefroren …") : T("Release {a} einfrieren", { a: n })}</button><p class="was">${T("Danach lässt es sich nicht mehr ändern.")}</p></form>`}</div>`;
     if (focus && box.contains($(focus))) $(focus).focus({ preventScroll: true });
   }
-  Review.show = () => { note = ""; fresh = false; shown = null; draw(); load(); };
+  Review.show = () => { note = ""; why = ""; fresh = false; shown = null; draw(); load(); Check.load(Review.current); };
   Review.draw = draw;
   // Neues vom Speicher: nur neu vergleichen, wenn sich das Buch geändert hat
   Store.listeners.push(() => {
     if (!Review.current || busy || !shown || !book()) return;
-    if (sig(book()) !== shown.sig) { shown.sig = sig(book()); fresh = true; load(); }
+    if (sig(book()) !== shown.sig) { shown.sig = sig(book()); fresh = true; load(); Check.load(Review.current, true); }
   });
   const count = () => { const l = real(shown.c); $("seen-count").textContent = T("{a} von {b} angesehen", { a: l.filter(e => seen.has(key(e))).length, b: l.length }); };
   $("review").addEventListener("change", e => {
@@ -82,23 +84,24 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
     (next || $("freeze-title")).scrollIntoView({ block: "start" });
     (next ? next.querySelector("summary") : $("freeze-title")).focus({ preventScroll: true });
   });
-  $("review").addEventListener("input", e => { if (e.target.id === "freeze-note") note = e.target.value; });
+  $("review").addEventListener("input", e => { if (e.target.id === "freeze-note") note = e.target.value; if (e.target.id === "freeze-why") why = e.target.value; });
   $("review").addEventListener("click", e => {
     const id = e.target.closest("[data-go]")?.dataset.go;
     if (id) { const d = $("v-" + id); d.open = true; d.scrollIntoView(); d.querySelector("summary").focus({ preventScroll: true }); }
     if (e.target.id === "to-freeze") { $("freeze-form").scrollIntoView(); $("freeze-note").focus({ preventScroll: true }); }
   });
   $("review").addEventListener("submit", async e => {
+    if (e.target.id !== "freeze-form") return;
     e.preventDefault();
     if (busy) return;
     const b = book();
     busy = true; error = ""; draw();
     try {
-      const made = await Versions.freeze(b, note.trim(), shown.stand);
+      const made = await Versions.freeze(b, note.trim(), shown.stand, why.trim());
       busy = false; shown = null;
       if (Review.current === b.id) location.hash = "release-" + made.id;
     } catch (x) {
-      busy = false; await load(); error = `${T("Kein Release erstellt.")} ${x?.text || ""}`; draw(); scrollTo(0, 0);
+      busy = false; Check.load(b.id, true); await load(); error = `${T("Kein Release erstellt.")} ${x?.text || ""}`; draw(); scrollTo(0, 0);
     }
   });
 }

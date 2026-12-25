@@ -178,13 +178,13 @@ async def check(account: dict, project: str, topic: str, text: str, own: str, ke
         raise books.NotFound("Der andere Absatz hat sich inzwischen geändert.")
     here, target, other = await asyncio.to_thread(collect)
     answer = await llm.ask("llm-check-hint", llm.hint_messages(own, other, target, here), llm.settings(), topic=topic)
-    return _verdict(answer["text"], own, other, target)
+    return verdict(answer["text"], own, other, target)
 
 
 VERDICTS = {"doppelt": "double", "verwandt": "related", "widerspruch": "conflict"}
 
 
-def _verdict(answer: str, own: str, other: str, target: dict) -> dict:
+def verdict(answer: str, own: str, other: str, target: dict) -> dict:
     """Antwort des Modells prüfen. Links gibt es nur auf Ziele, die schon da waren oder die wir vorgegeben haben."""
     try:
         found = json.JSONDecoder().raw_decode(answer, answer.index("{"))[0]   # manche Modelle schreiben danach noch etwas

@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.22.0
+
+- Vor jedem Release prüft docsi das ganze Buch: ähnliche und doppelte Absätze, defekte Links, uneinheitliche Begriffe, „Offen:“-Stellen, offene Kommentare und Delta-Sheets, fehlende Produktangaben und ein abgelaufenes Supportdatum.
+- Ähnliche Absätze beurteilt auf Klick die KI: doppelt, Widerspruch oder nur verwandt. Bei Doppeltem schlägt sie eine Fassung vor. Bei einem Widerspruch entscheiden Sie, welche Fassung bleibt.
+- Jeden Punkt lösen Sie direkt auf der Seite oder lassen ihn mit Begründung so. Die Begründung steht am Release, sichtbar für alle, die auch die Working Version lesen dürfen.
+- Leere Abschnitte, unklare Sätze und nicht erklärte Abkürzungen sind nur Hinweise. Danach folgt wie bisher der Vergleich mit dem letzten Release.
+
 ### 0.21.0
 
 - Neues Kapitel „Softwarebestandteile (SBOM)“ aus Vorlagen, hinzuzufügen auf der Seite „Aufbau“. Beim Bearbeiten lesen Sie dort eine Datei ein: CycloneDX oder SPDX als JSON, als Ersatz Lock-Dateien.

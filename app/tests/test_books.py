@@ -58,7 +58,7 @@ def test_review_before_release(client, project, member):
     write(client, project, "kern-installation", "Archiv löschen.", rev=2)
     assert client.post(f"{url}/releases", json={"stand": seen["stand"]}).status_code == 409
     now = client.get(f"{url}/changes").json()
-    assert client.post(f"{url}/releases", json={"stand": now["stand"]}).status_code == 200
+    assert client.post(f"{url}/releases", json={"stand": now["stand"], "why": "Test"}).status_code == 200
     assert member("Lea", kern=1).get(f"{url}/changes").status_code == 404   # nur Releases, keine Working Version
 
 
