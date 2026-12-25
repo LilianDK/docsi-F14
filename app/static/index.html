@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/diff.css">
 <link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/inbox.css">
 <link rel="stylesheet" href="css/narrow.css">
 <link rel="stylesheet" href="css/dackel.css">
 <link rel="stylesheet" href="css/intro.css">
@@ -40,7 +41,7 @@
   <button id="shelf-fold" type="button" aria-controls="books"></button>
   <button id="brand" class="brand" type="button" title="Einstiegsbild zeigen"></button>
   <a id="nav-project" class="project" href="#projekte" title="Projekt wechseln oder verwalten"><span>Projekte</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg></a>
-  <div class="menu"><a id="nav-docs" href="#">Dokumentation</a><a id="nav-releases" href="#releases">Releases</a><a id="nav-user" href="#zielgruppen">Zielgruppen</a></div>
+  <div class="menu"><a id="nav-docs" href="#">Dokumentation</a><a id="nav-releases" href="#releases">Releases</a><a id="nav-inbox" href="#eingang" hidden>Eingang</a><a id="nav-user" href="#zielgruppen">Zielgruppen</a></div>
   <input id="search" class="search" type="search" placeholder="In Büchern suchen" aria-label="In Büchern suchen" autocomplete="off">
   <ul id="books" class="books"></ul>
   <p id="none" class="none" hidden>Kein Kapitel gefunden.</p>
@@ -100,6 +101,13 @@
   <p id="term-undo" class="undo" role="status" hidden><span></span><button id="term-undo-btn" type="button">Rückgängig</button></p>
   <button id="term-add" class="add" type="button">Wort hinzufügen</button>
   <p id="term-state" class="state" role="status"></p>
+</main>
+<main class="users pages" id="inbox" hidden>
+  <h1>Eingang</h1>
+  <p class="intro">Ergebnisse aus Besprechungen, geschickt von bloodhound. Zu jedem stehen hier die Stellen der Dokumentation, die es betrifft. Was stimmt und was sich ändert, entscheiden Sie. Verweise auf Besprechungen gibt es nur in der Working Version, nie in einem Release.</p>
+  <p id="inbox-state" class="state" role="status"></p>
+  <div id="inbox-body"></div>
+  <div id="inbox-keys"></div>
 </main>
 <main class="users pages" id="projects" hidden><div id="projects-body"></div><p id="project-state" class="state" role="status"></p></main>
 <main class="users pages" id="access" hidden>
@@ -191,6 +199,8 @@
 <script src="js/chat.js"></script>
 <script src="js/projects.js"></script>
 <script src="js/access.js"></script>
+<script src="js/references.js"></script>
+<script src="js/inbox.js"></script>
 <script src="js/dackel.js"></script>
 <script src="js/session.js"></script>
 </body>

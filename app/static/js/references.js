@@ -1,0 +1,69 @@
+/* Verweise auf Besprechungen neben den Stellen, die sie betreffen. Nur in der Working Version beim Lesen, nie in Releases:
+   Der Server liefert sie getrennt vom Buch, und hier kommen sie erst nach dem Zeichnen dazu. */
+const References = { list: [], inbox: null };
+{
+  const $ = id => document.getElementById(id), esc = Links.esc, WAIT = 15000;
+  const KINDS = References.KINDS = { decision: "Entscheidung", requirement: "Anforderung", risk: "Risiko", assumption: "Annahme", issue: "Problem" };
+  const day = References.day = d => d ? new Date(d + "T12:00").toLocaleDateString("de-DE", { dateStyle: "medium" }) : "";
+  References.from = r => `${r.meeting ? `„${r.meeting}“` : "einer Besprechung"}${r.date ? `, ${day(r.date)}` : ""}`;
+  // Was man von einer Stelle liest, ohne Auszeichnung und Leerraum
+  const flat = s => Links.plain(s).replace(/^\s*(?:[-*•]|\d+[.)]|#{1,6})\s+/gm, "").replace(/\*\*|`{1,3}/g, "").replace(/\s+/g, "");
+  let project = null, asked = 0, seen = "", open = new Set();
+
+  // Das Element im Kapitel, hinter das der Hinweis gehört. Steht die Stelle nicht mehr so da, ans Ende des Abschnitts
+  function place(content, r) {
+    const want = r.kind === "table" ? r.text.replace(/\s*\|\s*/g, "\0").replace(/[^\S\0]+/g, "") : r.kind === "code" ? r.text.split("\n").filter(l => !/^\s*(`{3,}|~{3,})/.test(l)).join("").replace(/\s+/g, "") : flat(r.text.split("\n").find(l => flat(l)) || "");
+    const found = [...content.querySelectorAll(r.kind === "table" ? "tr" : "p.text, li, pre, h3")].find(el => {
+      const has = r.kind === "table" ? [...el.cells].map(c => c.innerText.replace(/\s+/g, "")).join("\0") : el.textContent.replace(/\s+/g, "");
+      return r.kind === "table" ? has === want : want && (r.kind === "code" ? has : has.slice(0, want.length + 1)).includes(want);
+    });
+    let at = found;
+    while (at && at.parentElement !== content) at = at.parentElement;
+    return at || content.lastElementChild;
+  }
+  const card = r => `<summary>${r.status === "found" ? `${r.sure ? "Widerspruch" : "Möglicher Widerspruch"} zu: ` : ""}${KINDS[r.term]} aus ${esc(References.from(r))}</summary>
+    <div>${esc(r.says)}</div>${r.kind === "table" ? `<div class="edited">Betrifft die Zeile: ${esc(r.text)}</div>` : ""}
+    <div class="acts">${References.inbox ? `<a class="link" href="#eingang" data-entry="${r.entry}">${r.status === "found" ? "Im Eingang prüfen" : "Im Eingang ansehen"}</a>` : ""}${r.status === "confirmed" && r.can ? `<button type="button" class="link" data-ref="${r.id}">Verweis entfernen</button>` : ""}</div>`;
+
+  const watch = new MutationObserver(() => draw());
+  function draw() {
+    watch.disconnect();
+    for (const el of $("chapter").querySelectorAll(".meet")) el.remove();
+    if (S.view === "docs" && !S.editing) for (const topic of $("chapter").querySelectorAll(".topic")) {
+      const content = topic.querySelector(".content"), last = new Map();
+      for (const r of References.list.filter(r => r.topic === topic.dataset.topic)) {
+        const at = place(content, r), el = document.createElement("details");
+        el.className = `meet${r.status === "found" ? " open" : ""}`; el.dataset.id = r.id; el.open = open.has(r.id); el.innerHTML = card(r);
+        el.addEventListener("toggle", () => open[el.open ? "add" : "delete"](r.id));
+        (last.get(at) || at).after(el); last.set(at, el);
+      }
+    }
+    watch.observe($("chapter"), { childList: true });
+  }
+  function nav() {
+    const { inbox } = References, a = $("nav-inbox");
+    a.hidden = !inbox?.use;
+    a.innerHTML = `Eingang${inbox?.open ? ` <span class="badge" title="Offene Ergebnisse" aria-label="${inbox.open} offen">${inbox.open}</span>` : ""}`;
+  }
+  References.load = async () => {
+    if (!Store.project || !Store.books.length) return;
+    const id = Store.project.id;
+    asked = Date.now(); project = id;
+    let found;
+    try { found = await Api.json("GET", `projects/${id}/references`); } catch { return; }   // ein Hinweis fehlt dann eben, Lesen geht vor
+    if (Store.project?.id !== id || JSON.stringify(found) === seen) return;
+    seen = JSON.stringify(found);
+    References.list = found.refs; References.inbox = found.inbox;
+    nav(); draw();
+  };
+  const maybe = () => { if (!document.hidden && Store.me && (Store.project?.id !== project || Date.now() - asked > WAIT)) References.load(); };
+  Store.listeners.push(maybe); setInterval(maybe, WAIT);
+  $("chapter").addEventListener("click", async e => {
+    const { ref, entry } = e.target.dataset;
+    if (entry) Inbox.goal = entry;
+    if (!ref) return;
+    try { await Api.send("PATCH", Store.url(`/references/${ref}`), { status: "dropped" }); } catch (e) { Store.error = e.text; Store.emit(); return; }
+    await References.load(); $("title")?.focus({ preventScroll: true });
+  });
+  watch.observe($("chapter"), { childList: true });
+}

@@ -48,6 +48,20 @@ CREATE TABLE IF NOT EXISTS hidden_hints (
 -- Wortliste: welches Wort gilt und welche dafür nicht (eins je Zeile)
 CREATE TABLE IF NOT EXISTS terms (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, word TEXT NOT NULL, avoid TEXT NOT NULL, PRIMARY KEY (project, id));
+-- Eingang: Ergebnisse aus Besprechungen, geschickt von bloodhound. Der Schlüssel dazu liegt nur als Hash hier
+CREATE TABLE IF NOT EXISTS inbox_keys (id TEXT PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS inbox_senders (
+  key TEXT NOT NULL REFERENCES inbox_keys(id) ON DELETE CASCADE, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, PRIMARY KEY (key, project));
+CREATE TABLE IF NOT EXISTS inbox (
+  id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, source TEXT NOT NULL, ext TEXT NOT NULL,
+  term TEXT NOT NULL, text TEXT NOT NULL, quote TEXT NOT NULL, topic TEXT NOT NULL, date TEXT NOT NULL, meeting TEXT NOT NULL, warning TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open', search TEXT NOT NULL DEFAULT 'waiting', note TEXT NOT NULL DEFAULT '', news TEXT, who TEXT, at TEXT NOT NULL,
+  UNIQUE (project, source, ext));
+-- Verweise von einer Stelle der Working Version auf ein Ergebnis. Eigene Tabelle, damit sie nie in ein Release kommen (siehe books.FROZEN)
+CREATE TABLE IF NOT EXISTS inbox_spots (
+  id TEXT PRIMARY KEY, entry TEXT NOT NULL REFERENCES inbox(id) ON DELETE CASCADE, book TEXT NOT NULL, topic TEXT NOT NULL,
+  kind TEXT NOT NULL, text TEXT NOT NULL, verdict TEXT NOT NULL, sure INTEGER NOT NULL, reason TEXT NOT NULL, suggestion TEXT NOT NULL,
+  old TEXT NOT NULL, new TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'found', who TEXT, at TEXT NOT NULL);
 -- Releases sind eingefroren: Die Datenbank selbst lehnt Änderungen ab
 CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SELECT RAISE(ABORT, 'Releases sind unveränderlich'); END;
 """

@@ -32,6 +32,14 @@ async def embeddings(req: Request):
 @app.post("/v1/chat/completions")
 async def chat(req: Request):
     prompt = (await req.json())["messages"][-1]["content"]
+    if "<stelle nr" in prompt:   # Eingang: betroffene Stellen einordnen. Der Fake-Server erkennt nur „8770“ gegen „8780“
+        spots = re.findall(r'<stelle nr="(\d+)">.*?\n\n(.*?)\n</stelle>', prompt, re.S)
+        rows = [{"nr": int(n), "urteil": "widerspruch", "sicher": True, "grund": "Die Dokumentation nennt 8770, das Ergebnis 8780.", "vorschlag": text.replace("8770", "8780"), "alt": "8770", "neu": "8780"}
+                for n, text in spots if "8770" in text and "8780" in prompt.split("</ergebnis>")[0]]
+        rows += [{"nr": int(n), "urteil": "dokumentiert", "sicher": True, "grund": "Das steht hier schon."} for n, text in spots if "unveränderlich" in text and "unveränderlich" in prompt.split("</ergebnis>")[0]]
+        return {"choices": [{"message": {"content": json.dumps({"stellen": rows}, ensure_ascii=False)}, "finish_reason": "stop"}]}
+    if prompt.startswith("<ergebnis>"):   # Eingang: Ergebnis als Absatz formulieren
+        return {"choices": [{"message": {"content": "Die App nutzt ab der nächsten Version den Port 8780."}, "finish_reason": "stop"}]}
     if "<zweiter" in prompt:   # Schreibhilfe: ein Hinweis soll geprüft werden
         answer = {"urteil": "doppelt", "grund": "Beide beschreiben dieselbe Sicherung.", "vorschlag": "Gesichert wird auch am Wochenende, siehe [Backup](#kern-backup)."}
         return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}]}

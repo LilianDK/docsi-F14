@@ -31,14 +31,14 @@ a an and or is are be been was to of on at by for from with if it its this that 
 
 # ---------- Vergleich der Wörter ----------
 @lru_cache(20_000)
-def _pieces(text: str) -> frozenset[str]:
+def pieces(text: str) -> frozenset[str]:
     """Wortstücke aus je drei Zeichen. So zählen auch verschiedene Beugungen eines Worts als ähnlich."""
     words = (f" {w} " for w in re.findall(r"[\w.-]*\w", text.lower()) if w not in _FILLER)
     return frozenset(w[i:i + 3] for w in words for i in range(len(w) - 2))
 
 
 def same_words(a: str, b: str) -> float:
-    x, y = _pieces(a), _pieces(b)
+    x, y = pieces(a), pieces(b)
     return len(x & y) / math.sqrt(len(x) * len(y)) if x and y else 0.0
 
 
