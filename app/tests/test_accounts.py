@@ -38,7 +38,7 @@ def test_nothing_without_login(client, project):
     for route in main.app.routes:
         if route.path.startswith("/api/") and route.path not in open_paths:
             path = route.path.replace("{project_id}", project.split("/")[-1])
-            for name in ("account_id", "release", "comment_id", "image"):
+            for name in ("account_id", "release", "comment_id", "image", "key_id", "entry_id", "spot_id"):
                 path = path.replace(f"{{{name}}}", "a" * 32)
             path = path.replace("{book}", "kern").replace("{topic}", "kern-installation").replace("{audience_id}", "auditor")
             for method in route.methods - {"HEAD"}:

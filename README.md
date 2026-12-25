@@ -45,6 +45,19 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
+## Ergebnisse aus Besprechungen (bloodhound)
+
+[bloodhound](https://github.com/LilianDK/bloodhound-f14) findet Entscheidungen, Anforderungen und Risiken in Protokollen und schickt ausgewählte an den **Eingang**.
+docsi sucht dazu die betroffenen Stellen in allen Büchern, auch in Tabellen und Code, und ordnet sie ein: widerspricht, steht schon da, betrifft, neu.
+Ändern, verweisen oder ablehnen entscheidet immer eine Person.
+
+- **Verbinden**: Eingang (über die Seite Projekte), Schlüssel erstellen, in bloodhound als `DOCSI_KEY` eintragen, dazu `DOCSI_URL`. Der Schlüssel darf nur einliefern.
+- **Rechte**: Den Eingang sieht, wer die vollständige Dokumentation bearbeitet, und nur Stellen aus Büchern, die das Konto lesen darf.
+- **Releases**: Verweise auf Besprechungen gibt es nur in der Working Version, nie in Release, PDF, Export, Vergleich oder Chat. `app/tests/test_inbox.py` prüft das.
+- **KI**: Das Embedding-Modell und der Vergleich der Wörter wählen wenige Stellen aus, `LLM_MODEL` beurteilt sie, je Buch ein Aufruf. Ohne KI zeigt
+  der Eingang Stellen mit gleichen Wörtern und behauptet keinen Widerspruch.
+- **Trefferqualität messen**: `python tools/treffer.py`, mit den eingestellten Modellen `python tools/treffer.py --ki`.
+
 ## Grenzen
 
 - Erfasst wird nur Python.

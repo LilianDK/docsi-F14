@@ -34,17 +34,17 @@
     Covers.current = Covers.parse(id);
     if (!books().some(b => b.id === Covers.current)) Covers.current = null;
     Review.current = books().find(b => b.id === Review.parse(id) && Store.level(b.id) > 2)?.id || null;
-    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(admin && { zugriff: "access", zielgruppen: "users" }) };
+    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(Store.level("kern") > 2 && { eingang: "inbox" }), ...(admin && { zugriff: "access", zielgruppen: "users" }) };
     S.view = Covers.current ? "cover" : Review.current ? "review" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
-    for (const v of ["docs", "cover", "review", "users", "releases", "release", "projects", "access", "account", "terms"]) $(v).hidden = v !== S.view;
+    for (const v of ["docs", "cover", "review", "users", "releases", "release", "projects", "access", "account", "terms", "inbox"]) $(v).hidden = v !== S.view;
     $("nav-docs").hidden = $("search").hidden = !Store.books.length; $("nav-releases").hidden = !Store.project; $("nav-user").hidden = !admin || !Store.project;
-    for (const [nav, on] of [["nav-project", ["projects", "access", "terms"].includes(S.view)], ["nav-docs", S.view === "docs" || S.view === "cover" || S.view === "review"], ["nav-releases", S.view.startsWith("release")], ["nav-user", S.view === "users"]]) $(nav).toggleAttribute("aria-current", on);
+    for (const [nav, on] of [["nav-project", ["projects", "access", "terms"].includes(S.view)], ["nav-docs", S.view === "docs" || S.view === "cover" || S.view === "review"], ["nav-releases", S.view.startsWith("release")], ["nav-user", S.view === "users"], ["nav-inbox", S.view === "inbox"]]) $(nav).toggleAttribute("aria-current", on);
     $("mark-btn").hidden = true;
     if (S.view !== "docs") {
       $("since").hidden = $("freeze").hidden = true;
       const same = S.view === "release" && Releases.current === release.id;
       Releases.current = release?.id || null;
-      ({ projects: Projects, access: Access, account: Account })[S.view]?.show();
+      ({ projects: Projects, access: Access, account: Account, inbox: Inbox })[S.view]?.show();
       if (S.view === "releases") Releases.drawList();
       if (S.view === "release" && (!same || !$("release-title"))) Releases.draw();
       if (S.view === "cover") { open = Covers.current; Covers.draw(); }

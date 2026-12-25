@@ -1,13 +1,15 @@
 """docsi-F14 · Software-Dokumentation als Bücher: Web-Oberfläche und API.
 
 Aufbau:
-  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat
+  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, inbox
   auth.py           Konten, Passwörter, Sitzungen
   books.py          Bücher zusammensetzen und Rechte prüfen (jeder Zugriff auf Inhalte)
   book_template.py  Kapitel und Abschnitte der Bücher, nach DITA typisiert
+  conflicts.py      Zu einer Aussage betroffene Stellen finden und einordnen
   changes.py        Änderungen zwischen zwei Releases
   links.py          Links im Text und Nummerierung
   database.py       SQLite im Datenordner
+  inbox.py          Eingang: Ergebnisse aus Besprechungen und Verweise darauf, nur in der Working Version
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
   similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen, dazu paragraphs.py (Absätze) und vectors.py (Bedeutung)
@@ -32,7 +34,7 @@ import local_mode
 import tables
 import tracing
 import vectors
-from api import accounts, chat, comments, covers, projects, releases, writing
+from api import accounts, chat, comments, covers, inbox, projects, releases, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 
@@ -76,7 +78,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat):
+for part in (accounts, projects, writing, comments, covers, releases, chat, inbox):
     app.include_router(part.router)
 
 
@@ -105,7 +107,8 @@ CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe
 @app.middleware("http")
 async def protect(request: Request, call_next):
     """Schreibende Aufrufe nur aus der eigenen Oberfläche: Fremde Seiten können diesen Header nicht setzen."""
-    if LOCAL_ACCOUNT and not local_mode.allowed(request):
+    # Der Eingang für bloodhound prüft einen eigenen Schlüssel und liest nichts aus. Er geht auch aus einem Container auf demselben Rechner
+    if LOCAL_ACCOUNT and not request.url.path.startswith("/api/intake") and not local_mode.allowed(request):
         return JSONResponse({"detail": "Diese App läuft ohne Anmeldung und ist nur auf dem eigenen Rechner über localhost erreichbar."}, status_code=403)
     if request.url.path.startswith("/api/") and request.method not in ("GET", "HEAD") and request.headers.get("x-docsi") != "1":
         return JSONResponse({"detail": "Aufruf nicht erlaubt."}, status_code=403)
