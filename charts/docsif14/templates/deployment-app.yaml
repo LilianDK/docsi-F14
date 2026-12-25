@@ -5,7 +5,7 @@ metadata:
   labels:
     {{- include "docsi.labels" (list . "app") | nindent 4 }}
 spec:
-  # Einstellungen liegen als Dateien im Datenspeicher (ReadWriteOnce): genau ein Pod
+  # SQLite im Datenspeicher (ReadWriteOnce): genau ein Pod, und beim Update erst der alte weg, dann der neue da
   replicas: 1
   strategy:
     type: Recreate
@@ -41,6 +41,14 @@ spec:
                 name: {{ . }}
                 optional: true
             {{- end }}
+          env:
+            # Ohne Anmeldung nur auf dem eigenen Rechner, im Cluster nie. Steht hier fest und geht vor ConfigMap und Secret
+            - name: LOCAL_ACCOUNT
+              value: ""
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 60
           readinessProbe:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 10

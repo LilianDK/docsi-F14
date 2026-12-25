@@ -8,6 +8,7 @@ import time
 import httpx
 
 import config
+import tracing
 
 from . import api_key
 from .client import settings
@@ -37,17 +38,18 @@ async def embed(texts: list[str]) -> list[list[float]]:
         raise EmbedError
     s, result = settings(), []
     try:
-        async with httpx.AsyncClient(timeout=TIMEOUT, verify=s.verify_tls) as client:
-            for start in range(0, len(texts), BATCH):
-                part = texts[start:start + BATCH]
-                resp = await client.post(f"{config.LLM_EMBED_BASE_URL}/embeddings", json={"model": config.LLM_EMBED_MODEL, "input": part},
-                                         headers=api_key.headers(s.api_key))
-                resp.raise_for_status()
-                rows = sorted(resp.json()["data"], key=lambda r: r.get("index", 0))
-                vectors = [[float(v) for v in r["embedding"]] for r in rows]
-                if len(vectors) != len(part) or not all(v and all(map(math.isfinite, v)) for v in vectors):
-                    raise ValueError
-                result += vectors
+        with tracing.observe("embed", as_type="embedding", model=config.LLM_EMBED_MODEL, input=tracing.content(texts), metadata={"texts": len(texts)}):
+            async with httpx.AsyncClient(timeout=TIMEOUT, verify=s.verify_tls) as client:
+                for start in range(0, len(texts), BATCH):
+                    part = texts[start:start + BATCH]
+                    resp = await client.post(f"{config.LLM_EMBED_BASE_URL}/embeddings", json={"model": config.LLM_EMBED_MODEL, "input": part},
+                                             headers=api_key.headers(s.api_key))
+                    resp.raise_for_status()
+                    rows = sorted(resp.json()["data"], key=lambda r: r.get("index", 0))
+                    vectors = [[float(v) for v in r["embedding"]] for r in rows]
+                    if len(vectors) != len(part) or not all(v and all(map(math.isfinite, v)) for v in vectors):
+                        raise ValueError
+                    result += vectors
     except (httpx.HTTPError, api_key.ApiKeyError, ValueError, KeyError, TypeError, AttributeError) as exc:
         _paused_until = time.monotonic() + PAUSE
         raise EmbedError from exc

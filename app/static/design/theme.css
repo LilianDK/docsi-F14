@@ -48,6 +48,7 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   /* Seite */
   --surface: light-dark(#ffffff, #122a34);
   --quiet: light-dark(#f0f7f9, #1b3a47);
+  --code: light-dark(#dfebef, #17323d);                               /* Codeblöcke */
   --heading: light-dark(#163441, #ffffff);
   --text: light-dark(#213a43, #e0edf1);
   --muted: light-dark(#495f68, #a8c2ca);

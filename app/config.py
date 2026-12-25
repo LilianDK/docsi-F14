@@ -28,6 +28,6 @@ LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
 LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY", "")
 LANGFUSE_BASE_URL = os.getenv("LANGFUSE_BASE_URL", os.getenv("LANGFUSE_HOST", "http://localhost:3000"))
 LANGFUSE_ENVIRONMENT = os.getenv("LANGFUSE_ENVIRONMENT", "default")
-# false: Projektinhalte, Prompts und Antworten werden nicht an Langfuse übertragen, nur Metadaten
-LANGFUSE_LOG_CONTENT = os.getenv("LANGFUSE_LOG_CONTENT", "true").lower() == "true"
+# Nur bei true gehen auch Prompts und Antworten an Langfuse, also Texte aus den Büchern. Sonst nur Dauer, Tokens, Modell und Status
+LANGFUSE_LOG_CONTENT = os.getenv("LANGFUSE_LOG_CONTENT", "false").strip().lower() == "true"
 TRACING_ENABLED = bool(LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY)

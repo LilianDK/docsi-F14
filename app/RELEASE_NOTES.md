@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.7
+
+- Codeblöcke haben oben rechts ein Symbol zum Kopieren, in Texten, Releases und Antworten von „Buch fragen“. Sie heben sich deutlicher vom Hintergrund ab.
+- SBOM im Format CycloneDX (`sbom/`, erzeugt von `tools/sbom.py`) mit allen Python-Paketen, Bibliotheken und Schriften. Ein Test meldet, wenn sie veraltet ist. Das Container-Image bekommt genau diese Versionen (`constraints.txt`).
+- Langfuse erfasst jetzt auch die Vektoren der Schreibhilfe und Fehler. Texte gehen nur noch mit, wenn `LANGFUSE_LOG_CONTENT=true` gesetzt ist.
+- Chart für den Cluster: tägliche Sicherung in eigenen Speicher, mehr Arbeitsspeicher, Zugang zu privaten Images. Der Betrieb ohne Anmeldung ist dort fest ausgeschaltet.
+
 ### 0.7.6
 
 - Der Text nutzt den Platz neben dem Menü. Wer kurze Zeilen lieber mag, wählt unter „Mehr“ „Text schmaler“.

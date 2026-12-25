@@ -11,7 +11,7 @@
 
   const btn = document.getElementById("sit"), still = matchMedia("(prefers-reduced-motion: reduce)"), SPEED = 60;
   const EDGES = ".topbar, .version, .rbar, .releases li, .book, .pager, .scroll, .note, .prompt";
-  const BUSY = "button, a, input, textarea, select, p, li, td, th, pre, h1, h2, h3, h4, .thread, .note";
+  const BUSY = "button, a, input, textarea, select, p, li, td, th, pre, .copy, h1, h2, h3, h4, .thread, .note";
   let pos = { x: innerWidth * .6, y: innerHeight }, timer, way, sit = still.matches;
   try { const s = localStorage.getItem("docsi-sit"); if (s) sit = s === "1"; } catch {}
 

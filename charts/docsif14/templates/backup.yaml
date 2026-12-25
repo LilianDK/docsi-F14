@@ -1,0 +1,84 @@
+{{- if and .Values.persistence.enabled .Values.backup.enabled }}
+# Sicherung: kopiert die Datenbank im laufenden Betrieb über die Sicherungsfunktion von SQLite, prüft sie und räumt alte weg
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "docsi.fullname" . }}-backup
+  labels:
+    {{- include "docsi.labels" (list . "backup") | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.backup.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.backup.size }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "docsi.fullname" . }}-backup
+  labels:
+    {{- include "docsi.labels" (list . "backup") | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  {{- with .Values.backup.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            {{- include "docsi.selectorLabels" (list . "backup") | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- include "docsi.podSecurity" . | nindent 12 }}
+          # Der Datenspeicher hängt an einem Knoten, die Sicherung muss dort laufen
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      {{- include "docsi.selectorLabels" (list . "app") | nindent 22 }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          containers:
+            - name: backup
+              image: "{{ .Values.image.app.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python", "backup.py", "/data/docsi.db", "/backup", {{ .Values.backup.keep | quote }}]
+              resources:
+                {{- toYaml .Values.resources.backup | nindent 16 }}
+              securityContext:
+                {{- include "docsi.containerSecurity" . | nindent 16 }}
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: {{ include "docsi.fullname" . }}-data
+            - name: backup
+              persistentVolumeClaim:
+                claimName: {{ include "docsi.fullname" . }}-backup
+{{- end }}

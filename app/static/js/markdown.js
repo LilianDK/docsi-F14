@@ -30,6 +30,7 @@ const Markdown = {
   // Stücke einer Zeile: { t, b: fett, m: Code, to: Linkziel }
   pieces: text => Links.parse(text).flatMap(p => p.to ? [p] : p.t.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).filter(Boolean).map(s => /^\*\*[^*]+\*\*$/.test(s) ? { t: s.slice(2, -2), b: 1 } : /^`[^`]+`$/.test(s) ? { t: s.slice(1, -1), m: 1 } : { t: s })),
   inline: (text, b) => Markdown.pieces(text).map(p => p.b ? `<strong>${Links.esc(p.t)}</strong>` : p.m ? `<code>${Links.esc(p.t)}</code>` : p.to ? Links.html(p.raw, b) : Links.esc(p.t)).join(""),
-  html: (p, b) => Markdown.blocks(p).map(x => x.kind === "h" ? `<h3 class="sub">${Markdown.inline(x.t, b)}</h3>` : x.kind === "code" ? `<pre class="code">${Links.esc(x.t)}</pre>`
+  code: text => `<div class="snippet"><pre class="code">${Links.esc(text)}</pre><button type="button" class="copy" aria-label="Code kopieren" title="Code kopieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg></button></div>`,
+  html: (p, b) => Markdown.blocks(p).map(x => x.kind === "h" ? `<h3 class="sub">${Markdown.inline(x.t, b)}</h3>` : x.kind === "code" ? Markdown.code(x.t)
     : x.items ? `<${x.kind}${x.kind === "ol" && x.start > 1 ? ` start="${x.start}"` : ""}>${x.items.map(i => `<li>${Markdown.inline(i, b)}</li>`).join("")}</${x.kind}>` : `<p class="text">${Markdown.inline(x.t, b)}</p>`).join("")
 };

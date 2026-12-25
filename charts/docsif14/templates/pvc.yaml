@@ -8,6 +8,7 @@ metadata:
   annotations:
     # Daten bleiben erhalten, auch wenn die App in Argo CD gelöscht wird
     helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
 spec:
   accessModes: [{{ .Values.persistence.accessMode }}]
   {{- with .Values.persistence.storageClass }}
