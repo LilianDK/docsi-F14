@@ -9,3 +9,8 @@ image:
 llm:
   baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
   model: gemma4
+imagePullSecrets:
+  - name: dockerhub
+langfuse:
+  baseUrl: ""   # Adresse Ihres Langfuse, zum Beispiel http://langfuse-web.langfuse.svc.cluster.local:3000
+  environment: prod

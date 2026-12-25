@@ -6,6 +6,7 @@ image:
     repository: docker.io/schiggyldk/docsi-f14-app
   tag: latest
   pullPolicy: IfNotPresent
+# Zugang zu einem privaten Repository bei Docker Hub, zum Beispiel [{name: dockerhub}]. Anlegen: siehe docs/cluster.md
 imagePullSecrets: []
 # Verbindung zur KI (OpenAI-kompatibel, z. B. Ollama oder vLLM im Cluster).
 llm:
@@ -23,7 +24,8 @@ llm:
 langfuse:
   baseUrl: ""
   environment: default
-  logContent: "true"
+  # "true": auch Prompts und Antworten, also Texte aus den Büchern. Sonst nur Dauer, Tokens, Modell und Status
+  logContent: "false"
 # Optionales Secret mit LLM_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
 # Wird von Hand angelegt (README). Fehlt es, läuft die App ohne diese Werte.
 existingSecret: docsif14-secrets
@@ -35,12 +37,24 @@ persistence:
   storageClass: "" # leer = Standard-StorageClass des Clusters
   accessMode: ReadWriteOnce
 # Externer Zugriff läuft über die HTTPRoute der Plattform, die auf diesen Service zeigt.
+# Tägliche Sicherung der Datenbank in einen eigenen Speicher. Zum Zurückspielen: docs/cluster.md
+backup:
+  enabled: true
+  schedule: "15 2 * * *"
+  timeZone: Europe/Berlin
+  keep: 14
+  size: 5Gi
+  storageClass: ""
 service:
   port: 80
 resources:
   app:
-    requests: {cpu: 50m, memory: 128Mi}
-    limits: {memory: 512Mi}
+    # Gemessen: rund 600 MB bei einem Buch mit 3.000 Seiten
+    requests: {cpu: 50m, memory: 256Mi}
+    limits: {memory: 1Gi}
+  backup:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 256Mi}
 nodeSelector: {}
 tolerations: []
 affinity: {}

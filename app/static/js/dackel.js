@@ -1,5 +1,5 @@
 /* Pixel-Dackel: läuft über die ganze Oberfläche und legt sich auf Kanten von Leisten, Büchern und Tabellen.
-   Er nimmt keine Klicks an. „Sitz!“ in der Kopfzeile hält ihn an, beim Tippen wartet er unten am Rand. */
+   Er legt sich nie auf Text oder Knöpfe und nimmt keine Klicks an. „Sitz!“ in der Kopfzeile hält ihn an, beim Tippen wartet er unten am Rand. */
 {
   const { PAL, HEAD, TAIL, BODY, LEGS, LIE } = DACKEL;
   const mix = tail => HEAD.map((r, y) => (tail[y] || "").padEnd(6, ".") + r.slice(6));
@@ -9,13 +9,21 @@
   el.innerHTML = `<svg viewBox="0 0 32 14" shape-rendering="crispEdges">${frame([...mix(TAIL[0]), ...BODY, ...LEGS[0]], "a")}${frame([...mix(TAIL[1]), ...BODY, ...LEGS[1]], "b")}${frame([...mix(TAIL[1]), ...BODY, ...LIE], "c")}${frame([...mix(TAIL[0]), ...BODY, ...LIE], "d")}</svg>`;
   document.body.append(el);
 
-  const btn = document.getElementById("sit"), still = matchMedia("(prefers-reduced-motion: reduce)"), SPEED = 95;
-  const EDGES = ".topbar, .version, .rbar, .releases li, .book, .pager, .scroll, .note, .add, .prompt, .user";
+  const btn = document.getElementById("sit"), still = matchMedia("(prefers-reduced-motion: reduce)"), SPEED = 60;
+  const EDGES = ".topbar, .version, .rbar, .releases li, .book, .pager, .scroll, .note, .prompt";
+  const BUSY = "button, a, input, textarea, select, p, li, td, th, pre, .copy, h1, h2, h3, h4, .thread, .note";
   let pos = { x: innerWidth * .6, y: innerHeight }, timer, way, sit = still.matches;
   try { const s = localStorage.getItem("docsi-sit"); if (s) sit = s === "1"; } catch {}
 
-  const typing = () => /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName);
-  const ground = () => ({ x: Math.random() * (innerWidth - el.offsetWidth), y: innerHeight });
+  const typing = () => !!document.activeElement?.matches("textarea, input, [contenteditable=true]");
+  // Frei heißt: Dort, wo er liegen würde, stehen weder Text noch Bedienelemente
+  const free = p => [.05, .35, .65, .95].every(a => [.15, .5, .85].every(b =>
+    !document.elementFromPoint(p.x + el.offsetWidth * a, p.y - el.offsetHeight * b)?.closest(BUSY)));
+  function ground() {
+    const wide = innerWidth - el.offsetWidth;
+    for (let i = 0; i < 12; i++) { const p = { x: Math.random() * wide, y: innerHeight }; if (free(p)) return p; }
+    return { x: wide, y: innerHeight };
+  }
   const put = (p, right) => { pos = p; el.style.transform = `translate(${p.x}px, ${p.y - el.offsetHeight}px) scaleX(${right ? 1 : -1})`; };
   // Ziel: irgendwo auf einer sichtbaren Kante oder unten am Rand
   function target() {
@@ -25,8 +33,11 @@
       return { l: r.left, r: r.right - el.offsetWidth, y: low ? r.bottom : r.top };
     }).filter(s => s.r > s.l && s.y > 60 && s.y < innerHeight);
     if (!spots.length || Math.random() < .2) return ground();
-    const s = spots[Math.floor(Math.random() * spots.length)];
-    return { x: s.l + Math.random() * (s.r - s.l), y: s.y };
+    for (let i = 0; i < 12; i++) {
+      const s = spots[Math.floor(Math.random() * spots.length)], p = { x: s.l + Math.random() * (s.r - s.l), y: s.y };
+      if (free(p)) return p;
+    }
+    return ground();
   }
   async function roam() {
     clearTimeout(timer);

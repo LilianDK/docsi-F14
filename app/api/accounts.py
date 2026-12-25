@@ -39,7 +39,7 @@ def session(request: Request, response: Response, token: Annotated[str | None, C
         first = auth.needs_setup()
         token = auth.local_session()
         if first:
-            books.first_audience()
+            books.first_audiences()
         _set_cookie(request, response, token)
         account = auth.account_for(token)
     with db.read() as c:
@@ -63,7 +63,7 @@ def local_switch(body: Switch, _account: Account, request: Request, response: Re
 @router.post("/api/setup")
 def setup(body: Setup, request: Request, response: Response):
     token = auth.setup(body.code, body.name, body.password, body.animal)
-    books.first_audience()
+    books.first_audiences()
     _set_cookie(request, response, token)
     return auth.account_for(token)
 

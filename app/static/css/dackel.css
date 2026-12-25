@@ -1,5 +1,5 @@
 /* Pixel-Dackel: liegt über der Seite, lässt aber alle Klicks durch */
-#dackel { position: fixed; left: 0; top: 0; z-index: 7; width: 96px; pointer-events: none; }
+#dackel { position: fixed; left: 0; top: 0; z-index: 7; width: var(--dackel); pointer-events: none; }
 #dackel svg { display: block; width: 100%; }
 #dackel g { visibility: hidden; }
 #dackel.walk .a { animation: frame .34s steps(1) infinite; }
@@ -10,5 +10,4 @@
 @keyframes frame { 0% { visibility: visible; } 50%, 100% { visibility: hidden; } }
 @keyframes rest { 0%, 84%, 92%, 100% { visibility: visible; } 80%, 88%, 96% { visibility: hidden; } }
 @keyframes wag { 0%, 84%, 92%, 100% { visibility: hidden; } 80%, 88%, 96% { visibility: visible; } }
-@media (max-width: 640px) { #dackel { width: 64px; } }
 @media (prefers-reduced-motion: reduce) { #dackel:not(.walk) g { animation: none !important; } #dackel:not(.walk) .c { visibility: visible; } }

@@ -1,0 +1,11 @@
+[
+  {"type": "library", "name": "pdfmake", "version": "0.2.20", "license": "MIT", "purl": "pkg:npm/pdfmake@0.2.20",
+   "url": "https://registry.npmjs.org/pdfmake/-/pdfmake-0.2.20.tgz", "file": "app/static/vendor/pdfmake.min.js",
+   "note": "Erzeugt das PDF im Browser. Unverändert aus dem npm-Paket. Enthält @foliojs-fork/pdfkit ^0.15.3, @foliojs-fork/linebreak ^1.1.2, iconv-lite ^0.6.3 und xmldoc ^2.0.1, die genauen Versionen darin sind nicht angegeben"},
+  {"type": "file", "name": "Roboto", "version": "3.011", "license": "OFL-1.1", "url": "https://github.com/googlefonts/roboto-classic",
+   "file": "app/static/vendor/vfs_fonts.js", "note": "Schrift im PDF. Unverändert aus dem npm-Paket pdfmake 0.2.20"},
+  {"type": "file", "name": "Instrument Sans", "version": "1.000", "license": "OFL-1.1", "url": "https://github.com/Instrument/instrument-sans",
+   "file": "app/static/design/schriften/bedienung.woff2", "note": "Schrift der Bedienung"},
+  {"type": "file", "name": "Literata", "version": "3.103", "license": "OFL-1.1", "url": "https://github.com/googlefonts/literata",
+   "file": "app/static/design/schriften/lesen.woff2", "note": "Schrift der Texte"}
+]

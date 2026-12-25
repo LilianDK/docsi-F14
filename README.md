@@ -30,6 +30,8 @@ LOCAL_ACCOUNT="Mein Name" DATA_DIR=../data uvicorn main:app --host 127.0.0.1 --p
 
 `LOCAL_ACCOUNT` schaltet die Anmeldung ab. Die App startet so nur auf 127.0.0.1 und antwortet nur über localhost. Im Netz bleibt die Anmeldung Pflicht.
 
+Eine Beispiel-Dokumentation über die App selbst legt danach `python tools/beispiel.py http://localhost:8770` als eigenes Projekt an.
+
 ## Aussehen ändern
 
 Farben, Schriften, Bilder, Name, Logo, Tiere und Dackel stehen in [`app/static/design`](app/static/design/ANLEITUNG.md).
@@ -42,6 +44,19 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 3. **Zugriff vergeben**: je Konto und Buch nur Releases lesen, kommentieren oder bearbeiten.
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
+
+## Ergebnisse aus Besprechungen (bloodhound)
+
+[bloodhound](https://github.com/LilianDK/bloodhound-f14) findet Entscheidungen, Anforderungen und Risiken in Protokollen und schickt ausgewählte an den **Eingang**.
+docsi sucht dazu die betroffenen Stellen in allen Büchern, auch in Tabellen und Code, und ordnet sie ein: widerspricht, steht schon da, betrifft, neu.
+Ändern, verweisen oder ablehnen entscheidet immer eine Person.
+
+- **Verbinden**: Eingang (über die Seite Projekte), Schlüssel erstellen, in bloodhound als `DOCSI_KEY` eintragen, dazu `DOCSI_URL`. Der Schlüssel darf nur einliefern.
+- **Rechte**: Den Eingang sieht, wer die vollständige Dokumentation bearbeitet, und nur Stellen aus Büchern, die das Konto lesen darf.
+- **Releases**: Verweise auf Besprechungen gibt es nur in der Working Version, nie in Release, PDF, Export, Vergleich oder Chat. `app/tests/test_inbox.py` prüft das.
+- **KI**: Das Embedding-Modell und der Vergleich der Wörter wählen wenige Stellen aus, `LLM_MODEL` beurteilt sie, je Buch ein Aufruf. Ohne KI zeigt
+  der Eingang Stellen mit gleichen Wörtern und behauptet keinen Widerspruch.
+- **Trefferqualität messen**: `python tools/treffer.py`, mit den eingestellten Modellen `python tools/treffer.py --ki`.
 
 ## Grenzen
 
@@ -77,7 +92,8 @@ Dazu achtet sie auf klare Sprache, frei nach dem Tipp „80 % des Wegs zu ASD-ST
 für eine Sache. Gezählt wird ohne KI (`app/style.py`), „Umformulieren“ nutzt das große Modell. Entwürfe der KI folgen denselben Regeln
 (`STYLE` in `app/llm/prompts.py`). Welche Wörter gelten, steht je Projekt auf der Seite Wortliste. Eine Prüfung nach der Norm ist das nicht.
 
-Tracing mit Langfuse ist aus, bis `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` gesetzt sind.
+Tracing mit Langfuse ist aus, bis `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` gesetzt sind. Es erfasst jeden Aufruf an die KI mit Dauer,
+Tokens und Fehlern. Texte gehen nur mit `LANGFUSE_LOG_CONTENT=true` dorthin.
 
 ## Entwicklung
 
@@ -91,19 +107,14 @@ Ohne Modell testen: `uvicorn tools.mock_llm:app --port 11999`, dazu `LLM_BASE_UR
 
 - **Kapitel und Abschnitte**: `app/book_template.py`.
 - **Version**: `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
-- **SBOM**: nach Änderungen an `requirements.txt` `tools/sbom.sh` ausführen (Linux/macOS, Python 3.12) und `sbom/` committen.
+- **SBOM**: nach jeder neuen Version, jedem neuen Paket und jeder neuen Datei in `static/vendor` `python3.12 tools/sbom.py` ausführen und
+  `app/sbom.cdx.json` und `app/constraints.txt` mit committen. Ein Test meldet, wenn sie veraltet ist.
 
 ## Betrieb im Cluster
 
 `docker-hub.yml` baut bei jedem Push auf `main` das Image, lädt es auf Docker Hub und schreibt den Tag in
 `charts/docsif14/values-prod.yaml`. Argo CD übernimmt den Rest ([`argocd/application.yaml`](argocd/application.yaml)).
-
-Vorher in GitHub die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` anlegen. API-Schlüssel gehören nicht ins Repo:
-
-```powershell
-kubectl create namespace docsif14
-kubectl -n docsif14 create secret generic docsif14-secrets --from-literal=LLM_API_KEY=...
-```
+Einrichtung, Langfuse, Sicherung und Zurückspielen: [`docs/cluster.md`](docs/cluster.md).
 
 ## Lizenz
 

@@ -1,0 +1,53 @@
+/* Seite */
+/* Der Text steht in der Mitte des freien Platzes, mit Kommentaren beide Spalten zusammen */
+#reader { --edge: calc(var(--gutter) / 2); --room: calc(100vw - var(--sidebar) - 2 * var(--gutter) - 72px); }
+#chapter { max-width: var(--column); margin-inline: auto; }
+.reader { position: relative; padding: 28px var(--gutter) calc(var(--pattern-height) + 32px); }
+.from { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0 0 8px; color: var(--muted); font-size: var(--size-ui); }
+.from .book-icon { width: 16px; }
+@media (min-width: 641px) { html:not(.shelf-off) #chapter > .from { display: none; } }
+.nr, h1 > span:first-child, h2 > span:first-child { color: var(--muted); font-variant-numeric: lining-nums; }
+h1 .nr, h2 .nr { margin-right: .22em; }
+.type { margin: 0 0 14px; font-size: var(--size-small); color: var(--muted); }
+h1 + .type { margin-top: -10px; }
+.topic + .topic { margin-top: 36px; }
+.topic > .content > :is(p, ol, ul, h3, .linking, div:not(.scroll, .tables)) { max-width: var(--column); }
+:is(.text, .content > :is(ol, ul), .other > :is(ol, ul), .release section > :is(ol, ul)) { font-family: var(--serif); font-size: var(--size-text); line-height: 1.65; }
+.text { margin: 0 0 1em; white-space: pre-line; overflow-wrap: anywhere; }
+:is(.content, .other, .release section) > :is(ol, ul) { margin: 0 0 1em; padding-left: 1.4em; }
+:is(.content, .other, .release section) > :is(ol, ul) li { margin: 4px 0; white-space: pre-line; overflow-wrap: anywhere; }
+:is(.content, .other, .release section) > .sub { margin: 22px 0 6px; }
+code, .code { font-family: var(--mono); font-size: .86em; }
+.snippet { position: relative; margin: 0 0 1.4em; }
+.copy { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 40px; min-height: 0; height: 40px; padding: 0; border: 0; border-radius: var(--radius); background: var(--code); color: var(--muted); }
+.copy:is(:hover, :focus-visible, .done) { color: var(--primary); }
+.copy svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.unseen { position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.code { overflow-x: auto; min-height: 48px; margin: 0; padding: 14px 52px 14px 16px; border-radius: var(--radius); background: var(--code); font-size: var(--size-small); line-height: 1.55; }
+.empty { color: var(--muted); }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pager a { display: flex; flex-direction: column; min-height: 44px; font: 400 var(--size-lead)/1.3 var(--serif); color: var(--heading); text-decoration: none; }
+.pager a:hover { color: var(--primary); }
+.pager small { margin-bottom: 2px; font: var(--size-small) var(--font); color: var(--muted); }
+.pager .next { margin-left: auto; text-align: right; }
+
+/* Bearbeiten */
+h1:has(.edit-title), h2:has(.edit-title) { display: flex; align-items: baseline; gap: .3em; max-width: var(--column); }
+.edit-title { flex: 1; padding: 0; font: inherit; letter-spacing: inherit; color: var(--heading); }
+.edit { display: block; max-width: var(--column); min-height: 80px; margin: 0 0 8px; field-sizing: content; font: var(--size-text)/1.65 var(--serif); }
+.linking { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-bottom: 14px; font-size: var(--size-small); color: var(--muted); }
+.linking > .link[data-do="terms"] { font-weight: 400; }
+.linking > span { display: flex; flex-wrap: wrap; gap: 2px 16px; overflow-wrap: anywhere; }
+
+/* Links */
+.text a.web::after { content: "\2009↗"; font: .8em var(--font); }
+.broken { text-decoration: underline wavy var(--bad) 1px; text-underline-offset: 4px; }
+.broken::after { content: " (Link defekt)"; font: 600 .8em var(--font); color: var(--bad); }
+.link-box { width: min(520px, calc(100vw - 32px)); max-height: 85vh; padding: 28px 28px 16px; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow-dialog); }
+.link-box::backdrop { background: var(--dim); }
+.link-box h2 { margin: 0 0 16px; overflow-wrap: anywhere; }
+.link-box label { font-size: var(--size-small); color: var(--muted); }
+.link-box ul { max-height: 45vh; margin: 12px -12px; padding: 0; overflow: auto; list-style: none; }
+.link-box li button { width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: var(--radius); background: none; font-size: var(--size-ui); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.link-box li button:hover, .link-box li [aria-current] { background: var(--chosen); }
+.link-box .vrow { justify-content: end; }

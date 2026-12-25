@@ -1,4 +1,10 @@
 tests/
-__pycache__/
-*.pyc
+requirements-dev.txt
+Dockerfile
+**/__pycache__/
+**/*.pyc
 .pytest_cache/
+.env*
+**/*.db
+**/*.db-*
+data/

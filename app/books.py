@@ -35,10 +35,15 @@ def terms(c, project: str) -> dict[str, dict]:
     return {r["id"]: {"word": r["word"], "avoid": [a for a in r["avoid"].split("\n") if a]} for r in rows}
 
 
-def first_audience() -> None:
-    """Beim Einrichten der App gibt es schon eine Zielgruppe."""
+def first_audiences() -> None:
+    """Auditor und Endnutzer gibt es von Anfang an. Wer sie entfernt oder umbenennt, bekommt sie nicht zurück."""
     with db.write() as c:
-        c.execute("INSERT OR IGNORE INTO audiences (id, name, description, position) VALUES (?, ?, ?, 0)", book_template.FIRST_AUDIENCE)
+        for audience_id, name, description in book_template.FIRST_AUDIENCES:
+            there = {r["id"]: r["name"].strip().lower() for r in c.execute("SELECT id, name FROM audiences")}
+            if audience_id in there or set(there.values()) & set(book_template.SAME_AUDIENCE.get(audience_id, ())):
+                continue
+            c.execute("INSERT INTO audiences (id, name, description, position) SELECT ?, ?, ?, COALESCE(MAX(position), -1) + 1 FROM audiences",
+                      (audience_id, name, description))
 
 
 def audiences(c) -> list[dict]:
@@ -106,9 +111,16 @@ def working(c, project: str, book_id: str) -> dict:
             "chapters": [fill(t) for t in book["chapters"]]}
 
 
+FROZEN = ("id", "type", "title", "text", "tables")   # Felder eines Abschnitts, die in ein Release dürfen
+
+
+def _frozen(topic: dict) -> dict:
+    return {**{k: topic[k] for k in FROZEN if k in topic}, **({"sections": [_frozen(t) for t in topic["sections"]]} if "sections" in topic else {})}
+
+
 def _content(book: dict) -> str:
-    """Was ein Release festhält. Die Beschreibung der Zielgruppe bleibt draußen, sie ist nur für den Prompt."""
-    return db.dumps({k: v for k, v in book.items() if k != "audience"})
+    """Was ein Release festhält: nur, was hier aufgezählt ist. Beschreibung der Zielgruppe, Kommentare und interne Verweise bleiben draußen."""
+    return db.dumps({**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]]})
 
 
 def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:

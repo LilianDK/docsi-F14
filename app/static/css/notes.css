@@ -1,0 +1,73 @@
+/* Kommentare */
+mark { background: var(--mark); color: inherit; box-shadow: 0 2px var(--note); cursor: pointer; }
+mark.on, mark[data-k="new"] { background: var(--mark-on); }
+.mark-btn { position: absolute; z-index: 4; box-shadow: var(--shadow-button); }
+.thread { max-width: var(--column); }
+.edited { margin: 0 0 4px; font-size: var(--size-tiny); line-height: 1.45; color: var(--muted); }
+.notes { list-style: none; margin: 0 0 12px; padding: 0; }
+.note { margin: 0 -12px 4px; padding: 12px; border-radius: var(--radius); transition: background .15s; }
+.note.on { background: var(--quiet); }
+.note:focus { outline: none; }
+.note p { margin: 0; }
+.note .text, .tform textarea { font: var(--size-ui)/1.5 var(--font); }
+.said { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; }
+.said .pixel { width: 26px; }
+.reply { margin-top: 12px; }
+.by { font-size: var(--size-small); line-height: 1.4; }
+.by b { font-weight: 600; color: var(--heading); }
+.by span, .done .text { color: var(--muted); }
+.note .quote, p.quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 100%; min-height: 0; margin: 0 0 10px; padding: 0; border: 0; background: none; color: var(--muted); font: italic var(--size-ui)/1.45 var(--serif); text-align: left; white-space: pre-line; cursor: pointer; }
+.note .quote.lost { text-decoration: line-through; margin: 0; cursor: default; }
+.note .gone { margin: 0 0 8px; font-size: var(--size-tiny); color: var(--muted); }
+.note .said button, .link, .tform form button:not(.go) { min-height: 36px; margin-right: 14px; padding: 0; border: 0; background: none; color: var(--primary); font-size: var(--size-small); font-weight: 500; cursor: pointer; }
+.note .said button:hover, .link:hover:enabled, .tform form button:not(.go):hover { text-decoration: underline; }
+.thread summary { min-height: 36px; font-size: var(--size-small); line-height: 36px; color: var(--muted); cursor: pointer; }
+.tform label { display: block; margin-top: 8px; font-size: var(--size-small); color: var(--muted); }
+.tform textarea { display: block; min-height: 64px; margin: 0 0 12px; }
+.tform .go { margin-right: 16px; }
+
+/* Schreibhilfe: Strich links neben dem Absatz, Hinweis in der rechten Spalte */
+.writing { position: relative; }
+.bars { position: absolute; inset: 0 auto 0 -20px; width: 18px; }
+.bar { position: absolute; left: 0; width: 18px; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.bar::before { content: ""; position: absolute; inset: 5px 7px 5px auto; width: 3px; background: var(--here); opacity: .55; transition: opacity .15s; }
+.bar.link::before { width: 0; border-left: 3px dotted var(--here); background: none; }
+.bar.style::before { width: 1px; }
+.bar:is(:hover, .on)::before { opacity: 1; }
+.hint-shape { position: fixed; top: 0; left: 0; visibility: hidden; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
+.hints ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.hint { margin: 0 -12px 4px; padding: 10px 12px 2px; border-radius: var(--radius); font-size: var(--size-ui); line-height: 1.45; transition: background .15s; }
+.hint.on { background: var(--quiet); }
+.hint:focus { outline: none; }
+.hint p { margin: 0; overflow-wrap: anywhere; }
+.hint b { color: var(--heading); font-weight: 600; }
+.hint .hint-other { margin: 8px 0 4px; white-space: pre-line; font-family: var(--serif); }
+.hint .link { min-height: 32px; margin-right: 12px; }
+.hint ins { background: var(--word-ins); text-decoration: none; }
+.hint del { background: var(--word-del); }
+.hint-ai { margin: 8px 0 4px; padding: 8px 0 4px; border-top: 1px solid var(--line); }
+.hint .bad { color: var(--bad); font-size: var(--size-small); }
+
+/* Griff zum Einklappen und Suche über alle Kommentare */
+.ntools { display: flex; align-items: center; justify-content: end; gap: 12px; }
+:is(#notes-fold, #find-open) { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; }
+:is(#notes-fold, #find-open):hover { background: var(--chosen); color: var(--heading); }
+:is(#notes-fold, #find-open) svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#notes-fold .badge { margin: 0; }
+#find-notes { position: relative; z-index: 2; flex: 1; }
+#note-q { width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font-size: var(--size-ui); }
+#note-q:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
+#note-hits { position: absolute; top: calc(100% + 8px); left: 0; width: min(400px, 100vw - 56px); max-height: min(60vh, 520px); overflow-y: auto; padding: 8px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-dialog); }
+#note-hits p { margin: 8px; color: var(--muted); font-size: var(--size-ui); }
+#note-hits ul { margin: 4px 0 0; padding: 0; list-style: none; }
+#note-hits button { border: 0; border-radius: var(--radius); background: none; cursor: pointer; }
+#note-hits button:is(:hover, :focus-visible) { background: var(--chosen); }
+#note-hits button:focus-visible { outline-offset: -2px; }
+.kinds2 { display: flex; gap: 4px; }
+.kinds2 button { min-height: 36px; padding: 0 8px; color: var(--muted); font-size: var(--size-small); }
+.kinds2 [aria-pressed="true"] { color: var(--heading); font-weight: 600; box-shadow: inset 0 -2px var(--here); }
+#note-hits li button { display: grid; gap: 3px; width: 100%; padding: 10px 8px; font-size: var(--size-ui); line-height: 1.4; text-align: left; overflow-wrap: anywhere; }
+#note-hits small { color: var(--muted); font-size: var(--size-tiny); }
+#note-hits i { color: var(--muted); font-family: var(--serif); }
+#note-hits li b { font-weight: inherit; background: var(--mark); }
+.notes-off :is(.thread, #find-open, #find-notes) { display: none; }

@@ -29,6 +29,12 @@ const Anchors = {
       }
       while (from < to && /\s/.test(text[from])) from++;
       while (to > from && /\s/.test(text[to - 1])) to--;
+      // Halbe Wörter ergänzen
+      const word = c => /[\p{L}\p{N}_]/u.test(c || "");
+      if (to > from) {
+        while (word(text[from]) && word(text[from - 1])) from--;
+        while (word(text[to - 1]) && word(text[to])) to++;
+      }
       if (to > from) return { topic: topic.dataset.topic, quote: text.slice(from, to), before: text.slice(Math.max(0, from - 40), from), after: text.slice(to, to + 40), start: from };
     }
     return null;

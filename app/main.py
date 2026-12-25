@@ -1,26 +1,31 @@
 """docsi-F14 · Software-Dokumentation als Bücher: Web-Oberfläche und API.
 
 Aufbau:
-  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat
+  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, inbox
   auth.py           Konten, Passwörter, Sitzungen
   books.py          Bücher zusammensetzen und Rechte prüfen (jeder Zugriff auf Inhalte)
   book_template.py  Kapitel und Abschnitte der Bücher, nach DITA typisiert
+  conflicts.py      Zu einer Aussage betroffene Stellen finden und einordnen
   changes.py        Änderungen zwischen zwei Releases
   links.py          Links im Text und Nummerierung
   database.py       SQLite im Datenordner
+  inbox.py          Eingang: Ergebnisse aus Besprechungen und Verweise darauf, nur in der Working Version
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
-  similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen
+  similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen, dazu paragraphs.py (Absätze) und vectors.py (Bedeutung)
+  style.py          Schreibhilfe: klare Sprache, Wortliste
   local_mode.py     Ausprobieren auf dem eigenen Rechner ohne Anmeldung
   sphinx_export.py  Buch als Sphinx-Projekt (ZIP)
   tables.py         Tabellen: Format, Text daraus, Umwandlung für KI und Export
   static/           Oberfläche (Aussehen: static/design)
 """
+import json
 import os
+import re
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import auth
@@ -28,13 +33,14 @@ import books
 import inventory
 import llm
 import local_mode
-import similar
 import tables
 import tracing
-from api import accounts, chat, comments, covers, projects, releases, writing
+import vectors
+from api import accounts, chat, comments, covers, inbox, projects, releases, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 
+SBOM = HERE / "sbom.cdx.json"   # erzeugt von tools/sbom.py
 BUILD = os.getenv("APP_BUILD", "").strip()  # im Cluster der Image-Tag (sha-…), nur in /api/health
 
 
@@ -42,6 +48,7 @@ BUILD = os.getenv("APP_BUILD", "").strip()  # im Cluster der Image-Tag (sha-…)
 async def lifespan(_app: FastAPI):
     local_mode.refuse_network()
     auth.announce_setup()
+    books.first_audiences()
     yield
     tracing.flush()  # offene Langfuse-Traces beim Beenden senden
 
@@ -74,7 +81,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat):
+for part in (accounts, projects, writing, comments, covers, releases, chat, inbox):
     app.include_router(part.router)
 
 
@@ -87,12 +94,26 @@ def healthz():
 
 @app.get("/api/health")
 async def health(_account: Account):
-    return {"app": "ok", "version": VERSION, "build": BUILD, "tracing": tracing.enabled(), "embed": await similar.status(), "embed_model": llm.embed_model(), **await llm.check(llm.settings())}
+    return {"app": "ok", "version": VERSION, "build": BUILD, "tracing": tracing.enabled(), "embed": await vectors.status(), "embed_model": llm.embed_model(), **await llm.check(llm.settings())}
 
 
-@app.get("/api/release-notes")
-def release_notes(_account: Account):
-    return {"version": VERSION, "markdown": (HERE / "RELEASE_NOTES.md").read_text(encoding="utf-8")}
+@app.get("/api/about")
+def about(_account: Account):
+    """Was in jeder Version von docsi neu ist (neueste zuerst) und woraus die App besteht."""
+    notes = (HERE / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+    parts = json.loads(SBOM.read_text(encoding="utf-8"))["components"]
+    return {"version": VERSION, "versions": [{"version": v, "text": text.strip()} for v, text in re.findall(r"^### (\d[\d.]*)\n(.*?)(?=^##|\Z)", notes, re.M | re.S)],
+            "parts": [{"name": p["name"], "version": p["version"], "license": sbom_license(p)} for p in parts]}
+
+
+def sbom_license(part: dict) -> str:
+    entry = part["licenses"][0]
+    return entry.get("expression") or entry["license"].get("id") or entry["license"]["name"]
+
+
+@app.get("/api/sbom")
+def sbom(_account: Account):
+    return FileResponse(SBOM, media_type="application/vnd.cyclonedx+json", filename=f"docsi-f14-{VERSION}.cdx.json")
 
 
 # ---------- Oberfläche ----------
@@ -103,7 +124,9 @@ CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe
 @app.middleware("http")
 async def protect(request: Request, call_next):
     """Schreibende Aufrufe nur aus der eigenen Oberfläche: Fremde Seiten können diesen Header nicht setzen."""
-    if LOCAL_ACCOUNT and not local_mode.allowed(request):
+    # Der Eingang für bloodhound prüft einen eigenen Schlüssel und liest nichts aus. Er geht auch aus einem Container auf demselben Rechner
+    intake = request.url.path == "/api/intake" or request.url.path.startswith("/api/intake/")
+    if LOCAL_ACCOUNT and not intake and not local_mode.allowed(request):
         return JSONResponse({"detail": "Diese App läuft ohne Anmeldung und ist nur auf dem eigenen Rechner über localhost erreichbar."}, status_code=403)
     if request.url.path.startswith("/api/") and request.method not in ("GET", "HEAD") and request.headers.get("x-docsi") != "1":
         return JSONResponse({"detail": "Aufruf nicht erlaubt."}, status_code=403)

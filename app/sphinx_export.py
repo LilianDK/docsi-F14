@@ -1,4 +1,4 @@
-"""Ein Buch als fertiges Sphinx-Projekt (ZIP) ausgeben. Gebaut wird es beim Anwender: HTML, PDF oder EPUB."""
+"""Ein Buch als fertiges Sphinx-Projekt (ZIP) ausgeben. Gebaut wird es auf dem eigenen Rechner: HTML, PDF oder EPUB."""
 import io
 import re
 import zipfile

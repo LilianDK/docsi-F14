@@ -2,8 +2,9 @@
 const Notes = {};
 {
   const { $, esc, store, when, find, threads, openNotes } = Book;
-  // Kommentarspalte: offen, wenn es im Kapitel offene Kommentare gibt, und beim Schreiben wegen der Hinweise. closed merkt sich, wer sie trotzdem zu haben will
-  let closed = store.get("notes") === "zu", opened = false;
+  // Kommentarspalte: offen, wenn es im Kapitel offene Kommentare gibt, und beim Schreiben wegen der Hinweise.
+  // closed: von Hand zugeklappt, das bleibt so, auch in anderen Kapiteln. opened: hier von Hand geöffnet. peek: kurz offen, weil man einen Kommentar ansieht
+  let closed = store.get("notes") === "zu", opened = false, peek = false;
   const drafts = {};          // angefangene Kommentare je Topic
 
   // Markierter Text in der Seite, solange die Maus oder der Finger ihn hält
@@ -21,7 +22,7 @@ const Notes = {};
       const { text } = Anchors.read(el);
       const list = threads(el.dataset.topic).filter(k => k.quote);
       for (const k of list) found[k.id] = Anchors.find(k, text);
-      const marks = list.filter(k => (!k.done || k.id === S.active) && found[k.id] !== null).map(k => [found[k.id], found[k.id] + k.quote.length, k.id]);
+      const marks = list.filter(k => (!k.done || (k.id === S.active && !isFolded())) && found[k.id] !== null).map(k => [found[k.id], found[k.id] + k.quote.length, k.id]);
       const a = S.commenting?.topic === el.dataset.topic && S.commenting.anchor, at = a ? Anchors.find(a, text) : null;
       if (at !== null) marks.push([at, at + a.quote.length, "new"]);
       return { el, marks };
@@ -47,14 +48,16 @@ const Notes = {};
     $("reader").classList.toggle("notes-off", folded);
     btn.setAttribute("aria-expanded", !folded); btn.title = name;
     btn.setAttribute("aria-label", `${name}, ${n} offen`);
-    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>${n ? `<span class="badge">${n}</span>` : ""}`;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${folded ? "M4 5h16v11H11l-5 4v-4H4z" : "m9 6 6 6-6 6"}"/></svg>${folded && n ? `<span class="badge">${n}</span>` : ""}`;
   }
-  const isFolded = () => closed || !(opened || S.commenting || S.editing || openNotes(find(S.current).c));
+  const isFolded = () => !(peek || S.commenting || (!closed && (opened || S.editing || openNotes(find(S.current).c))));
   function fold(on) {
-    if (!on || openNotes(find(S.current).c)) { closed = on; store.set("notes", on ? "zu" : "auf"); }
-    opened = !on; drawFold(); align();
+    closed = on; opened = !on; peek = false; store.set("notes", on ? "zu" : "auf");
+    if (on && S.commenting) S.commenting = null;
+    if (on && Store.data.comments[S.active]?.done) S.active = null;
+    draw();
   }
-  const unfold = () => { if (isFolded()) fold(false); };
+  const unfold = () => { if (isFolded()) { peek = true; draw(); } };
   $("notes-fold").addEventListener("click", () => fold(!isFolded()));
   // Zu einem Kommentar springen, auch in ein anderes Kapitel. Erledigte werden dafür aufgeklappt und kurz markiert
   function goNote(topic, id) {
@@ -149,14 +152,18 @@ const Notes = {};
     if (!topic) return;
     const rootId = e.target.closest("li.note")?.dataset.id, id = e.target.closest("[data-id]")?.dataset.id;
     if (rootId) activate(rootId);
+    if (rootId && !what && Store.data.comments[rootId]?.done) draw();   // die Stelle eines erledigten Kommentars nur zeigen, wenn man ihn ansieht
     if (what === "jump") document.querySelector("mark.on")?.scrollIntoView({ block: "center" });
     if (what === "open") startComment({ topic });
     if (what === "reply") startComment({ topic, parent: rootId });
     if (what === "cancel") { delete drafts[topic]; endComment(); }
     if (what === "done") Store.put("comments", id, { ...Store.data.comments[id], done: !Store.data.comments[id].done });
+    if (what === "done") S.active = null;
     if (what === "delete") Store.put("comments", id, null);
-    if (what === "done" || what === "delete") { opened = true; draw(); Docs.drawBooks(); }
+    if (what === "done" || what === "delete") { draw(); Docs.drawBooks(); }
   });
+  // „1 erledigt“ wieder zugeklappt: auch die Stelle im Text nicht mehr zeigen
+  $("chapter").addEventListener("toggle", e => { if (e.target.matches(".thread details") && !e.target.open && Store.data.comments[S.active]?.done) { S.active = null; draw(); } }, true);
   $("chapter").addEventListener("submit", e => {
     e.preventDefault();
     const { topic, anchor: a, parent } = S.commenting, text = (drafts[topic] || "").trim();
@@ -165,13 +172,13 @@ const Notes = {};
     Store.put("comments", id, { topic, text, who: Team.who, at: new Date().toISOString(), done: false, ...(parent && { parent }), ...(a && { quote: a.quote, before: a.before, after: a.after, start: a.start }) });
     delete drafts[topic]; S.active = parent || id; opened = true;
     endComment();
-    document.querySelector(`.thread[data-topic="${topic}"] .link`)?.focus({ preventScroll: true });
+    (isFolded() ? $("notes-fold") : document.querySelector(`.thread[data-topic="${topic}"] .link`))?.focus({ preventScroll: true });
   });
 
   Object.assign(Notes, {
     draw, align, unfold, selection, go: goNote,
     late: false,                                   // ein Neuzeichnen wartet, bis die Markierung aufgehoben ist
-    leave: () => { opened = false; },              // anderes Kapitel: Spalte wieder von selbst auf oder zu
+    leave: () => { opened = peek = false; },              // anderes Kapitel: Spalte wieder von selbst auf oder zu
     onDraw: null                                   // Schreibhilfe zeichnet danach ihre Hinweise
   });
 }

@@ -9,6 +9,36 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.8
+
+- Unten im Menü steht die Version von docsi. Ein Klick darauf zeigt, was neu ist, und woraus docsi besteht: alle Bestandteile mit Version und Lizenz, dazu die SBOM zum Herunterladen. Nach einem Update erscheint dort ein Punkt.
+- Neue Seite „Eingang“: bloodhound kann Ergebnisse aus Besprechungen schicken. docsi sucht die betroffenen Stellen und zeigt Widersprüche, Sie entscheiden. Verweise auf Besprechungen gibt es nur in der Working Version, nie in einem Release.
+
+### 0.7.7
+
+- Codeblöcke haben oben rechts ein Symbol zum Kopieren, in Texten, Releases und Antworten von „Buch fragen“. Sie heben sich deutlicher vom Hintergrund ab.
+- SBOM im Format CycloneDX (erzeugt von `tools/sbom.py`) mit allen Python-Paketen, Bibliotheken und Schriften. Ein Test meldet, wenn sie veraltet ist. Das Container-Image bekommt genau diese Versionen (`constraints.txt`).
+- Langfuse erfasst jetzt auch die Vektoren der Schreibhilfe und Fehler. Texte gehen nur noch mit, wenn `LANGFUSE_LOG_CONTENT=true` gesetzt ist.
+- Chart für den Cluster: tägliche Sicherung in eigenen Speicher, mehr Arbeitsspeicher, Zugang zu privaten Images. Der Betrieb ohne Anmeldung ist dort fest ausgeschaltet.
+
+### 0.7.6
+
+- Der Text nutzt den Platz neben dem Menü. Wer kurze Zeilen lieber mag, wählt unter „Mehr“ „Text schmaler“.
+- Aufgeräumt: Schreibhilfe und Stile sind auf kleinere Dateien verteilt. Ein Release enthält nur noch ausdrücklich aufgezählte Felder. Die Bedienung ist unverändert.
+
+### 0.7.5
+
+- „Endnutzer“ und „Auditor“ gibt es von Anfang an als Zielgruppen, mit fertiger Beschreibung für die KI. Bestehende Installationen bekommen „Endnutzer“ einmalig dazu. Beide lassen sich umbenennen, anpassen und entfernen.
+- `tools/beispiel.py` legt ein Projekt „docsi-F14“ mit einer Beispiel-Dokumentation über die App selbst an.
+
+### 0.7.4
+
+- Kleinere Schrift und engere Abstände. Größen stehen in `theme.css` und folgen der Schriftgröße im Browser.
+- Der Text steht in der Mitte des freien Platzes. Die Kommentare rechts erscheinen nur, wenn es offene gibt. Tabellen und Code dürfen breiter sein als der Text.
+- Erledigte Kommentare sind im Text nicht mehr gelb. Beim Kommentieren rastet die Markierung auf ganze Wörter ein.
+- Die Kommentarspalte lässt sich ganz einklappen und bleibt dann zu, auch beim Schreiben. Am Rand steht nur noch die Zahl der offenen Kommentare.
+- Der Dackel ist halb so groß (`--dackel` in `theme.css`) und legt sich nicht mehr auf Text oder Knöpfe.
+
 ### 0.7.3
 
 - Auf dem eigenen Rechner läuft die App auf Wunsch ohne Anmeldung (`LOCAL_ACCOUNT`), nur über localhost. Oben rechts lässt sich dann zwischen den Konten wechseln.
