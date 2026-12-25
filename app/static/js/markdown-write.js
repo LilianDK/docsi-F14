@@ -36,14 +36,16 @@
   }
   // Notlösung für verzwickte Stellen: jedes Stück für sich
   const single = (runs, lit) => runs.map(r => { const all = [r.b && "b", r.i && "i", r.s && "s", look(r)].filter(Boolean).join(" "); return all ? `[${core(r, lit)}]{${all}}` : core(r, lit); }).join("");
-  const plain = t => t, safe = t => t.replace(/[*~`[\]]|\\(?=[*~`[\]\\]|$)/g, "\\$&");
+  // Ein \ am Ende eines Stücks wartet als END, denn erst das folgende Zeichen entscheidet, ob es verdoppelt werden muss
+  const END = "\uE000", plain = t => t, safe = t => t.replace(/\\$/, END).replace(/[*~`[\]]|\\(?=[*~`[\]\\\uE000])/g, "\\$&");
+  const settle = s => s.replace(/\uE000(?=([*~`[\]\\\uE000])?)/g, (_, next) => next ? "\\\\" : "\\");
 
   function line(runs) {
     runs = trim(merge(runs.map(r => ({ ...r, ...(r.m && /[`]/.test(r.t) && { m: 0 }), ...(r.to && { t: r.t.replace(/[[\]]/g, "") || r.to, m: 0 }) }))));
     const good = s => { const back = merge(Markdown.pieces(s)); return back.length === runs.length && back.every((r, i) => r.t === runs[i].t && like(r, runs[i])); };
-    for (const [way, lit] of [[nest, plain], [nest, safe], [single, safe]]) { const s = way(runs, lit); if (good(s)) return s; if (good(s.slice(0, -1))) return s.slice(0, -1); }
+    for (const [way, lit] of [[nest, plain], [nest, safe], [single, safe]]) { const s = settle(way(runs, lit)); if (good(s)) return s; }
     // Code mit Klammern kann keine Farbe tragen, dann zählt der Code
-    return runs.some(r => r.m && (r.b || r.i || r.s || look(r))) ? line(runs.map(r => r.m ? { t: r.t, m: 1 } : r)) : nest(runs.map(r => ({ t: r.t, to: r.to })), safe);
+    return runs.some(r => r.m && (r.b || r.i || r.s || look(r))) ? line(runs.map(r => r.m ? { t: r.t, m: 1 } : r)) : settle(nest(runs.map(r => ({ t: r.t, to: r.to })), safe));
   }
   // Stücke an Zeilenumbrüchen teilen
   const split = runs => { const out = [[]]; for (const r of runs) r.t.split("\n").forEach((t, i) => { if (i) out.push([]); if (t) out.at(-1).push({ ...r, t }); }); return out; };

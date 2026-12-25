@@ -25,7 +25,7 @@
 .edit.blank > p:first-child::before { content: "Hier schreiben"; float: left; height: 0; color: var(--muted); pointer-events: none; }
 
 /* Leiste an der Markierung */
-.tools { position: absolute; z-index: 20; display: flex; align-items: center; padding: 3px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-dialog); }
+.tools { position: absolute; z-index: 20; display: flex; width: max-content; align-items: center; padding: 3px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-dialog); }
 .tools[hidden], .tools-more[hidden] { display: none; }
 .tools button { display: grid; place-items: center; min-width: 38px; min-height: 38px; padding: 0 9px; border: 0; border-radius: var(--radius); background: none; color: var(--heading); font-size: var(--size-ui); font-weight: 500; cursor: pointer; }
 .tools button:hover:enabled, .tools button[aria-pressed="true"], .tools button[aria-expanded="true"] { background: var(--chosen); }

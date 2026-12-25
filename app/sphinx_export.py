@@ -15,6 +15,7 @@ release = {version!r}
 language = "de"
 extensions = ["myst_parser"]
 myst_enable_extensions = ["attrs_inline"]
+suppress_warnings = ["misc.highlighting_failure"]   # Codeblock in einer Sprache, die Sphinx nicht kennt
 html_static_path = ["_static"]
 html_css_files = ["farben.css"]
 exclude_patterns = ["_build", "README.txt"]
@@ -92,28 +93,40 @@ def _colors() -> str:
 
 def _formatted(text: str) -> str:
     """docsi-Schreibweise in die von MyST: Farbe wird [Text]{.ink-rot}, ein Kasten eine Admonition. Codeblöcke bleiben, wie sie sind."""
-    out, fence, note = [], "", ""
+    out, fence, box = [], "", None
+
+    def close() -> None:
+        nonlocal box
+        if box and any(row.strip() for row in box[1:]):   # Sphinx lehnt leere Kästen ab
+            out.extend([f"```{{{box[0]}}}", "", *box[1:], "```"])   # Leerzeile: sonst gilt ein : am Anfang als Option
+        box = None
+
     for line in text.split("\n"):
-        mark = re.match(r"\s*(`{3,}|~{3,})", line)
-        if mark or fence:
-            if mark:
-                fence = "" if fence and mark[1].startswith(fence) else fence or mark[1]
-            out.append(line)
+        mark = re.match(r"\s*(`{3,}|~{3,})\s*([\w+#.-]*)", line)
+        if fence:   # Zäune immer in reiner Form: Was docsi als Code liest, muss auch MyST als Code lesen
+            ends = mark and mark[1].startswith(fence)
+            out.append(fence if ends else line)
+            fence = "" if ends else fence
             continue
-        if note and not line.startswith(">"):
-            out.append("```")
-            note = ""
+        if mark:
+            close()
+            fence = mark[1]
+            out.append(fence + mark[2])
+            continue
         tone = re.match(r">\s*\[!(\w+)\]\s*$", line)
         if tone and tone[1].lower() in marks.TONES:
-            out += ["```"] if note else []
-            note = marks.TONES[tone[1].lower()]
-            out.append(f"```{{{note}}}")
+            close()
+            box = [marks.TONES[tone[1].lower()]]
             continue
-        line = re.sub(r"^>\s?", "", line) if note else line
-        plain = not note and line.startswith("\\") and marks.START.match(line)
+        if box and line.startswith(">"):
+            box.append("".join(_piece(p) for p in marks.pieces(re.sub(r"^>\s?", "", line))))
+            continue
+        close()
+        plain = line.startswith("\\") and marks.START.match(line)
         lead = "\\" if plain else re.match(r"(?:#{1,6}\s+|\s*(?:[-*•]|\d{1,4}[.)])\s+|\s+)?", line)[0]
         out.append(lead + "".join(_piece(p) for p in marks.pieces(line[len(lead):])))
-    return "\n".join(out + (["```"] if note else []))
+    close()
+    return "\n".join(out + [fence])
 
 
 def _piece(p: dict) -> str:

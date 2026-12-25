@@ -22,7 +22,7 @@ const Toolbar = {};
     for (const b of bar.querySelectorAll("[data-mark]")) b.setAttribute("aria-pressed", String(on[b.dataset.mark] || "") === b.dataset.value);
     for (const b of bar.querySelectorAll("[data-block]")) b.setAttribute("aria-pressed", on.kind === b.dataset.block && (on.tone || "") === b.dataset.tone);
     for (const b of bar.querySelectorAll("[data-mark], [data-link], [data-clear], [data-open=tools-color]")) b.disabled = on.kind === "code";
-    bar.hidden = false;
+    bar.hidden = false; bar.style.left = "0";   // erst ganz links messen, am Rand würde sie schmaler
     // Über der Markierung, sonst darunter. Am Touchgerät immer darunter, oben steht dort das Menü des Browsers
     const sel = getSelection(), range = sel.rangeCount && area.contains(sel.anchorNode) ? sel.getRangeAt(0) : null, rects = range ? [...range.getClientRects()].filter(r => r.height) : [];
     const box = area.getBoundingClientRect(), first = rects[0] || (range && range.startContainer.nodeType === 1 ? range.startContainer.getBoundingClientRect() : box), last = rects.at(-1) || first;

@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.8.0
+
+- Text lässt sich formatieren: fett, kursiv, unterstrichen, durchgestrichen, fünf Textfarben und fünf Hintergründe, dazu Zwischenüberschriften, Listen, Codeblöcke und Kästen für Hinweis, Tipp und Achtung. Text markieren, dann erscheint eine kleine Leiste.
+- Beim Schreiben sieht der Text schon aus wie der fertige. Mit der Tastatur: Strg+B, Strg+I und Strg+U, die Leiste öffnet Alt+F10. Aus Word und Webseiten eingefügter Text behält Fett, Listen und Links, fremde Schriften und Farben fallen weg.
+- Die Formatierung erscheint auch im Release, im PDF und im Export nach Sphinx. Beim Vergleich zweier Releases zählen die Wörter. Hat sich nur die Formatierung geändert, steht das dort.
+- Die Farben stehen in `theme.css` bei `--ink-…` und `--wash-…`, in Hell und Dunkel gut lesbar.
+
 ### 0.7.9
 
 - Diagramme mit Mermaid: Beim Bearbeiten „Diagramm hinzufügen“ wählen, eine Vorlage anpassen und sofort das Bild sehen. Es gibt Prozesse, Bausteine, Abläufe, Datenmodelle, Zustände und C4.

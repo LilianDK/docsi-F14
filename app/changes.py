@@ -55,9 +55,9 @@ def compare(before: dict, now: dict) -> dict:
 
 
 def _read(topic: dict) -> list[str]:
-    """Was man liest: Farbe, Fett und Kursiv zählen beim Vergleich der Wörter nicht mit."""
+    """Was man liest: Farbe, Fett, Kursiv und das Zeichen für eine Überschrift zählen beim Vergleich nicht mit."""
     rows = tables.words({"text": topic["text"]})
-    return [marks.bare(p) for p in rows] + tables.words({**topic, "text": ""})
+    return [re.sub(r"\A#{1,6} +", "", marks.bare(p)) for p in rows] + tables.words({**topic, "text": ""})
 
 
 def summary(entries: list[dict]) -> str:

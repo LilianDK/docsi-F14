@@ -389,5 +389,5 @@ const Editor = {};
     st.sel = sel;
   });
   const by = fn => (el, ...more) => { const st = all.get(el); return st && fn(st, ...more); };
-  Object.assign(Editor, { state: by(state), mark: by(mark), clear: by(clear), shape: by(shape), link: by(link), box: by(box), swap: by(swap), has: by((st, own) => !!find(st, own)), focus: by(st => st.sel ? select(st, st.sel.a, st.sel.b) : st.el.focus()) });
+  Object.assign(Editor, { state: by(state), mark: by(mark), clear: by(clear), shape: by(shape), link: by(link), box: by(box), swap: by(swap), has: by((st, own) => !!find(st, own)), focus: by(st => { if (document.activeElement === st.el) st.sel = current(st); if (st.sel) select(st, st.sel.a, st.sel.b); else st.el.focus(); }) });
 }
