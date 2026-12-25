@@ -11,6 +11,7 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
+import config
 import database as db
 
 COOKIE = "docsi_session"
@@ -56,7 +57,7 @@ def needs_setup() -> bool:
 
 
 def announce_setup() -> None:
-    if needs_setup():
+    if not config.LOCAL_ACCOUNT and needs_setup():
         logging.getLogger("uvicorn.error").warning("Noch kein Konto angelegt. Einrichtungscode: %s. Schneller geht es, wenn Sie an die "
                                                     "Adresse der App /#einrichten-%s anhängen.", setup_code, setup_code)
 
@@ -70,6 +71,20 @@ def setup(code: str, name: str, password: str, animal: str) -> str:
         if c.execute("SELECT 1 FROM accounts LIMIT 1").fetchone():
             raise AuthError("Die App ist schon eingerichtet.", 409)
         account = insert_account(c, name, hashed, animal, True)
+        return _start_session(c, account)
+
+
+def local_session() -> str:
+    """Ohne Anmeldung, siehe local_mode.py: Sitzung für LOCAL_ACCOUNT. Ein vorhandenes Administrator-Konto wird weiterbenutzt."""
+    with db.write() as c:
+        row = c.execute("SELECT id FROM accounts WHERE active = 1 AND admin = 1 ORDER BY name != ?, created LIMIT 1", (config.LOCAL_ACCOUNT,)).fetchone()
+        return _start_session(c, row["id"] if row else insert_account(c, config.LOCAL_ACCOUNT, hash_password(secrets.token_hex(16)), "eule", True))
+
+
+def local_switch(account: str) -> str:
+    with db.write() as c:
+        if not c.execute("SELECT 1 FROM accounts WHERE id = ? AND active = 1", (account,)).fetchone():
+            raise AuthError("Dieses Konto gibt es nicht.", 404)
         return _start_session(c, account)
 
 

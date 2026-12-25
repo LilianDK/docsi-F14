@@ -9,6 +9,12 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.3
+
+- Auf dem eigenen Rechner läuft die App auf Wunsch ohne Anmeldung (`LOCAL_ACCOUNT`), nur über localhost. Oben rechts lässt sich dann zwischen den Konten wechseln.
+- Ein Buch als Symbol im Browser-Tab, austauschbar im Ordner `design`.
+- Das aktive Kapitel in der Leiste ist ohne Strich am Rand markiert.
+
 ### 0.7.2
 - Ein zu langer Abschnitt geht nicht mehr verloren: Der Text bleibt stehen, und die App sagt, wie lang er höchstens sein darf
 - Der Code ist aufgeräumt und in kleinere Dateien geteilt. An der Bedienung ändert sich nichts

@@ -48,11 +48,24 @@ const Session = {
     layout.hidden = false;
     Docs.start();
   }
+  // Ohne Anmeldung auf dem eigenen Rechner: kein Passwort, kein Abmelden, dafür zwischen den Konten wechseln
+  function local(people, me) {
+    const list = $("local-people");
+    $("account-form").hidden = $("logout").hidden = true;
+    list.hidden = people.length < 2;
+    list.innerHTML = `<p>Als wer arbeiten?</p>${people.map(p => `<button type="button" data-id="${p.id}" aria-pressed="${p.id === me.id}">${Links.esc(p.name)}</button>`).join("")}`;
+    list.addEventListener("click", async e => {
+      const id = e.target.closest("button")?.dataset.id;
+      if (!id || id === me.id) return;
+      try { await Store.flush(); await Api.send("POST", "local/switch", { account: id }); location.reload(); } catch (e) { Store.error = e.text; Store.emit(); }
+    });
+  }
   (async () => {
     layout.hidden = true;
     try {
       const s = await Api.json("GET", "session");
       Session.version = s.version;
+      if (s.local) local(s.local, s.account);
       if (s.account) await start(s.account); else Session.show(s.setup);
     } catch (e) { layout.hidden = true; box.hidden = false; form.hidden = true; $("login-off").hidden = false; $("login-off").firstChild.textContent = e.text || "Die App konnte nicht starten. "; }
   })();
