@@ -12,13 +12,16 @@ const Session = {
   Session.show = first => {
     setup = first; before = Store.me?.id || null;
     box.hidden = false; layout.hidden = true; $("chat").hidden = true;
-    $("login-what").textContent = first ? "Einrichten" : "Anmelden";
-    $("login-help").textContent = first ? "Legen Sie das erste Konto an. Es darf alles verwalten. Der Einrichtungscode steht im Protokoll der App, bei Docker mit „docker compose logs app“." : "";
-    $("login-code").closest("label").hidden = !first; $("login-code").required = first;
+    const code = first && /^#einrichten-(\w+)$/.exec(location.hash)?.[1];   // fertiger Link aus der Startausgabe
+    if (code) { $("login-code").value = code; history.replaceState(null, "", location.pathname); }
+    $("login-what").textContent = first ? "Willkommen" : "Anmelden";
+    $("login-help").textContent = first ? "Legen Sie Ihr Konto an. Damit sieht das Team, wer was geschrieben hat. Das erste Konto darf alles verwalten." : "";
+    $("login-code").closest("label").hidden = $("login-where").hidden = !first || !!code; $("login-code").required = first;
     $("login-password").autocomplete = first ? "new-password" : "current-password"; $("login-password").minLength = first ? 10 : 0;
+    $("login-rule").hidden = !first;
     $("login-go").textContent = first ? "Konto anlegen" : "Anmelden";
     $("login-error").textContent = "";
-    if ($("intro").hidden) $(first ? "login-code" : "login-name").focus();
+    if ($("intro").hidden) $(first && !code ? "login-code" : "login-name").focus();
   };
   form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -30,7 +33,7 @@ const Session = {
       if (before && before !== me.id) return location.reload();
       box.hidden = true; layout.hidden = false;
       if (before) { Store.me = me; Store.error = ""; await Store.poll(); } else await start(me);
-    } catch (e) { $("login-error").textContent = e.text || "Das hat nicht geklappt."; $("login-password").focus(); }
+    } catch (e) { $("login-error").textContent = e.text || "Das hat nicht geklappt."; if (setup) $("login-code").closest("label").hidden = $("login-where").hidden = false; $("login-password").focus(); }
     finally { $("login-go").disabled = false; }
   });
 

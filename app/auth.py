@@ -57,13 +57,14 @@ def needs_setup() -> bool:
 
 def announce_setup() -> None:
     if needs_setup():
-        logging.getLogger("uvicorn.error").warning("Noch kein Konto angelegt. Einrichtungscode: %s", setup_code)
+        logging.getLogger("uvicorn.error").warning("Noch kein Konto angelegt. Einrichtungscode: %s. Schneller geht es, wenn Sie an die "
+                                                    "Adresse der App /#einrichten-%s anhängen.", setup_code, setup_code)
 
 
 def setup(code: str, name: str, password: str, animal: str) -> str:
     if not hmac.compare_digest(code.strip().encode(), setup_code.encode()):
         time.sleep(1)
-        raise AuthError("Der Einrichtungscode stimmt nicht. Er steht im Protokoll der App.")
+        raise AuthError("Der Einrichtungscode stimmt nicht. Er steht in der Ausgabe, mit der die App gestartet ist, und ändert sich mit jedem Start.")
     hashed = hash_password(password)
     with db.write() as c:
         if c.execute("SELECT 1 FROM accounts LIMIT 1").fetchone():

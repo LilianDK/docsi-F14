@@ -19,7 +19,7 @@ docker compose up -d --build
 docker compose logs app     # zeigt beim ersten Start den Einrichtungscode
 ```
 
-Dann http://localhost:8770 öffnen und mit dem Code das erste Konto anlegen. Es verwaltet Projekte, Zielgruppen und Zugriff.
+Dann http://localhost:8770/#einrichten-CODE öffnen und das erste Konto anlegen. Es verwaltet Projekte, Zielgruppen und Zugriff.
 
 ## Aussehen ändern
 

@@ -20,9 +20,11 @@
 </section>
 <main id="login" class="login-page" aria-labelledby="login-what" hidden>
   <form id="login-form" class="user" autocomplete="on"><p class="login-name"></p><h1 id="login-what"></h1><p id="login-help" class="edited"></p>
-    <label>Einrichtungscode<input id="login-code" maxlength="40" autocomplete="off"></label>
+    <label>Einrichtungscode<input id="login-code" maxlength="40" autocomplete="off" aria-describedby="login-where"></label>
+    <details id="login-where" hidden><summary>Wo finde ich den Code?</summary><p>In der Ausgabe, mit der die App gestartet ist, in der Zeile „Einrichtungscode“. Auf einem Server kennt ihn, wer die App dort betreibt. Er schützt davor, dass sich jemand Fremdes das erste Konto anlegt.</p></details>
     <label>Name<input id="login-name" maxlength="60" autocomplete="username" required></label>
-    <label>Passwort<input id="login-password" type="password" maxlength="200" required></label>
+    <label>Passwort<input id="login-password" type="password" maxlength="200" aria-describedby="login-rule" required></label>
+    <p id="login-rule" class="edited">Mindestens 10 Zeichen.</p>
     <p id="login-error" class="bad" role="alert"></p><button id="login-go" class="add" type="submit"></button></form>
   <p id="login-off" hidden>Die App antwortet nicht. <a href="./">Noch einmal versuchen</a></p>
 </main>
@@ -155,6 +157,9 @@
 <script src="js/pixel.js"></script>
 <script src="js/links.js"></script>
 <script src="js/markdown.js"></script>
+<script src="js/markdown-write.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/toolbar.js"></script>
 <script src="js/team.js"></script>
 <script src="js/users.js"></script>
 <script src="js/terms.js"></script>
