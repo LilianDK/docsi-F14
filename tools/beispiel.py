@@ -5,6 +5,7 @@ Läuft über die normalen Endpunkte einer App ohne Anmeldung (LOCAL_ACCOUNT), br
 Gibt es das Projekt schon, bricht das Skript ab. Mit --sbom trägt es dort nur die Bestandteile aus app/sbom.cdx.json als Tabelle ein
 oder erneuert sie. Mit --diagramme hängt es die Beispiel-Diagramme und -Bilder aus beispiel/diagramme.md an die Texte an, die sie noch nicht haben.
 Mit --abkuerzungen kommen die Beispiel-Abkürzungen in die Wortliste, vorhandene bleiben, wie sie sind.
+Mit --begriffe kommt das Begriffsmodell aus beispiel/begriffe.json als Vorschlag dazu, Bestätigtes und selbst Geändertes bleibt.
 Alles andere bleibt stehen.
 """
 import http.cookiejar
@@ -51,11 +52,10 @@ class App:
         with self.open(request, timeout=60) as answer:
             return json.loads(answer.read() or b"null")
 
-    def upload(self, path: str, file: Path) -> str:
-        """Bild hochladen, liefert seine Kennung."""
+    def upload(self, path: str, name: str, content: bytes) -> dict:
         edge = secrets.token_hex(12)
-        head = f'--{edge}\r\nContent-Disposition: form-data; name="file"; filename="{file.name}"\r\n\r\n'.encode()
-        return self.send("POST", path, head + file.read_bytes() + f"\r\n--{edge}--\r\n".encode(), f"multipart/form-data; boundary={edge}")["id"]
+        head = f'--{edge}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n\r\n'.encode()
+        return self.send("POST", path, head + content + f"\r\n--{edge}--\r\n".encode(), f"multipart/form-data; boundary={edge}")
 
 
 def cell(text: str) -> dict:
@@ -127,7 +127,7 @@ def add_figures(base: str) -> None:
             print(f"Schon da: {title}")
             continue
         # Bilder liegen neben der Textdatei und bekommen beim Hochladen ihre Kennung
-        body["text"] = re.sub(r"(?m)^datei: (\S+\.svg)$", lambda m: "datei: " + app.upload(f"/projects/{found['id']}/books/{topic.split('-')[0]}/images", HERE / "beispiel" / m[1]), body["text"])
+        body["text"] = re.sub(r"(?m)^datei: (\S+\.svg)$", lambda m: "datei: " + app.upload(f"/projects/{found['id']}/books/{topic.split('-')[0]}/images", m[1], (HERE / "beispiel" / m[1]).read_bytes())["id"], body["text"])
         text = f"{now['text'].rstrip()}\n\n{body['text']}".strip()
         app.send("PUT", f"/projects/{found['id']}/topics/{topic}", {"title": now["title"], "text": text, "tables": now["tables"], "rev": now["rev"]})
         print(f"Eingefügt in {topic}: {title}")
@@ -148,6 +148,20 @@ def add_abbreviations(base: str) -> None:
     for short, word, note in new:
         app.send("PUT", f"/projects/{found['id']}/terms/{secrets.token_hex(16)}", {"short": short, "word": word, "note": note, "avoid": []})
     print(f"{len(new)} Abkürzungen eingetragen, {len(SHORT) - len(new)} waren schon da.")
+
+
+def add_concepts(base: str) -> None:
+    app, found = existing(base)
+    audiences = {a["name"].strip().lower(): a["id"] for a in app.send("GET", "/audiences")}
+    user = next((audiences[n] for n in USERS if n in audiences), "endnutzer")
+    model = json.loads((HERE / "beispiel" / "begriffe.json").read_text(encoding="utf-8"))
+    for entry in [*model["begriffe"], *model["beziehungen"]]:   # Die App kann für die Zielgruppe eine andere Kennung haben
+        for place in entry["fundstellen"]:
+            place["abschnitt"] = re.sub(r"^endnutzer(?=-)", user, place.get("abschnitt", ""))
+        for text in entry.get("texte", {}).values():
+            text["erklaerung_je_buch"] = {user if b == "endnutzer" else b: t for b, t in text["erklaerung_je_buch"].items()}
+    count = app.upload(f"/projects/{found['id']}/concepts/file", "begriffe.json", json.dumps(model).encode())
+    print("Begriffsmodell eingelesen: {new} neu, {changed} geändert, {same} gleich, {kept} unverändert gelassen.".format(**count))
 
 
 def main(base: str) -> None:
@@ -208,8 +222,10 @@ def main(base: str) -> None:
     print(f"Projekt „{NAME}“ angelegt: {len(saved)} Abschnitte, je Buch ein Release, danach {len(LATER)} Änderungen.")
     add_figures(base)
     add_abbreviations(base)
+    add_concepts(base)
 
 
 if __name__ == "__main__":
     address = next((a for a in sys.argv[1:] if not a.startswith("--")), "http://localhost:8770")
-    (add_parts if "--sbom" in sys.argv else add_figures if "--diagramme" in sys.argv else add_abbreviations if "--abkuerzungen" in sys.argv else main)(address)
+    (add_parts if "--sbom" in sys.argv else add_figures if "--diagramme" in sys.argv else add_abbreviations if "--abkuerzungen" in sys.argv else
+     add_concepts if "--begriffe" in sys.argv else main)(address)

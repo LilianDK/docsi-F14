@@ -1,0 +1,79 @@
+/* Begriffsmodell: Tabelle, Graph und der ausgewählte Begriff daneben */
+#concepts { max-width: 1500px; }
+.ccols { min-height: calc(100vh - var(--pattern-height)); }
+.ccols > * { min-width: 0; }
+.cbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 32px; margin-bottom: 8px; }
+.cbar .kinds2 button { min-height: 44px; margin: 0; }
+.field { display: grid; font-size: var(--size-small); color: var(--muted); }
+:is(.field input, .field select, #concept-detail select, .conf input) { min-height: 40px; max-width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; color: var(--text); font-size: var(--size-ui); }
+:is(.field input, .field select, #concept-detail select, .conf input):focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
+:is(.field, #concept-detail) option { background: var(--surface); color: var(--text); }
+.concepts { min-width: 720px; width: 100%; }
+.concepts :is(td, th) { vertical-align: top; }
+.concepts th[scope="row"] { min-width: 180px; font-weight: 400; text-align: left; }
+.concepts tr.on { background: var(--chosen); }
+.concepts small { display: block; color: var(--muted); font-size: var(--size-small); }
+.cname { min-height: 28px; padding: 0; border: 0; background: none; color: var(--primary); font: 600 var(--size-ui) var(--font); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.cname:hover { text-decoration: underline; }
+.rel { display: block; }
+.rel b { font-weight: 600; }
+.tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: var(--radius); background: var(--quiet); color: var(--muted); font-size: var(--size-tiny); line-height: 1.5; }
+.tag.open { background: var(--mark); color: var(--text); }
+.cacts { align-items: center; margin-top: 28px; gap: 8px 24px; }
+#concepts .link { display: inline-flex; align-items: center; }
+#concepts .link:focus-within { outline: 2px solid var(--primary); outline-offset: 3px; }
+#concepts .link input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.cconf { margin-top: 24px; }
+.conf { min-width: 640px; }
+.conf input { width: 100%; }
+
+#concept-detail { padding: 18px 20px 12px; border-radius: var(--radius); background: var(--notes-layer); overflow-wrap: anywhere; }
+#concept-detail h2 { margin: 0; font-size: var(--size-h3); }
+#concept-detail h3 { margin: 18px 0 4px; font-size: var(--size-ui); }
+#concept-detail p { margin: 6px 0; }
+#concept-detail dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; margin: 10px 0; font-size: var(--size-ui); }
+#concept-detail dt { color: var(--muted); }
+#concept-detail dd { margin: 0; }
+#concept-detail ul { max-height: none; margin: 0; padding: 0; list-style: none; font-size: var(--size-ui); }
+#concept-detail li { padding: 6px 0; border-top: 1px solid var(--line); }
+#concept-detail q { display: block; color: var(--muted); font: italic var(--size-small)/1.45 var(--serif); }
+#concept-detail .meta { color: var(--muted); }
+#concept-detail .user { gap: 12px; margin: 0; }
+#concept-detail .user :is(input, textarea) { font: 400 var(--size-ui)/1.5 var(--font); color: var(--text); }
+#concept-detail .user .add { margin: 8px 12px 0 0; }
+#concept-detail fieldset { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; border: 0; }
+#concept-detail legend { padding: 0; font-weight: 600; color: var(--heading); }
+#concept-detail .acts { gap: 0 16px; }
+#concept-detail .acts .link { min-height: 32px; margin: 0; }
+.chead { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+
+.gbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: 0; }
+.gbox { max-height: 72vh; overflow: auto; border-block: 1px solid var(--line); }
+.graph { display: block; height: auto; margin-inline: auto; }
+.graph text { font: 500 12px var(--font); fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
+.glink path { fill: none; stroke: var(--field); stroke-width: 1.2; }
+.glink.open path { stroke-dasharray: 4 4; }
+.glink text { font-size: 10px; fill: var(--muted); }
+#garrow path { fill: var(--field); }
+.gnode { cursor: pointer; outline: none; }
+.gnode > :is(circle, rect:not(.gring), path) { fill: currentColor; stroke: var(--page); stroke-width: 2; }
+.gnode.open > :is(circle, rect:not(.gring), path) { fill: var(--page); stroke: currentColor; }
+.gnode.on text { font-size: 14px; font-weight: 700; fill: var(--heading); }
+.gnode.quiet:not(:hover, :focus-visible) text { display: none; }
+.gring { fill: transparent; }
+.gnode:focus-visible .gring { stroke: var(--primary); stroke-width: 2; }
+.gnode:is(:hover, :focus-visible) text { fill: var(--heading); font-weight: 700; }
+.ink-0 { color: var(--ink-tuerkis); }
+.ink-1 { color: var(--ink-gruen); }
+.ink-2 { color: var(--ink-violett); }
+.ink-3 { color: var(--ink-rot); }
+.ink-4 { color: var(--ink-grau); }
+.glegend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--size-small); }
+.glegend svg { width: 10px; height: 10px; margin-right: 6px; fill: currentColor; }
+
+@media (min-width: 1100px) {
+  .ccols:has(> aside:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+  .ccols:has(> aside:not([hidden])) .concepts { min-width: 0; }
+  .ccols:has(> aside:not([hidden])) .concepts :is(td, th):nth-child(4) { display: none; }   /* steht dann daneben */
+  #concept-detail { position: sticky; top: calc(var(--topbar-height) + 16px); max-height: calc(100vh - var(--topbar-height) - var(--pattern-height)); overflow-y: auto; }
+}

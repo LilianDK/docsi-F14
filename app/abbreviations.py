@@ -10,7 +10,7 @@ import marks
 import tables
 
 
-def _visible(book: dict) -> str:
+def visible(book: dict) -> str:
     """Was man im Buch liest, ohne Codeblöcke, Diagrammquelltext und Linkziele."""
     rows = []
     for topic in links.flat(book):
@@ -25,5 +25,5 @@ def of_book(book: dict, terms: list[dict]) -> list[dict]:
     if not known:
         return []
     names = "|".join(re.escape(s) for s in sorted(known, key=len, reverse=True))
-    used = set(re.findall(rf"(?<!\w)({names})s?(?!\w)", _visible(book)))
+    used = set(re.findall(rf"(?<!\w)({names})s?(?!\w)", visible(book)))
     return [{"short": s, "long": known[s]["word"], "note": known[s]["note"]} for s in sorted(used, key=lambda s: (s.lower(), s))]

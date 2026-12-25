@@ -154,7 +154,7 @@ async def rephrase(account: dict, project: str, topic: str, own: str) -> dict:
             books.require(c, account, project, book_id, books.EDIT)
             books.project_row(c, project)
             here = next(t for t in links.flat(books.working(c, project, book_id)) if t["id"] == topic)
-            return here["type"], list(books.terms(c, project).values())
+            return here["type"], books.vocabulary(c, project)
     kind, known = await asyncio.to_thread(collect)
     answer = await llm.ask("llm-rephrase", llm.rephrase_messages(own, kind, limit(kind), notes(own, kind, known), known), llm.settings(), topic=topic)
     text = re.sub(r"^\s*<absatz>\s*|\s*</absatz>\s*$", "", answer["text"]).strip()

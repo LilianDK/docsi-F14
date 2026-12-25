@@ -50,6 +50,15 @@ CREATE TABLE IF NOT EXISTS hidden_hints (
 CREATE TABLE IF NOT EXISTS terms (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, word TEXT NOT NULL, avoid TEXT NOT NULL,
   short TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', PRIMARY KEY (project, id));
+-- Begriffsmodell: Arten (kind), Beziehungsarten (verb), Begriffe (concept) und Beziehungen (link), data nach concepts.MODELS.
+-- confirmed = 0: Vorschlag, den noch niemand bestätigt hat. who ist leer, solange der Eintrag so ist, wie er eingelesen wurde
+CREATE TABLE IF NOT EXISTS concepts (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, sort TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL,
+  confirmed INTEGER NOT NULL DEFAULT 0, who TEXT, at TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (project, sort, id));
+-- Was ein Buch anders macht: Begriff ausblenden, dazunehmen (show) oder anders erklären (notes, je Sprache)
+CREATE TABLE IF NOT EXISTS concept_books (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, concept TEXT NOT NULL, book TEXT NOT NULL,
+  show INTEGER, notes TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (project, concept, book));
 -- Eingang: Ergebnisse aus Besprechungen, geschickt von bloodhound. Der Schlüssel dazu liegt nur als Hash hier
 CREATE TABLE IF NOT EXISTS inbox_keys (id TEXT PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS inbox_senders (

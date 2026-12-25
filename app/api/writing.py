@@ -125,7 +125,7 @@ async def draft_topic(project_id: Id, topic: Key, account: Account):
             project = books.project_row(c, project_id)
             book = books.working(c, project_id, book_id)
             core = None if book_id == book_template.CORE_ID else books.working(c, project_id, book_template.CORE_ID)
-            terms = list(books.terms(c, project_id).values())
+            terms = books.vocabulary(c, project_id)
             hint = next(t["hint"] for t in links.flat(books.templates(c)[book_id]) if t["id"] == topic)
         now = next(t for t in links.flat(book) if t["id"] == topic)
         found = {"name": project["name"], "inventory": json.loads(project["inventory"])}

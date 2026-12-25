@@ -46,6 +46,12 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
+## Begriffsmodell
+
+Jedes Buch hat die Seite **Begriffsmodell** mit Begriffen, Arten und Beziehungen, als Tabelle und als Graph, auf Deutsch und Englisch. Pflegen darf es, wer die vollständige
+Dokumentation bearbeitet. Eine JSON-Datei lässt sich dort einlesen, `tools/beispiel/begriffe.json` zeigt das Format. Eingelesenes ist ein Vorschlag, bis es jemand bestätigt.
+In das Projekt „docsi-F14“ kommt das Beispiel mit `python tools/beispiel.py --begriffe`. Weitere Sprachen stehen in `app/languages.py`.
+
 ## Ergebnisse aus Besprechungen (bloodhound)
 
 [bloodhound](https://github.com/LilianDK/bloodhound-f14) findet Entscheidungen, Anforderungen und Risiken in Protokollen und schickt ausgewählte an den **Eingang**.

@@ -118,7 +118,7 @@ async def hints(account: dict, project: str, topic: str, text: str) -> dict:
             hidden = {r["key"] for r in c.execute("SELECT key FROM hidden_hints WHERE project = ? AND account = ? AND topic = ?",
                                                   (project, account["id"], topic))}
             return links.flat(books.working(c, project, book_id)), hidden, vectors.stored(c, project, model) if model else {}, \
-                list(books.terms(c, project).values())
+                books.vocabulary(c, project)
     topics, hidden, near, terms = await asyncio.to_thread(collect)
     here = next(t for t in topics if t["id"] == topic)
     own = paragraphs.comparable(text)

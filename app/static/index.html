@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/diff.css">
 <link rel="stylesheet" href="css/chat.css">
 <link rel="stylesheet" href="css/inbox.css">
+<link rel="stylesheet" href="css/concepts.css">
 <link rel="stylesheet" href="css/narrow.css">
 <link rel="stylesheet" href="css/dackel.css">
 <link rel="stylesheet" href="css/intro.css">
@@ -99,6 +100,7 @@
   </div>
 </main>
 <main class="users" id="lists" hidden><div id="lists-body"></div></main>
+<main class="users" id="concepts" hidden><div class="ccols"><div id="concepts-body"></div><aside id="concept-detail" aria-label="Ausgewählter Begriff" hidden></aside></div><p id="concept-state" class="state" role="status"></p></main>
 <main class="users" id="terms" hidden>
   <p class="from"><a href="#projekte">Projekte</a></p><h1>Wortliste</h1>
   <p class="intro">Ein Wort für eine Sache. Steht ein anderes im Text, weist die Schreibhilfe beim Bearbeiten darauf hin. Die KI hält sich beim Schreiben daran. Mit einer Abkürzung steht das Wort auch im Abkürzungsverzeichnis jedes Buchs, in dem die Abkürzung vorkommt. Die Liste gilt für alle Bücher dieses Projekts.</p>
@@ -207,6 +209,7 @@
 <button id="mark-btn" class="mark-btn" type="button" hidden>Kommentieren</button>
 <script src="js/intro.js"></script>
 <script src="js/scroll.js"></script>
+<script src="js/text.js"></script>
 <script src="js/api.js"></script>
 <script src="js/store.js"></script>
 <script src="design/zeichnungen.js"></script>
@@ -235,6 +238,8 @@
 <script src="js/notes.js"></script>
 <script src="js/chapter.js"></script>
 <script src="js/lists.js"></script>
+<script src="js/concept-graph.js"></script>
+<script src="js/concepts.js"></script>
 <script src="js/books.js"></script>
 <script src="js/find-notes.js"></script>
 <script src="js/hints-source.js"></script>

@@ -9,6 +9,15 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.11.0
+
+- Jedes Buch hat die Seite „Begriffsmodell“: Begriffe, ihre Arten und Beziehungen, als Tabelle oder als Graph.
+- Begriffe gelten im ganzen Projekt und haben je Sprache einen Namen, Synonyme und eine Erklärung. Angelegt sind Deutsch und Englisch.
+- Ein Buch zeigt nur die Begriffe, die darin vorkommen. Es kann Begriffe ausblenden oder anders erklären.
+- Arten, Beziehungsarten, Begriffe und Beziehungen lassen sich ändern oder aus einer Datei einlesen. Eingelesenes ist ein Vorschlag, bis es jemand bestätigt.
+- Bestätigte Begriffe nutzen auch die Schreibhilfe, die KI und das Abkürzungsverzeichnis.
+- Das Begriffsmodell gehört zur Working Version und steht noch nicht in Releases.
+
 ### 0.10.1
 
 - Projekte löschen: Zur Bestätigung tippen Sie den Projektnamen ein. Das Projekt liegt danach 30 Tage im Papierkorb und lässt sich mit allen Texten, Kommentaren und Releases zurückholen.

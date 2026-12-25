@@ -60,6 +60,7 @@ Tabelle: Bausteine des Servers | 26,74
 | `book_template.py` | Legt fest, welche Kapitel und Abschnitte ein Buch hat |
 | `books.py` | Bücher, Rechte, Working Version und Releases |
 | `auth.py` | Konten, Passwörter und Sitzungen |
+| `concepts.py` | Begriffsmodell: Begriffe, Arten und Beziehungen je Sprache |
 | `inventory.py` | Liest Python-Code ein, ohne ihn auszuführen |
 | `changes.py` | Vergleicht zwei Fassungen eines Buchs |
 | `similar.py`, `style.py` | Schreibhilfe: Doppeltes, passende Links, klare Sprache |
@@ -91,6 +92,7 @@ Tabelle: Die wichtigsten Endpunkte | 46,54
 | `PUT /api/projects/{id}/topics/{abschnitt}` | Text und Tabellen eines Abschnitts speichern |
 | `POST /api/projects/{id}/comments` | Kommentar anlegen |
 | `POST /api/projects/{id}/books/{buch}/chat` | Frage zu einem Buch |
+| `GET /api/projects/{id}/books/{buch}/concepts` | Begriffsmodell, wie das Buch es zeigt |
 | `GET /api/projects/{id}/books/{buch}/changes` | Vergleich mit dem letzten Release |
 | `POST /api/projects/{id}/books/{buch}/releases` | Release einfrieren |
 | `GET /api/projects/{id}/books/{buch}/export` | Buch als Sphinx-Projekt |

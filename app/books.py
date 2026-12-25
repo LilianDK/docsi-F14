@@ -15,6 +15,7 @@ import changes
 import database as db
 import figures
 import inventory
+import languages
 import tables
 
 RELEASES, COMMENT, EDIT = 1, 2, 3
@@ -36,6 +37,17 @@ def terms(c, project: str) -> dict[str, dict]:
     """Wortliste des Projekts: id -> {word, avoid, short, note}."""
     rows = c.execute("SELECT id, word, avoid, short, note FROM terms WHERE project = ? ORDER BY word COLLATE NOCASE, id", (project,))
     return {r["id"]: {"word": r["word"], "avoid": [a for a in r["avoid"].split("\n") if a], "short": r["short"], "note": r["note"]} for r in rows}
+
+
+def vocabulary(c, project: str) -> list[dict]:
+    """Wortliste und bestätigte Begriffe des Begriffsmodells, für Schreibhilfe, KI und Abkürzungen. Bei Doppeltem gilt die Wortliste."""
+    known = list(terms(c, project).values())
+    words, shorts = {t["word"].lower() for t in known}, {t["short"] for t in known if t["short"]}
+    for row in c.execute("SELECT data FROM concepts WHERE project = ? AND sort = 'concept' AND confirmed = 1 ORDER BY id", (project,)):
+        text = json.loads(row["data"])["texts"][languages.MAIN]
+        if (text["avoid"] or text["short"]) and text["name"].lower() not in words:
+            known.append({"word": text["name"], "avoid": text["avoid"], "short": "" if text["short"] in shorts else text["short"], "note": text["note"]})
+    return known
 
 
 def first_audiences() -> None:
@@ -163,7 +175,7 @@ def working(c, project: str, book_id: str) -> dict:
                 **({"tables": own} if own else {}), **({"sections": [fill(s) for s in topic["sections"]]} if topic.get("sections") else {})}
     result = {"title": book["title"], "audience": book["audience"], "cover": cover(c, project, book_id)["settings"],
               "chapters": [fill(t) for t in book["chapters"]]}
-    return {**result, "abbr": abbreviations.of_book(result, list(terms(c, project).values()))}
+    return {**result, "abbr": abbreviations.of_book(result, vocabulary(c, project))}
 
 
 FROZEN = ("id", "type", "title", "text", "tables")   # Felder eines Abschnitts, die in ein Release dürfen

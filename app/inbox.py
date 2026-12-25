@@ -297,7 +297,7 @@ async def wording(account: dict, project: str, entry: str, topic: str) -> dict:
             row, book = _entry(c, account, project, entry), books.book_of_topic(c, topic)
             books.require(c, account, project, book, books.EDIT)
             here = next(t for t in links.flat(books.working(c, project, book)) if t["id"] == topic)
-            return row, here, list(books.terms(c, project).values())
+            return row, here, books.vocabulary(c, project)
     row, here, terms = await asyncio.to_thread(collect)
     answer = await llm.ask("llm-word-result", llm.result_messages(KINDS[row["term"]], row["text"], row["quote"], here, style.limit(here["type"]), terms), llm.settings(), topic=topic)
     text = links.LINK.sub(lambda m: m[1], re.sub(r"^\s*<ergebnis>\s*|\s*</ergebnis>\s*$", "", answer["text"])).strip()
