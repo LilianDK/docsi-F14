@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.14.1
+
+- Die Seite „Releases“ ist jetzt eine einfache Liste über alle Projekte, die ein Konto lesen darf: Release, Projekt, Buch, Datum und Downloads, das neueste oben.
+- Die Liste lässt sich nach Projekt und Buch filtern. PDF und Sphinx-Projekt gibt es direkt aus der Zeile.
+- Der Name einer PDF-Datei beginnt mit dem Projekt.
+- Notiz und Änderungen eines Release stehen im Release selbst.
+
 ### 0.14.0
 
 - „Buch fragen“ sucht in großen Büchern jetzt nach Wörtern, nach Bedeutung und über das Begriffsmodell. Es erkennt Synonyme und folgt den bestätigten Beziehungen.

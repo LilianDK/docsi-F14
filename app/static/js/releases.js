@@ -5,14 +5,10 @@ const Releases = {
   parse: hash => { const m = /^release-([0-9a-f]{32})(?:-(.+))?$/.exec(hash); return m && { id: m[1], topic: m[2] }; }
 };
 {
-  const $ = id => document.getElementById(id), { esc, when, bookIcon } = Docs;
+  const $ = id => document.getElementById(id), { esc, when } = Docs;
   const numbered = b => b.chapters.map((c, i) => ({ ...c, nr: `${i + 1}`, sections: (c.sections || []).map((s, j) => ({ ...s, nr: `${i + 1}.${j + 1}` })) }));
 
   const LISTS = "verzeichnisse", DELTA = "aenderungen";   // Adresse des Änderungsdokuments: #release-<id>-aenderungen
-  const changed = id => {
-    const c = Store.data.releases[id].since;
-    return !c ? "Erste Version" : `<a class="delta-link" href="#release-${esc(id)}-${DELTA}">Änderungen gegenüber Release ${esc(c.n)}</a>${c.summary ? `: ${esc(c.summary)}` : ""}`;
-  };
   // „Hieß vorher …“, „Vorher 6.3“
   const was = t => [t.kinds.includes("umbenannt") && `Hieß vorher „${t.was.title}“.`, t.was.nr !== t.nr && `Vorher ${t.was.nr}.`].filter(Boolean).join(" ");
   // Abschnitte, bei denen sich nur die Nummer verschoben hat, stehen gesammelt in einer Zeile
@@ -37,16 +33,52 @@ const Releases = {
   const redraw = () => { const id = Releases.current, box = document.querySelector("#release .delta"); if (id && box && Versions.book(id)) box.outerHTML = delta(Changes.of(id), Versions.book(id).release); };
   Diff.onSwitch = () => { if (Review.current) Review.draw(); else redraw(); };
 
-  Releases.drawList = () => {
-    const all = Versions.releases(), books = [...new Set(all.map(r => r.book))];
-    $("release-list").innerHTML = books.map(id => {
-      const list = all.filter(r => r.book === id).reverse(), b = { ...list[0], color: Versions.color(list[0]) };
-      return `<section><h2>${bookIcon(b)}<span>${esc(b.title)}</span></h2><ul>${list.map((r, i) => `<li>
-        <a href="#release-${esc(r.id)}">Release ${esc(r.n)}</a>
-        <span class="meta">${i ? "" : '<span class="latest">Aktuell</span>'}${esc(when(r.at))}, ${esc(Team.name(r.who))}</span>${r.note ? `<p>${esc(r.note)}</p>` : ""}
-        <p>${changed(r.id)}</p></li>`).join("")}</ul></section>`;
-    }).join("") || `<p>Noch kein Release.${Store.books.some(b => b.level > 2) ? " Öffnen Sie in der Dokumentation ein Buch und klicken Sie auf „Release erstellen“." : ""}</p>`;
+  // ---------- Liste über alle Projekte ----------
+  let all = null, only = { project: "", book: "" }, stamp = "";
+  const options = (list, chosen, every) => `<option value="">${every}</option>${list.map(([id, name]) => `<option value="${esc(id)}"${id === chosen ? " selected" : ""}>${esc(name)}</option>`).join("")}`;
+  const select = (key, label, list, every) => list.length > 1 ? `<label>${label}<select id="releases-${key}">${options(list, only[key], every)}</select></label>` : "";
+  const names = pick => [...new Map(all.map(pick))].sort((a, b) => a[1].localeCompare(b[1], "de"));
+  const row = r => { const what = esc(`${r.title}, Release ${r.n}, ${r.project.name}`); return `<tr data-id="${esc(r.id)}">
+    <td data-l="${T("Release")}"><span><a href="#release-${esc(r.id)}" aria-label="${what}">Release ${esc(r.n)}</a>${r.latest ? ` <span class="tag">${T("Aktuell")}</span>` : ""}</span></td>
+    <td data-l="${T("Projekt")}">${esc(r.project.name)}</td><td data-l="${T("Buch")}">${esc(r.title)}</td><td data-l="${T("Datum")}">${esc(when(r.at))}</td>
+    <td data-l="${T("Herunterladen")}"><span><button type="button" class="link" data-get="pdf" aria-label="${T("PDF")}: ${what}">${T("PDF")}</button><button type="button" class="link" data-get="sphinx" aria-label="${T("Sphinx-Projekt")}: ${what}">${T("Sphinx")}</button></span></td></tr>`; };
+  const say = text => { $("releases-state").textContent = text; };
+  function table() {
+    if (!all) return;
+    const books = names(r => [r.book, r.title]), projects = names(r => [r.project.id, r.project.name]);
+    if (!projects.some(p => p[0] === only.project)) only.project = "";
+    if (!books.some(b => b[0] === only.book)) only.book = "";
+    const list = all.filter(r => (!only.project || r.project.id === only.project) && (!only.book || r.book === only.book));
+    const focus = document.activeElement?.id;
+    $("release-list").innerHTML = !all.length ? `<p>${T("Noch kein Release.")}${Store.books.some(b => b.level > 2) ? ` ${T("Öffnen Sie in der Dokumentation ein Buch und klicken Sie auf „Release erstellen“.")}` : ""}</p>`
+      : `<div class="rfilter">${select("project", T("Projekt"), projects, T("Alle Projekte"))}${select("book", T("Buch"), books, T("Alle Bücher"))}</div>
+        ${list.length ? `<div class="scroll" tabindex="0" role="region" aria-label="${T("Releases")}"><table class="plain rlist"><thead><tr>${["Release", "Projekt", "Buch", "Datum", "Herunterladen"].map(h => `<th scope="col">${T(h)}</th>`).join("")}</tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : `<p>${T("Kein Release passt zu dieser Auswahl.")}</p>`}`;
+    if (focus?.startsWith("releases-")) $(focus)?.focus();
+  }
+  Releases.drawList = async fresh => {
+    const now = Object.keys(Store.data.releases).join();
+    if (!fresh && now === stamp) return;
+    stamp = now;
+    if (fresh) say("");
+    try { all = await Api.json("GET", "releases"); table(); } catch (e) { say(e.text); }
   };
+  $("release-list").addEventListener("change", e => { only[e.target.id.slice(9)] = e.target.value; table(); });
+  $("release-list").addEventListener("click", async e => {
+    const r = all?.find(r => r.id === e.target.closest("tr")?.dataset.id), button = e.target.closest("[data-get]");
+    if (!r) return;
+    if (e.target.closest("a") && r.project.id !== Store.project?.id) {   // anderes Projekt: erst dorthin wechseln
+      e.preventDefault(); await Store.flush(); return Session.open(r.project.id, `release-${r.id}`);
+    }
+    if (!button) return;
+    button.disabled = true; say(T("Wird erstellt …"));
+    try {
+      const url = `projects/${r.project.id}`;
+      if (button.dataset.get === "sphinx") await Api.save(`${url}/books/${r.book}/export?release=${r.id}`);
+      else { const b = Versions.frozen(r, await Api.json("GET", `${url}/releases/${r.id}`)); b.shelf = `${r.book}@${r.project.id}`; await keep(b, r.project.name); }
+      say(T("Gespeichert."));
+    } catch (e) { say(e?.text || T("Das PDF konnte nicht erstellt werden.")); }
+    button.disabled = false;
+  });
 
   Releases.draw = () => {
     const b = Versions.book(Releases.current), r = b?.release;
@@ -135,7 +167,7 @@ const Releases = {
       footer: (page, pages) => page === 1 ? "" : { columns: [{ text: [b.title, `Release ${r.n}`, Covers.of(b).level].filter(Boolean).join(", ") }, { text: `${page} / ${pages}`, alignment: "right" }], margin: [60, 20, 60, 0], fontSize: 8, color: ink("muted") },
       content: turn([
         ...cover,
-        ...deltaPdf(Changes.of(r.id)),
+        ...deltaPdf(r.changes ?? null),
         { toc: { title: { text: "Inhalt", style: "h1" } }, pageBreak: "before" },
         ...directories(),
         ...chapters
@@ -143,13 +175,13 @@ const Releases = {
       pageBreakBefore: (node, after) => node.headlineLevel === 2 && !after.length
     };
   };
-  Releases.pdf = async id => {
-    const b = Versions.book(id);
+  Releases.pdf = async b => {
     await Releases.pdfLib();
     const cover = await Covers.pdf(b, ink), drawn = new Map();
-    for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source, b.id));
+    for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source, b.shelf || b.id));
     return new Promise((ok, no) => { try { pdfMake.createPdf(layout(b, cover, drawn)).getBlob(ok); } catch (e) { no(e); } });
   };
+  const keep = async (b, project) => Api.keep(await Releases.pdf(b), `${project} ${b.title} Release ${b.release.n}.pdf`.replace(/[\\/:*?"<>|]/g, "-"));
   $("release").addEventListener("click", async e => {
     if (e.target.id === "sphinx") {
       const { book, id } = Store.data.releases[Releases.current];
@@ -158,10 +190,9 @@ const Releases = {
     }
     if (e.target.id !== "pdf") return;
     const btn = e.target, state = $("pdf-state"), b = Versions.book(Releases.current);
-    const filename = `${b.title} Release ${b.release.n}.pdf`.replace(/[\\/:*?"<>|]/g, "-");
     btn.disabled = true; state.textContent = "PDF wird erstellt …";
     try {
-      Api.keep(await Releases.pdf(Releases.current), filename);
+      await keep(b, Store.project.name);
       state.textContent = "PDF gespeichert.";
     } catch { state.textContent = "Das PDF konnte nicht erstellt werden."; }
     btn.disabled = false;

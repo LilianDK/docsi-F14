@@ -69,7 +69,7 @@ const Diagrams = {
 
   // Ein hochgeladenes Bild. Es kommt vom Server und sieht hell und dunkel gleich aus
   async function fetched(source, book) {
-    const blob = await (await Api.send("GET", Store.url(`/books/${book}/images/${Diagrams.parse(source).file}`), null, { cache: "default" })).blob(), url = URL.createObjectURL(blob);
+    const blob = await (await Api.send("GET", Store.picture(book, Diagrams.parse(source).file), null, { cache: "default" })).blob(), url = URL.createObjectURL(blob);
     if (blob.type.startsWith("image/svg")) {
       const svg = await blob.text(), el = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement, box = el.getAttribute("viewBox")?.split(/[\s,]+/).map(Number);
       const size = (k, i) => /^[\d.]+(px)?$/.test(el.getAttribute(k) || "") ? parseFloat(el.getAttribute(k)) : box?.[i] || 600;

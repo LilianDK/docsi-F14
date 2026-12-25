@@ -235,3 +235,20 @@ def test_release_holds_only_listed_fields():
     topic = {"id": "kern-a", "type": "concept", "title": "A", "text": "x", "verweis": "intern"}
     content = books._content({"title": "B", "cover": {}, "audience": {"name": "geheim"}, "verweise": ["intern"], "chapters": [{**topic, "sections": [topic]}]})
     assert "intern" not in content and "geheim" not in content and "kern-a" in content
+
+
+def test_release_list_spans_projects_but_not_rights(client, project, member):
+    release(client, project)
+    write(client, project, "kern-installation", "Neu")
+    second = release(client, project)
+    release(client, project, "auditor")
+    other = f"/api/projects/{client.post('/api/projects', data={'name': 'Lager'}).json()['id']}"
+    newest = release(client, other)
+    found = client.get("/api/releases").json()
+    assert [r["at"] for r in found] == sorted((r["at"] for r in found), reverse=True) and len(found) == 4
+    first = next(r for r in found if r["id"] == newest)
+    assert first["project"]["name"] == "Lager" and first["title"] == "Vollständige Dokumentation" and "content" not in first
+    assert {r["id"] for r in found if r["latest"] and r["book"] == "kern"} == {second, newest}
+    assert [(r["project"]["name"], r["book"]) for r in member("Anna", auditor=1).get("/api/releases").json()] == [("Shop", "auditor")]
+    client.post(f"{other}/remove", json={"name": "Lager"})
+    assert newest not in {r["id"] for r in client.get("/api/releases").json()}

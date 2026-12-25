@@ -6,7 +6,7 @@ const Covers = {
   parse: hash => /^deckblatt-(.+)$/.exec(hash)?.[1] || null,
   STANDARD: "einstieg.jpg",
   get: id => { const { rev, ...c } = Store.data.covers[id] || {}; return c; },
-  url: (book, v) => /^[0-9a-f]{32}$/.test(v) ? "api/" + Store.url(`/books/${book}/images/${v}`) : "",
+  url: (book, v) => /^[0-9a-f]{32}$/.test(v) ? "api/" + Store.picture(book, v) : "",
   design: file => file ? "design/bilder/" + file : ""
 };
 {
@@ -16,7 +16,7 @@ const Covers = {
   // Alles, was auf dem Deckblatt steht, für Vorschau, Release und PDF
   Covers.of = b => {
     const r = b.release, c = (r ? b.cover : Covers.get(b.id)) || {}, { STANDARD } = Covers, look = r?.look || {}, hide = c.hide || {};
-    const pick = (v, frozen, file) => v === "none" ? "" : v ? Covers.url(b.id, v) : frozen ? Covers.url(b.id, frozen) : Covers.design(file);
+    const pick = (v, frozen, file) => v === "none" ? "" : v ? Covers.url(b.shelf || b.id, v) : frozen ? Covers.url(b.shelf || b.id, frozen) : Covers.design(file);
     const audience = r ? look.audience : b.audience?.name;
     return {
       title: c.title?.trim() || b.title, subtitle: c.subtitle?.trim(), text: c.text?.trim(), level: c.level?.trim(),

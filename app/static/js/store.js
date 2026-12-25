@@ -15,6 +15,8 @@ const Store = {
   level(book) { return this.books.find(b => b.id === book)?.level || 0; },   // 1 Releases lesen, 2 lesen und kommentieren, 3 bearbeiten
   canEdit(book) { return this.ready && this.level(book) > 2; },
   url: more => `projects/${Store.project.id}${more}`,
+  // Bild eines Buchs. „kern@<Projekt>“ meint das Buch eines anderen Projekts, sonst gilt das offene
+  picture(book, file) { const [id, home = Store.project.id] = book.split("@"); return `projects/${home}/books/${id}/images/${file}`; },
   newId: () => Api.id(16),
   status() { return this.error || (this.saving ? "Speichert …" : "Gespeichert"); }
 };

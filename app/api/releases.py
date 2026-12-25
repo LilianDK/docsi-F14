@@ -45,6 +45,12 @@ def review_changes(project_id: Id, book: Key, account: Account):
         return books.review(c, account, project_id, book)
 
 
+@router.get("/api/releases")
+def list_releases(account: Account):
+    with db.read() as c:
+        return books.all_releases(c, account)
+
+
 @router.get("/api/projects/{project_id}/releases/{release}")
 def get_release(project_id: Id, release: Id, account: Account):
     with db.read() as c:

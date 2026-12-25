@@ -359,6 +359,22 @@ def _release_meta(row, book: dict | None) -> dict:
             "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "other": bool(delta["title"] or delta["cover"] or delta.get("abbr"))}}
 
 
+def all_releases(c, account: dict) -> list[dict]:
+    """Releases aller Projekte, die dieses Konto lesen darf, neueste zuerst. latest: das neueste seines Buchs."""
+    found, known = [], templates(c)
+    for project in list_projects(c, account):
+        allowed = levels(c, account, project["id"])
+        rows = c.execute("SELECT id, book, n, at, note, who, json_extract(content, '$.title') AS title FROM releases WHERE project = ? ORDER BY n DESC", (project["id"],))
+        seen: set[str] = set()
+        for r in rows:
+            if r["book"] not in allowed:
+                continue
+            book = known.get(r["book"])
+            found.append({**dict(r), "project": {"id": project["id"], "name": project["name"]}, "color": book["color"] if book else "other", "icon": book["icon"] if book else "user", "latest": r["book"] not in seen})
+            seen.add(r["book"])
+    return sorted(found, key=lambda r: r["at"], reverse=True)
+
+
 def state(c, account: dict, project_id: str) -> dict:
     """Alles, was die Oberfläche für ein Projekt braucht, und nur das, was dieses Konto sehen darf."""
     allowed = levels(c, account, project_id)

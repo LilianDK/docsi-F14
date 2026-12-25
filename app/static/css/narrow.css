@@ -30,8 +30,7 @@
   .term { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; margin-bottom: 32px; }
   .term label { width: 100%; }
   .term .term-note { grid-column: 1; }
-  .releases li, .delta li { grid-template-columns: minmax(0, 1fr); }
-  .releases li > p { grid-column: 1; }
+  .delta li { grid-template-columns: minmax(0, 1fr); }
   .split { grid-template-columns: minmax(0, 1fr); }
   .split .none { display: none; }
   .dswitch { display: none; }

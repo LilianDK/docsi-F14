@@ -1,7 +1,7 @@
 /* Start der App: anmelden oder einrichten, Projekt öffnen, dann erst die Bücher zeigen. Muss als letztes Skript geladen werden. */
 const Session = {
   key: () => `docsi-project-${Store.me.id}`,
-  open(id) { try { localStorage.setItem(Session.key(), id); } catch {} location.hash = ""; location.reload(); },
+  open(id, hash = "") { try { localStorage.setItem(Session.key(), id); } catch {} location.hash = hash; location.reload(); },
   lost() { if (!document.getElementById("login").hidden) return; Session.show(false); },
   gone() { try { localStorage.removeItem(Session.key()); } catch {} location.reload(); }
 };

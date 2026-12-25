@@ -48,7 +48,7 @@
       const same = S.view === "release" && Releases.current === release.id;
       Releases.current = release?.id || null;
       ({ projects: Projects, access: Access, account: Account, inbox: Inbox, sheets: Sheets, terms: Terms, rag: Rag })[S.view]?.show();
-      if (S.view === "releases") Releases.drawList();
+      if (S.view === "releases") Releases.drawList(true);
       if (S.view === "release" && (!same || !$("release-title"))) Releases.draw();
       if (S.view === "cover") { open = Covers.current; Covers.draw(); }
       if (S.view === "lists") { open = Lists.current; Lists.draw(); if (jump) $("lists-title").focus({ preventScroll: true }); }
