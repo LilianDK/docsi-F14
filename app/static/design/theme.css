@@ -47,6 +47,7 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   --sheet: light-dark(rgb(255 255 255 / .74), rgb(255 255 255 / .06));   /* hellere Fläche im Vergleich vor dem Release */
   /* Seite */
   --surface: light-dark(#ffffff, #122a34);
+  --notes-layer: light-dark(rgb(205 225 234 / .4), rgb(8 30 40 / .42));   /* durchscheinende Fläche hinter der Kommentarleiste */
   --quiet: light-dark(#f0f7f9, #1b3a47);
   --code: light-dark(#dfebef, #17323d);                               /* Codeblöcke */
   --heading: light-dark(#163441, #ffffff);

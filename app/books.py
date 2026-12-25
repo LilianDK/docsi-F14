@@ -6,6 +6,7 @@ Administratoren haben überall 3.
 """
 import hashlib
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import abbreviations
@@ -58,7 +59,9 @@ def templates(c) -> dict[str, dict]:
 
 
 def levels(c, account: dict, project: str) -> dict[str, int]:
-    """Buch -> Recht. Für Administratoren jedes Buch, auch das einer entfernten Zielgruppe."""
+    """Buch -> Recht. Für Administratoren jedes Buch, auch das einer entfernten Zielgruppe. Im Papierkorb ist ein Projekt für alle zu."""
+    if not _open(c, project):
+        return {}
     if account["admin"]:
         ids = {book_template.CORE_ID, *(r["id"] for r in c.execute("SELECT id FROM audiences"))}
         return dict.fromkeys(ids, EDIT)
@@ -76,17 +79,66 @@ def edits(c, account: dict, project: str) -> bool:
     return EDIT in levels(c, account, project).values()
 
 
+def _open(c, project: str):
+    return c.execute("SELECT * FROM projects WHERE id = ? AND removed IS NULL", (project,)).fetchone()
+
+
 def project_row(c, project: str) -> dict:
-    row = c.execute("SELECT * FROM projects WHERE id = ?", (project,)).fetchone()
+    row = _open(c, project)
     if not row:
         raise NotFound("Projekt nicht gefunden.")
     return dict(row)
 
 
 def list_projects(c, account: dict) -> list[dict]:
-    where = "" if account["admin"] else "WHERE id IN (SELECT project FROM access WHERE account = ? AND level > 0)"
-    rows = c.execute(f"SELECT id, name, created FROM projects {where} ORDER BY created DESC", () if account["admin"] else (account["id"],))
+    where = "" if account["admin"] else "AND id IN (SELECT project FROM access WHERE account = ? AND level > 0)"
+    rows = c.execute(f"SELECT id, name, created FROM projects WHERE removed IS NULL {where} ORDER BY created DESC", () if account["admin"] else (account["id"],))
     return [dict(r) for r in rows]
+
+
+# ---------- Papierkorb ----------
+TRASH_DAYS = 30
+
+
+def _named(row, name: str) -> None:
+    if name.strip() != row["name"].strip():
+        raise Conflict("Der eingetippte Name passt nicht zum Projekt. Es wurde nichts gelöscht.")
+
+
+def trash(c) -> list[dict]:
+    rows = c.execute("SELECT id, name, removed, remover FROM projects WHERE removed IS NOT NULL ORDER BY removed DESC")
+    people = {r["id"]: r["name"] for r in c.execute("SELECT id, name FROM accounts")}
+    return [{"id": r["id"], "name": r["name"], "removed": r["removed"], "who": people.get(r["remover"], ""), "until": (datetime.fromisoformat(r["removed"]) + timedelta(days=TRASH_DAYS)).isoformat()} for r in rows]
+
+
+def remove(c, account: dict, project: str, name: str) -> None:
+    """In den Papierkorb legen. Der Name schützt davor, das falsche Projekt zu treffen."""
+    _named(project_row(c, project), name)
+    c.execute("UPDATE projects SET removed = ?, remover = ? WHERE id = ?", (db.now(), account["id"], project))
+
+
+def _removed(c, project: str):
+    row = c.execute("SELECT * FROM projects WHERE id = ? AND removed IS NOT NULL", (project,)).fetchone()
+    if not row:
+        raise NotFound("Dieses Projekt liegt nicht im Papierkorb.")
+    return row
+
+
+def restore(c, project: str) -> None:
+    _removed(c, project)
+    c.execute("UPDATE projects SET removed = NULL, remover = NULL WHERE id = ?", (project,))
+
+
+def erase(c, project: str, name: str) -> None:
+    """Endgültig löschen, mit allen Texten, Kommentaren, Bildern und Releases."""
+    _named(_removed(c, project), name)
+    c.execute("DELETE FROM projects WHERE id = ?", (project,))
+
+
+def empty_trash() -> int:
+    """Was länger als TRASH_DAYS im Papierkorb liegt, endgültig löschen."""
+    with db.write() as c:
+        return c.execute("DELETE FROM projects WHERE removed < ?", (db.now(-TRASH_DAYS),)).rowcount
 
 
 def book_of_topic(c, topic: str) -> str:

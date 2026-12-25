@@ -53,7 +53,7 @@ def test_writing_needs_the_header_of_the_own_page(client, project):
 
 @pytest.mark.parametrize("method, path", [
     ("GET", "/api/accounts"), ("POST", "/api/accounts"), ("GET", "/api/audiences"), ("PUT", "/api/audiences/auditor"),
-    ("DELETE", "/api/audiences/auditor"), ("POST", "/api/projects"), ("DELETE", "{p}"), ("PUT", "{p}/source"), ("GET", "{p}/access"), ("PUT", "{p}/access")])
+    ("DELETE", "/api/audiences/auditor"), ("POST", "/api/projects"), ("POST", "{p}/remove"), ("GET", "/api/trash"), ("POST", "/api/trash/" + "a" * 32 + "/restore"), ("POST", "/api/trash/" + "a" * 32 + "/erase"), ("PUT", "{p}/source"), ("GET", "{p}/access"), ("PUT", "{p}/access")])
 def test_administration_is_for_administrators(project, member, method, path):
     body = {"name": "Neue Person", "password": PASSWORD, "description": "", "account": "a" * 32, "book": "kern", "level": 3}
     assert member("Ben", kern=3, auditor=3).request(method, path.format(p=project), json=body).status_code == 403

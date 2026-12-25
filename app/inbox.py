@@ -68,7 +68,7 @@ def sender(authorization: str | None) -> dict:
         if not row:
             raise auth.AuthError("Der Schlüssel fehlt oder gilt nicht.")
         return {**dict(row), "projects": [dict(r) for r in c.execute(
-            "SELECT p.id, p.name FROM inbox_senders s JOIN projects p ON p.id = s.project WHERE s.key = ? ORDER BY p.name COLLATE NOCASE", (row["id"],))]}
+            "SELECT p.id, p.name FROM inbox_senders s JOIN projects p ON p.id = s.project WHERE s.key = ? AND p.removed IS NULL ORDER BY p.name COLLATE NOCASE", (row["id"],))]}
 
 
 # ---------- Einliefern ----------

@@ -178,7 +178,31 @@ def test_new_code_keeps_the_texts(client, project):
     state = client.get(project).json()
     assert state["source"]["modules"] == 1 and state["edits"]["kern-installation"]["text"] == "bleibt"
     assert client.put(f"{project}/source", files={"files": ("a.txt", b"x")}).status_code == 400
-    assert client.delete(project).status_code == 200 and client.get(project).status_code == 404
+
+
+def test_a_removed_project_waits_in_the_trash(client, project):
+    project_id, name = project.rsplit("/", 1)[1], client.get("/api/projects").json()[0]["name"]
+    write(client, project, "kern-installation", "bleibt")
+    trash = f"/api/trash/{project_id}"
+    assert client.post(f"{project}/remove", json={"name": "falsch"}).status_code == 409 and client.get(project).status_code == 200
+    assert client.post(f"{trash}/erase", json={"name": name}).status_code == 404          # nur aus dem Papierkorb
+    assert client.post(f"{project}/remove", json={"name": name}).status_code == 200
+    assert client.get("/api/projects").json() == [] and client.get("/api/trash").json()[0]["name"] == name
+    assert client.get(project).status_code == 404
+    assert client.put(f"{project}/topics/kern-installation", json={"title": "", "text": "x", "tables": [], "rev": 1}).status_code == 404
+    assert client.post(f"{trash}/restore").status_code == 200 and client.get(project).json()["edits"]["kern-installation"]["text"] == "bleibt"
+    client.post(f"{project}/remove", json={"name": name})
+    assert client.post(f"{trash}/erase", json={"name": "falsch"}).status_code == 409
+    assert client.post(f"{trash}/erase", json={"name": name}).status_code == 200 and client.get("/api/trash").json() == []
+
+
+def test_the_trash_is_emptied_after_thirty_days(client, project):
+    project_id, name = project.rsplit("/", 1)[1], client.get("/api/projects").json()[0]["name"]
+    client.post(f"{project}/remove", json={"name": name})
+    assert books.empty_trash() == 0
+    with db.write() as c:
+        c.execute("UPDATE projects SET removed = ? WHERE id = ?", (db.now(-31), project_id))
+    assert books.empty_trash() == 1 and client.get("/api/trash").json() == []
 
 
 def test_health_and_notes(client, fake_llm):

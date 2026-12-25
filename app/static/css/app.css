@@ -33,9 +33,13 @@
 .plist { margin: 0; padding: 0; list-style: none; }
 .plist li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding: 12px 0; border-top: 1px solid var(--line); }
 .plist li:last-child { border-bottom: 1px solid var(--line); }
-.plist button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--primary); font: 400 var(--size-lead) var(--serif); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.plist button:not(.add) { min-height: 40px; padding: 0; border: 0; background: none; color: var(--primary); font: 400 var(--size-lead) var(--serif); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .plist [aria-current] button { color: var(--heading); }
-.plist button:hover { text-decoration: underline; }
+.plist button:not(.add):hover { text-decoration: underline; }
+.plist.trash button:not(.add) { font: 500 var(--size-small) var(--font); }
+.plist form { flex-basis: 100%; }
+.pages .confirm { margin: 14px 0; padding: 16px 18px; background: var(--quiet); border-radius: var(--radius); }
+.confirm :is(h3, p) { margin: 0; }
 meter { width: 100%; height: 10px; border-radius: var(--radius); }
 ::-webkit-meter-bar, ::-webkit-meter-optimum-value { border-radius: var(--radius); }
 ::file-selector-button { min-height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid var(--field); border-radius: var(--radius); background: none; color: var(--heading); font: 500 var(--size-small) var(--font); cursor: pointer; }

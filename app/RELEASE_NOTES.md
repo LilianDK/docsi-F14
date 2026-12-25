@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.10.1
+
+- Projekte löschen: Zur Bestätigung tippen Sie den Projektnamen ein. Das Projekt liegt danach 30 Tage im Papierkorb und lässt sich mit allen Texten, Kommentaren und Releases zurückholen.
+- Aus dem Papierkorb lässt sich ein Projekt auch sofort endgültig löschen. Beides dürfen nur Administratoren.
+- Hinter der Kommentarleiste liegt eine durchscheinende Fläche, damit sie sich vom Text abhebt. Auch eingeklappt ist der Griff dafür jetzt zu sehen.
+- Eingang: Ein Änderungsvorschlag der KI lässt keine Zeilen mehr weg.
+
 ### 0.10.0
 
 - Tabellen sind jetzt im ganzen Buch nummeriert, genau wie Abbildungen. Eine neue Tabelle bekommt sofort eine Beschriftung aus der Überschrift des Abschnitts, die sich ändern lässt.

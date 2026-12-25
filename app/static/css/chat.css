@@ -31,6 +31,12 @@
   #find-notes { position: absolute; top: 28px; right: max(var(--edge) + 56px, (100% - var(--both)) / 2); width: var(--notes); }
   .reader:has(#find-notes:not([hidden])) .topic:first-of-type .thread { padding-top: 64px; }
   #note-hits { left: auto; right: 0; }
+  /* Durchscheinende Fläche hinter der Kommentarleiste, bündig bis zum rechten Rand, unten läuft sie ins Muster aus */
+  #reader:not(.notes-off) .reader::before { content: ""; position: absolute; inset: 0 0 0 auto; z-index: -1; width: calc(max(var(--edge) + 56px, (100% - var(--both)) / 2) + var(--notes) + 20px);
+    background: var(--notes-layer); -webkit-mask-image: linear-gradient(to top, transparent, black var(--pattern-height)); mask-image: linear-gradient(to top, transparent, black var(--pattern-height)); }
+  .asking .reader::before { display: none; }
+  #reader .reader { box-sizing: border-box; min-height: calc(100vh - var(--topbar-height)); }
+  #reader:not(.notes-off) .pager { margin-right: calc(var(--notes) + 40px); }
   .notes-grip { position: absolute; inset: 28px calc(var(--edge) / 2) var(--pattern-height) auto; }
   #reader:not(.notes-off) .notes-grip { right: max(var(--edge) / 2, (100% - var(--both)) / 2 - 52px); }
   .notes-grip > button { position: sticky; top: calc(var(--topbar-height) + 16px); width: 40px; padding: 0; }

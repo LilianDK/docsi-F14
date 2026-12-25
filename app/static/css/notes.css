@@ -52,6 +52,8 @@ mark.on, mark[data-k="new"] { background: var(--mark-on); }
 :is(#notes-fold, #find-open) { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; }
 :is(#notes-fold, #find-open):hover { background: var(--chosen); color: var(--heading); }
 :is(#notes-fold, #find-open) svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.notes-off #notes-fold { background: var(--notes-layer); color: var(--heading); }
+.notes-off #notes-fold:hover { background: var(--chosen); }
 #notes-fold .badge { margin: 0; }
 #find-notes { position: relative; z-index: 2; flex: 1; }
 #note-q { width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font-size: var(--size-ui); }

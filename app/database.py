@@ -3,7 +3,7 @@ import json
 import secrets
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import config
@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS audiences (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL, position INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS projects (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, created TEXT NOT NULL, inventory TEXT NOT NULL);
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, created TEXT NOT NULL, inventory TEXT NOT NULL,
+  removed TEXT, remover TEXT);   -- removed: Zeitpunkt, seit dem das Projekt im Papierkorb liegt
 CREATE TABLE IF NOT EXISTS access (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   book TEXT NOT NULL, level INTEGER NOT NULL, PRIMARY KEY (project, account, book));
@@ -68,7 +69,8 @@ CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SEL
 """
 
 # Spalten, die nach der ersten Version dazukamen: CREATE TABLE IF NOT EXISTS ergänzt sie in einer vorhandenen Datenbank nicht
-ADDED = (("terms", "short", "TEXT NOT NULL DEFAULT ''"), ("terms", "note", "TEXT NOT NULL DEFAULT ''"))
+ADDED = (("terms", "short", "TEXT NOT NULL DEFAULT ''"), ("terms", "note", "TEXT NOT NULL DEFAULT ''"),
+         ("projects", "removed", "TEXT"), ("projects", "remover", "TEXT"))
 
 _ready: set[Path] = set()
 
@@ -77,8 +79,9 @@ def new_id() -> str:
     return secrets.token_hex(16)
 
 
-def now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+def now(days: int = 0) -> str:
+    """Zeitpunkt jetzt, oder so viele Tage davor oder danach."""
+    return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat(timespec="milliseconds")
 
 
 def _open() -> sqlite3.Connection:

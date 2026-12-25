@@ -1,9 +1,9 @@
-/* Seite „Projekte“: wechseln, anlegen, Code einlesen, Vollständigkeit, Export mit Referenz, löschen. Ändern dürfen nur Administratoren. */
+/* Seite „Projekte“: wechseln, anlegen, Code einlesen, Vollständigkeit, Export mit Referenz, Papierkorb. Ändern dürfen nur Administratoren. */
 const Projects = { list: [] };
 {
   const $ = id => document.getElementById(id), esc = Links.esc, say = (s, bad) => { $("project-state").textContent = s; $("project-state").classList.toggle("bad", !!bad); };
   const day = at => new Date(at).toLocaleDateString("de-DE", { dateStyle: "medium" });
-  let sure = false, llm = "", shown = "";
+  let asked = "", trash = [], llm = "", shown = "";   // asked: Projekt, dessen Name zum Löschen eingetippt werden soll
 
   const coverage = c => {
     if (!c.total) return "";
@@ -11,6 +11,11 @@ const Projects = { list: [] };
     return `<p><b>${p} %</b> der Module, Klassen und Funktionen haben eine Beschreibung im Code (${c.documented} von ${c.total}).</p><meter min="0" max="100" value="${p}">${p} %</meter>
       ${c.missing.length ? `<details><summary>Hier fehlt sie noch: ${c.missing.length}</summary><ul>${c.missing.map(m => `<li><code>${esc(m.name)}</code> <span class="meta">${esc(m.path)}, Zeile ${m.line}</span></li>`).join("")}</ul></details>` : ""}`;
   };
+  // Löschen braucht den eingetippten Namen, damit niemand das falsche Projekt trifft
+  const confirm = (p, forever) => `<form class="user confirm" data-confirm="${p.id}" autocomplete="off"><h3>„${esc(p.name)}“ ${forever ? "endgültig löschen" : "löschen"}</h3>
+    <p>${forever ? "Alle Texte, Kommentare, Bilder und Releases gehen verloren. Das lässt sich nicht rückgängig machen." : "Das Projekt kommt mit allen Texten, Kommentaren und Releases für 30 Tage in den Papierkorb. So lange lässt es sich zurückholen."}</p>
+    <label>Zur Bestätigung den Projektnamen eintippen<input id="project-confirm" maxlength="200" required></label>
+    <p class="acts"><button class="add" type="submit">${forever ? "Endgültig löschen" : "In den Papierkorb"}</button><button type="button" data-cancel>Abbrechen</button></p></form>`;
   Projects.draw = () => {
     const now = Store.project, src = now?.source, admin = Store.me.admin;
     const html = `<h1>Projekte</h1>
@@ -24,15 +29,18 @@ const Projects = { list: [] };
         ${src?.modules ? `<p>${src.modules} ${src.modules === 1 ? "Modul" : "Module"} eingelesen.</p>${coverage(src.coverage)}${src.notes.length ? `<details><summary>Hinweise beim Einlesen: ${src.notes.length}</summary><ul>${src.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}` : "<p>Noch kein Code eingelesen.</p>"}
         <p class="acts">${admin ? `<label class="link">${src?.modules ? "Neuen Stand einlesen" : "Code einlesen"}<input id="project-source" type="file" multiple accept=".zip,.py,.pyi,.md,.txt,.rst"></label>` : ""}
         ${src?.modules ? '<button type="button" class="link" data-export>Vollständige Dokumentation mit Code-Referenz als Sphinx-Projekt</button>' : ""}
-        ${admin ? `<a class="link" href="#zugriff">Zugriff verwalten</a><button type="button" class="link" data-drop>${sure ? "Wirklich alles löschen? Texte und Releases sind dann weg" : "Projekt löschen"}</button>` : ""}</p></section>` : ""}
+        ${admin ? `<a class="link" href="#zugriff">Zugriff verwalten</a><button type="button" class="link" data-ask="${now.id}">Projekt löschen</button>` : ""}</p>${asked === now.id ? confirm(now) : ""}</section>` : ""}
       ${now && Store.books.some(b => b.level > 2) ? `<section><h2>Wortliste</h2><p>Welche Wörter in ${esc(now.name)} gelten. Die Schreibhilfe und die KI richten sich danach.</p><p class="acts"><a class="link" href="#woerter">Wortliste öffnen</a></p></section>` : ""}
       ${now && Store.level("kern") > 2 ? `<section><h2>Eingang</h2><p>Ergebnisse aus Besprechungen, die bloodhound schickt, und welche Stellen der Dokumentation sie betreffen.</p><p class="acts"><a class="link" href="#eingang">Eingang öffnen</a></p></section>` : ""}
+      ${admin && trash.length ? `<section><h2>Papierkorb</h2><ul class="plist trash">${trash.map(p => `<li><span><b>${esc(p.name)}</b> <span class="meta">Gelöscht am ${esc(day(p.removed))}${p.who ? ` von ${esc(p.who)}` : ""}, bleibt bis ${esc(day(p.until))}</span></span>
+        <span class="acts"><button type="button" class="link" data-restore="${p.id}" aria-label="${esc(p.name)} wiederherstellen">Wiederherstellen</button><button type="button" class="link" data-ask="${p.id}" aria-label="${esc(p.name)} endgültig löschen">Endgültig löschen</button></span>${asked === p.id ? confirm(p, true) : ""}</li>`).join("")}</ul></section>` : ""}
       <section><h2>KI</h2><p id="llm-state">${esc(llm || "Wird geprüft …")}</p></section>`;
     // Eingaben im Formular bleiben stehen, solange sich nichts geändert hat
-    if (html !== shown) { const name = $("project-name")?.value; $("projects-body").innerHTML = shown = html; if (name) $("project-name").value = name; }
+    if (html !== shown) { const kept = ["project-name", "project-confirm"].map(id => [id, $(id)?.value]); $("projects-body").innerHTML = shown = html; for (const [id, v] of kept) if (v && $(id)) $(id).value = v; }
   };
   Projects.show = async () => {
-    sure = false; say(""); Projects.draw();
+    asked = ""; say(""); Projects.draw();
+    if (Store.me.admin) try { trash = await Api.json("GET", "trash"); Projects.draw(); } catch (e) { say(e.text, true); }
     try {
       const h = await Api.json("GET", "health");
       llm = h.llm === "ok" ? `Bereit. Modell ${h.llm_model}.` : h.llm === "model_missing" ? `Das Modell ${h.llm_model} fehlt auf dem KI-Server. Vorhanden: ${(h.llm_models || []).join(", ") || "keins"}.` : `Das Modell ${h.llm_model} ist ${h.llm}. Schreiben, Releases und Export gehen trotzdem.`;
@@ -45,7 +53,17 @@ const Projects = { list: [] };
   const files = input => [...input.files].map(f => ["files", f]);
   $("projects").addEventListener("submit", async e => {
     e.preventDefault();
-    const btn = e.target.querySelector("[type=submit]");
+    const btn = e.target.querySelector("[type=submit]"), id = e.target.dataset.confirm;
+    if (id) {
+      const forever = trash.some(p => p.id === id), body = { name: $("project-confirm").value };
+      btn.disabled = true;
+      try {
+        await Api.send("POST", forever ? `trash/${id}/erase` : Store.url("/remove"), body);
+        if (!forever) return Session.gone();
+        await Projects.show(); say("Endgültig gelöscht.");
+      } catch (e) { say(e.text, true); btn.disabled = false; $("project-confirm")?.focus(); }
+      return;
+    }
     btn.disabled = true; say("Projekt wird angelegt …");
     try { Session.open((await Api.json("POST", "projects", Api.form([["name", $("project-name").value], ...files($("project-files"))]))).id); } catch (e) { say(e.text, true); btn.disabled = false; }
   });
@@ -62,10 +80,9 @@ const Projects = { list: [] };
       if (b.dataset.open && b.dataset.open !== Store.project?.id) { await Store.flush(); return Session.open(b.dataset.open); }
       if (b.dataset.open) location.hash = "";
       if ("export" in b.dataset) { say("Wird erstellt …"); await Api.save(Store.url("/books/kern/export?reference=true")); say("Gespeichert."); }
-      if ("drop" in b.dataset) {
-        if (!sure) { sure = true; Projects.draw(); document.querySelector("[data-drop]").focus(); return; }
-        await Api.send("DELETE", Store.url("")); Session.gone();
-      }
+      if (b.dataset.ask) { $("project-confirm") && ($("project-confirm").value = ""); asked = b.dataset.ask; say(""); Projects.draw(); $("project-confirm").focus(); }
+      if ("cancel" in b.dataset) { const id = asked; asked = ""; say(""); Projects.draw(); document.querySelector(`[data-ask="${id}"]`).focus(); }
+      if (b.dataset.restore) { await Api.send("POST", `trash/${b.dataset.restore}/restore`); await Store.flush(); Session.open(b.dataset.restore); }
     } catch (e) { say(e.text, true); }
   });
 }

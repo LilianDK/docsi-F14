@@ -19,7 +19,9 @@ Aufbau:
   tables.py         Tabellen: Format, Text daraus, Umwandlung für KI und Export
   static/           Oberfläche (Aussehen: static/design)
 """
+import asyncio
 import json
+import logging
 import os
 import re
 from contextlib import asynccontextmanager
@@ -44,12 +46,24 @@ SBOM = HERE / "sbom.cdx.json"   # erzeugt von tools/sbom.py
 BUILD = os.getenv("APP_BUILD", "").strip()  # im Cluster der Image-Tag (sha-…), nur in /api/health
 
 
+async def empty_trash():
+    """Stündlich endgültig löschen, was zu lange im Papierkorb liegt."""
+    while True:
+        try:
+            await asyncio.to_thread(books.empty_trash)
+        except Exception:   # zum Beispiel eine gesperrte Datenbank: In einer Stunde kommt der nächste Versuch
+            logging.getLogger("docsi").exception("Papierkorb nicht geleert")
+        await asyncio.sleep(3600)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     local_mode.refuse_network()
     auth.announce_setup()
     books.first_audiences()
+    trash = asyncio.create_task(empty_trash())
     yield
+    trash.cancel()
     tracing.flush()  # offene Langfuse-Traces beim Beenden senden
 
 

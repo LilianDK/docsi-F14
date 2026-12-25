@@ -44,7 +44,7 @@ def create_project(_admin: Admin, name: Annotated[Name, Form()], files: list[Upl
     found = _read_upload(files) if files else inventory.EMPTY
     project_id = db.new_id()
     with db.write() as c:
-        c.execute("INSERT INTO projects VALUES (?, ?, ?, ?)", (project_id, name, db.now(), db.dumps(found)))
+        c.execute("INSERT INTO projects (id, name, created, inventory) VALUES (?, ?, ?, ?)", (project_id, name, db.now(), db.dumps(found)))
     return {"id": project_id}
 
 
@@ -58,11 +58,35 @@ def replace_source(project_id: Id, _admin: Admin, files: list[UploadFile] = File
     return {}
 
 
-@router.delete("/api/projects/{project_id}")
-def delete_project(project_id: Id, _admin: Admin):
+# ---------- Papierkorb (nur Administratoren) ----------
+class Confirm(BaseModel):
+    name: str = Field(max_length=200)   # der eingetippte Projektname
+
+
+@router.get("/api/trash")
+def get_trash(_admin: Admin):
+    with db.read() as c:
+        return books.trash(c)
+
+
+@router.post("/api/projects/{project_id}/remove")
+def remove_project(project_id: Id, body: Confirm, admin: Admin):
     with db.write() as c:
-        books.project_row(c, project_id)
-        c.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+        books.remove(c, admin, project_id, body.name)
+    return {}
+
+
+@router.post("/api/trash/{project_id}/restore")
+def restore_project(project_id: Id, _admin: Admin):
+    with db.write() as c:
+        books.restore(c, project_id)
+    return {}
+
+
+@router.post("/api/trash/{project_id}/erase")
+def erase_project(project_id: Id, body: Confirm, _admin: Admin):
+    with db.write() as c:
+        books.erase(c, project_id, body.name)
     return {}
 
 

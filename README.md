@@ -40,6 +40,7 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 ## Bedienung
 
 1. **Projekt anlegen**, auf Wunsch mit Code (ZIP oder `.py`-Dateien). Der Code wird nur gelesen, nie ausgeführt.
+   Ein gelöschtes Projekt liegt 30 Tage im Papierkorb auf der Seite Projekte, danach ist es endgültig weg.
 2. **Zielgruppen beschreiben**: für wen dokumentiert wird. Zu jeder Zielgruppe entsteht ein Buch.
 3. **Zugriff vergeben**: je Konto und Buch nur Releases lesen, kommentieren oder bearbeiten.
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
