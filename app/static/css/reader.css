@@ -34,7 +34,6 @@ code, .code { font-family: var(--mono); font-size: .86em; }
 /* Bearbeiten */
 h1:has(.edit-title), h2:has(.edit-title) { display: flex; align-items: baseline; gap: .3em; max-width: var(--column); }
 .edit-title { flex: 1; padding: 0; font: inherit; letter-spacing: inherit; color: var(--heading); }
-.edit { display: block; max-width: var(--column); min-height: 80px; margin: 0 0 8px; field-sizing: content; font: var(--size-text)/1.65 var(--serif); }
 .linking { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-bottom: 14px; font-size: var(--size-small); color: var(--muted); }
 .linking > .link[data-do="terms"] { font-weight: 400; }
 .linking > span { display: flex; flex-wrap: wrap; gap: 2px 16px; overflow-wrap: anywhere; }

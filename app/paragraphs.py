@@ -3,6 +3,7 @@ import hashlib
 import re
 
 import links
+import marks
 import tables
 
 MIN_CHARS = 40   # kürzere Absätze ähneln sich zu oft zufällig
@@ -12,9 +13,9 @@ _HEADING = re.compile(r"#{1,6} ")
 
 def readable(paragraph: str) -> str:
     """Absatz ohne Auszeichnung: nur, was man liest."""
-    text = links.LINK.sub(lambda m: m[1], paragraph)
+    text = links.LINK.sub(lambda m: m[1], marks.bare(paragraph))
     text = re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", text, flags=re.M)
-    return re.sub(r"\s+", " ", re.sub(r"\*\*|`", "", text)).strip()
+    return re.sub(r"\s+", " ", re.sub(r"`{3,}|^#{1,6} ", "", text)).strip()
 
 
 def prose(text: str) -> list[str]:

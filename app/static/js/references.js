@@ -7,7 +7,7 @@ const References = { list: [], inbox: null };
   const day = References.day = d => d ? new Date(d + "T12:00").toLocaleDateString("de-DE", { dateStyle: "medium" }) : "";
   References.from = r => `${r.meeting ? `„${r.meeting}“` : "einer Besprechung"}${r.date ? `, ${day(r.date)}` : ""}`;
   // Was man von einer Stelle liest, ohne Auszeichnung und Leerraum
-  const flat = s => Links.plain(s).replace(/^\s*(?:[-*•]|\d+[.)]|#{1,6})\s+/gm, "").replace(/\*\*|`{1,3}/g, "").replace(/\s+/g, "");
+  const flat = s => Links.plain(Markdown.bare(s)).replace(/^\s*(?:[-*•]|\d+[.)]|#{1,6})\s+/gm, "").replace(/`{3,}/g, "").replace(/\s+/g, "");
   let project = null, asked = 0, seen = "", open = new Set();
 
   // Das Element im Kapitel, hinter das der Hinweis gehört. Steht die Stelle nicht mehr so da, ans Ende des Abschnitts

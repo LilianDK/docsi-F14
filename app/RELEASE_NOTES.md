@@ -9,6 +9,12 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.9
+
+- Diagramme mit Mermaid: Beim Bearbeiten „Diagramm hinzufügen“ wählen, eine Vorlage anpassen und sofort das Bild sehen. Es gibt Prozesse, Bausteine, Abläufe, Datenmodelle, Zustände und C4.
+- Jedes Diagramm bekommt von selbst eine Nummer, dazu Titel und eine Beschreibung für Vorleseprogramme. Es passt sich an Hell und Dunkel an, lässt sich vergrößern und ist im Release und im PDF enthalten.
+- Gezeichnet wird nur im Browser, nichts geht an einen fremden Dienst. Der Farbsatz steht in `theme.css` bei `--figure-…`.
+
 ### 0.7.8
 
 - Unten im Menü steht die Version von docsi. Ein Klick darauf zeigt, was neu ist, und woraus docsi besteht: alle Bestandteile mit Version und Lizenz, dazu die SBOM zum Herunterladen. Nach einem Update erscheint dort ein Punkt.

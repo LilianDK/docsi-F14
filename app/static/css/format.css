@@ -1,0 +1,46 @@
+/* Formatierter Text beim Lesen und beim Schreiben, dazu die kleine Leiste an der Markierung (js/editor.js, js/toolbar.js).
+   Die Farben stehen in design/theme.css bei --ink-… und --wash-… */
+.ink-tuerkis { color: var(--ink-tuerkis); } .wash-tuerkis { background: var(--wash-tuerkis); }
+.ink-gruen { color: var(--ink-gruen); } .wash-gruen { background: var(--wash-gruen); }
+.ink-rot { color: var(--ink-rot); } .wash-rot { background: var(--wash-rot); }
+.ink-violett { color: var(--ink-violett); } .wash-violett { background: var(--wash-violett); }
+.ink-grau { color: var(--ink-grau); } .wash-grau { background: var(--wash-grau); }
+[class*="wash-"] { padding: .08em .2em; border-radius: var(--radius); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.callout { max-width: var(--column); margin: 0 0 1.2em; padding: 14px 18px; border-left: 3px solid var(--ink-tuerkis); border-radius: 0; background: var(--wash-tuerkis); }
+.callout.tipp { border-color: var(--ink-gruen); background: var(--wash-gruen); }
+.callout.achtung { border-color: var(--ink-rot); background: var(--wash-rot); }
+.callout > b, .callout[data-name]::before { display: block; margin-bottom: 2px; font: 600 var(--size-small)/1.5 var(--font); color: var(--heading); }
+.callout p { margin: 0; }
+
+/* Schreibfeld: sieht aus wie der fertige Text */
+.edit { max-width: var(--column); min-height: 80px; margin: 0 0 8px; padding-bottom: 14px; font: var(--size-text)/1.65 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.edit > :is(p, ul, ol, h3, pre, blockquote) { margin: 0 0 1em; }
+.edit > [data-glue] { margin-top: -.7em; }
+.edit > :last-child { margin-bottom: 0; }
+.edit :is(ul, ol) { padding-left: 1.4em; }
+.edit li { margin: 4px 0; }
+.edit .code { white-space: pre; padding-right: 16px; }
+.edit .callout[data-name]::before { content: attr(data-name); }
+.edit a { color: var(--primary); text-decoration: underline; }
+.edit.blank > p:first-child::before { content: "Hier schreiben"; float: left; height: 0; color: var(--muted); pointer-events: none; }
+
+/* Leiste an der Markierung */
+.tools { position: absolute; z-index: 20; display: flex; align-items: center; padding: 3px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-dialog); }
+.tools[hidden], .tools-more[hidden] { display: none; }
+.tools button { display: grid; place-items: center; min-width: 38px; min-height: 38px; padding: 0 9px; border: 0; border-radius: var(--radius); background: none; color: var(--heading); font-size: var(--size-ui); font-weight: 500; cursor: pointer; }
+.tools button:hover:enabled, .tools button[aria-pressed="true"], .tools button[aria-expanded="true"] { background: var(--chosen); }
+.tools svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tools > button > :is(b, i, u, s) { font-family: var(--serif); font-size: var(--size-text); }
+.tools-more { position: absolute; top: calc(100% + 4px); right: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-dialog); }
+.tools-more [role="group"] { display: flex; align-items: center; gap: 4px; }
+.tools-more span { width: 92px; font-size: var(--size-small); color: var(--muted); }
+.tools-more button[data-mark] { min-width: 34px; min-height: 34px; padding: 0; font: 600 var(--size-text) var(--serif); }
+.tools-more button.ink-tuerkis { color: var(--ink-tuerkis); } .tools-more button.wash-tuerkis, .tools-more button.wash-tuerkis:hover:enabled { background: var(--wash-tuerkis); }
+.tools-more button.ink-gruen { color: var(--ink-gruen); } .tools-more button.wash-gruen, .tools-more button.wash-gruen:hover:enabled { background: var(--wash-gruen); }
+.tools-more button.ink-rot { color: var(--ink-rot); } .tools-more button.wash-rot, .tools-more button.wash-rot:hover:enabled { background: var(--wash-rot); }
+.tools-more button.ink-violett { color: var(--ink-violett); } .tools-more button.wash-violett, .tools-more button.wash-violett:hover:enabled { background: var(--wash-violett); }
+.tools-more button.ink-grau { color: var(--ink-grau); } .tools-more button.wash-grau, .tools-more button.wash-grau:hover:enabled { background: var(--wash-grau); }
+.tools-more button[data-mark][aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: -1px; }
+.tools-more.list { min-width: 210px; padding: 4px; }
+.tools-more.list button { display: block; width: 100%; padding: 0 12px; text-align: left; }
+@media (max-width: 640px) { .tools { flex-wrap: wrap; max-width: calc(100vw - 24px); } .tools-more { right: auto; left: 0; max-width: calc(100vw - 24px); } }

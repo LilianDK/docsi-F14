@@ -90,7 +90,7 @@ const Markdown = {
   },
   inline: (text, b) => Markdown.pieces(text).map(p => Markdown.dress(p, p.m ? `<code>${Links.esc(p.t)}</code>` : p.to ? Links.html(p.raw, b) : Links.esc(p.t))).join(""),
   code: text => `<div class="snippet"><pre class="code">${Links.esc(text)}</pre><button type="button" class="copy" aria-label="Code kopieren" title="Code kopieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg></button></div>`,
-  html: (p, b) => Markdown.blocks(p).map(x => x.kind === "h" ? `<h3 class="sub">${Markdown.inline(x.t, b)}</h3>` : x.kind === "code" ? Markdown.code(x.t)
+  html: (p, b) => Markdown.blocks(p).map(x => x.kind === "h" ? `<h3 class="sub">${Markdown.inline(x.t, b)}</h3>` : x.kind === "code" ? x.lang === Diagrams.LANG ? Diagrams.html(x.t, b) : Markdown.code(x.t)
     : x.kind === "note" ? `<blockquote class="callout ${x.tone}"><b>${Markdown.TONES[x.tone]}</b><p class="text">${Markdown.inline(x.t, b)}</p></blockquote>`
     : x.items ? `<${x.kind}${x.kind === "ol" && x.start > 1 ? ` start="${x.start}"` : ""}>${x.items.map(i => `<li>${Markdown.inline(i, b)}</li>`).join("")}</${x.kind}>` : `<p class="text">${Markdown.inline(x.t, b)}</p>`).join("")
 };

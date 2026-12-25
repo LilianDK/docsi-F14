@@ -3,7 +3,8 @@
 Läuft über die normalen Endpunkte einer App ohne Anmeldung (LOCAL_ACCOUNT), braucht nur Python und ändert keine anderen Projekte:
     python tools/beispiel.py http://localhost:8770
 Gibt es das Projekt schon, bricht das Skript ab. Mit --sbom trägt es dort nur die Bestandteile aus app/sbom.cdx.json als Tabelle ein
-oder erneuert sie. Alles andere in dem Abschnitt bleibt stehen.
+oder erneuert sie. Mit --diagramme hängt es die Beispiel-Diagramme aus beispiel/diagramme.md an die Texte an, die sie noch nicht haben.
+Alles andere bleibt stehen.
 """
 import http.cookiejar
 import json
@@ -86,12 +87,40 @@ def parts_table() -> dict:
             "rows": [[{"t": t} for t in row] for row in [["Name", "Version", "Lizenz", "Kennung (purl)"], *rows]]}
 
 
-def add_parts(base: str) -> None:
+EMPTY = {"title": "", "text": "", "tables": [], "rev": 0}
+
+
+def existing(base: str) -> tuple["App", dict]:
     app = App(base)
+    app.send("GET", "/session")   # meldet das örtliche Konto an
     found = next((p for p in app.send("GET", "/projects") if p["name"] == NAME), None)
     if not found:
         raise SystemExit(f"Ein Projekt „{NAME}“ gibt es noch nicht.")
-    now = app.send("GET", f"/projects/{found['id']}")["edits"].get(PARTS_TOPIC, {"title": "", "text": "", "tables": [], "rev": 0})
+    return app, found
+
+
+def add_figures(base: str) -> None:
+    app, found = existing(base)
+    edits = app.send("GET", f"/projects/{found['id']}")["edits"]
+    audiences = {a["name"].strip().lower(): a["id"] for a in app.send("GET", "/audiences")}
+    user = next((audiences[n] for n in USERS if n in audiences), None)
+    for topic, body in read("diagramme.md", "").items():
+        if topic.startswith("endnutzer-"):
+            if not user:
+                continue
+            topic = topic.replace("endnutzer", user, 1)
+        now, title = edits.get(topic, EMPTY), re.search(r"accTitle: (.+)", body["text"])[1]
+        if f"accTitle: {title}" in now["text"]:
+            print(f"Schon da: {title}")
+            continue
+        text = f"{now['text'].rstrip()}\n\n{body['text']}".strip()
+        app.send("PUT", f"/projects/{found['id']}/topics/{topic}", {"title": now["title"], "text": text, "tables": now["tables"], "rev": now["rev"]})
+        print(f"Eingefügt in {topic}: {title}")
+
+
+def add_parts(base: str) -> None:
+    app, found = existing(base)
+    now = app.send("GET", f"/projects/{found['id']}")["edits"].get(PARTS_TOPIC, EMPTY)
     tables = [t for t in now["tables"] if t["caption"] != PARTS] + [parts_table()]
     app.send("PUT", f"/projects/{found['id']}/topics/{PARTS_TOPIC}", {"title": now["title"], "text": now["text"], "tables": tables, "rev": now["rev"]})
     print(f"„{PARTS}“ steht in {PARTS_TOPIC}, mit {len(tables[-1]['rows']) - 1} Zeilen.")
@@ -153,8 +182,9 @@ def main(base: str) -> None:
             body["tables"][0]["rows"].append([cell(c) for c in new])
         app.send("PUT", f"{project}/topics/{topic}", {**body, "rev": 1})
     print(f"Projekt „{NAME}“ angelegt: {len(saved)} Abschnitte, je Buch ein Release, danach {len(LATER)} Änderungen.")
+    add_figures(base)
 
 
 if __name__ == "__main__":
     address = next((a for a in sys.argv[1:] if not a.startswith("--")), "http://localhost:8770")
-    add_parts(address) if "--sbom" in sys.argv else main(address)
+    (add_parts if "--sbom" in sys.argv else add_figures if "--diagramme" in sys.argv else main)(address)

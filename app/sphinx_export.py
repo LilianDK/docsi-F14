@@ -2,9 +2,11 @@
 import io
 import re
 import zipfile
+from pathlib import Path
 
 import changes
 import links
+import marks
 import tables
 
 CONF = """# Von docsi-F14 erzeugt
@@ -12,6 +14,9 @@ project = {name!r}
 release = {version!r}
 language = "de"
 extensions = ["myst_parser"]
+myst_enable_extensions = ["attrs_inline"]
+html_static_path = ["_static"]
+html_css_files = ["farben.css"]
 exclude_patterns = ["_build", "README.txt"]
 html_theme = "alabaster"
 html_copy_source = False  # Quelltexte nicht mit ausliefern
@@ -29,7 +34,7 @@ Danach _build/html/index.html öffnen. PDF (braucht LaTeX): sphinx-build -M late
 def build_zip(name: str, book: dict, version: str, front: dict, delta: dict | None, inventory: dict | None) -> bytes:
     """Genau ein Buch, als Working Version oder Release. front: Deckblatt. inventory: Referenz aus dem Code, nur auf Wunsch."""
     title = f"{name}: {front['title']}"
-    files = {"conf.py": CONF.format(name=title, version=version), "README.txt": README}
+    files = {"conf.py": CONF.format(name=title, version=version), "README.txt": README, "_static/farben.css": _colors()}
     entries = []
     if delta:
         files["aenderungen.md"] = _changes_page(delta)
@@ -73,8 +78,52 @@ def _topic(topic: dict, level: int, known: set[str]) -> str:
     parts = tables.flow({**topic, "text": topic["text"].replace("\0", "")})
     text = "\n\n".join(f"\0{i}\0" if isinstance(p, dict) else p for i, p in enumerate(parts))
     text = links.LINK.sub(lambda m: m[1] if m[2][0] == "#" and m[2][1:] not in known else m[0], text)
-    text = re.sub("\0(\\d+)\0", lambda m: tables.to_rst(parts[int(m[1])], known), _headings(safe_markdown(text), level + 1))
+    text = re.sub("\0(\\d+)\0", lambda m: tables.to_rst(parts[int(m[1])], known), _formatted(_headings(safe_markdown(text), level + 1)))
     return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{text or '*Noch kein Text.*'}\n"
+
+
+def _colors() -> str:
+    """Farben und Striche für die HTML-Ausgabe, helle Werte aus design/theme.css."""
+    theme = (Path(__file__).parent / "static/design/theme.css").read_text(encoding="utf-8")
+    rules = [f".{kind}-{name} {{ {what}: {re.search(rf'--pdf-{kind}-{name}: ([^;]+);', theme)[1]}; }}"
+             for kind, what in (("ink", "color"), ("wash", "background")) for name in marks.INKS]
+    return "\n".join([*rules, ".unter { text-decoration: underline; }", ".durch { text-decoration: line-through; }", ".unter.durch { text-decoration: underline line-through; }"]) + "\n"
+
+
+def _formatted(text: str) -> str:
+    """docsi-Schreibweise in die von MyST: Farbe wird [Text]{.ink-rot}, ein Kasten eine Admonition. Codeblöcke bleiben, wie sie sind."""
+    out, fence, note = [], "", ""
+    for line in text.split("\n"):
+        mark = re.match(r"\s*(`{3,}|~{3,})", line)
+        if mark or fence:
+            if mark:
+                fence = "" if fence and mark[1].startswith(fence) else fence or mark[1]
+            out.append(line)
+            continue
+        if note and not line.startswith(">"):
+            out.append("```")
+            note = ""
+        tone = re.match(r">\s*\[!(\w+)\]\s*$", line)
+        if tone and tone[1].lower() in marks.TONES:
+            out += ["```"] if note else []
+            note = marks.TONES[tone[1].lower()]
+            out.append(f"```{{{note}}}")
+            continue
+        line = re.sub(r"^>\s?", "", line) if note else line
+        plain = not note and line.startswith("\\") and marks.START.match(line)
+        lead = "\\" if plain else re.match(r"(?:#{1,6}\s+|\s*(?:[-*•]|\d{1,4}[.)])\s+|\s+)?", line)[0]
+        out.append(lead + "".join(_piece(p) for p in marks.pieces(line[len(lead):])))
+    return "\n".join(out + (["```"] if note else []))
+
+
+def _piece(p: dict) -> str:
+    text = p.get("raw") or (f"`{p['t']}`" if p.get("m") else _escape(p["t"]))
+    names = [f".{kind}-{p[key]}" for key, kind in (("c", "ink"), ("g", "wash")) if p.get(key)] + [n for key, n in (("u", ".unter"), ("s", ".durch")) if p.get(key)]
+    sign = "**" * bool(p.get("b")) + "*" * bool(p.get("i"))
+    if sign and text.strip():
+        inner = text.strip()
+        text = text.replace(inner, sign + inner + sign[::-1], 1)
+    return f"[{text}]{{{' '.join(names)}}}" if names and not p.get("raw") else text
 
 
 def _headings(text: str, top: int) -> str:
@@ -111,7 +160,8 @@ def _changes_page(delta: dict) -> str:
 
 def safe_markdown(text: str) -> str:
     """MyST-Direktiven wie ```{include} entschärfen: KI-Text darf beim Bauen keine Dateien einbinden."""
-    return re.sub(r"([`~:]{3,})[ \t]*\{[^}\n]*\}?", r"\1text", text)
+    text = re.sub(r"([`~:]{3,})[ \t]*\{[^}\n]*\}?", r"\1text", text)
+    return re.sub(r"^([ \t]*[`~]{3,})[ \t]*mermaid[ \t]*$", r"\1text", text, flags=re.M)   # Sphinx zeichnet ohne Erweiterung keine Diagramme
 
 
 def _toctree(entries: list[str], numbered: bool = False) -> str:

@@ -1,0 +1,29 @@
+/* Diagramme im Text, vergrößert und beim Bearbeiten (js/diagrams.js). Ihre Farben stehen in design/theme.css bei --figure-… */
+.figure { margin: 20px 0 28px; }
+.figure .drawing { padding: 20px; border-radius: var(--radius); background: var(--figure-paper); overflow: hidden; }
+.figure img { display: block; max-width: 100%; height: auto; margin: auto; cursor: zoom-in; }
+.figure figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 6px; font-size: var(--size-small); color: var(--muted); }
+.figure .link { min-height: 32px; }
+.broken-figure [data-zoom] { display: none; }
+.broken-figure .edited { white-space: pre-wrap; font-family: var(--mono); }
+
+#diagram-form { display: flex; flex-direction: column; min-height: 0; }
+#diagram-form h2, #zoom-box h2 { margin: 0 0 12px; font-size: var(--size-h3); }
+.diagram-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; min-height: 0; overflow: auto; }
+.diagram-cols label { display: block; margin-bottom: 12px; font-size: var(--size-small); color: var(--muted); }
+.diagram-cols :is(input, select, textarea) { display: block; width: 100%; min-height: 40px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; color: var(--text); font-size: var(--size-ui); }
+.diagram-cols option { background: var(--surface); }
+.diagram-cols :is(input, select, textarea):focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
+#diagram-code { padding: 10px 12px; background: var(--code); font: var(--size-small)/1.55 var(--mono); white-space: pre; overflow: auto; }
+#diagram-look { min-height: 260px; padding: 16px; border-radius: var(--radius); background: var(--figure-paper); }
+#diagram-look img { display: block; width: auto; max-width: 100%; height: auto; max-height: 62vh; margin: auto; }
+#diagram-state { min-height: 1.5em; margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+:is(#diagram-form, #zoom-box) .vrow { flex-wrap: nowrap; justify-content: end; }
+#zoom-box .vrow button { min-width: 44px; }
+#zoom-box { width: calc(100vw - 32px); height: calc(100vh - 32px); }
+#zoom-box h2 { flex: 1; margin: 0; overflow-wrap: anywhere; }
+#zoom-state { min-width: 48px; font-size: var(--size-small); text-align: center; color: var(--muted); }
+#zoom-area { flex: 1; min-height: 0; display: grid; overflow: auto; border-radius: var(--radius); background: var(--figure-paper); cursor: grab; }
+#zoom-area:active { cursor: grabbing; }
+#zoom-area img { max-width: none; height: auto; margin: auto; user-select: none; }
+@media (max-width: 800px) { .diagram-cols { display: block; } #zoom-box .vrow { flex-wrap: wrap; } #zoom-box h2 { flex-basis: 100%; } }

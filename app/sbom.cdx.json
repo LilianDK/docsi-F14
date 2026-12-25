@@ -8,7 +8,7 @@
       "type": "application",
       "bom-ref": "docsi-f14",
       "name": "docsi-f14",
-      "version": "0.7.8",
+      "version": "0.7.9",
       "licenses": [
         {
           "license": {
@@ -20,7 +20,7 @@
     "properties": [
       {
         "name": "docsi:version",
-        "value": "0.7.8"
+        "value": "0.7.9"
       },
       {
         "name": "docsi:basis",
@@ -29,6 +29,10 @@
       {
         "name": "docsi:requirements",
         "value": "11c5992b055c212db5807355a24c633fdafe5ca3101263651348bb6030d4c1b5"
+      },
+      {
+        "name": "docsi:app/static/vendor/mermaid.min.js",
+        "value": "bf855332d909c8a5ec994c173e012110dea009ff1fc5d562cd736a76d4971bc5"
       },
       {
         "name": "docsi:app/static/vendor/pdfmake.min.js",
@@ -1115,6 +1119,33 @@
       ]
     },
     {
+      "type": "library",
+      "bom-ref": "pkg:npm/mermaid@13.0.0",
+      "name": "mermaid",
+      "version": "13.0.0",
+      "description": "Zeichnet Diagramme im Browser. Unverändert aus dem npm-Paket. Enthält weitere Pakete, deren Hinweise am Anfang der Datei stehen, die genauen Versionen darin sind nicht angegeben. Datei: app/static/vendor/mermaid.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf855332d909c8a5ec994c173e012110dea009ff1fc5d562cd736a76d4971bc5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/mermaid@13.0.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/mermaid/-/mermaid-13.0.0.tgz"
+        }
+      ]
+    },
+    {
       "type": "file",
       "bom-ref": "Instrument Sans@1.000",
       "name": "Instrument Sans",
@@ -1196,6 +1227,7 @@
         "Literata@3.103",
         "Roboto@3.011",
         "pkg:docker/python@3.12-slim",
+        "pkg:npm/mermaid@13.0.0",
         "pkg:npm/pdfmake@0.2.20",
         "pkg:pypi/fastapi@0.115.6",
         "pkg:pypi/httpx@0.28.1",
@@ -1442,5 +1474,5 @@
       "dependsOn": []
     }
   ],
-  "serialNumber": "urn:uuid:2c40f551-aab5-57e2-a800-a9de61c70803"
+  "serialNumber": "urn:uuid:745bf805-f680-59fc-b104-737d54300dc2"
 }

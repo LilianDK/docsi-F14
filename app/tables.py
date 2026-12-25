@@ -8,6 +8,7 @@ import re
 import unicodedata
 
 import links
+import marks
 
 MAX_ROWS, MAX_COLS, MAX_CHARS = 2000, 60, 1_000_000
 _SPOT = re.compile(r"\s*\[Tabelle (\d+)\]\s*", re.I)
@@ -109,7 +110,7 @@ def words(topic: dict) -> list[str]:
 
 def plain(topic: dict, book: dict, **form) -> str:
     """Ganzer Abschnitt als Text in Lesereihenfolge, Links lesbar."""
-    parts = ["\n".join(lines(x)) if isinstance(x, dict) else x for x in flow(topic)]
+    parts = ["\n".join(lines(x)) if isinstance(x, dict) else marks.bare(x, code=True) for x in flow(topic)]
     return links.plain("\n\n".join(parts), book, **form)
 
 

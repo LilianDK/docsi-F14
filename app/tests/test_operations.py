@@ -75,3 +75,12 @@ def test_chart_knows_every_setting():
     assert values["langfuse"]["logContent"] == "false"
     pod = (ROOT / "charts/docsif14/templates/deployment-app.yaml").read_text(encoding="utf-8")
     assert '- name: LOCAL_ACCOUNT\n              value: ""' in pod and "replicas: 1" in pod
+
+
+def test_example_diagrams_fit_the_books():
+    """Jedes Beispiel-Diagramm gehört zu einem Abschnitt und hat Titel und Beschreibung."""
+    parts = re.split(r"^## (?=[a-z]+-[a-z-]+$)", (ROOT / "tools/beispiel/diagramme.md").read_text(encoding="utf-8"), flags=re.M)[1:]
+    texts = "".join((ROOT / f"tools/beispiel/{b}.md").read_text(encoding="utf-8") for b in ("kern", "endnutzer"))
+    for part in parts:
+        assert f"## {part.split(chr(10))[0]}\n" in texts
+        assert part.count("```mermaid") == part.count("accTitle: ") == part.count("accDescr: ") == 1

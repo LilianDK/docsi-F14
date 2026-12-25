@@ -11,6 +11,7 @@ import books
 import database as db
 import links
 import llm
+import marks
 
 WORDS = {"task": 20}      # Wörter je Satz in Anleitungen, sonst WORDS_ELSE
 WORDS_ELSE = 25
@@ -69,7 +70,7 @@ def count(sentence: str) -> int:
 
 
 def _readable(text: str) -> str:
-    return re.sub(r"\*\*|`", "", links.LINK.sub(lambda m: m[1], text)).strip()
+    return links.LINK.sub(lambda m: m[1], text).replace("`", "").strip()
 
 
 def _start(sentence: str) -> str:
@@ -97,6 +98,7 @@ def notes(paragraph: str, kind: str, terms: list[dict]) -> list[str]:
     """Was an einem Absatz auffällt, als fertige Sätze. Leer heißt: gut so."""
     if paragraph.lstrip().startswith("|"):
         return []
+    paragraph = marks.bare(paragraph, code=True)   # gezählt wird, was man liest
     items, most, found = _items(paragraph), limit(kind), []
     found += [f"Statt „{wrong}“ heißt es hier „{right}“." for wrong, right in _wrong_words(paragraph, terms)[:3]]
     every = [s for i in items for s in sentences(i)]

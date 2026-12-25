@@ -78,6 +78,24 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   --cell-3: light-dark(#fff1c4, #5a4d1c);
   --cell-4: light-dark(#fce1de, #6a2a26);
   --cell-5: light-dark(#e7eaec, #33484f);
+  /* Farbiger Text und farbiger Hintergrund im Text. Beide zusammen und auf jeder Fläche mindestens 4,5:1 */
+  --ink-tuerkis: light-dark(#1f5f78, #8fdcec);
+  --ink-gruen: light-dark(#17653f, #8fe0b4);
+  --ink-rot: light-dark(#a3261d, #ffb3aa);
+  --ink-violett: light-dark(#6b3f9e, #d3bdf7);
+  --ink-grau: light-dark(#4a5c64, #c3d0d5);
+  --wash-tuerkis: light-dark(#d3eaf0, #17505f);
+  --wash-gruen: light-dark(#d8f0e2, #1a5138);
+  --wash-rot: light-dark(#fbe3e0, #692e2a);
+  --wash-violett: light-dark(#ebe3f7, #4b3a72);
+  --wash-grau: light-dark(#e6eaec, #3a4c53);
+  /* Diagramme: Kästen, Linien, Schrift, Gruppen, Notizen und der Grund hinter Beschriftungen. Im PDF gelten die hellen Werte */
+  --figure-box: light-dark(#d9ebf1, #1f5264);
+  --figure-edge: light-dark(#316a81, #9bd0db);
+  --figure-text: light-dark(#163441, #ffffff);
+  --figure-group: light-dark(#eef5f7, #1a3946);
+  --figure-note: light-dark(#fff1c4, #5a4d1c);
+  --figure-paper: light-dark(#ffffff, #17323d);
   /* Schatten und Abdunkeln hinter Fenstern */
   --shadow-dialog: 0 24px 64px rgb(11 32 41 / .35);
   --shadow-button: 0 6px 20px rgb(11 32 41 / .3);
@@ -113,6 +131,16 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   --pdf-added: #14663a;
   --pdf-removed: #a3261d;
   --pdf-code: #eff4f5;         /* hinter Code */
+  --pdf-ink-tuerkis: #1f5f78;
+  --pdf-wash-tuerkis: #d3eaf0;
+  --pdf-ink-gruen: #17653f;
+  --pdf-wash-gruen: #d8f0e2;
+  --pdf-ink-rot: #a3261d;
+  --pdf-wash-rot: #fbe3e0;
+  --pdf-ink-violett: #6b3f9e;
+  --pdf-wash-violett: #ebe3f7;
+  --pdf-ink-grau: #4a5c64;
+  --pdf-wash-grau: #e6eaec;
   --pdf-cell-1: #d7ecf1;
   --pdf-cell-2: #d5f2e3;
   --pdf-cell-3: #fff1c4;

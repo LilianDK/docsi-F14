@@ -89,19 +89,22 @@ const Releases = {
       ...t.lines.map(l => ({ text: l.flatMap((s, i) => [...(s.op === "ins" && l[i - 1]?.op === "del" ? [" "] : []), { text: s.t, ...INK[s.op] }]), margin: [10, 0, 0, 4] }))]),
     ...(c && renumbered(c) ? [{ text: renumbered(c), style: "small", margin: [0, 14, 0, 0] }] : [])
   ];
-  const layout = (b, cover) => {
+  const layout = (b, cover, drawn) => {
     const r = b.release;
-    const rich = (p, cut = Links.parse) => cut.call(Links, p).map(s => { const g = s.to && Links.target(b, s.to); return { text: s.t, ...(s.b && { bold: true }), ...(s.m && { background: ink("code") }), ...(g && { color: ink("link"), ...(g.web ? { link: g.href } : { linkToDestination: g.id }) }) }; });
+    const rich = (p, cut = s => Links.parse(s)) => cut(p).map(s => { const g = s.to && Links.target(b, s.to); const lines = [s.u && "underline", s.s && "lineThrough"].filter(Boolean); return { text: s.t, ...(s.b && { bold: true }), ...(s.i && { italics: true }), ...(lines.length && { decoration: lines }), ...(s.c && { color: ink("ink-" + s.c) }), ...(s.g && { background: ink("wash-" + s.g) }), ...(s.m && { background: ink("code") }), ...(g && { color: ink("link"), ...(g.web ? { link: g.href } : { linkToDestination: g.id }) }) }; });
     const grid = t => {
       const n = t.rows[0].length, side = { c: "center", r: "right" };
       const cell = (c, i) => c ? { text: rich(c.t), ...(c.c && { colSpan: c.c }), ...(c.r && { rowSpan: c.r }), ...(c.a && { alignment: side[c.a] }), bold: !!c.b || i < t.head, ...(c.f && { fillColor: ink("cell-" + c.f) }) } : {};
       return { headlineLevel: 9, wide: t.wide, stack: [...(t.caption ? [{ text: t.caption, style: "small", margin: [0, 4, 0, 4] }] : []),
         { fontSize: n > 8 ? 7 : 8, margin: [0, 0, 0, 12], layout: "lightHorizontalLines", table: { headerRows: t.head, dontBreakRows: true, widths: t.widths.length ? t.widths.map(w => w + "%") : t.rows[0].map(() => t.wide || n > 7 ? "*" : "auto"), body: t.rows.map((r, i) => r.map(c => cell(c, i))) } }] };
     };
-    const part = x => x.items ? { [x.kind]: x.items.map(i => ({ text: rich(i, Markdown.pieces) })), ...(x.kind === "ol" && { start: x.start }), margin: [0, 0, 0, 8] }
-      : x.kind === "h" ? { text: rich(x.t, Markdown.pieces), bold: true, fontSize: 11.5, margin: [0, 8, 0, 4], headlineLevel: 2 }
+    const TONE = { hinweis: "tuerkis", tipp: "gruen", achtung: "rot" };
+    const part = x => x.kind === "note" ? { margin: [0, 2, 0, 12], table: { widths: ["*"], body: [[{ fillColor: ink("wash-" + TONE[x.tone]), margin: [8, 5, 8, 6], stack: [{ text: Markdown.TONES[x.tone], bold: true, fontSize: 9.5 }, { text: rich(x.t, s => Markdown.pieces(s)) }] }]] },
+        layout: { hLineWidth: () => 0, vLineWidth: i => i ? 0 : 2.5, vLineColor: () => ink("ink-" + TONE[x.tone]), paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0 } } : x.items ? { [x.kind]: x.items.map(i => ({ text: rich(i, s => Markdown.pieces(s)) })), ...(x.kind === "ol" && { start: x.start }), margin: [0, 0, 0, 8] }
+      : x.kind === "h" ? { text: rich(x.t, s => Markdown.pieces(s)), bold: true, fontSize: 11.5, margin: [0, 8, 0, 4], headlineLevel: 2 }
+      : drawn.get(x.lang === Diagrams.LANG && x.t)?.url ? { headlineLevel: 9, unbreakable: true, margin: [0, 4, 0, 12], stack: [{ image: drawn.get(x.t).url, fit: [Math.min(475, drawn.get(x.t).w * .8), 620] }, { text: Diagrams.caption(x.t, b), style: "small", margin: [0, 6, 0, 0] }] }
       : x.kind === "code" ? { margin: [0, 0, 0, 10], layout: "noBorders", table: { widths: ["*"], body: [[{ text: x.t, preserveLeadingSpaces: true, fontSize: 9, fillColor: ink("code"), margin: [6, 5, 6, 5] }]] } }
-      : { text: rich(x.t, Markdown.pieces), margin: [0, 0, 0, 8] };
+      : { text: rich(x.t, s => Markdown.pieces(s)), margin: [0, 0, 0, 8] };
     const body = t => Tables.flow(t).flatMap(x => x.table ? [grid(x.table)] : Markdown.blocks(x.p).map(part));
     // Breite Tabellen bekommen eigene Seiten im Querformat, danach geht es hochkant weiter
     const turn = list => list.forEach((x, i) => {
@@ -127,8 +130,9 @@ const Releases = {
   Releases.pdf = async id => {
     const b = Versions.book(id);
     if (!window.pdfMake) { await load(LIB + "pdfmake.min.js"); await load(LIB + "vfs_fonts.js"); }
-    const cover = await Covers.pdf(b, ink);
-    return new Promise((ok, no) => { try { pdfMake.createPdf(layout(b, cover)).getBlob(ok); } catch (e) { no(e); } });
+    const cover = await Covers.pdf(b, ink), drawn = new Map();
+    for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source));
+    return new Promise((ok, no) => { try { pdfMake.createPdf(layout(b, cover, drawn)).getBlob(ok); } catch (e) { no(e); } });
   };
   $("release").addEventListener("click", async e => {
     if (e.target.id === "sphinx") {

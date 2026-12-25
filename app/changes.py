@@ -7,6 +7,7 @@ import re
 from difflib import SequenceMatcher
 
 import links
+import marks
 import tables
 
 KINDS = {"neu": "Neu", "geaendert": "Geändert", "umbenannt": "Umbenannt", "verschoben": "Verschoben",
@@ -35,7 +36,9 @@ def compare(before: dict, now: dict) -> dict:
             result.append({"id": t["id"], "nr": t["nr"], "title": t["title"], "was": None, "kinds": ["neu"], "lines": []})
             continue
         lines = [[{**piece, "t": say(piece["t"], before if piece["op"] == "del" else now)} for piece in line]
-                 for line in _lines(tables.words(o), tables.words(t))]
+                 for line in _lines(_read(o), _read(t))]
+        if not lines and tables.words({"text": o["text"]}) != tables.words({"text": t["text"]}):
+            lines = [[{"op": "", "t": "Nur die Formatierung wurde geändert."}]]
         if not lines and o.get("tables") != t.get("tables"):
             lines = [[{"op": "", "t": "Nur die Gestaltung der Tabelle wurde geändert."}]]
         kinds = [kind for kind, yes in (("geaendert", lines), ("umbenannt", o["title"] != t["title"]), ("verschoben", t["id"] in moved)) if yes]
@@ -47,8 +50,14 @@ def compare(before: dict, now: dict) -> dict:
     for t in old_topics:
         if t["id"] not in kept:
             result.append({"id": t["id"], "nr": None, "title": None, "was": {"nr": t["nr"], "title": t["title"]}, "kinds": ["entfallen"],
-                           "lines": [[{"op": "del", "t": say(p, before)}] for p in tables.words(t)]})
+                           "lines": [[{"op": "del", "t": say(p, before)}] for p in _read(t)]})
     return {"title": before["title"] if before["title"] != now["title"] else None, "cover": before.get("cover") != now.get("cover"), "list": result}
+
+
+def _read(topic: dict) -> list[str]:
+    """Was man liest: Farbe, Fett und Kursiv zählen beim Vergleich der Wörter nicht mit."""
+    rows = tables.words({"text": topic["text"]})
+    return [marks.bare(p) for p in rows] + tables.words({**topic, "text": ""})
 
 
 def summary(entries: list[dict]) -> str:

@@ -24,7 +24,7 @@
   .notes-off .topic { display: block; }
   /* Ohne Kommentare dürfen Tabellen und Code über den Text hinausragen, nach beiden Seiten gleich weit */
   .asking #reader { --room: calc(100vw - var(--sidebar) - 2 * var(--gutter) - 472px); }
-  :is(.notes-off, .asking) .topic > .content > :is(.scroll, .snippet) { width: fit-content; min-width: 100%; max-width: max(100%, min(var(--column-wide), var(--room))); margin-left: 50%; transform: translateX(-50%); }
+  :is(.notes-off, .asking) .topic > .content > :is(.scroll, .snippet, .figure) { width: fit-content; min-width: 100%; max-width: max(100%, min(var(--column-wide), var(--room))); margin-left: 50%; transform: translateX(-50%); }
   /* Rechts am Rand der Fläche bleibt der Griff beim Lesen stehen, die Suche sitzt über der Kommentarspalte */
   .reader { padding-inline: calc(var(--edge) + 56px); }
   .ntools { display: contents; }

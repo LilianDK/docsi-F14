@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="css/reader.css">
 <link rel="stylesheet" href="css/tables.css">
 <link rel="stylesheet" href="css/notes.css">
+<link rel="stylesheet" href="css/format.css">
+<link rel="stylesheet" href="css/diagrams.css">
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/diff.css">
 <link rel="stylesheet" href="css/chat.css">
@@ -168,6 +170,19 @@
   <p id="password-error" class="bad" role="alert"></p><div class="vrow"><button id="password-cancel" type="button">Abbrechen</button><button type="submit">Setzen</button></div></form></dialog>
 <p id="edit-keys" hidden>Text markieren zeigt die Formatierung. Mit Alt+F10 kommen Sie auch per Tastatur dorthin.</p>
 <div id="toolbar" class="tools" role="toolbar" aria-label="Formatieren" hidden></div>
+<dialog id="diagram-box" class="table-box" aria-labelledby="diagram-what"><form id="diagram-form">
+  <h2 id="diagram-what">Diagramm</h2>
+  <div class="diagram-cols"><div>
+    <label>Vorlage<select id="diagram-kind"></select></label>
+    <label>Titel<input id="diagram-title" maxlength="200" autocomplete="off"></label>
+    <label>Was ist zu sehen? Für alle, die das Bild nicht sehen<textarea id="diagram-descr" rows="2" maxlength="1000"></textarea></label>
+    <label>Diagramm in Mermaid<textarea id="diagram-code" rows="12" maxlength="50000" spellcheck="false"></textarea></label></div>
+  <div><p class="edited">Vorschau</p><div id="diagram-look"></div></div></div>
+  <p id="diagram-state" class="edited" role="status"></p>
+  <div class="vrow"><button id="diagram-cancel" type="button">Abbrechen</button><button class="go" type="submit">Übernehmen</button></div></form></dialog>
+<dialog id="zoom-box" class="table-box" aria-labelledby="zoom-title">
+  <div class="vrow"><h2 id="zoom-title"></h2><button type="button" data-act="out" aria-label="Kleiner">−</button><span id="zoom-state" role="status"></span><button type="button" data-act="in" aria-label="Größer">+</button><button type="button" data-act="fit">Einpassen</button><button type="button" data-act="close">Schließen</button></div>
+  <div id="zoom-area" tabindex="0" role="region" aria-label="Bild, mit den Pfeiltasten verschieben"></div></dialog>
 <dialog id="about" class="link-box about" aria-labelledby="about-title">
   <h2 id="about-title" tabindex="-1" autofocus>Was ist neu in docsi</h2>
   <div id="about-notes"></div>
@@ -186,6 +201,7 @@
 <script src="js/editor.js"></script>
 <script src="js/toolbar.js"></script>
 <script src="js/copy.js"></script>
+<script src="js/diagrams.js"></script>
 <script src="js/team.js"></script>
 <script src="js/users.js"></script>
 <script src="js/terms.js"></script>
