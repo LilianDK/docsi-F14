@@ -12,8 +12,8 @@ ins { text-decoration: underline; text-decoration-thickness: 1px; text-underline
 del + ins { margin-left: 4px; }
 
 /* Vergleich wie bei einem Pull Request (js/diff.js), Prüfen vor dem Einfrieren (js/review.js) */
-.release > .delta.wide, .release > .rpage.wide { max-width: 1160px; }
-.release > .rpage { max-width: 860px; padding-top: 28px; }
+.release > .delta.wide, .release > .rpage.wide { max-width: max(1160px, var(--column)); }
+.release > .rpage { max-width: var(--column); padding-top: 28px; }
 .rpage .intro { margin-bottom: 24px; }
 #seen-count { font-size: var(--size-small); color: var(--muted); }
 .dswitch { display: flex; gap: 4px; }

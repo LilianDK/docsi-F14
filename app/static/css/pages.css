@@ -32,7 +32,7 @@
 #pdf-state { font-size: var(--size-small); color: var(--muted); }
 #pdf-state:empty { display: none; }
 .release { padding: 0 var(--gutter) calc(var(--pattern-height) + 32px); }
-.release > :not(.rbar) { max-width: 760px; margin-inline: auto; }
+.release > :not(.rbar) { max-width: var(--column); margin-inline: auto; }
 .release header { padding: clamp(28px, 4vw, 56px) 0 40px; }
 .release header .sheet { max-width: 540px; margin: 0 auto 28px; }
 .release header p { margin: 0; color: var(--muted); }

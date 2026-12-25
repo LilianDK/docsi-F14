@@ -11,6 +11,7 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ### 0.7.6
 
+- Der Text nutzt den Platz neben dem Menü. Wer kurze Zeilen lieber mag, wählt unter „Mehr“ „Text schmaler“.
 - Aufgeräumt: Schreibhilfe und Stile sind auf kleinere Dateien verteilt. Ein Release enthält nur noch ausdrücklich aufgezählte Felder. Die Bedienung ist unverändert.
 
 ### 0.7.5

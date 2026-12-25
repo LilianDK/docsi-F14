@@ -129,11 +129,13 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   --sidebar: clamp(17rem, 20vw, 18.500rem);     /* Breite der Leiste */
   --sidebar-small: 60px;                       /* eingeklappt */
   --dackel: 48px;                              /* Breite des Dackels, scharf bei Vielfachen von 32, auf feinen Bildschirmen auch von 16 */
-  --column: 39rem;                             /* Breite des Lesetexts, etwa 75 bis 80 Zeichen */
-  --column-wide: 62rem;                        /* so breit dürfen Tabellen und Code höchstens werden */
+  --column: 70rem;                             /* Lesetext nutzt den Platz neben dem Menü, höchstens so breit */
+  --column-narrow: 39rem;                      /* „Text schmaler“ unter Mehr, etwa 75 bis 80 Zeichen */
+  --column-wide: 70rem;                        /* so breit dürfen Tabellen und Code höchstens werden, auch bei schmalem Text */
   --notes: 15rem;                              /* Kommentare rechts daneben */
   --gutter: clamp(20px, 5vw, 80px);
 }
+:root[data-text="schmal"] { --column: var(--column-narrow); }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 /* Eigene Auswahl über den Umschalter oben rechts hat Vorrang */

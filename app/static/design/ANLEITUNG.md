@@ -8,6 +8,7 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Farben, hell und dunkel | `theme.css`, Teil 3 |
 | Schriftgrößen | `theme.css`, Teil 2 |
 | Rundung aller Ecken | `theme.css`, Teil 4 (`--radius`) |
+| Textbreite, breit und schmal | `theme.css`, Teil 4 (`--column`, `--column-narrow`) |
 | Größe des Dackels | `theme.css`, Teil 4 (`--dackel`) |
 | Farbe und Breite der Leiste | `theme.css`, Teil 3 (`--glass`) und Teil 4 (`--sidebar`) |
 | Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
