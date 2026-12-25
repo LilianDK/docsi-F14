@@ -50,8 +50,13 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 
 Wer ein Buch bearbeiten darf, ändert seinen Aufbau auf der Seite **Aufbau** links im Buch: Kapitel und Abschnitte hinzufügen, umbenennen, verschieben und herausnehmen.
 Mit der Maus am Griff ziehen, mit der Tastatur die Pfeiltasten auf dem Griff benutzen. Herausgenommenes behält Text und Kommentare und steht unten unter „Nicht im Buch“.
-Weitere Kapitel aus Vorlagen wie „Konzepte“ und „Produktangaben“ lassen sich dort hinzufügen (`EXTRA_CHAPTERS`).
+Weitere Kapitel aus Vorlagen wie „Konzepte“, „Produktangaben“ und „Softwarebestandteile (SBOM)“ lassen sich dort hinzufügen (`EXTRA_CHAPTERS`).
 Die Vorlage aus `app/book_template.py` ist nur der Anfang, vorgeschrieben ist nichts.
+
+## Softwarebestandteile (SBOM)
+
+Im Kapitel „Softwarebestandteile (SBOM)“ liest **Datei einlesen** eine Stückliste ein: CycloneDX oder SPDX als JSON, als Ersatz `package-lock.json`, `composer.lock`, `uv.lock`,
+`poetry.lock`, `Cargo.lock` oder `requirements.txt`. Lock-Dateien enthalten nicht alle Angaben, das steht dann über der Tabelle. Die Liste gilt für alle Bücher des Projekts mit diesem Kapitel.
 
 ## Website aus einem Release
 

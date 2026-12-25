@@ -2,11 +2,13 @@
    Eine Tabelle ist { caption, head, widths, wide, rows }:
      head    Zahl der Kopfzeilen, sie stehen in rows ganz oben
      widths  Spaltenbreiten in Prozent, leer = automatisch
+     auto    1 = von docsi gefüllt (js/sbom.js), nicht von Hand änderbar
      wide    true = im PDF auf eigener Seite im Querformat
      rows    je Zelle { t: Text, c/r: verbundene Spalten/Zeilen, a: "c"|"r" Ausrichtung, b: fett, m: Code, f: Farbe 1–5 }
              oder null, wenn eine verbundene Zelle den Platz einnimmt
    Alle Umbau-Funktionen geben eine neue Tabelle zurück und lassen die alte unverändert. */
 const Tables = {
+  LONG: 40,   // ab so vielen Zeilen bekommt eine Tabelle eine Suche und scrollt in sich
   cell: (t = "") => ({ t }),
   empty: (rows = 3, cols = 3) => ({ caption: "", head: 1, widths: [], wide: false, rows: Array.from({ length: rows }, () => Array.from({ length: cols }, () => Tables.cell())) }),
   // Bringt jede Eingabe in Form: altes Format { caption, cols, rows }, fehlende Zellen, kaputte Verbindungen
@@ -34,7 +36,7 @@ const Tables = {
     g.forEach((r, i) => r.forEach((c, j) => { if (c) for (let a = 0; a < (c.r || 1); a++) for (let b = 0; b < (c.c || 1); b++) cover[i + a][j + b] = true; }));
     g.forEach((r, i) => r.forEach((c, j) => { if (!c && !cover[i][j]) r[j] = this.cell(); }));
     const w = Array.isArray(t.widths) && t.widths.length === n && t.widths.every(x => x > 0) ? t.widths.map(Number) : [];
-    const out = { caption: String(t.caption || ""), head: old ? 1 : Math.max(0, t.head | 0), widths: w, wide: !!t.wide, rows: g.length ? g : [[this.cell()]] };
+    const out = { caption: String(t.caption || ""), head: old ? 1 : Math.max(0, t.head | 0), widths: w, wide: !!t.wide, ...(t.auto && { auto: 1 }), rows: g.length ? g : [[this.cell()]] };
     out.head = this.border(out.rows, Math.min(out.head, out.rows.length));
     return out;
   },
@@ -178,7 +180,8 @@ const Tables = {
       const tag = i < t.head ? "th" : "td", cls = [c.a && "a-" + c.a, c.b && "b", c.m && "m", c.f && "f-" + c.f].filter(Boolean).join(" ");
       return `<${tag}${i < t.head ? ` scope="${c.c ? "colgroup" : "col"}"` : ""}${c.c ? ` colspan="${c.c}"` : ""}${c.r ? ` rowspan="${c.r}"` : ""}${cls && ` class="${cls}"`}${plain && i ? ` data-l="${esc(t.rows[0][j].t)}"` : ""}>${text(c.t)}</${tag}>`;
     }).join("")}</tr>`;
-    return `<div class="scroll" role="region" tabindex="0" aria-label="${esc(title || T("Tabelle"))}"><table class="${plain ? "plain" : ""}${n > 4 ? " many" : ""}">
+    const many = t.rows.length - t.head > this.LONG;
+    return `${many ? TableSearch.html(esc(title || T("Tabelle"))) : ""}<div class="scroll${many ? " long" : ""}" role="region" tabindex="0" aria-label="${esc(title || T("Tabelle"))}"><table class="${plain ? "plain" : ""}${n > 4 ? " many" : ""}">
       ${title ? `<caption>${esc(title)}</caption>` : ""}${t.widths.length ? `<colgroup>${t.widths.map(w => `<col width="${w}%">`).join("")}</colgroup>` : ""}
       ${t.head ? `<thead>${t.rows.slice(0, t.head).map(row).join("")}</thead>` : ""}<tbody>${t.rows.slice(t.head).map((r, i) => row(r, i + t.head)).join("")}</tbody></table></div>`;
   },

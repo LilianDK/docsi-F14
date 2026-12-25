@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS topics (
 CREATE TABLE IF NOT EXISTS outlines (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
   tree TEXT NOT NULL, own TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));
+-- Softwarebestandteile, siehe sbom.py. current: der Stand für die Working Version, ältere bleiben für Releases
+CREATE TABLE IF NOT EXISTS sboms (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, name TEXT NOT NULL, file BLOB NOT NULL, items TEXT NOT NULL,
+  note TEXT NOT NULL, current INTEGER NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (project, id));
 CREATE TABLE IF NOT EXISTS covers (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
   settings TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));

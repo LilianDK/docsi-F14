@@ -13,6 +13,15 @@ caption { padding: 0 0 10px; text-align: left; color: var(--muted); }
 :is(th, td).b { font-weight: 600; color: var(--heading); }
 :is(th, td).m { font-family: var(--mono); font-size: var(--size-tiny); color: var(--heading); }
 .f-1 { background: var(--cell-1); } .f-2 { background: var(--cell-2); } .f-3 { background: var(--cell-3); } .f-4 { background: var(--cell-4); } .f-5 { background: var(--cell-5); }
+/* Lange Tabellen scrollen in sich, mit Suche darüber */
+.scroll.long { max-height: 70vh; overflow: auto; margin-top: 8px; }
+.scroll.long thead th { position: sticky; top: 0; z-index: 1; background: var(--page); }
+.tsearch { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 20px; margin: 20px 0 0; font-size: var(--size-small); color: var(--muted); }
+.tsearch label { display: grid; flex: 0 1 320px; }
+.tsearch input { width: 100%; min-height: 40px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; color: var(--text); font-size: var(--size-ui); }
+.tsearch input:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
+.tsearch p { margin: 0 0 10px; }
+.parts-file { font-size: var(--size-small); color: var(--muted); }
 .tables > div { margin-top: 16px; }
 .tables .linking { margin: 0; }
 .tables b { color: var(--heading); }

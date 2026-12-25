@@ -3,7 +3,7 @@
    Aussehen: dieselben Dateien wie in der App, dazu website/stil.css. Was die Seiten können, steht in website/seite.js. */
 const Website = {
   STYLES: ["books", "reader", "tables", "format", "diagrams", "pages", "diff"],
-  SCRIPTS: ["website/seite.js", "js/copy.js", "js/abbr-tip.js"]
+  SCRIPTS: ["website/seite.js", "js/copy.js", "js/abbr-tip.js", "js/table-search.js"]
 };
 {
   const { esc } = Links, FRONT = "index.html", DELTA = "aenderungen.html", LISTS = "verzeichnisse.html";

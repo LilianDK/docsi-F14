@@ -64,6 +64,7 @@ Tabelle: Bausteine des Servers | 26,74
 | `concepts.py` | Begriffsmodell: Begriffe, Arten und Beziehungen je Sprache |
 | `inventory.py` | Liest Python-Code ein, ohne ihn auszuführen |
 | `code_facts.py` | Findet Einstellungen, Endpunkte und mehr im Code und vergleicht zwei Stände |
+| `sbom.py` | Liest Softwarebestandteile aus CycloneDX, SPDX oder Lock-Dateien |
 | `sheets.py` | Delta-Sheets: Änderung im Code, Auswirkung, Vorschlag, Archiv |
 | `documents.py` | Liest bestehende Dokumentation aus Word und HTML |
 | `repos.py` | Holt den Stand eines Branches von GitLab oder GitHub |

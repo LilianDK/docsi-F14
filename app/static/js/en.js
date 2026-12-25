@@ -1145,5 +1145,22 @@ T.english = {
   "Löschtabelle einfügen": "Insert deletion table",
   "Tabelle für Sicherungen einfügen": "Insert table for backups",
   "Tabelle für Kontakte einfügen": "Insert table for contacts",
-  "Tabelle für Ereignisse einfügen": "Insert table for events"
+  "Tabelle für Ereignisse einfügen": "Insert table for events",
+  "In dieser Tabelle suchen": "Search this table",
+  "Suchen in: {a}": "Search in: {a}",
+  "{a} von {b} Zeilen": "{a} of {b} rows",
+  "Datei herunterladen: {a}": "Download file: {a}",
+  "{a} Bestandteile, eingelesen am {b} von {c}.": "{a} components, imported on {b} by {c}.",
+  "Noch keine Datei. Möglich sind CycloneDX und SPDX als JSON, als Ersatz auch Lock-Dateien wie package-lock.json oder uv.lock.": "No file yet. You can use CycloneDX or SPDX as JSON, or lock files such as package-lock.json or uv.lock instead.",
+  "Neue Datei einlesen": "Import new file",
+  "Die Liste gilt für alle Bücher dieses Projekts, die dieses Kapitel haben. Die Datei bleibt auf Ihrem Server.": "The list applies to all books of this project that have this chapter. The file stays on your server.",
+  "Einlesen kann, wer die Vollständige Dokumentation bearbeiten darf.": "Anyone who can edit the full documentation can import a file.",
+  "{a} Bestandteile eingelesen.": "{a} components imported.",
+  "Die Datei ist zu groß.": "The file is too large.",
+  "Diese Datei lässt sich nicht lesen. Möglich sind CycloneDX und SPDX als JSON und gängige Lock-Dateien.": "This file cannot be read. You can use CycloneDX and SPDX as JSON and common lock files.",
+  "In dieser Datei stehen keine Bestandteile.": "This file contains no components.",
+  "Mehr als {a} Bestandteile in einer Datei.": "More than {a} components in one file.",
+  "yarn.lock wird nicht gelesen. Erzeugen Sie eine SBOM im Format CycloneDX oder SPDX.": "yarn.lock is not supported. Create an SBOM in CycloneDX or SPDX format.",
+  "Dieses Format kennt docsi nicht. Möglich sind CycloneDX und SPDX als JSON und gängige Lock-Dateien.": "docsi does not know this format. You can use CycloneDX and SPDX as JSON and common lock files.",
+  "Diese Datei gibt es nicht.": "This file does not exist."
 };

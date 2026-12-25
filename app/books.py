@@ -18,6 +18,7 @@ import figures
 import inventory
 import languages
 import outline
+import sbom
 import tables
 
 RELEASES, COMMENT, EDIT = 1, 2, 3
@@ -165,6 +166,11 @@ def book_of_topic(c, project: str, topic: str) -> str:
     raise NotFound("Diesen Abschnitt gibt es nicht.")
 
 
+def complete(c, project: str, book_id: str) -> dict:
+    """Working Version mit den Tabellen, die docsi selbst füllt. So kommt sie ins Release, in den Export und zu „Buch fragen“."""
+    return sbom.fill(c, project, book_id, working(c, project, book_id))
+
+
 def working(c, project: str, book_id: str) -> dict:
     """Working Version: Aufbau aus der Vorlage, Überschriften und Texte aus der Datenbank."""
     book = templates(c, project).get(book_id)
@@ -193,7 +199,7 @@ def _content(book: dict) -> str:
     """Was ein Release festhält: nur, was hier aufgezählt ist. Beschreibung der Zielgruppe, Kommentare und interne Verweise bleiben draußen."""
     return db.dumps({**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]],
                      **({"abbr": [{k: a[k] for k in ("short", "long", "note")} for a in book["abbr"]]} if book.get("abbr") else {}),
-                     **({"concepts": book["concepts"]} if book.get("concepts") else {})})
+                     **({"concepts": book["concepts"]} if book.get("concepts") else {}), **({"sbom": book["sbom"]} if book.get("sbom") else {})})
 
 
 def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:
@@ -315,7 +321,7 @@ def review(c, account: dict, project: str, book: str) -> dict:
     """Was das nächste Release ändern würde. stand bezeichnet genau den geprüften Inhalt, freeze() vergleicht damit."""
     require(c, account, project, book, COMMENT)
     project_row(c, project)
-    last, content, delta = _since_last(c, project, book, working(c, project, book))
+    last, content, delta = _since_last(c, project, book, complete(c, project, book))
     return {"stand": _stand(content), "same": bool(last) and delta is None, "changes": delta}
 
 
@@ -323,7 +329,7 @@ def freeze(c, account: dict, project: str, book: str, note: str, brand: dict, st
     """brand: Name, Logo und Bild aus static/design/marke.js, wie die Oberfläche sie zeigt. stand: der geprüfte Inhalt aus review()."""
     require(c, account, project, book, EDIT)
     project_row(c, project)
-    now = working(c, project, book)
+    now = complete(c, project, book)
     last, content, delta = _since_last(c, project, book, now)
     if stand and stand != _stand(content):
         raise Conflict("Das Buch hat sich inzwischen geändert. Bitte den Vergleich noch einmal ansehen.")
@@ -388,12 +394,12 @@ def state(c, account: dict, project_id: str) -> dict:
         raise NotFound("Projekt nicht gefunden.")
     releases = [r for r in c.execute("SELECT * FROM releases WHERE project = ? ORDER BY book, n", (project_id,)) if r["book"] in allowed]
     last = {r["book"]: r["content"] for r in releases}
-    books, topics, known, first = [], set(), templates(c, project_id), templates(c)
+    books, topics, known, first, parts = [], set(), templates(c, project_id), templates(c), sbom.about(c, project_id)
     for book_id, book in known.items():
         if allowed.get(book_id, 0) < COMMENT:
             continue
-        now = working(c, project_id, book_id)
-        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "changed": last.get(book_id) != _content(now),
+        now = complete(c, project_id, book_id)
+        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "sbom": parts if now.get("sbom") else None, "changed": last.get(book_id) != _content(now),
                       **({"outline": outline.about(c, project_id, first[book_id])} if allowed[book_id] >= EDIT else {})})
         topics |= {t["id"] for chapter in book["chapters"] for t in [chapter, *chapter.get("sections", [])]}
     edits = {r["id"]: _edit(r) for r in c.execute("SELECT * FROM topics WHERE project = ?", (project_id,)) if r["id"] in topics}
@@ -421,4 +427,4 @@ def content(c, account: dict, project_id: str, book: str, release_id: str | None
         return found["content"], f"Release {found['n']}", found
     require(c, account, project_id, book, COMMENT)
     project_row(c, project_id)
-    return working(c, project_id, book), "Working Version", None
+    return complete(c, project_id, book), "Working Version", None

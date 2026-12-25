@@ -48,7 +48,7 @@ const Diff = {
         const k = ins.findIndex((n, k) => k >= from && like(d, n));
         if (k < 0) { out.push({ op: "del", i: d }); continue; }
         for (; from < k; from++) out.push({ op: "ins", j: ins[from] });
-        out.push({ op: "mix", i: d, j: ins[k] }); from = k + 1;
+        out.push({ op: a[d] === b[ins[k]] ? "" : "mix", i: d, j: ins[k] }); from = k + 1;
       }
       for (; from < ins.length; from++) out.push({ op: "ins", j: ins[from] });
       del = []; ins = [];
@@ -104,7 +104,7 @@ const Diff = {
     const cols = !A.length ? B[0].map((_, j) => ({ op: "ins", j })) : !B.length ? A[0].map((_, i) => ({ op: "del", i }))
       : Diff.pair(key(A, o.head), key(B, t.head), (i, j) => (A[0].length === B[0].length && i === j) || share(col(A, i), col(B, j)) > .5);
     const both = cols.filter(c => c.i !== undefined && c.j !== undefined), ra = A.map(r => both.map(c => r[c.i])), rb = B.map(r => both.map(c => r[c.j]));
-    const rows = Diff.pair(ra.map(r => JSON.stringify(r)), rb.map(r => JSON.stringify(r)), (i, j) => share(ra[i], rb[j]) >= .3 || (i === 0 && j === 0 && head > 0) || !!Diff.words(ra[i].join(" "), rb[j].join(" ")));
+    const rows = Diff.pair(ra.map(r => JSON.stringify(r)), rb.map(r => JSON.stringify(r)), (i, j) => o?.auto && t?.auto ? ra[i][0] === rb[j][0] : share(ra[i], rb[j]) >= .3 || (i === 0 && j === 0 && head > 0) || !!Diff.words(ra[i].join(" "), rb[j].join(" ")));
     const shift = cols.some(c => c.op === "ins" || c.op === "del");
     rows.forEach(r => { r.keep = (r.j ?? r.i) < head; });
     const inner = (r, c) => {

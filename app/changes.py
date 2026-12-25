@@ -9,6 +9,7 @@ from difflib import SequenceMatcher
 import figures
 import links
 import marks
+import sbom
 import tables
 
 KINDS = {"neu": "Neu", "geaendert": "Geändert", "umbenannt": "Umbenannt", "verschoben": "Verschoben",
@@ -37,6 +38,7 @@ def compare(before: dict, now: dict) -> dict:
         if not o:
             result.append({"id": t["id"], "nr": t["nr"], "title": t["title"], "was": None, "kinds": ["neu"], "lines": []})
             continue
+        (o, o_parts), (t, t_parts) = sbom.split(o), sbom.split(t)
         lines = [[{**piece, "t": say(piece["t"], before if piece["op"] == "del" else now)} for piece in line]
                  for line in _lines(_read(o), _read(t))]
         if not lines and tables.words({"text": o["text"]}) != tables.words({"text": t["text"]}):
@@ -46,6 +48,7 @@ def compare(before: dict, now: dict) -> dict:
             lines = [[{"op": "", "t": "Nur die Gestaltung der Tabelle wurde geändert."}]]
         if not lines and o.get("type") != t.get("type"):
             lines = [[{"op": "", "t": "Die Art des Abschnitts wurde geändert."}]]
+        lines += sbom.lines(o_parts, t_parts) if o_parts != t_parts else []
         kinds = [kind for kind, yes in (("geaendert", lines), ("umbenannt", o["title"] != t["title"]), ("verschoben", t["id"] in moved)) if yes]
         if not kinds and o["nr"] != t["nr"]:
             kinds = ["nummer"]

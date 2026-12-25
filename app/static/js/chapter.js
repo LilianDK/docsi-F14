@@ -12,7 +12,7 @@ const Chapter = {};
   // nr: Nummer im Buch, fehlt bei allem, was noch nicht darin steht
   const sheet = (t, b, nr) => Tables.html(t, esc, s => Links.html(s, b), Tables.label(t, nr));
   // Text und Tabellen eines Abschnitts zum Lesen, in Working Version und Release
-  const reading = (t, b) => { const own = Abbr.once(b); return Tables.flow(t).map(x => x.table ? sheet(x.table, b, Tables.number(b, t.id, x.n)) : Markdown.html(x.p, own)).join(""); };
+  const reading = (t, b) => { const own = Abbr.once(b); return Tables.flow(t).map(x => x.table ? sheet(x.table, b, Tables.number(b, t.id, x.n)) : Markdown.html(x.p, own)).join("") + Sbom.source(t, b); };
 
   // Überschrift, beim Bearbeiten als Eingabefeld. Die Nummer kommt immer aus der Reihenfolge; leer = ursprüngliche Überschrift
   const heading = (t, nr) => S.editing
@@ -61,15 +61,16 @@ const Chapter = {};
       return show();
     }
     delete ideas[id];
-    if (what === "ai-take") { ideas[id] = { before: { text: Store.data.edits[id]?.text || "", tables: Tables.of(t) } }; return save({ text: i.text, tables: [...Tables.of(t), ...i.tables.map(x => x.caption.trim() ? x : { ...x, caption: t.title })] }); }
+    if (what === "ai-take") { ideas[id] = { before: { text: Store.data.edits[id]?.text || "", tables: byHand(t) } }; return save({ text: i.text, tables: [...byHand(t), ...i.tables.map(x => x.caption.trim() ? x : { ...x, caption: t.title })] }); }
     if (what === "ai-undo") return save(i.before);
     show(); Editor.focus($("edit-" + id));
   }
   // Beim Bearbeiten stehen die Tabellen nummeriert unter dem Textfeld
-  const tables = (t, b) => Tables.of(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>${T("Tabelle {a}", { a: Tables.number(b, t.id, n) })}</b><span>${T("Platzhalter im Text: [Tabelle {a}]", { a: n + 1 })}</span><button type="button" class="link" data-do="table-edit">${T("Bearbeiten")}</button><button type="button" class="link" data-do="table-drop">${T("Entfernen")}</button></p>${sheet(x, b, Tables.number(b, t.id, n))}</div>`).join("")
-    + (Tables.of(t).length ? `<p class="edited">${T("Tabellen stehen am Ende des Abschnitts. Schreiben Sie den Platzhalter in einen eigenen Absatz, dann steht die Tabelle dort. Die Nummern im Buch zählen von selbst weiter.")}</p>` : "");
+  const byHand = t => Tables.of(t).filter(x => !x.auto);
+  const tables = (t, b) => byHand(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>${T("Tabelle {a}", { a: Tables.number(b, t.id, n) })}</b><span>${T("Platzhalter im Text: [Tabelle {a}]", { a: n + 1 })}</span><button type="button" class="link" data-do="table-edit">${T("Bearbeiten")}</button><button type="button" class="link" data-do="table-drop">${T("Entfernen")}</button></p>${sheet(x, b, Tables.number(b, t.id, n))}</div>`).join("")
+    + (byHand(t).length ? `<p class="edited">${T("Tabellen stehen am Ende des Abschnitts. Schreiben Sie den Platzhalter in einen eigenen Absatz, dann steht die Tabelle dort. Die Nummern im Buch zählen von selbst weiter.")}</p>` : "") + Sbom.editor(t, b);
   function changeTable(id, n, what) {
-    const now = () => find(id), topic = f => f.sec ? f.c.sections.find(s => s.id === f.sec) : f.c, list = () => Tables.of(topic(now()));
+    const now = () => find(id), topic = f => f.sec ? f.c.sections.find(s => s.id === f.sec) : f.c, list = () => byHand(topic(now()));
     const named = t => t.caption.trim() ? t : { ...t, caption: topic(now()).title };   // neue Tabellen haben sofort eine Beschriftung
     const save = all => {
       Store.put("edits", id, { ...Store.data.edits[id], tables: all, who: Team.who, at: new Date().toISOString() });

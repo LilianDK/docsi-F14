@@ -59,7 +59,7 @@ def about(c, project: str, book: dict) -> dict:
     inside = {t["id"] for t in links.flat({"chapters": _build(book, now)} if now["tree"] else book)}
     parents = {t["id"]: t["parent"] for t in [*links.flat(book), *_extras(book)]}
     more = [{"id": t["id"], "type": t["type"], "title": t["title"], "hint": t["hint"],
-             "sections": [{"id": s["id"], "type": s["type"], "title": s["title"]} for s in t["sections"] if s["id"] not in inside]}
+             "sections": [{"id": s["id"], "type": s["type"], "title": s["title"]} for s in t.get("sections", []) if s["id"] not in inside]}
             for t in book_template.extras(book) if t["id"] not in inside]
     unused = {i for t in more for i in (t["id"], *(s["id"] for s in t["sections"]))}   # davon steht nur unter „Nicht im Buch“, was jemand benutzt hat
     saved = {r["id"]: r for r in c.execute("SELECT id, title, text, tables FROM topics WHERE project = ?", (project,))}

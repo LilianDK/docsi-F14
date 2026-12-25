@@ -68,7 +68,7 @@ const Outline = {
       ${out.length ? `<section class="oout"><h2>${T("Nicht im Buch")}</h2><p>${T("Text und Kommentare bleiben erhalten. In ein Release kommt davon nichts.")}</p>
         <ul>${out.map(t => `<li><span><b${T.doc}>${esc(title(t.id))}</b>${lost(t) ? ` <span class="meta">${lost(t)}</span>` : ""}</span><button type="button" class="link" data-back="${t.id}" aria-label="${T("Wieder aufnehmen: {a}", { a: esc(title(t.id)) })}">${T("Wieder aufnehmen")}</button></li>`).join("")}</ul></section>` : ""}
       ${extras.length ? `<section class="oout"><h2>${T("Weitere Kapitel aus Vorlagen")}</h2><p>${T("Mit Leitfragen je Abschnitt. Was Sie nicht brauchen, nehmen Sie danach wieder heraus.")}</p>
-        <ul>${extras.map(t => `<li><span${T.doc}><b>${esc(names[t.id])}</b><span class="meta">${t.sections.map(s => esc(names[s.id])).join(", ")}</span></span><button type="button" class="link" data-extra="${t.id}" aria-label="${T("Hinzufügen: {a}", { a: esc(names[t.id]) })}">${T("Hinzufügen")}</button></li>`).join("")}</ul></section>` : ""}`;
+        <ul>${extras.map(t => `<li><span${T.doc}><b>${esc(names[t.id])}</b>${t.sections.length ? `<span class="meta">${t.sections.map(s => esc(names[s.id])).join(", ")}</span>` : ""}</span><button type="button" class="link" data-extra="${t.id}" aria-label="${T("Hinzufügen: {a}", { a: esc(names[t.id]) })}">${T("Hinzufügen")}</button></li>`).join("")}</ul></section>` : ""}`;
     const at = document.activeElement, held = box.contains(at) && at.id, typed = held === "outline-name" ? [at.value, at.selectionStart, at.selectionEnd] : null;
     if (next !== html || !box.firstChild) box.innerHTML = html = next;
     if (focus || held && document.activeElement !== at) $(focus || held)?.focus();

@@ -8,7 +8,8 @@ const Versions = {
   working(b) {
     const fill = t => {
       const e = Store.data.edits[t.id];
-      return { ...this.topic({ ...t, title: e?.title?.trim() || t.title, text: e?.text || "", tables: e?.tables }), edit: e, base: t.title, hint: t.hint, insert: t.insert };
+      const parts = t.id === `${b.id}-sbom` && Sbom.table(b);   // füllt docsi, steht nicht in edits
+      return { ...this.topic({ ...t, title: e?.title?.trim() || t.title, text: e?.text || "", tables: [...(e?.tables || []), ...(parts ? [parts] : [])] }), edit: e, base: t.title, hint: t.hint, insert: t.insert };
     };
     return { ...b, color: this.color(b), chapters: b.chapters.map(c => ({ ...fill(c), ...(c.sections && { sections: c.sections.map(fill) }) })) };
   },
@@ -18,7 +19,7 @@ const Versions = {
     return meta && f?.content ? this.frozen(meta, f) : null;
   },
   frozen(meta, f) {
-    return { id: meta.book, key: `${meta.book}@${meta.id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover, abbr: f.content.abbr || [], concepts: f.content.concepts || null,
+    return { id: meta.book, key: `${meta.book}@${meta.id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover, abbr: f.content.abbr || [], concepts: f.content.concepts || null, sbom: f.content.sbom || null,
       chapters: f.content.chapters.map(c => ({ ...this.topic(c), ...(c.sections && { sections: c.sections.map(s => this.topic(s)) }) })),
       release: { ...meta, look: f.look, changes: f.changes } };
   },

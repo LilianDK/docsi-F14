@@ -35,6 +35,7 @@ helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 - „Buch fragen“: Suche und alle Einstellungen in `app/rag.py`. Serveradressen kommen nur aus Umgebungsvariablen, nie aus der Oberfläche. Nach Änderungen `tools/fragen.py`.
 - Begriffsmodell: Regeln in `app/concepts.py`, Dateiformat dort in `FIELDS` und `File`. Andere Bücher zeigen nur Bestätigtes, das in ihnen vorkommt. In ein Release kommt, was `concepts.of_book()` aufzählt. Das Glossar daraus gibt es zweimal (`concepts.glossary`, `js/lists.js`).
 - Website aus einem Release: `js/website.js` baut sie im Browser aus denselben Funktionen wie die Leseansicht, `static/website/` liegt der Website bei. Alles darin entsteht in `T.inGerman()`. Neue Stile für Text und Tabellen gehören in eine Datei aus `Website.STYLES`.
+- Softwarebestandteile: `app/sbom.py` füllt die Tabelle im Kapitel `<Buch>-sbom`. Sie steht nur in `books.complete()`, nicht in `books.working()`, damit Schreibhilfe und Begriffssuche sie nicht lesen.
 - Barrierefreiheit nach WCAG 2.2 AA ist Pflicht: Tastatur, Fokus, Namen, Kontrast in hell und dunkel, 400 % Zoom. Vor jeder Auslieferung `tools/wcag.cjs`.
 - Kein Normtext in Vorlagen oder Beispielen.
 - Bei jeder Änderung an der App `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.

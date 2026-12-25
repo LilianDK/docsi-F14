@@ -96,6 +96,8 @@ EXTRA_CHAPTERS = [
         ("konzept-protokollierung", "concept", "Protokollierungskonzept", "Welche Ereignisse protokolliert werden, wer die Protokolle liest, wie sie vor Änderung geschützt sind und wann sie gelöscht werden.",
          _sheet("Tabelle für Ereignisse einfügen", "Protokollierte Ereignisse", ("Ereignis", "Inhalt", "Aufbewahrung", "Zugriff"))),
     ]),
+    # Die Tabelle dazu füllt sbom.py aus der hochgeladenen Datei
+    ("sbom", "reference", "Softwarebestandteile (SBOM)", "Aus welcher fremden Software das System besteht, mit Version und Lizenz, woher die Liste stammt und wann sie zuletzt erneuert wurde.", []),
     # Themen abgeglichen mit Anhang II der Verordnung (EU) 2024/2847 (Cyber Resilience Act), eigene Worte. Ersetzt keine rechtliche Prüfung
     ("produktangaben", "reference", "Produktangaben", "Angaben zu einem Produkt, das Sie an andere weitergeben. Die Themen orientieren sich an Anhang II der Verordnung (EU) 2024/2847. Ob sie für Ihr Produkt gelten, prüfen Sie rechtlich.", [
         ("produkt-hersteller", "reference", "Hersteller und Produkt", "Name, Marke, Postadresse, digitaler Kontakt und Website des Herstellers, dazu Produktname, Typ und Version."),

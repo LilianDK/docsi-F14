@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.21.0
+
+- Neues Kapitel „Softwarebestandteile (SBOM)“ aus Vorlagen, hinzuzufügen auf der Seite „Aufbau“. Beim Bearbeiten lesen Sie dort eine Datei ein: CycloneDX oder SPDX als JSON, als Ersatz Lock-Dateien.
+- docsi stellt die Bestandteile als Tabelle mit Name, Version, Lizenz, Hersteller und Einbindung ins Buch. Was die Datei nicht sagt, steht als „unbekannt“ da. Ins Internet geht dafür nichts.
+- Ein Release hält Tabelle und Datei fest. Der Vergleich zeigt neue, entfernte und geänderte Bestandteile. Die Liste steht auch in PDF, Website und Sphinx-Projekt, und „Buch fragen“ findet sie.
+- Tabellen mit mehr als 40 Zeilen haben jetzt eine Suche und scrollen in sich.
+
 ### 0.20.0
 
 - Der Dackel besteht jetzt aus feinen Punkten in einer Farbe. Beim Laufen lösen sich Rute und Rücken in Punkte auf, beim Liegen sammeln sie sich wieder.

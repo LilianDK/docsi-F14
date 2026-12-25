@@ -9,6 +9,7 @@ Aufbau:
   code_facts.py     Was im Code steht und was sich zwischen zwei Ständen geändert hat, ohne KI
   conflicts.py      Zu einer Aussage betroffene Stellen finden und einordnen
   changes.py        Änderungen zwischen zwei Releases
+  sbom.py           Softwarebestandteile aus CycloneDX, SPDX oder Lock-Dateien
   outline.py        Eigener Aufbau eines Buchs, die Vorlage ist nur der Anfang
   links.py          Links im Text und Nummerierung
   database.py       SQLite im Datenordner
@@ -45,9 +46,10 @@ import local_mode
 import tables
 import tracing
 import vectors
-from api import accounts, chat, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sheets, writing
+from api import accounts, chat, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sbom, sheets, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
+from sbom import SbomError
 
 SBOM = HERE / "sbom.cdx.json"   # erzeugt von tools/sbom.py
 BUILD = os.getenv("APP_BUILD", "").strip()  # im Cluster der Image-Tag (sha-…), nur in /api/health
@@ -97,12 +99,17 @@ async def inventory_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
+@app.exception_handler(SbomError)
+async def sbom_error(_request, exc):
+    return JSONResponse({"detail": str(exc)}, status_code=400)
+
+
 @app.exception_handler(tables.TableError)
 async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets, new_terms, outline):
+for part in (accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets, new_terms, outline, sbom):
     app.include_router(part.router)
 
 
