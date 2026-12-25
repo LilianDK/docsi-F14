@@ -20,7 +20,7 @@ a { color: var(--primary); text-underline-offset: 3px; text-decoration-thickness
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: var(--radius); }
 ::placeholder { color: var(--muted); opacity: 1; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; color: var(--heading); overflow-wrap: break-word; }
-h1 { margin: 0 0 20px; font-size: var(--size-h1); line-height: 1.08; letter-spacing: -.018em; text-wrap: balance; }
+h1 { margin: 0 0 14px; font-size: var(--size-h1); line-height: 1.08; letter-spacing: -.018em; text-wrap: balance; }
 h2 { margin: 0 0 8px; font-size: var(--size-h2); line-height: 1.2; letter-spacing: -.01em; }
 h3 { margin: 36px 0 6px; font-size: var(--size-h3); line-height: 1.3; }
 h1:focus, h2:focus, h3:focus { outline: none; }
@@ -94,13 +94,13 @@ button:disabled { opacity: .45; cursor: default; }
 .search::placeholder { color: var(--shelf-muted); }
 .search:focus { outline: none; border-bottom-color: var(--shelf-here); }
 .books, .chapters, .chapters ul { list-style: none; margin: 0; padding: 0; }
-.book { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 23px; align-items: center; width: 100%; min-height: 52px; padding: 8px 8px 8px 20px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.book { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 18px; align-items: center; width: 100%; min-height: 44px; padding: 8px 8px 8px 20px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .book b { display: block; font: 400 var(--size-text)/1.25 var(--serif); color: var(--shelf-strong); }
 .book small { font-size: var(--size-tiny); color: var(--shelf-muted); }
 .chapters { padding: 4px 0 20px; }
 .row { position: relative; }
-.chapters a { display: flex; align-items: center; min-height: 38px; padding: 6px 8px 6px 42px; color: var(--shelf-text); font-size: var(--size-ui); line-height: 1.3; text-decoration: none; }
-.chapters ul a { min-height: 34px; padding-block: 5px; color: var(--shelf-muted); font-size: var(--size-small); }
+.chapters a { display: flex; align-items: center; min-height: 34px; padding: 6px 8px 6px 42px; color: var(--shelf-text); font-size: var(--size-ui); line-height: 1.3; text-decoration: none; }
+.chapters ul a { min-height: 30px; padding-block: 4px; color: var(--shelf-muted); font-size: var(--size-small); }
 .chapters a:hover { color: var(--shelf-strong); }
 .chapters a[aria-current] { color: var(--shelf-strong); font-weight: 600; background: var(--shelf-chosen); }
 .chapters .num { flex: none; width: 1.7em; font-variant-numeric: tabular-nums; }
@@ -120,8 +120,10 @@ button:disabled { opacity: .45; cursor: default; }
 .vrow .bad { width: 100%; margin: 4px 0 0; color: var(--bad); }
 
 /* Seite */
-#reader { --column: 660px; --notes: clamp(210px, 19vw, 270px); --edge: calc(var(--gutter) / 2); }
-.reader { position: relative; max-width: calc(1040px + var(--gutter) + var(--edge) + 56px); padding: 28px var(--gutter) calc(var(--pattern-height) + 32px); }
+/* Der Text steht in der Mitte des freien Platzes, mit Kommentaren beide Spalten zusammen */
+#reader { --edge: calc(var(--gutter) / 2); --room: calc(100vw - var(--sidebar) - 2 * var(--gutter) - 72px); }
+#chapter { max-width: var(--column); margin-inline: auto; }
+.reader { position: relative; padding: 28px var(--gutter) calc(var(--pattern-height) + 32px); }
 .from { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0 0 8px; color: var(--muted); font-size: var(--size-ui); }
 .from .book-icon { width: 16px; }
 @media (min-width: 641px) { html:not(.shelf-off) #chapter > .from { display: none; } }
@@ -129,26 +131,26 @@ button:disabled { opacity: .45; cursor: default; }
 h1 .nr, h2 .nr { margin-right: .22em; }
 .type { margin: 0 0 14px; font-size: var(--size-small); color: var(--muted); }
 h1 + .type { margin-top: -10px; }
-.topic + .topic { margin-top: 56px; }
+.topic + .topic { margin-top: 36px; }
 .topic > .content > :is(p, ol, ul, pre, h3, .linking, div:not(.scroll, .tables)) { max-width: var(--column); }
 :is(.text, .content > :is(ol, ul), .other > :is(ol, ul), .release section > :is(ol, ul)) { font-family: var(--serif); font-size: var(--size-text); line-height: 1.65; }
 .text { margin: 0 0 1em; white-space: pre-line; overflow-wrap: anywhere; }
 :is(.content, .other, .release section) > :is(ol, ul) { margin: 0 0 1em; padding-left: 1.4em; }
 :is(.content, .other, .release section) > :is(ol, ul) li { margin: 4px 0; white-space: pre-line; overflow-wrap: anywhere; }
-:is(.content, .other, .release section) > .sub { margin: 28px 0 8px; }
+:is(.content, .other, .release section) > .sub { margin: 22px 0 6px; }
 code, .code { font-family: var(--mono); font-size: .86em; }
 .code { overflow-x: auto; margin: 0 0 1.4em; padding: 14px 16px; border-radius: var(--radius); background: var(--quiet); font-size: var(--size-small); line-height: 1.55; }
 .empty { color: var(--muted); }
-.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); }
 .pager a { display: flex; flex-direction: column; min-height: 44px; font: 400 var(--size-lead)/1.3 var(--serif); color: var(--heading); text-decoration: none; }
 .pager a:hover { color: var(--primary); }
 .pager small { margin-bottom: 2px; font: var(--size-small) var(--font); color: var(--muted); }
 .pager .next { margin-left: auto; text-align: right; }
 
 /* Bearbeiten */
-h1:has(.edit-title), h2:has(.edit-title) { display: flex; align-items: baseline; gap: .3em; max-width: 660px; }
+h1:has(.edit-title), h2:has(.edit-title) { display: flex; align-items: baseline; gap: .3em; max-width: var(--column); }
 .edit-title { flex: 1; padding: 0; font: inherit; letter-spacing: inherit; color: var(--heading); }
-.edit { display: block; max-width: 660px; min-height: 80px; margin: 0 0 8px; field-sizing: content; font: var(--size-text)/1.65 var(--serif); }
+.edit { display: block; max-width: var(--column); min-height: 80px; margin: 0 0 8px; field-sizing: content; font: var(--size-text)/1.65 var(--serif); }
 .linking { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-bottom: 14px; font-size: var(--size-small); color: var(--muted); }
 .linking > .link[data-do="terms"] { font-weight: 400; }
 .linking > span { display: flex; flex-wrap: wrap; gap: 2px 16px; overflow-wrap: anywhere; }
@@ -228,7 +230,7 @@ caption { padding: 0 0 10px; text-align: left; color: var(--muted); }
 mark { background: var(--mark); color: inherit; box-shadow: 0 2px var(--note); cursor: pointer; }
 mark.on, mark[data-k="new"] { background: var(--mark-on); }
 .mark-btn { position: absolute; z-index: 4; box-shadow: var(--shadow-button); }
-.thread { max-width: 660px; }
+.thread { max-width: var(--column); }
 .edited { margin: 0 0 4px; font-size: var(--size-tiny); line-height: 1.45; color: var(--muted); }
 .notes { list-style: none; margin: 0 0 12px; padding: 0; }
 .note { margin: 0 -12px 4px; padding: 12px; border-radius: var(--radius); transition: background .15s; }
@@ -296,8 +298,7 @@ mark.on, mark[data-k="new"] { background: var(--mark-on); }
 #note-hits small { color: var(--muted); font-size: var(--size-tiny); }
 #note-hits i { color: var(--muted); font-family: var(--serif); }
 #note-hits li b { font-weight: inherit; background: var(--mark); }
-#reader.notes-off { --column: 820px; }
-.notes-off .thread { display: none; }
+.notes-off :is(.thread, #find-open, #find-notes) { display: none; }
 
 /* Zielgruppen */
 .users { max-width: 1320px; padding: clamp(32px, 5vw, 72px) var(--gutter) calc(var(--pattern-height) + 32px); }
@@ -342,7 +343,7 @@ mark.on, mark[data-k="new"] { background: var(--mark-on); }
 .release nav a { display: flex; align-items: center; min-height: 36px; color: var(--text); text-decoration: none; }
 .release nav a:hover { color: var(--primary); text-decoration: underline; }
 .release nav b { font-weight: 600; color: var(--heading); }
-.release section h2 { margin-top: 72px; font-size: calc(var(--size-h2) * 1.18); }
+.release section h2 { margin-top: 48px; font-size: calc(var(--size-h2) * 1.18); }
 .release .hint { margin: 0 0 10px; font-size: var(--size-small); }
 
 /* Deckblatt: ein Blatt A4. Alle Maße hängen an der Blattbreite (cqw), damit Vorschau und Release gleich aussehen */
@@ -461,15 +462,22 @@ del + ins { margin-left: 4px; }
 .chat textarea { display: block; margin-bottom: 10px; resize: none; }
 
 @media (min-width: 1100px) {
-  .topic { display: grid; grid-template-columns: minmax(0, 660px) var(--notes); justify-content: space-between; gap: 40px; }
+  #reader { --both: calc(var(--column) + 40px + var(--notes)); }
+  #chapter { max-width: var(--both); }
+  :is(.notes-off, .asking) #chapter { max-width: var(--column); }
+  .topic { display: grid; grid-template-columns: minmax(0, var(--column)) var(--notes); gap: 40px; }
   .notes-off .topic { display: block; }
+  /* Ohne Kommentare dürfen Tabellen und Code über den Text hinausragen, nach beiden Seiten gleich weit */
+  .asking #reader { --room: calc(100vw - var(--sidebar) - 2 * var(--gutter) - 472px); }
+  :is(.notes-off, .asking) .topic > .content > :is(.scroll, pre) { width: fit-content; min-width: 100%; max-width: max(100%, min(var(--column-wide), var(--room))); margin-left: 50%; transform: translateX(-50%); }
   /* Rechts am Rand der Fläche bleibt der Griff beim Lesen stehen, die Suche sitzt über der Kommentarspalte */
-  .reader { padding-right: calc(var(--edge) + 56px); }
+  .reader { padding-inline: calc(var(--edge) + 56px); }
   .ntools { display: contents; }
-  #find-notes { position: absolute; top: 28px; right: calc(var(--edge) + 56px); width: var(--notes); }
+  #find-notes { position: absolute; top: 28px; right: max(var(--edge) + 56px, (100% - var(--both)) / 2); width: var(--notes); }
   .reader:has(#find-notes:not([hidden])) .topic:first-of-type .thread { padding-top: 64px; }
   #note-hits { left: auto; right: 0; }
   .notes-grip { position: absolute; inset: 28px calc(var(--edge) / 2) var(--pattern-height) auto; }
+  #reader:not(.notes-off) .notes-grip { right: max(var(--edge) / 2, (100% - var(--both)) / 2 - 52px); }
   .notes-grip > button { position: sticky; top: calc(var(--topbar-height) + 16px); width: 40px; padding: 0; }
   #notes-fold:has(.badge) { flex-direction: column; padding: 10px 0; }
   #find-open { top: calc(var(--topbar-height) + 84px); }

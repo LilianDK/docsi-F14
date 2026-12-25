@@ -9,6 +9,14 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.4
+
+- Kleinere Schrift und engere Abstände. Größen stehen in `theme.css` und folgen der Schriftgröße im Browser.
+- Der Text steht in der Mitte des freien Platzes. Die Kommentare rechts erscheinen nur, wenn es offene gibt. Tabellen und Code dürfen breiter sein als der Text.
+- Erledigte Kommentare sind im Text nicht mehr gelb. Beim Kommentieren rastet die Markierung auf ganze Wörter ein.
+- Die Kommentarspalte lässt sich ganz einklappen und bleibt dann zu, auch beim Schreiben. Am Rand steht nur noch die Zahl der offenen Kommentare.
+- Der Dackel ist halb so groß (`--dackel` in `theme.css`) und legt sich nicht mehr auf Text oder Knöpfe.
+
 ### 0.7.3
 
 - Auf dem eigenen Rechner läuft die App auf Wunsch ohne Anmeldung (`LOCAL_ACCOUNT`), nur über localhost. Oben rechts lässt sich dann zwischen den Konten wechseln.

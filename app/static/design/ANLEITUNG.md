@@ -8,6 +8,7 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Farben, hell und dunkel | `theme.css`, Teil 3 |
 | Schriftgrößen | `theme.css`, Teil 2 |
 | Rundung aller Ecken | `theme.css`, Teil 4 (`--radius`) |
+| Größe des Dackels | `theme.css`, Teil 4 (`--dackel`) |
 | Farbe und Breite der Leiste | `theme.css`, Teil 3 (`--glass`) und Teil 4 (`--sidebar`) |
 | Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
 | Symbol im Browser-Tab | `bilder/symbol.svg` ersetzen, dazu `bilder/symbol.png` (64 × 64) für ältere Browser |
