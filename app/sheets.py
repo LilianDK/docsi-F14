@@ -302,7 +302,7 @@ def take(c, account: dict, project: str, sheet: str, rows: list[str], topic: str
         goal = topic or row["topic"]
         if row["id"] not in chosen or not goal:
             continue
-        book, data = books.book_of_topic(c, goal), json.loads(row["data"])
+        book, data = books.book_of_topic(c, project, goal), json.loads(row["data"])
         books.require(c, account, project, book, books.EDIT)
         here = next(t for t in links.flat(books.working(c, project, book)) if t["id"] == goal)
         mine = text if text is not None else section_text(data, here)
@@ -335,7 +335,7 @@ def _next(project: str) -> tuple | None:
         if not row:
             return None
         core = books.working(c, project, CORE)
-        hints = {t["id"]: t["hint"] for t in links.flat(books.templates(c)[CORE])}
+        hints = {t["id"]: t["hint"] for t in links.flat(books.templates(c, project)[CORE])}
         topics = [{"id": t["id"], "nr": f"{i}{f'.{j}' if j else ''}", "title": t["title"], "hint": hints[t["id"]], "over": ch["title"] if j else ""} for i, ch in enumerate(core["chapters"], 1) for j, t in enumerate([ch, *ch.get("sections", [])])]
         return dict(row), [] if row["kind"] == "section" else places.in_books(c, project), topics
 
@@ -485,7 +485,7 @@ def _done(c, account: dict, row: str, topic: str, written: str) -> None:
 def write(c, account: dict, project: str, sheet: str, row: str, topic: str, text: str, cells: list[str]) -> None:
     """Vorschlag in die Dokumentation schreiben: als neue Tabellenzeile (cells) oder als Absatz ans Ende des Abschnitts."""
     found = _row(c, account, project, sheet, row)
-    book = books.book_of_topic(c, topic)
+    book = books.book_of_topic(c, project, topic)
     books.require(c, account, project, book, books.EDIT)
     if cells:
         slot = json.loads(found["slot"] or "null")
@@ -528,7 +528,7 @@ def decide(c, account: dict, project: str, sheet: str, rows: list[str], status: 
     if status == "ignored" and not reason:
         raise books.Conflict("Bitte kurz begründen, warum das nicht in die Dokumentation gehört.")
     if status == "taken":
-        books.require(c, account, project, books.book_of_topic(c, topic), books.COMMENT)
+        books.require(c, account, project, books.book_of_topic(c, project, topic), books.COMMENT)
     for row in rows:
         c.execute("UPDATE sheet_rows SET status = ?, reason = ?, written = '', topic = CASE WHEN ? = 'taken' THEN ? ELSE topic END, who = ?, at = ? WHERE id = ? AND sheet = ? AND status != 'later'",
                   (status, reason if status == "ignored" else "", status, topic, None if status == "open" else account["id"], None if status == "open" else db.now(), row, sheet))
@@ -537,7 +537,7 @@ def decide(c, account: dict, project: str, sheet: str, rows: list[str], status: 
 def close(c, account: dict, project: str, sheet: str) -> None:
     """Festhalten, wie das Blatt jetzt dasteht. Alle Zeilen müssen entschieden sein."""
     row = _open(c, account, project, sheet)
-    everything = dict.fromkeys(books.templates(c), books.EDIT)   # das Archiv hält alles fest, beim Lesen gelten wieder die Rechte
+    everything = dict.fromkeys(books.templates(c, project), books.EDIT)   # das Archiv hält alles fest, beim Lesen gelten wieder die Rechte
     rows = _rows(c, row, Docs(c, project), _people(c), everything)
     count = counts(rows)
     if count["open"]:
@@ -550,7 +550,7 @@ async def wording(account: dict, project: str, sheet: str, row: str, topic: str)
     """Die KI schreibt die Änderung als Absatz für den Abschnitt: {text, lost}. Gespeichert wird nichts."""
     def collect():
         with db.read() as c:
-            found, book = _row(c, account, project, sheet, row), books.book_of_topic(c, topic)
+            found, book = _row(c, account, project, sheet, row), books.book_of_topic(c, project, topic)
             books.require(c, account, project, book, books.EDIT)
             return found, next(t for t in links.flat(books.working(c, project, book)) if t["id"] == topic), books.vocabulary(c, project)
     found, here, terms = await asyncio.to_thread(collect)

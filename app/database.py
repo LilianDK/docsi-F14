@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS access (
 CREATE TABLE IF NOT EXISTS topics (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL,
   title TEXT NOT NULL, text TEXT NOT NULL, tables TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, id));
+-- Eigener Aufbau eines Buchs, siehe outline.py. own: selbst angelegte Abschnitte, auch herausgenommene. Ohne Zeile gilt die Vorlage
+CREATE TABLE IF NOT EXISTS outlines (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
+  tree TEXT NOT NULL, own TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));
 CREATE TABLE IF NOT EXISTS covers (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
   settings TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));

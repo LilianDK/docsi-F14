@@ -112,7 +112,7 @@ async def hints(account: dict, project: str, topic: str, text: str) -> dict:
 
     def collect():
         with db.read() as c:
-            book_id = books.book_of_topic(c, topic)
+            book_id = books.book_of_topic(c, project, topic)
             books.require(c, account, project, book_id, books.EDIT)
             books.project_row(c, project)
             hidden = {r["key"] for r in c.execute("SELECT key FROM hidden_hints WHERE project = ? AND account = ? AND topic = ?",
@@ -166,7 +166,7 @@ async def check(account: dict, project: str, topic: str, text: str, own: str, ke
     """Das große Modell beurteilt einen Hinweis: {verdict, reason, text, lost}. Den anderen Absatz sucht der Server selbst im Buch."""
     def collect():
         with db.read() as c:
-            book_id = books.book_of_topic(c, topic)
+            book_id = books.book_of_topic(c, project, topic)
             books.require(c, account, project, book_id, books.EDIT)
             books.project_row(c, project)
             topics = links.flat(books.working(c, project, book_id))
@@ -202,7 +202,7 @@ def _key(topic: dict, other: str) -> str:
 
 def hide(c, account: dict, project: str, topic: str, key: str | None) -> None:
     """Einen Hinweis für dieses Konto ausblenden. Ohne key kommen alle dieses Abschnitts zurück."""
-    books.require(c, account, project, books.book_of_topic(c, topic), books.EDIT)
+    books.require(c, account, project, books.book_of_topic(c, project, topic), books.EDIT)
     books.project_row(c, project)
     if key:
         c.execute("INSERT OR IGNORE INTO hidden_hints (project, account, topic, key) VALUES (?, ?, ?, ?)", (project, account["id"], topic, key))

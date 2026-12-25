@@ -44,6 +44,8 @@ def compare(before: dict, now: dict) -> dict:
             lines = [[{"op": "", "t": "Ein Bild wurde ausgetauscht." if same else "Nur die Formatierung wurde geändert."}]]
         if not lines and o.get("tables") != t.get("tables"):
             lines = [[{"op": "", "t": "Nur die Gestaltung der Tabelle wurde geändert."}]]
+        if not lines and o.get("type") != t.get("type"):
+            lines = [[{"op": "", "t": "Die Art des Abschnitts wurde geändert."}]]
         kinds = [kind for kind, yes in (("geaendert", lines), ("umbenannt", o["title"] != t["title"]), ("verschoben", t["id"] in moved)) if yes]
         if not kinds and o["nr"] != t["nr"]:
             kinds = ["nummer"]

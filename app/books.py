@@ -17,6 +17,7 @@ import database as db
 import figures
 import inventory
 import languages
+import outline
 import tables
 
 RELEASES, COMMENT, EDIT = 1, 2, 3
@@ -67,8 +68,10 @@ def audiences(c) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def templates(c) -> dict[str, dict]:
-    return {b["id"]: b for b in [book_template.core(), *map(book_template.user_book, audiences(c))]}
+def templates(c, project: str | None = None) -> dict[str, dict]:
+    """Alle Bücher mit Kapiteln, Abschnitten und Hinweisen. Mit project gilt der eigene Aufbau dieses Projekts, ohne nur die Vorlage."""
+    found = {b["id"]: b for b in [book_template.core(), *map(book_template.user_book, audiences(c))]}
+    return outline.apply(c, project, found) if project else found
 
 
 def levels(c, account: dict, project: str) -> dict[str, int]:
@@ -154,8 +157,8 @@ def empty_trash() -> int:
         return c.execute("DELETE FROM projects WHERE removed < ?", (db.now(-TRASH_DAYS),)).rowcount
 
 
-def book_of_topic(c, topic: str) -> str:
-    for book in templates(c).values():
+def book_of_topic(c, project: str, topic: str) -> str:
+    for book in templates(c, project).values():
         for chapter in book["chapters"]:
             if topic == chapter["id"] or any(topic == s["id"] for s in chapter.get("sections", [])):
                 return book["id"]
@@ -164,7 +167,7 @@ def book_of_topic(c, topic: str) -> str:
 
 def working(c, project: str, book_id: str) -> dict:
     """Working Version: Aufbau aus der Vorlage, Überschriften und Texte aus der Datenbank."""
-    book = templates(c).get(book_id)
+    book = templates(c, project).get(book_id)
     if not book:
         raise NotFound("Dieses Buch gibt es nicht.")
     saved = {r["id"]: r for r in c.execute("SELECT id, title, text, tables FROM topics WHERE project = ?", (project,))}
@@ -194,7 +197,7 @@ def _content(book: dict) -> str:
 
 
 def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:
-    require(c, account, project, book_of_topic(c, topic), EDIT)
+    require(c, account, project, book_of_topic(c, project, topic), EDIT)
     row = c.execute("SELECT * FROM topics WHERE project = ? AND id = ?", (project, topic)).fetchone()
     if (row["rev"] if row else 0) != rev:
         raise Conflict("Jemand anderes hat diesen Abschnitt inzwischen geändert.", _edit(row) if row else None)
@@ -385,12 +388,13 @@ def state(c, account: dict, project_id: str) -> dict:
         raise NotFound("Projekt nicht gefunden.")
     releases = [r for r in c.execute("SELECT * FROM releases WHERE project = ? ORDER BY book, n", (project_id,)) if r["book"] in allowed]
     last = {r["book"]: r["content"] for r in releases}
-    books, topics, known = [], set(), templates(c)
+    books, topics, known, first = [], set(), templates(c, project_id), templates(c)
     for book_id, book in known.items():
         if allowed.get(book_id, 0) < COMMENT:
             continue
         now = working(c, project_id, book_id)
-        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "changed": last.get(book_id) != _content(now)})
+        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "changed": last.get(book_id) != _content(now),
+                      **({"outline": outline.about(c, project_id, first[book_id])} if allowed[book_id] >= EDIT else {})})
         topics |= {t["id"] for chapter in book["chapters"] for t in [chapter, *chapter.get("sections", [])]}
     edits = {r["id"]: _edit(r) for r in c.execute("SELECT * FROM topics WHERE project = ?", (project_id,)) if r["id"] in topics}
     comments = {r["id"]: {**{k: r[k] for k in ("topic", "parent", "text", "who", "at")}, "done": bool(r["done"]), **json.loads(r["anchor"] or "{}")}

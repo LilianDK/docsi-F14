@@ -120,7 +120,7 @@ async def draft_topic(project_id: Id, topic: Key, account: Account):
 
     def collect():
         with db.read() as c:
-            book_id = books.book_of_topic(c, topic)
+            book_id = books.book_of_topic(c, project_id, topic)
             books.require(c, account, project_id, book_id, books.EDIT)
             # Material ist die vollständige Dokumentation und der Code. Wer sie nicht lesen darf, bekommt sie auch nicht über die KI
             if books.levels(c, account, project_id).get(book_template.CORE_ID, 0) < books.COMMENT:
@@ -129,7 +129,7 @@ async def draft_topic(project_id: Id, topic: Key, account: Account):
             book = books.working(c, project_id, book_id)
             core = None if book_id == book_template.CORE_ID else books.working(c, project_id, book_template.CORE_ID)
             terms = books.vocabulary(c, project_id)
-            hint = next(t["hint"] for t in links.flat(books.templates(c)[book_id]) if t["id"] == topic)
+            hint = next(t["hint"] for t in links.flat(books.templates(c, project_id)[book_id]) if t["id"] == topic)
         now = next(t for t in links.flat(book) if t["id"] == topic)
         found = {"name": project["name"], "inventory": json.loads(project["inventory"])}
         return *llm.section_messages(found, book, now, hint, core, style.limit(now["type"]), terms, room), now.get("tables", [])

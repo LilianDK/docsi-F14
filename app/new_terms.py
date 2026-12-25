@@ -89,7 +89,7 @@ def _fresh(c, project: str) -> list[dict]:
     rows = [(stem(r["word"]), r["status"], r["judged"] and json.loads(r["data"]).get("round") == ROUND) for r in c.execute("SELECT word, status, judged, data FROM term_hints WHERE project = ?", (project,))]
     again = {key for key, status, judged in rows if status == "open" and not judged}   # auch wenn eine andere Form desselben Worts schon ausgesiebt ist
     decided = {key for key, status, judged in rows if status in ("taken", "ignored") or key not in again}
-    prose = {b: _prose(books.working(c, project, b)) for b in books.templates(c)}
+    prose = {b: _prose(books.working(c, project, b)) for b in books.templates(c, project)}
     found = [f for f in collect(prose) if f["key"] not in decided and f["key"] not in names]
     return [f for f in found if not concepts.used(known, f["word"])]
 
@@ -167,7 +167,7 @@ def read(c, account: dict, project: str) -> dict:
     if not rows:
         return result
     places: dict[str, list] = defaultdict(list)
-    for book_id, template in books.templates(c).items():
+    for book_id, template in books.templates(c, project).items():
         if levels.get(book_id, 0) < books.COMMENT:
             continue
         book = books.working(c, project, book_id)

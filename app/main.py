@@ -1,7 +1,7 @@
 """docsi-F14 · Software-Dokumentation als Bücher: Web-Oberfläche und API.
 
 Aufbau:
-  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets
+  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, outline, sheets
   auth.py           Konten, Passwörter, Sitzungen
   books.py          Bücher zusammensetzen und Rechte prüfen (jeder Zugriff auf Inhalte)
   book_template.py  Kapitel und Abschnitte der Bücher, nach DITA typisiert
@@ -9,6 +9,7 @@ Aufbau:
   code_facts.py     Was im Code steht und was sich zwischen zwei Ständen geändert hat, ohne KI
   conflicts.py      Zu einer Aussage betroffene Stellen finden und einordnen
   changes.py        Änderungen zwischen zwei Releases
+  outline.py        Eigener Aufbau eines Buchs, die Vorlage ist nur der Anfang
   links.py          Links im Text und Nummerierung
   database.py       SQLite im Datenordner
   inbox.py          Eingang: Ergebnisse aus Besprechungen und Verweise darauf, nur in der Working Version
@@ -44,7 +45,7 @@ import local_mode
 import tables
 import tracing
 import vectors
-from api import accounts, chat, comments, concepts, covers, inbox, limit, new_terms, projects, releases, sheets, writing
+from api import accounts, chat, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sheets, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 
@@ -101,7 +102,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets, new_terms):
+for part in (accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets, new_terms, outline):
     app.include_router(part.router)
 
 

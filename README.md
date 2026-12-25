@@ -46,6 +46,12 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
+## Aufbau eines Buchs
+
+Wer ein Buch bearbeiten darf, ändert seinen Aufbau auf der Seite **Aufbau** links im Buch: Kapitel und Abschnitte hinzufügen, umbenennen, verschieben und herausnehmen.
+Mit der Maus am Griff ziehen, mit der Tastatur die Pfeiltasten auf dem Griff benutzen. Herausgenommenes behält Text und Kommentare und steht unten unter „Nicht im Buch“.
+Die Vorlage aus `app/book_template.py` ist nur der Anfang, vorgeschrieben ist nichts.
+
 ## Website aus einem Release
 
 Unter **Releases** lädt **Website** ein Release als ZIP. Nach dem Entpacken öffnet `index.html` das Buch im Browser, ohne Server und Internet. Das ZIP lässt sich auch auf einen
@@ -163,7 +169,7 @@ pip install -r app/requirements-dev.txt
 
 Ohne Modell testen: `uvicorn tools.mock_llm:app --port 11999`, dazu `LLM_BASE_URL=http://localhost:11999/v1` und `LLM_MODEL=mock`.
 
-- **Kapitel und Abschnitte**: `app/book_template.py`.
+- **Kapitel und Abschnitte**: `app/book_template.py` ist die Vorlage für neue Bücher und für alle, deren Aufbau niemand geändert hat.
 - **Version**: `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
 - **Diagramme**: ein Codeblock ```` ```mermaid ```` im Text, gezeichnet im Browser (`static/js/diagrams.js`, `static/vendor/mermaid.min.js`). Titel und Beschreibung stehen in
   `accTitle` und `accDescr`. Beispiele setzt `python tools/beispiel.py --diagramme` in das Projekt „docsi-F14“ ein.

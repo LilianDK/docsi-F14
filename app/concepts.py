@@ -216,7 +216,7 @@ def read(c, account: dict, project: str, book: str) -> dict:
     """Das Modell, wie dieses Buch es zeigt. Das Buch ist die Rollengrenze: Ein Konto sieht nur Fundstellen aus Büchern, die es lesen darf."""
     books.require(c, account, project, book, books.COMMENT)
     levels = books.levels(c, account, project)
-    now, templates = books.working(c, project, book), books.templates(c)
+    now, templates = books.working(c, project, book), books.templates(c, project)
     topics = {t["id"]: b for b, template in templates.items() for t in links.flat(template)}
     master, core, edit = levels.get(CORE, 0) >= books.EDIT, book == CORE, levels[book] >= books.EDIT
     rows = entries(c, project)
@@ -392,7 +392,7 @@ def load(c, account: dict, project: str, file: File) -> dict:
         if len(set(ids) | {i for s, i in stored if s == sort}) > MOST[sort]:
             raise FileError(f"Mehr als {MOST[sort]} Einträge einer Sorte gehen nicht.")
         rows[sort] |= dict.fromkeys(ids)
-    known_books = books.templates(c)
+    known_books = books.templates(c, project)
     for sort, item in todo:
         plain = MODELS[sort].model_validate(item.model_dump(exclude={"id", "status"}) | ({"planned": item.status == "geplant"} if sort in ("concept", "link") else {})).model_dump()
         if sort == "link":

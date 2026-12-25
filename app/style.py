@@ -150,7 +150,7 @@ async def rephrase(account: dict, project: str, topic: str, own: str) -> dict:
     """Das große Modell schreibt einen Absatz klarer: {text, lost}. Übernommen wird erst auf Klick."""
     def collect():
         with db.read() as c:
-            book_id = books.book_of_topic(c, topic)
+            book_id = books.book_of_topic(c, project, topic)
             books.require(c, account, project, book_id, books.EDIT)
             books.project_row(c, project)
             here = next(t for t in links.flat(books.working(c, project, book_id)) if t["id"] == topic)

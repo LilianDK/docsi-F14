@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.18.0
+
+- Der Aufbau eines Buchs lässt sich ändern, auf der Seite „Aufbau“ links im Buch: Kapitel und Abschnitte hinzufügen, umbenennen, verschieben und herausnehmen, mit Maus oder Tastatur.
+- Abschnitte lassen sich zu Kapiteln machen und umgekehrt. Die Art, zum Beispiel Anleitung oder Erklärung, ist wählbar. Der letzte Schritt lässt sich rückgängig machen.
+- Herausgenommenes behält Text und Kommentare und lässt sich wieder aufnehmen. In ein Release kommt es nicht. docsi zeigt an, wie viele Links dadurch ins Leere führen.
+- Der Vergleich vor einem Release nennt verschobene, neue und entfallene Abschnitte und eine geänderte Art.
+
 ### 0.17.0
 
 - Ein Release lässt sich als Website herunterladen, in der Liste der Releases und im Release selbst. Entpacken und `index.html` öffnen genügt, ohne Server und Internet.

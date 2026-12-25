@@ -210,7 +210,7 @@ def read(c, account: dict, project: str) -> dict:
         kind = next((k for k in ("conflict", "related", "known") if any(s["verdict"] == k and s["status"] == "found" for s in mine)), "new")
         entries.append({**{k: row[k] for k in ("id", "source", "term", "text", "quote", "topic", "date", "meeting", "warning", "status", "search", "note")},
                         "kind": kind, "news": json.loads(row["news"])["text"] if row["news"] else "", "target": TARGETS.get(row["term"], ""), "spots": mine})
-    return {"entries": entries, "topics": [{"id": i, **t} for i, t in texts.topics.items() if texts.levels[books.book_of_topic(c, i)] >= books.EDIT],
+    return {"entries": entries, "topics": [{"id": i, **t} for i, t in texts.topics.items() if texts.levels[books.book_of_topic(c, project, i)] >= books.EDIT],
             "keys": keys(c, project) if account["admin"] else None}
 
 
@@ -259,7 +259,7 @@ def news(c, account: dict, project: str, entry: str, use: bool) -> None:
 def take(c, account: dict, project: str, entry: str, topic: str, text: str) -> None:
     """Als neuen Absatz ans Ende eines Abschnitts. Der Verweis auf die Besprechung steht daneben, nicht im Text."""
     _entry(c, account, project, entry)
-    book = books.book_of_topic(c, topic)
+    book = books.book_of_topic(c, project, topic)
     parts = tables.paragraphs(text)
     places.save(c, account, project, topic, lambda now, own: ("\n\n".join([now.rstrip(), *parts]).strip(), own))
     code = parts[0].lstrip().startswith(("```", "~~~"))
@@ -296,7 +296,7 @@ async def wording(account: dict, project: str, entry: str, topic: str) -> dict:
     """Das große Modell schreibt das Ergebnis als Satz für die Dokumentation: {text, lost}. Gespeichert wird nichts."""
     def collect():
         with db.read() as c:
-            row, book = _entry(c, account, project, entry), books.book_of_topic(c, topic)
+            row, book = _entry(c, account, project, entry), books.book_of_topic(c, project, topic)
             books.require(c, account, project, book, books.EDIT)
             here = next(t for t in links.flat(books.working(c, project, book)) if t["id"] == topic)
             return row, here, books.vocabulary(c, project)

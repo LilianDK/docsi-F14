@@ -28,7 +28,7 @@ def _comment(c, account: dict, project_id: str, comment_id: str):
     row = c.execute("SELECT * FROM comments WHERE project = ? AND id = ?", (project_id, comment_id)).fetchone()
     if not row:
         raise books.NotFound("Diesen Kommentar gibt es nicht mehr.")
-    books.require(c, account, project_id, books.book_of_topic(c, row["topic"]), books.COMMENT)
+    books.require(c, account, project_id, books.book_of_topic(c, project_id, row["topic"]), books.COMMENT)
     return row
 
 
@@ -36,7 +36,7 @@ def _comment(c, account: dict, project_id: str, comment_id: str):
 def add_comment(project_id: Id, body: NewComment, account: Account):
     anchor = db.dumps({"quote": body.quote, "before": body.before, "after": body.after, "start": body.start}) if body.quote else None
     with db.write() as c:
-        books.require(c, account, project_id, books.book_of_topic(c, body.topic), books.COMMENT)
+        books.require(c, account, project_id, books.book_of_topic(c, project_id, body.topic), books.COMMENT)
         if body.parent and (_comment(c, account, project_id, body.parent)["topic"] != body.topic):
             raise books.NotFound("Der Kommentar gehört zu einem anderen Abschnitt.")
         if c.execute("SELECT 1 FROM comments WHERE id = ?", (body.id,)).fetchone():

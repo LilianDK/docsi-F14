@@ -193,7 +193,7 @@ async def index(project: str) -> None:
             if not s.meaning or not llm.embed_ready(model):
                 return s, model, None
             released = c.execute("SELECT content FROM releases WHERE project = ?", (project,)).fetchall()
-            all_books = [books.working(c, project, b) for b in books.templates(c)] + [json.loads(r["content"]) for r in released]
+            all_books = [books.working(c, project, b) for b in books.templates(c, project)] + [json.loads(r["content"]) for r in released]
             return s, model, list(dict.fromkeys(_document(model, x) for b in all_books for x in chunks(b, s.size, s.overlap)))
     _, model, texts = await asyncio.to_thread(look)
     if texts is None:

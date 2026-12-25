@@ -57,7 +57,8 @@ Browser ──► docsi-F14 (FastAPI) ──► SQLite im Datenordner
 
 Tabelle: Bausteine des Servers | 26,74
 | Baustein | Aufgabe |
-| `book_template.py` | Legt fest, welche Kapitel und Abschnitte ein Buch hat |
+| `book_template.py` | Vorlage: Kapitel und Abschnitte, mit denen ein Buch beginnt |
+| `outline.py` | Eigener Aufbau eines Buchs, hält Herausgenommenes fest |
 | `books.py` | Bücher, Rechte, Working Version und Releases |
 | `auth.py` | Konten, Passwörter und Sitzungen |
 | `concepts.py` | Begriffsmodell: Begriffe, Arten und Beziehungen je Sprache |
@@ -156,6 +157,7 @@ Tabelle: Datenobjekte | 20,46,34
 | Projekt | Ein dokumentiertes System mit eingelesenem Code | steht für sich |
 | Zielgruppe | Für wen ein Buch geschrieben ist | gilt für alle Projekte |
 | Abschnitt | Text, Tabellen und Überschrift eines Kapitels oder Abschnitts | Projekt |
+| Aufbau | Reihenfolge der Kapitel und Abschnitte, wenn sie von der Vorlage abweicht | Projekt und Buch |
 | Kommentar | Anmerkung zu einem Abschnitt oder einer Textstelle, auch als Antwort | Projekt und Abschnitt |
 | Release | Eingefrorener Stand eines Buchs mit seinen Änderungen | Projekt und Buch |
 | Konto | Person mit Name, Tier und Passwort-Hash | steht für sich |
@@ -324,6 +326,12 @@ Tabelle: Rechte je Buch | 30,17,17,18,18
 | Releases lesen | ja | nein | nein | nein |
 | Lesen und kommentieren | ja | ja | ja | nein |
 | Bearbeiten | ja | ja | ja | ja |
+
+**Aufbau eines Buchs ändern**
+
+1. Klicken Sie links im Buch auf „Aufbau“.
+2. Ziehen Sie eine Zeile am Griff an ihre neue Stelle. Für alles andere klicken Sie die Zeile an.
+3. Herausgenommenes steht unten unter „Nicht im Buch“. Mit „Wieder aufnehmen“ holen Sie es zurück.
 
 **Zielgruppen pflegen**
 

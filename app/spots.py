@@ -17,7 +17,7 @@ MAX_WITHOUT_AI = 4        # so viele Stellen zeigt die App höchstens, wenn kein
 
 def in_books(c, project: str) -> list[dict]:
     """Alle Stellen aller Bücher, jede mit ihrem Buch."""
-    return [{**s, "book": b} for b in books.templates(c) for s in conflicts.passages(books.working(c, project, b))]
+    return [{**s, "book": b} for b in books.templates(c, project) for s in conflicts.passages(books.working(c, project, b))]
 
 
 PARTLY = "Einen Teil der Stellen hat die KI nicht geprüft. Mit „Neu suchen“ versucht sie es noch einmal."
@@ -53,7 +53,7 @@ class Texts:
     def __init__(self, c, account: dict, project: str):
         self.levels = {b: n for b, n in books.levels(c, account, project).items() if n >= books.COMMENT}
         self.spots, self.topics = {}, {}
-        for book_id, template in books.templates(c).items():
+        for book_id, template in books.templates(c, project).items():
             if book_id in self.levels:
                 book = books.working(c, project, book_id)
                 self.topics |= {t["id"]: {"nr": t["nr"], "title": t["title"], "book": template["title"]} for t in links.flat(book)}
