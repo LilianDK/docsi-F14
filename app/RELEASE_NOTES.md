@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.17.0
+
+- Ein Release lässt sich als Website herunterladen, in der Liste der Releases und im Release selbst. Entpacken und `index.html` öffnen genügt, ohne Server und Internet.
+- Die Website enthält Deckblatt, Änderungen, alle Kapitel, Bilder, Verzeichnisse, Suche und einen hellen und dunklen Modus. Kommentare und Namen von Bearbeitenden sind nicht enthalten.
+- In PDF und Website steht bei geänderten Diagrammen jetzt die Abbildung mit Titel statt ihres Quelltexts.
+- Neue Begriffe: Offene Vorschläge beurteilt die KI auch dann neu, wenn eine andere Form desselben Worts schon ausgesiebt war. „Version“ und „Versionen“ gelten jetzt als ein Wort.
+
 ### 0.16.0
 
 - Die Oberfläche gibt es jetzt auch auf Englisch. Umschalten lässt sie sich unter „Mehr“ und auf der Anmeldeseite, je Browser. Bücher, PDF und Export bleiben in ihrer Sprache.

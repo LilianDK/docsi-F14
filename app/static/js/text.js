@@ -5,6 +5,12 @@ T.language = "de";
 T.locale = "de-DE";
 T.words = {};             // deutscher Text -> Text in der gewählten Sprache
 T.german = (text, values = {}) => text.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
+// Für alles, was die App verlässt: Darin steht jeder Text deutsch, auch bei englischer Oberfläche. make darf nicht warten
+T.inGerman = make => {
+  const { language, locale, words, doc } = T;
+  Object.assign(T, { language: "de", locale: "de-DE", words: {}, doc: "" });
+  try { return make(); } finally { Object.assign(T, { language, locale, words, doc }); }
+};
 {
   let patterns = null;
   // Fertiger Satz vom Server: Werte stehen schon darin, deshalb zählt das Muster aus js/en.js

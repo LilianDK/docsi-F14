@@ -14,6 +14,7 @@ const Releases = {
   // Abschnitte, bei denen sich nur die Nummer verschoben hat, stehen gesammelt in einer Zeile
   const real = t => !t.kinds.includes("nummer");
   const renumbered = (c, say = T) => { const l = c.list.filter(t => !real(t)); return l.length ? `${say("Nur neue Nummer, Inhalt gleich:")} ${l.map(t => say("{a} ({b} ist jetzt {c})", { a: t.title, b: t.was.nr, c: t.nr })).join(", ")}.` : ""; };
+  Object.assign(Releases, { numbered, was, renumbered, real });   // auch für js/website.js
   const piece = s => s.op ? `<${s.op}>${esc(s.t)}</${s.op}>` : esc(s.t);
   // Eigenes Dokument ganz vorne im Release
   const delta = (c, r) => {
@@ -41,7 +42,7 @@ const Releases = {
   const row = r => { const what = esc(T("{a}, Release {b}, {c}", { a: r.title, b: r.n, c: r.project.name })); return `<tr data-id="${esc(r.id)}">
     <td data-l="${T("Release")}"><span><a href="#release-${esc(r.id)}" aria-label="${what}">${T("Release {a}", { a: esc(r.n) })}</a>${r.latest ? ` <span class="tag">${T("Aktuell")}</span>` : ""}</span></td>
     <td data-l="${T("Projekt")}">${esc(r.project.name)}</td><td data-l="${T("Buch")}">${esc(r.title)}</td><td data-l="${T("Datum")}">${esc(when(r.at))}</td>
-    <td data-l="${T("Herunterladen")}"><span><button type="button" class="link" data-get="pdf" aria-label="${T("PDF")}: ${what}">${T("PDF")}</button><button type="button" class="link" data-get="sphinx" aria-label="${T("Sphinx-Projekt")}: ${what}">${T("Sphinx")}</button></span></td></tr>`; };
+    <td data-l="${T("Herunterladen")}"><span><button type="button" class="link" data-get="pdf" aria-label="${T("PDF")}: ${what}">${T("PDF")}</button><button type="button" class="link" data-get="website" aria-label="${T("Website")}: ${what}">${T("Website")}</button><button type="button" class="link" data-get="sphinx" aria-label="${T("Sphinx-Projekt")}: ${what}">${T("Sphinx")}</button></span></td></tr>`; };
   const say = text => { $("releases-state").textContent = text; };
   function table() {
     if (!all) return;
@@ -74,9 +75,9 @@ const Releases = {
     try {
       const url = `projects/${r.project.id}`;
       if (button.dataset.get === "sphinx") await Api.save(`${url}/books/${r.book}/export?release=${r.id}`);
-      else { const b = Versions.frozen(r, await Api.json("GET", `${url}/releases/${r.id}`)); b.shelf = `${r.book}@${r.project.id}`; await keep(b, r.project.name); }
+      else { const b = Versions.frozen(r, await Api.json("GET", `${url}/releases/${r.id}`)); b.shelf = `${r.book}@${r.project.id}`; await (button.dataset.get === "website" ? Website.keep : keep)(b, r.project.name); }
       say(T("Gespeichert."));
-    } catch (e) { say(e?.text || T("Das PDF konnte nicht erstellt werden.")); }
+    } catch (e) { say(e?.text || button.dataset.get === "pdf" ? T("Das PDF konnte nicht erstellt werden.") : T("Die Website konnte nicht erstellt werden.")); }
     button.disabled = false;
   });
 
@@ -94,7 +95,7 @@ const Releases = {
     const chapters = numbered(b), link = t => `#release-${r.id}-${t.id}`;
     const text = t => Chapter.reading(t, b), lists = Lists.html(b, "h3", id => `#release-${r.id}-${id}`);
     $("release").innerHTML = `<div class="rbar"><a href="#releases">${T("Alle Releases")}</a><span class="spacer"></span>
-        <button class="ask-open" type="button">${T("Release fragen")}</button><button id="sphinx" type="button" title="${T("Quelltext zum Bauen von HTML, PDF oder EPUB")}">${T("Sphinx-Projekt")}</button><button id="pdf" class="go" type="button">${T("PDF herunterladen")}</button><span id="pdf-state" role="status"></span></div>
+        <button class="ask-open" type="button">${T("Release fragen")}</button><button id="sphinx" type="button" title="${T("Quelltext zum Bauen von HTML, PDF oder EPUB")}">${T("Sphinx-Projekt")}</button><button id="website" type="button" title="${T("Zum Öffnen im Browser, auch ohne Server und Internet")}">${T("Website")}</button><button id="pdf" class="go" type="button">${T("PDF herunterladen")}</button><span id="pdf-state" role="status"></span></div>
       <header>${Covers.html(b, "release-title")}
         <p>${T("Release {a}, {b}, erstellt von {c}", { a: esc(r.n), b: esc(when(r.at)), c: esc(Team.name(r.who)) })}</p>${r.note ? `<p class="text">${esc(r.note)}</p>` : ""}</header>
       <nav aria-label="${T("Inhalt")}"><ol><li><a href="#release-${esc(r.id)}-${DELTA}"><b>${T("Änderungen")}${c ? ` ${T("gegenüber Release {a}", { a: esc(c.from.n) })}` : ""}</b></a></li>${chapters.map(c => `<li><a href="${esc(link(c))}">${c.nr} ${esc(c.title)}</a></li>`).join("")}${lists ? `<li><a href="#release-${esc(r.id)}-${LISTS}">${T("Verzeichnisse")}</a></li>` : ""}</ol></nav>
@@ -122,7 +123,7 @@ const Releases = {
     ...(c?.list || []).filter(real).flatMap(t => [
       { text: [{ text: `${t.nr || t.was.nr} ${t.title ?? t.was.title}`, bold: true, ...(t.nr && { linkToDestination: t.id, color: ink("link") }) }, `   ${t.kinds.map(k => Changes.KINDS[k]).join(", ")}`], margin: [0, 12, 0, 2], headlineLevel: 2 },
       ...(t.was && t.nr && was(t, T.german) ? [{ text: was(t, T.german), style: "small" }] : []),
-      ...t.lines.map(l => ({ text: l.flatMap((s, i) => [...(s.op === "ins" && l[i - 1]?.op === "del" ? [" "] : []), { text: s.t, ...INK[s.op] }]), margin: [10, 0, 0, 4] }))]),
+      ...t.lines.map(Changes.readable).map(l => ({ text: l.flatMap((s, i) => [...(s.op === "ins" && l[i - 1]?.op === "del" ? [" "] : []), { text: s.t, ...INK[s.op] }]), margin: [10, 0, 0, 4] }))]),
     ...(c && renumbered(c, T.german) ? [{ text: renumbered(c, T.german), style: "small", margin: [0, 14, 0, 0] }] : [])
   ];
   const layout = (b, cover, drawn) => {
@@ -190,12 +191,18 @@ const Releases = {
       $("pdf-state").textContent = T("Wird erstellt …");
       try { await Api.save(Store.url(`/books/${book}/export?release=${id}`)); $("pdf-state").textContent = T("Sphinx-Projekt gespeichert."); } catch (e) { $("pdf-state").textContent = e.text; }
     }
+    if (e.target.id === "website") {
+      const btn = e.target, state = $("pdf-state");
+      btn.disabled = true; state.textContent = T("Website wird erstellt …");
+      try { await Website.keep(Versions.book(Releases.current), Store.project.name); state.textContent = T("Website gespeichert. Entpacken und index.html öffnen."); } catch (e) { state.textContent = e?.text || T("Die Website konnte nicht erstellt werden."); }
+      btn.disabled = false;
+    }
     if (e.target.id !== "pdf") return;
     const btn = e.target, state = $("pdf-state"), b = Versions.book(Releases.current);
     btn.disabled = true; state.textContent = T("PDF wird erstellt …");
     try {
       await keep(b, Store.project.name);
-      state.textContent = "PDF gespeichert.";
+      state.textContent = T("PDF gespeichert.");
     } catch { state.textContent = T("Das PDF konnte nicht erstellt werden."); }
     btn.disabled = false;
   });

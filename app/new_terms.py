@@ -34,7 +34,7 @@ _log = logging.getLogger("docsi.new_terms")
 def stem(word: str) -> str:
     """„Releases“ und „Release“ sind dasselbe Wort, „Stände“ und „Stand“ auch."""
     low = word.lower()
-    return low if "_" in low or len(low) < 5 else re.sub(r"(?:ern|en|er|es|e|n|s)$", "", low.translate(UMLAUTS))
+    return low if "_" in low or len(low) < 5 else re.sub(r"(?:ern|en|er|es|e|(?<=el)n|s)$", "", low.translate(UMLAUTS))
 
 
 @lru_cache(2000)
@@ -86,8 +86,9 @@ def _known(c, project: str) -> dict[str, dict]:
 def _fresh(c, project: str) -> list[dict]:
     known = _known(c, project)
     names = {stem(w) for e in known.values() for w in concepts.words(e)}
-    decided = {stem(r["word"]) for r in c.execute("SELECT word, status, judged, data FROM term_hints WHERE project = ?", (project,))
-               if r["status"] != "open" or r["judged"] and json.loads(r["data"]).get("round") == ROUND}
+    rows = [(stem(r["word"]), r["status"], r["judged"] and json.loads(r["data"]).get("round") == ROUND) for r in c.execute("SELECT word, status, judged, data FROM term_hints WHERE project = ?", (project,))]
+    again = {key for key, status, judged in rows if status == "open" and not judged}   # auch wenn eine andere Form desselben Worts schon ausgesiebt ist
+    decided = {key for key, status, judged in rows if status in ("taken", "ignored") or key not in again}
     prose = {b: _prose(books.working(c, project, b)) for b in books.templates(c)}
     found = [f for f in collect(prose) if f["key"] not in decided and f["key"] not in names]
     return [f for f in found if not concepts.used(known, f["word"])]
@@ -109,7 +110,7 @@ async def look(project: str) -> None:
         with db.write() as c:
             if not c.execute("SELECT 1 FROM projects WHERE id = ?", (project,)).fetchone():
                 return
-            old = [(r["id"], r["key"], stem(r["word"])) for r in c.execute("SELECT id, key, word FROM term_hints WHERE project = ? AND status = 'open'", (project,))]
+            old = [(r["id"], r["key"], stem(r["word"])) for r in c.execute("SELECT id, key, word FROM term_hints WHERE project = ? AND status IN ('open', 'noise')", (project,))]
             for f in found:
                 says = judged.get(f["key"]) if judged is not None else None
                 if judged is None and not f["special"]:
@@ -117,7 +118,7 @@ async def look(project: str) -> None:
                 c.executemany("DELETE FROM term_hints WHERE id = ?", [(i,) for i, key, now in old if now == f["key"] != key])   # früher nach anderer Regel gebildet
                 status = "open" if judged is None or says else "noise"
                 c.execute("INSERT INTO term_hints (id, project, key, word, book, status, judged, data, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (project, key) DO UPDATE SET "
-                          "word = excluded.word, book = excluded.book, status = excluded.status, judged = excluded.judged, data = excluded.data WHERE status = 'open'",
+                          "word = excluded.word, book = excluded.book, status = excluded.status, judged = excluded.judged, data = excluded.data WHERE status IN ('open', 'noise')",
                           (db.new_id(), project, f["key"], f["word"], f["book"], status, int(judged is not None), db.dumps({"says": f["says"], "round": ROUND, **(says or {})}), db.now()))
     await asyncio.to_thread(store)
 

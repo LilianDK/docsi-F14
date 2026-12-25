@@ -21,7 +21,7 @@ const Links = {
   target(b, to) {
     if (to[0] !== "#") return { href: to, web: true };
     const t = this.topics(b).find(t => t.id === to.slice(1));
-    return t ? { ...t, href: b.release ? `#release-${b.release.id}-${t.id}` : `#${t.id}` } : null;
+    return t ? { ...t, href: b.site ? b.site(t.id) : b.release ? `#release-${b.release.id}-${t.id}` : `#${t.id}` } : null;
   },
   html(text, b) {
     return this.parse(text).map(p => {

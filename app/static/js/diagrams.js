@@ -36,6 +36,7 @@ const Diagrams = {
 {
   const { esc } = Links, root = document.documentElement;
   const alt = source => { const { title, descr } = Diagrams.parse(source); return descr || (title ? `Abbildung: ${title}` : "Abbildung ohne Beschreibung"); };
+  Diagrams.alt = alt;
   Diagrams.html = (source, b) => `<figure class="figure" data-diagram="${esc(source)}" data-book="${esc(b?.id || "kern")}"${Diagrams.isPicture(source) ? " data-picture" : ""}><div class="drawing"></div><figcaption><span>${esc(Diagrams.caption(source, b))}</span><button type="button" class="link" data-zoom>${T("Vergrößern")}</button></figcaption></figure>`;
 
   // ---------- Zeichnen ----------

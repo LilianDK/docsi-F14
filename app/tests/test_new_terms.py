@@ -4,6 +4,7 @@ import io
 import json
 import zipfile
 
+import database as db
 import new_terms
 from conftest import release, write
 
@@ -121,6 +122,8 @@ def test_base_form_and_several_passages():
     prose = {"kern": {"a": "Es gibt drei Stände. Alle Stände bleiben, ein Stand ist neu.", "b": "Feste Stände\nJeder Stand hat eine feste Nummer im Buch."}}
     found, = new_terms.collect(prose)
     assert found["word"] == "Stand" and new_terms.stem("Fragen") == new_terms.stem("Frage")
+    for one, many in (("Person", "Personen"), ("Version", "Versionen"), ("Regel", "Regeln"), ("Nutzer", "Nutzern"), ("Recht", "Rechte")):
+        assert new_terms.stem(one) == new_terms.stem(many)
     assert found["says"].endswith(".") and len(found["lines"]) == 3
 
 
@@ -144,3 +147,14 @@ def test_a_new_round_judges_open_ones_again(client, project, fake_llm, monkeypat
     run(project)
     term, = terms(client, project)
     assert term["note"] == "Liste aller Unterschiede zum Code."
+
+
+def test_an_open_word_is_judged_again_even_if_its_plural_was_sorted_out(client, project, fake_llm):
+    write(client, project, "kern-backup", "Eine Frage-Liste hilft. Jede Frage-Liste endet.")
+    old = json.dumps({"says": "", "note": "Alt."})
+    with db.write() as c:
+        for key, word, status in (("frage-liste", "Frage-Liste", "open"), ("frage-list", "Frage-Listen", "noise")):
+            c.execute("INSERT INTO term_hints (id, project, key, word, book, status, judged, data, at) VALUES (?, ?, ?, ?, 'kern', ?, 1, ?, '')", (db.new_id(), project.split("/")[-1], key, word, status, old))
+    fake_llm.answer = answer(("Frage-Liste", "Sammlung offener Punkte.", ""))
+    run(project)
+    assert [(t["word"], t["note"]) for t in terms(client, project)] == [("Frage-Liste", "Sammlung offener Punkte.")]

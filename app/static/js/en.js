@@ -1097,5 +1097,12 @@ T.english = {
   "Der Reranker antwortet mit Fehler {a}.": "The reranker responds with error {a}.",
   "Der Reranker ist nicht erreichbar.": "The reranker is not reachable.",
   "Der Reranker antwortet in einem unbekannten Format.": "The reranker answers in an unknown format.",
-  "abgelehnt": "rejected"
+  "abgelehnt": "rejected",
+  "Website": "Website",
+  "PDF gespeichert.": "PDF saved.",
+  "Website wird erstellt …": "Creating the website …",
+  "Website gespeichert. Entpacken und index.html öffnen.": "Website saved. Unpack it and open index.html.",
+  "Die Website konnte nicht erstellt werden.": "The website could not be created.",
+  "Eine Datei für die Website fehlt: {a}": "A file for the website is missing: {a}",
+  "Zum Öffnen im Browser, auch ohne Server und Internet": "Opens in a browser, even without a server or internet"
 };

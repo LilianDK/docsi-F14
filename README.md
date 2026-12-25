@@ -46,6 +46,11 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 5. **Release erstellen**: zeigt zuerst den Vergleich mit dem letzten Release und friert dann das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
+## Website aus einem Release
+
+Unter **Releases** lädt **Website** ein Release als ZIP. Nach dem Entpacken öffnet `index.html` das Buch im Browser, ohne Server und Internet. Das ZIP lässt sich auch auf einen
+Webserver legen. Es entsteht im Browser (`app/static/js/website.js`), die Seiten gestaltet `app/static/website/`.
+
 ## Sprache der Oberfläche
 
 Unter **Mehr** und auf der Anmeldeseite wechselt die Oberfläche zwischen Deutsch und Englisch, je Browser. Die Dokumentation selbst ändert sich dadurch nicht. Die englischen Texte stehen in
