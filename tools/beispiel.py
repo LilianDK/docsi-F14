@@ -3,7 +3,7 @@
 Läuft über die normalen Endpunkte einer App ohne Anmeldung (LOCAL_ACCOUNT), braucht nur Python und ändert keine anderen Projekte:
     python tools/beispiel.py http://localhost:8770
 Gibt es das Projekt schon, bricht das Skript ab. Mit --sbom trägt es dort nur die Bestandteile aus app/sbom.cdx.json als Tabelle ein
-oder erneuert sie. Mit --diagramme hängt es die Beispiel-Diagramme aus beispiel/diagramme.md an die Texte an, die sie noch nicht haben.
+oder erneuert sie. Mit --diagramme hängt es die Beispiel-Diagramme und -Bilder aus beispiel/diagramme.md an die Texte an, die sie noch nicht haben.
 Alles andere bleibt stehen.
 """
 import http.cookiejar
@@ -49,6 +49,12 @@ class App:
         request = urllib.request.Request(f"{self.base}/api{path}", data, {"X-Docsi": "1", "Content-Type": kind}, method=method)
         with self.open(request, timeout=60) as answer:
             return json.loads(answer.read() or b"null")
+
+    def upload(self, path: str, file: Path) -> str:
+        """Bild hochladen, liefert seine Kennung."""
+        edge = secrets.token_hex(12)
+        head = f'--{edge}\r\nContent-Disposition: form-data; name="file"; filename="{file.name}"\r\n\r\n'.encode()
+        return self.send("POST", path, head + file.read_bytes() + f"\r\n--{edge}--\r\n".encode(), f"multipart/form-data; boundary={edge}")["id"]
 
 
 def cell(text: str) -> dict:
@@ -109,10 +115,13 @@ def add_figures(base: str) -> None:
             if not user:
                 continue
             topic = topic.replace("endnutzer", user, 1)
-        now, title = edits.get(topic, EMPTY), re.search(r"accTitle: (.+)", body["text"])[1]
-        if f"accTitle: {title}" in now["text"]:
+        now, line = edits.get(topic, EMPTY), re.search(r"(?:accTitle|titel): (.+)", body["text"])
+        title = line[1]
+        if line[0] in now["text"]:
             print(f"Schon da: {title}")
             continue
+        # Bilder liegen neben der Textdatei und bekommen beim Hochladen ihre Kennung
+        body["text"] = re.sub(r"(?m)^datei: (\S+\.svg)$", lambda m: "datei: " + app.upload(f"/projects/{found['id']}/books/{topic.split('-')[0]}/images", HERE / "beispiel" / m[1]), body["text"])
         text = f"{now['text'].rstrip()}\n\n{body['text']}".strip()
         app.send("PUT", f"/projects/{found['id']}/topics/{topic}", {"title": now["title"], "text": text, "tables": now["tables"], "rev": now["rev"]})
         print(f"Eingefügt in {topic}: {title}")

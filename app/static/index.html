@@ -180,6 +180,20 @@
   <div><p class="edited">Vorschau</p><div id="diagram-look"></div></div></div>
   <p id="diagram-state" class="edited" role="status"></p>
   <div class="vrow"><button id="diagram-cancel" type="button">Abbrechen</button><button class="go" type="submit">Übernehmen</button></div></form></dialog>
+<dialog id="picture-box" class="table-box" aria-labelledby="picture-what"><form id="picture-form">
+  <h2 id="picture-what">Bild</h2>
+  <div class="diagram-cols"><div>
+    <div class="vrow"><button id="picture-pick" type="button">Datei wählen</button><button id="picture-draw" type="button">Zeichnen</button></div>
+    <input id="picture-file" type="file" accept="image/*" hidden>
+    <p class="edited">Oder ein Bild hierher ziehen oder mit Strg+V einfügen. SVG bleibt beim Vergrößern scharf.</p>
+    <label>Titel<input id="picture-title" maxlength="200" autocomplete="off"></label>
+    <label>Was ist zu sehen? Für alle, die das Bild nicht sehen<textarea id="picture-descr" rows="3" maxlength="1000"></textarea></label></div>
+  <div><p class="edited">Vorschau</p><div id="picture-look"></div></div></div>
+  <p id="picture-state" class="edited" role="status"></p>
+  <div class="vrow"><button id="picture-cancel" type="button">Abbrechen</button><button id="picture-save" class="go" type="submit">Übernehmen</button></div></form></dialog>
+<dialog id="draw-box" class="table-box" aria-labelledby="draw-title">
+  <div class="vrow"><h2 id="draw-title">Zeichnen mit draw.io</h2><p id="draw-state" class="edited" role="status"></p><button id="draw-cancel" type="button">Abbrechen</button><button id="draw-save" class="go" type="button" disabled>Übernehmen</button></div>
+  <div id="draw-area"></div></dialog>
 <dialog id="zoom-box" class="table-box" aria-labelledby="zoom-title">
   <div class="vrow"><h2 id="zoom-title"></h2><button type="button" data-act="out" aria-label="Kleiner">−</button><span id="zoom-state" role="status"></span><button type="button" data-act="in" aria-label="Größer">+</button><button type="button" data-act="fit">Einpassen</button><button type="button" data-act="close">Schließen</button></div>
   <div id="zoom-area" tabindex="0" role="region" aria-label="Bild, mit den Pfeiltasten verschieben"></div></dialog>
@@ -202,6 +216,7 @@
 <script src="js/toolbar.js"></script>
 <script src="js/copy.js"></script>
 <script src="js/diagrams.js"></script>
+<script src="js/pictures.js"></script>
 <script src="js/team.js"></script>
 <script src="js/users.js"></script>
 <script src="js/terms.js"></script>

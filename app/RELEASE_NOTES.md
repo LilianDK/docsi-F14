@@ -9,6 +9,14 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.9.0
+
+- Bilder im Text: beim Bearbeiten „Bild hinzufügen“ wählen, ein Bild in den Text ziehen oder mit Strg+V einfügen. Möglich sind PNG, JPG, WebP und SVG. Fotos verlieren dabei Aufnahmeort und andere versteckte Angaben.
+- Selbst zeichnen mit draw.io, direkt in docsi. Es läuft vollständig auf dem eigenen Server und in einem abgeschotteten Rahmen, nichts geht ins Internet. Fertige Zeichnungen lassen sich jederzeit weiter ändern.
+- Bilder und Diagramme sind schon beim Schreiben zu sehen, werden gemeinsam nummeriert und lassen sich nach oben und unten verschieben. Ein Doppelklick öffnet sie. Sie sind im Release, im PDF und im Export nach Sphinx enthalten.
+- SVG-Dateien werden beim Hochladen gesäubert: ohne Skripte und ohne Verweise nach außen.
+- draw.io selbst ist auf Maus und Bildschirm ausgelegt. Wer mit Tastatur oder Vorleseprogramm arbeitet, nimmt „Diagramm hinzufügen“ mit Mermaid als Text.
+
 ### 0.8.0
 
 - Text lässt sich formatieren: fett, kursiv, unterstrichen, durchgestrichen, fünf Textfarben und fünf Hintergründe, dazu Zwischenüberschriften, Listen, Codeblöcke und Kästen für Hinweis, Tipp und Achtung. Text markieren, dann erscheint eine kleine Leiste.

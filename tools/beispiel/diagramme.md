@@ -135,3 +135,12 @@ flowchart LR
     m --> s[Autor ändert den Text<br/>oder antwortet]
     s --> l
 ```
+
+## kern-installation
+So ist docsi-F14 im Cluster aufgebaut. Das Chart dafür liegt im Projekt unter `charts/docsif14`. Gestrichelt ist, was freiwillig ist.
+
+```bild
+datei: cluster.svg
+titel: Betrieb im Cluster
+beschreibung: Der Browser erreicht über einen Ingress mit TLS den App-Pod von docsi-F14 im Namespace docsif14. Der Pod speichert in einer SQLite-Datei auf einem Volume. Eine tägliche Sicherung liest diese Datei und schreibt auf ein zweites Volume. Der Pod fragt das interne Sprachmodell und schickt optional Messwerte an Langfuse. Argo CD liest das Chart aus dem privaten GitHub-Repository und rollt die App aus. GitHub baut das Image für Docker Hub.
+```

@@ -102,7 +102,8 @@ const Releases = {
     const part = x => x.kind === "note" ? { margin: [0, 2, 0, 12], table: { widths: ["*"], body: [[{ fillColor: ink("wash-" + TONE[x.tone]), margin: [8, 5, 8, 6], stack: [{ text: Markdown.TONES[x.tone], bold: true, fontSize: 9.5 }, { text: rich(x.t, s => Markdown.pieces(s)) }] }]] },
         layout: { hLineWidth: () => 0, vLineWidth: i => i ? 0 : 2.5, vLineColor: () => ink("ink-" + TONE[x.tone]), paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0 } } : x.items ? { [x.kind]: x.items.map(i => ({ text: rich(i, s => Markdown.pieces(s)) })), ...(x.kind === "ol" && { start: x.start }), margin: [0, 0, 0, 8] }
       : x.kind === "h" ? { text: rich(x.t, s => Markdown.pieces(s)), bold: true, fontSize: 11.5, margin: [0, 8, 0, 4], headlineLevel: 2 }
-      : drawn.get(x.lang === Diagrams.LANG && x.t)?.url ? { headlineLevel: 9, unbreakable: true, margin: [0, 4, 0, 12], stack: [{ image: drawn.get(x.t).url, fit: [Math.min(475, drawn.get(x.t).w * .8), 620] }, { text: Diagrams.caption(x.t, b), style: "small", margin: [0, 6, 0, 0] }] }
+      : Diagrams.is(x) && drawn.get(x.t)?.url ? { headlineLevel: 9, unbreakable: true, margin: [0, 4, 0, 12], stack: [{ image: drawn.get(x.t).url, fit: [Math.min(475, drawn.get(x.t).w * .8), 620] }, { text: Diagrams.caption(x.t, b), style: "small", margin: [0, 6, 0, 0] }] }
+      : Diagrams.is(x) && Diagrams.isPicture(x.t) ? { text: `${Diagrams.caption(x.t, b)} (Bild fehlt)`, style: "small", margin: [0, 0, 0, 10] }
       : x.kind === "code" ? { margin: [0, 0, 0, 10], layout: "noBorders", table: { widths: ["*"], body: [[{ text: x.t, preserveLeadingSpaces: true, fontSize: 9, fillColor: ink("code"), margin: [6, 5, 6, 5] }]] } }
       : { text: rich(x.t, s => Markdown.pieces(s)), margin: [0, 0, 0, 8] };
     const body = t => Tables.flow(t).flatMap(x => x.table ? [grid(x.table)] : Markdown.blocks(x.p).map(part));
@@ -131,7 +132,7 @@ const Releases = {
     const b = Versions.book(id);
     if (!window.pdfMake) { await load(LIB + "pdfmake.min.js"); await load(LIB + "vfs_fonts.js"); }
     const cover = await Covers.pdf(b, ink), drawn = new Map();
-    for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source));
+    for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source, b.id));
     return new Promise((ok, no) => { try { pdfMake.createPdf(layout(b, cover, drawn)).getBlob(ok); } catch (e) { no(e); } });
   };
   $("release").addEventListener("click", async e => {

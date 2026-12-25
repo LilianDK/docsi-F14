@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP, OUT, EXTRA = ROOT / "app", ROOT / "app/sbom.cdx.json", Path(__file__).with_name("sbom-extra.json")
 CONSTRAINTS = APP / "constraints.txt"
-SHIPPED = ("static/vendor/*.js", "static/design/schriften/*.woff2")   # fremde Dateien, die mit ausgeliefert werden
+SHIPPED = ("static/vendor/*.js", "static/vendor/drawio/js/app.min.js", "static/design/schriften/*.woff2")   # fremde Dateien, die mit ausgeliefert werden
 # Freitext aus älteren Paketen auf SPDX-Kennungen
 SPDX = {"mit": "MIT", "mit license": "MIT", "apache 2.0": "Apache-2.0", "apache-2.0": "Apache-2.0", "apache software license": "Apache-2.0",
         "apache license 2.0": "Apache-2.0", "apache license, version 2.0": "Apache-2.0", "bsd-3-clause": "BSD-3-Clause", "bsd 3-clause": "BSD-3-Clause",

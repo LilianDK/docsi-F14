@@ -1,4 +1,4 @@
-"""Deckblätter und ihre Bilder."""
+"""Deckblätter und Bilder, auch die im Text."""
 from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile
@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 import books
 import database as db
+import figures
 from api.common import Account, Id, Key
 
 router = APIRouter()
@@ -50,7 +51,9 @@ def add_image(project_id: Id, book: Key, account: Account, file: UploadFile = Fi
     if len(data) > books.MAX_IMAGE:
         raise HTTPException(413, f"Bilder dürfen höchstens {books.MAX_IMAGE // 1024 // 1024} MB groß sein.")
     if not books.image_type(data):
-        raise HTTPException(400, "Möglich sind PNG, JPG und WebP.")
+        raise HTTPException(400, "Möglich sind PNG, JPG, WebP und SVG.")
+    if books.image_type(data) == figures.SVG and not (data := figures.clean_svg(data)):
+        raise HTTPException(400, "Diese SVG-Datei lässt sich nicht lesen.")
     with db.write() as c:
         books.require(c, account, project_id, book, books.EDIT)
         books.project_row(c, project_id)
@@ -61,4 +64,6 @@ def add_image(project_id: Id, book: Key, account: Account, file: UploadFile = Fi
 def get_image(project_id: Id, book: Key, image: Id, account: Account):
     with db.read() as c:
         data, kind = books.image(c, account, project_id, book, image)
-    return Response(data, media_type=kind, headers={"Cache-Control": "private, max-age=86400"})   # der Inhalt zu einer id ändert sich nie
+    return Response(data, media_type=kind, headers={
+        "Cache-Control": "private, max-age=86400",   # der Inhalt zu einer id ändert sich nie
+        "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; sandbox"})   # direkt geöffnet darf ein SVG nichts

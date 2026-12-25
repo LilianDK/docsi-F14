@@ -5,6 +5,7 @@ import zipfile
 from pathlib import Path
 
 import changes
+import figures
 import links
 import marks
 import tables
@@ -32,8 +33,9 @@ Danach _build/html/index.html öffnen. PDF (braucht LaTeX): sphinx-build -M late
 """
 
 
-def build_zip(name: str, book: dict, version: str, front: dict, delta: dict | None, inventory: dict | None) -> bytes:
-    """Genau ein Buch, als Working Version oder Release. front: Deckblatt. inventory: Referenz aus dem Code, nur auf Wunsch."""
+def build_zip(name: str, book: dict, version: str, front: dict, delta: dict | None, inventory: dict | None,
+              pictures: dict[str, tuple[bytes, str]] | None = None) -> bytes:
+    """Genau ein Buch, als Working Version oder Release. front: Deckblatt. inventory: Referenz aus dem Code, nur auf Wunsch. pictures: id -> (Datei, Typ)."""
     title = f"{name}: {front['title']}"
     files = {"conf.py": CONF.format(name=title, version=version), "README.txt": README, "_static/farben.css": _colors()}
     entries = []
@@ -42,10 +44,13 @@ def build_zip(name: str, book: dict, version: str, front: dict, delta: dict | No
         entries.append("aenderungen")
     topics = links.flat(book)
     known = {t["id"] for t in topics}
+    shots = {i: f"bilder/{i}.{figures.SUFFIX[kind]}" for i, (_, kind) in (pictures or {}).items()}
+    files |= {shots[i]: data for i, (data, _) in (pictures or {}).items()}
+    order = figures.numbers(book)
     for chapter in topics:
         if chapter["parent"]:
             continue
-        parts = [_topic(chapter, 1, known), *(_topic(t, 2, known) for t in topics if t["parent"] == chapter["id"])]
+        parts = [_topic(chapter, 1, known, shots, order), *(_topic(t, 2, known, shots, order) for t in topics if t["parent"] == chapter["id"])]
         files[f"kapitel/{chapter['id']}.md"] = f"---\ndita_type: {chapter['type']}\n---\n\n" + "\n".join(parts)
         entries.append(f"kapitel/{chapter['id']}")
     if inventory:
@@ -74,13 +79,25 @@ def _front_page(front: dict, picture: str) -> str:
     return "\n\n".join(p for p in parts if p) + "\n\n"
 
 
-def _topic(topic: dict, level: int, known: set[str]) -> str:
+def _topic(topic: dict, level: int, known: set[str], shots: dict[str, str], order: dict[str, int]) -> str:
     """Abschnitt mit fester Sprungmarke. Links auf Fehlendes werden zu einfachem Text, sonst scheitert der Bau."""
     parts = tables.flow({**topic, "text": topic["text"].replace("\0", "")})
     text = "\n\n".join(f"\0{i}\0" if isinstance(p, dict) else p for i, p in enumerate(parts))
+
+    def shot(f: dict, source: str) -> str:
+        caption = _escape(f"Abbildung {order.get(source, '')}" + (f": {f['title']}" if f["title"] else ""))
+        alt = re.sub(r"\s+", " ", f["descr"] or f["title"] or "Bild ohne Beschreibung")
+        parts.append(f"```{{figure}} ../{shots[f['file']]}\n:alt: {alt}\n\n{caption}\n```" if f["file"] in shots else f"*{caption} fehlt.*")
+        return f"\n\n\0{len(parts) - 1}\0\n\n"
+
+    text = figures.replace(text, shot)
     text = links.LINK.sub(lambda m: m[1] if m[2][0] == "#" and m[2][1:] not in known else m[0], text)
-    text = re.sub("\0(\\d+)\0", lambda m: tables.to_rst(parts[int(m[1])], known), _formatted(_headings(safe_markdown(text), level + 1)))
+    text = re.sub("\0(\\d+)\0", lambda m: _part(parts[int(m[1])], known), _formatted(_headings(safe_markdown(text), level + 1)))
     return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{text or '*Noch kein Text.*'}\n"
+
+
+def _part(part, known: set[str]) -> str:
+    return tables.to_rst(part, known) if isinstance(part, dict) else part
 
 
 def _colors() -> str:

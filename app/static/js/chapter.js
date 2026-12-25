@@ -25,7 +25,7 @@ const Chapter = {};
   // Text eines Topics, beim Bearbeiten als Eingabefeld
   const body = (t, b) => S.editing
     ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
-      <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">Formatieren</button><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button><button type="button" class="link" data-do="figure-new">Diagramm hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
+      <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">Formatieren</button><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button><button type="button" class="link" data-do="picture-new">Bild hinzufügen</button><button type="button" class="link" data-do="figure-new">Diagramm hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div><div class="tables" id="figures-${t.id}">${figures(t, b)}</div>`
     : Tables.flow(t).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
 
@@ -83,26 +83,33 @@ const Chapter = {};
     });
   }
 
-  // Diagramme stehen als Codeblock im Text. Hier sind sie zu sehen und lassen sich im Fenster bearbeiten
-  const figures = (t, b) => Diagrams.ofTopic(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>${esc(Diagrams.number(x, b))}</b><button type="button" class="link" data-do="figure-edit">Bearbeiten</button><button type="button" class="link" data-do="figure-drop">Entfernen</button></p>${Diagrams.html(x, b)}</div>`).join("")
-    + (Diagrams.ofTopic(t).length ? '<p class="edited">Ein Diagramm steht im Text zwischen den Zeilen ```mermaid und ```. Verschieben Sie diesen Block, um es an eine andere Stelle zu setzen.</p>' : "");
+  // Abbildungen stehen als Codeblock im Text, siehe diagrams.js. Zu sehen sind sie dort, hier lassen sie sich ändern
+  const figures = (t, b) => Diagrams.ofTopic(t).map((x, n, all) => `<p class="linking" data-n="${n}"><b>${esc(Diagrams.caption(x, b))}</b><button type="button" class="link" data-do="figure-edit">Bearbeiten</button>${all.length > 1 || t.text.length > 1 ? '<button type="button" class="link" data-do="figure-up">Nach oben</button><button type="button" class="link" data-do="figure-down">Nach unten</button>' : ""}<button type="button" class="link" data-do="figure-drop">Entfernen</button></p>`).join("");
   const showFigures = id => { const f = Book.topic(id), at = $("figures-" + id); if (!f || !at) return; const html = figures(f.t, f.b); if (at.dataset.html !== html) at.innerHTML = at.dataset.html = html; };
-  function changeFigure(id, n, what) {
+  // Text in Teile zerlegen, jede Abbildung ist ein eigener Teil
+  const parts = text => Markdown.paras(text).flatMap(p => p.split(/^([ \t]*(`{3,}|~{3,})[ \t]*(?:mermaid|bild)[ \t]*\n[\s\S]*?(?:^[ \t]*\2.*$|(?![\s\S])))/gim).filter((x, i) => i % 3 !== 2 && x.trim()).map(x => x.replace(/^\n+|\n+$/g, "")));
+  function changeFigure(id, n, what, picture) {
     const list = () => Diagrams.ofTopic(Book.topic(id).t), old = list()[n];
-    const save = fresh => {
-      const area = $("edit-" + id), now = list(), goal = n === undefined ? -1 : now[n] === old ? n : now.indexOf(old), block = fresh === null ? "" : "```mermaid\n" + fresh + "\n```";
+    const change = fn => {
+      const area = $("edit-" + id), all = parts(area.value), now = list(), goal = n === undefined ? -1 : now[n] === old ? n : now.indexOf(old);
       let seen = 0;
-      // Der Codeblock kann mit Text im selben Absatz stehen, deshalb nur genau ihn austauschen
-      const next = Markdown.paras(area.value).map(p => p.replace(/^[ \t]*(`{3,}|~{3,})[ \t]*mermaid[ \t]*$[\s\S]*?(?:^[ \t]*\1.*$|(?![\s\S]))/gim, all => seen++ === goal ? block : all));
-      if (goal < 0 && fresh !== null) next.push(block);   // neu, oder jemand anderes hat es inzwischen geändert: dann bleiben beide
-      area.value = next.filter(p => p.trim()).join("\n\n");
+      const at = goal < 0 ? -1 : all.findIndex(p => Diagrams.inPara(p).length && seen++ === goal), next = fn(all, at);
+      if (!next) return;
+      area.value = next.join("\n\n");
       area.dispatchEvent(new Event("input", { bubbles: true }));
       showFigures(id);
-      (document.querySelector(`#figures-${CSS.escape(id)} [data-n="${goal < 0 ? list().length - 1 : goal}"] button`) || area).focus();
     };
-    if (what === "drop") return save(null);
-    Diagrams.edit(old, save);
+    const back = (n, what) => (document.querySelector(`#figures-${CSS.escape(id)} [data-n="${n}"] [data-do="figure-${what}"]`) || $("edit-" + id)).focus();
+    // Hat es inzwischen jemand anderes geändert, bleiben beide
+    const save = source => { change((all, at) => at < 0 ? [...all, Diagrams.block(source)] : all.with(at, Diagrams.block(source))); back(Math.max(0, list().indexOf(source)), "edit"); };
+    if (what === "drop") { change((all, at) => at < 0 ? null : all.toSpliced(at, 1)); return back(Math.min(n, list().length - 1), "drop"); }
+    if (what === "up" || what === "down") {
+      change((all, at) => { const to = at + (what === "up" ? -1 : 1); return at < 0 || to < 0 || to >= all.length ? null : all.toSpliced(at, 1).toSpliced(to, 0, all[at]); });
+      return back(Math.max(0, list().indexOf(old)), what);
+    }
+    if (picture || (old && Diagrams.isPicture(old))) Pictures.edit(old, find(S.current).b.id, save, picture instanceof Blob ? picture : null); else Diagrams.edit(old, save);
   }
+  Editor.onPicture = (el, file) => changeFigure(el.dataset.topic, undefined, "new", file);
 
   // Kopfzeile: links der Stand, rechts fragen und bearbeiten. Release erstellen steht unter „Mehr“
   function drawVersion() {
@@ -151,6 +158,10 @@ const Chapter = {};
     drawVersion();
     Notes.draw();
   });
+  $("chapter").addEventListener("dblclick", e => {
+    const el = e.target.closest(".edit .atom"), area = el?.closest(".edit");
+    if (el) changeFigure(area.dataset.topic, [...area.querySelectorAll(".atom")].indexOf(el), "edit");
+  });
   $("chapter").addEventListener("click", e => {
     if (e.target.closest(".edit")) return;
     const what = e.target.dataset.do, id = e.target.closest(".topic")?.dataset.topic;
@@ -160,6 +171,7 @@ const Chapter = {};
     if (what === "link") Links.open($("edit-" + id), find(S.current).b);
     if (what.startsWith("ai")) think(id, what);
     if (what === "mine" || what === "theirs") { Store.decide(id, what === "mine"); draw(); drawVersion(); $("edit-" + id).focus({ preventScroll: true }); }
+    if (what === "picture-new") changeFigure(id, undefined, "new", true);
     if (what.startsWith("figure-")) { const n = e.target.closest("[data-n]")?.dataset.n; changeFigure(id, n === undefined ? undefined : +n, what.slice(7)); }
     if (what.startsWith("table-")) { const n = e.target.closest("[data-n]")?.dataset.n; changeTable(id, n === undefined ? undefined : +n, what.slice(6)); }
   });

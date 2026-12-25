@@ -6,6 +6,7 @@ entfallen und neu.
 import re
 from difflib import SequenceMatcher
 
+import figures
 import links
 import marks
 import tables
@@ -38,7 +39,8 @@ def compare(before: dict, now: dict) -> dict:
         lines = [[{**piece, "t": say(piece["t"], before if piece["op"] == "del" else now)} for piece in line]
                  for line in _lines(_read(o), _read(t))]
         if not lines and tables.words({"text": o["text"]}) != tables.words({"text": t["text"]}):
-            lines = [[{"op": "", "t": "Nur die Formatierung wurde geändert."}]]
+            same = figures.readable(o["text"]) == figures.readable(t["text"])
+            lines = [[{"op": "", "t": "Ein Bild wurde ausgetauscht." if same else "Nur die Formatierung wurde geändert."}]]
         if not lines and o.get("tables") != t.get("tables"):
             lines = [[{"op": "", "t": "Nur die Gestaltung der Tabelle wurde geändert."}]]
         kinds = [kind for kind, yes in (("geaendert", lines), ("umbenannt", o["title"] != t["title"]), ("verschoben", t["id"] in moved)) if yes]
@@ -56,7 +58,7 @@ def compare(before: dict, now: dict) -> dict:
 
 def _read(topic: dict) -> list[str]:
     """Was man liest: Farbe, Fett, Kursiv und das Zeichen für eine Überschrift zählen beim Vergleich nicht mit."""
-    rows = tables.words({"text": topic["text"]})
+    rows = tables.words({"text": figures.readable(topic["text"])})
     return [re.sub(r"\A#{1,6} +", "", marks.bare(p)) for p in rows] + tables.words({**topic, "text": ""})
 
 

@@ -119,6 +119,10 @@ def sbom(_account: Account):
 # ---------- Oberfläche ----------
 CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; "
        "form-action 'self'; frame-ancestors 'none'")
+# draw.io läuft in einem abgeschotteten Rahmen (js/draw.js) ohne Zugriff auf die Seite und die Anmeldung. Laden darf es nur die eigenen Dateien
+DRAWIO = "/vendor/drawio/"
+DRAWIO_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+              "connect-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-modals")
 
 
 @app.middleware("http")
@@ -131,7 +135,11 @@ async def protect(request: Request, call_next):
     if request.url.path.startswith("/api/") and request.method not in ("GET", "HEAD") and request.headers.get("x-docsi") != "1":
         return JSONResponse({"detail": "Aufruf nicht erlaubt."}, status_code=403)
     response = await call_next(request)
-    response.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"})
+    response.headers.update({"X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"})
+    drawio = request.url.path.startswith(DRAWIO)
+    response.headers.setdefault("Content-Security-Policy", DRAWIO_CSP if drawio else CSP)
+    if drawio:
+        response.headers["Access-Control-Allow-Origin"] = "*"   # der Rahmen hat keine eigene Herkunft. Hier liegen nur öffentliche Dateien
     # Oberflächen-Dateien immer neu prüfen, damit nach einem Update kein alter Stand gemischt wird. API-Antworten nie zwischenspeichern
     response.headers.setdefault("Cache-Control", "no-store" if request.url.path.startswith("/api/") else "no-cache")
     return response

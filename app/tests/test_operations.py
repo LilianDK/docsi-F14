@@ -83,4 +83,5 @@ def test_example_diagrams_fit_the_books():
     texts = "".join((ROOT / f"tools/beispiel/{b}.md").read_text(encoding="utf-8") for b in ("kern", "endnutzer"))
     for part in parts:
         assert f"## {part.split(chr(10))[0]}\n" in texts
-        assert part.count("```mermaid") == part.count("accTitle: ") == part.count("accDescr: ") == 1
+        assert part.count("```mermaid") + part.count("```bild") == len(re.findall("(?:accTitle|titel): ", part)) == len(re.findall("(?:accDescr|beschreibung): ", part)) == 1
+        assert all((ROOT / "tools/beispiel" / name).is_file() for name in re.findall(r"^datei: (.+)$", part, re.M))

@@ -19,7 +19,7 @@
 .edit > :last-child { margin-bottom: 0; }
 .edit :is(ul, ol) { padding-left: 1.4em; }
 .edit li { margin: 4px 0; }
-.edit .code { white-space: pre; padding-right: 16px; }
+.edit .code { white-space: pre-wrap; padding-right: 16px; }
 .edit .callout[data-name]::before { content: attr(data-name); }
 .edit a { color: var(--primary); text-decoration: underline; }
 .edit.blank > p:first-child::before { content: "Hier schreiben"; float: left; height: 0; color: var(--muted); pointer-events: none; }

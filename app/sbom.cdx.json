@@ -8,7 +8,7 @@
       "type": "application",
       "bom-ref": "docsi-f14",
       "name": "docsi-f14",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "licenses": [
         {
           "license": {
@@ -20,7 +20,7 @@
     "properties": [
       {
         "name": "docsi:version",
-        "value": "0.8.0"
+        "value": "0.9.0"
       },
       {
         "name": "docsi:basis",
@@ -41,6 +41,10 @@
       {
         "name": "docsi:app/static/vendor/vfs_fonts.js",
         "value": "f91db5690400fc851536c3a9322f822619f8e9f681abe42013e572d88d3c1f38"
+      },
+      {
+        "name": "docsi:app/static/vendor/drawio/js/app.min.js",
+        "value": "c52433794be8809beca0cabb510fb36069ddf5cb18feeab09f4230c484fc8a14"
       },
       {
         "name": "docsi:app/static/design/schriften/bedienung.woff2",
@@ -1146,6 +1150,33 @@
       ]
     },
     {
+      "type": "application",
+      "bom-ref": "pkg:github/jgraph/drawio@v33.0.9",
+      "name": "draw.io",
+      "version": "33.0.9",
+      "description": "Zeichenprogramm im Browser, Teilmenge des Ordners src/main/webapp, unverändert. Enthält weitere Bibliotheken, deren genaue Versionen nicht angegeben sind. Die Symbolsammlungen dürfen nicht in Produkten für Atlassian verwendet werden. Datei: app/static/vendor/drawio/js/app.min.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c52433794be8809beca0cabb510fb36069ddf5cb18feeab09f4230c484fc8a14"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:github/jgraph/drawio@v33.0.9",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/jgraph/drawio"
+        }
+      ]
+    },
+    {
       "type": "file",
       "bom-ref": "Instrument Sans@1.000",
       "name": "Instrument Sans",
@@ -1227,6 +1258,7 @@
         "Literata@3.103",
         "Roboto@3.011",
         "pkg:docker/python@3.12-slim",
+        "pkg:github/jgraph/drawio@v33.0.9",
         "pkg:npm/mermaid@13.0.0",
         "pkg:npm/pdfmake@0.2.20",
         "pkg:pypi/fastapi@0.115.6",
@@ -1474,5 +1506,5 @@
       "dependsOn": []
     }
   ],
-  "serialNumber": "urn:uuid:e5ed5791-f73d-528e-8dd9-e61eea2ccad9"
+  "serialNumber": "urn:uuid:d4e43729-876f-5baa-80d1-2a90244687ef"
 }

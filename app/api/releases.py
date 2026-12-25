@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints
 import book_template
 import books
 import database as db
+import figures
 import sphinx_export
 from api.common import Account, Id, Key
 
@@ -56,6 +57,7 @@ def export(project_id: Id, book: Key, account: Account, release: str | None = No
     with db.read() as c:
         content, version, frozen = books.content(c, account, project_id, book, release)
         project = books.project_row(c, project_id)
+        pictures = books.pictures(c, project_id, book, figures.files(content))
         front = books.front(c, project_id, book, content, frozen)
         found = None
         if reference:
@@ -63,5 +65,5 @@ def export(project_id: Id, book: Key, account: Account, release: str | None = No
             found = json.loads(project["inventory"]) if book == book_template.CORE_ID else None
     plain = f"{project['name']}-{content['title']}-{version}".translate(str.maketrans(dict(zip("äöüÄÖÜß", ("ae", "oe", "ue", "Ae", "Oe", "Ue", "ss")))))
     name = re.sub(r"[^A-Za-z0-9._-]+", "-", plain).strip("-.")
-    return Response(sphinx_export.build_zip(project["name"], content, version, front, frozen and frozen["changes"], found if found and found["modules"] else None),
+    return Response(sphinx_export.build_zip(project["name"], content, version, front, frozen and frozen["changes"], found if found and found["modules"] else None, pictures),
                     media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})

@@ -95,6 +95,7 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   --figure-text: light-dark(#163441, #ffffff);
   --figure-group: light-dark(#eef5f7, #1a3946);
   --figure-note: light-dark(#fff1c4, #5a4d1c);
+  --figure-image: #ffffff;   /* hinter Bildern und Zeichnungen, auch im Dunkeln hell */
   --figure-paper: light-dark(#ffffff, #17323d);
   /* Schatten und Abdunkeln hinter Fenstern */
   --shadow-dialog: 0 24px 64px rgb(11 32 41 / .35);

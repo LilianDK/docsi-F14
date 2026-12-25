@@ -7,6 +7,7 @@ const Editor = {};
   const len = l => l.runs.reduce((n, r) => n + r.t.length, 0), textOf = l => l.runs.map(r => r.t).join("");
   const isList = k => k === "ul" || k === "ol", solo = k => k === "code" || k === "note";   // Enter macht darin nur einen Umbruch
   const para = (runs = []) => ({ kind: "p", runs });
+  const atom = l => !!l && Diagrams.is(l);   // Abbildung: ein Block, den man nur als Ganzes auswählt
 
   // ---------- Zeilen <-> Text ----------
   // Blöcke mit ihrer gespeicherten Schreibweise. Was niemand anfasst, wird später genau so zurückgeschrieben
@@ -26,6 +27,7 @@ const Editor = {};
   const html = (lines, glue) => {
     const x = lines[0], g = glue ? " data-glue" : "";
     if (isList(x.kind)) return `<${x.kind}${g}${x.start > 1 ? ` start="${x.start}"` : ""}>${lines.map(l => `<li>${inline(l.runs)}</li>`).join("")}</${x.kind}>`;
+    if (atom(x)) return `<div class="atom" contenteditable="false" role="img" data-lang="${esc(x.lang)}" data-src="${esc(textOf(x))}" aria-label="${esc(Diagrams.label(textOf(x)))}"${g}></div>`;
     if (x.kind === "note") return `<blockquote class="callout ${x.tone}" data-tone="${x.tone}" data-name="${Markdown.TONES[x.tone]}"${g}><p>${inline(x.runs)}</p></blockquote>`;
     return `<${TAG[x.kind]}${x.kind === "h" ? ' class="sub"' : x.kind === "code" ? ` class="code" data-lang="${esc(x.lang || "")}" spellcheck="false"` : ""}${g}>${inline(x.runs)}</${TAG[x.kind]}>`;
   };
@@ -56,6 +58,7 @@ const Editor = {};
     const k = n.tagName;
     if (k === "UL" || k === "OL") return { el: n, lines: [...n.children].map((li, i) => ({ kind: k.toLowerCase(), runs: runs(li), ...(!i && n.start > 1 && { start: n.start }) })) };
     if (k === "BLOCKQUOTE") return { el: n, lines: [{ kind: "note", tone: Markdown.TONES[n.dataset.tone] ? n.dataset.tone : "hinweis", runs: runs(n) }] };
+    if (n.dataset.src !== undefined) return { el: n, lines: [{ kind: "code", lang: n.dataset.lang, runs: [{ t: n.dataset.src }] }] };
     if (k === "PRE") return { el: n, lines: [{ kind: "code", lang: n.dataset.lang || "", runs: [{ t: runs(n).map(r => r.t).join("") }] }] };
     return { el: n, lines: [{ kind: /^H\d$/.test(k) ? "h" : "p", runs: runs(n) }] };
   });
@@ -99,6 +102,7 @@ const Editor = {};
   function point(st, { l, o }, end) {
     const el = spots(st.el)[l];
     if (!el) return [st.el, 0];
+    if (el.dataset.src !== undefined) return [st.el, [...st.el.childNodes].indexOf(el)];
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, last = null;
     while ((n = walk.nextNode())) { if (o < n.length || (o === n.length && (end || o))) return [n, o]; o -= n.length; last = n; }
     return last ? [last, last.length] : [el, 0];
@@ -129,7 +133,7 @@ const Editor = {};
 
   // Nur austauschen, was anders ist: So bleibt beim Schreiben alles übrige stehen
   function draw(st, lines) {
-    if (!lines.length) lines = [para()];
+    if (!lines.length || atom(lines.at(-1))) lines = [...lines, para()];   // unter einer Abbildung geht es immer weiter
     const parts = [];
     lines.forEach((l, i) => { const p = lines[i - 1]; if (p && isList(l.kind) && p.kind === l.kind && !l.first) parts.at(-1).push(l); else parts.push([l]); });
     const next = parts.map(p => html(p, p[0].glue)), old = [...st.el.childNodes], was = old.map(n => n.outerHTML ?? null);
@@ -143,10 +147,19 @@ const Editor = {};
   const cut = (l, from, to = 1e9) => { const out = []; let at = 0; for (const r of l.runs) { const a = Math.max(0, from - at), b = Math.min(r.t.length, to - at); if (b > a) out.push({ ...r, t: r.t.slice(a, b) }); at += r.t.length; } return out; };
   const bare = l => { const { first, glue, start, ...rest } = l; return rest; };
 
+  // Abbildungen am Rand der Markierung: ganz ersetzen oder dahinter weiterschreiben, nie mit Text mischen
+  function whole(lines, { a, b }) {
+    lines = [...lines];
+    if (a.l === b.l) { if (atom(lines[a.l])) { lines.splice(a.l + 1, 0, para()); a = b = { l: a.l + 1, o: 0 }; } return { lines, a, b }; }
+    if (atom(lines[a.l])) { lines[a.l] = para(); a = { l: a.l, o: 0 }; }
+    while (b.l > a.l && atom(lines[b.l])) { if (b.o) { lines[b.l] = para(); b = { l: b.l, o: 0 }; } else b = { l: b.l - 1, o: len(lines[b.l - 1]) }; }
+    return { lines, a, b };
+  }
   // Markierung durch Zeilen ersetzen. Die erste und die letzte verschmelzen mit dem, was davor und danach steht
   function put(st, fresh, lines = read(st), sel = current(st, lines)) {
     if (!lines.length) lines = [para()];
-    const { a, b } = sel, A = lines[a.l], B = lines[b.l], head = cut(A, 0, a.o), tail = cut(B, b.o);
+    const now = whole(lines, sel), { a, b } = now; lines = now.lines;
+    const A = lines[a.l], B = lines[b.l], head = cut(A, 0, a.o), tail = cut(B, b.o);
     let mid;
     if (A.kind === "code") fresh = [{ kind: "code", runs: [{ t: fresh.map(textOf).join("\n") }] }];
     if (fresh.length < 2) mid = [{ ...A, runs: Markdown.merge([...head, ...(fresh[0]?.runs || []), ...tail]), ...(fresh[0] && !head.length && !tail.length && A.kind === "p" && { ...bare(fresh[0]) }) }];
@@ -170,6 +183,7 @@ const Editor = {};
 
   function enter(st) {
     act(st, (lines, sel) => {
+      if (atom(lines[sel.a.l]) && empty(sel)) return { lines: [...lines.slice(0, sel.a.l), para(), ...lines.slice(sel.a.l)], a: { l: sel.a.l, o: 0 } };
       const m = empty(sel) ? { lines, a: sel.a } : put(st, [], lines, sel), { l, o } = m.a, x = m.lines[l], t = textOf(x);
       const swap = (...now) => [...m.lines.slice(0, l), ...now, ...m.lines.slice(l + 1)];
       if (solo(x.kind)) {
@@ -189,10 +203,12 @@ const Editor = {};
     if (!lines.length) return true;
     if (!empty(sel)) { if (sel.a.l === sel.b.l && !(sel.a.o === 0 && sel.b.o === len(lines[sel.a.l]))) return false; act(st, (l, s) => put(st, [], l, s)); return true; }
     const { l, o } = sel.a, x = lines[l];
+    if (atom(x)) { act(st, () => ({ lines: [...lines.slice(0, l), ...lines.slice(l + 1)], a: { l: Math.max(0, Math.min(l, lines.length - 2)), o: 0 } })); return true; }
     if (back ? o > 0 : o < len(x)) return false;
     if (back && x.kind !== "p") { act(st, () => ({ lines: [...lines.slice(0, l), { ...bare(x), kind: "p" }, ...lines.slice(l + 1)], a: { l, o: 0 } })); return true; }
     const i = back ? l - 1 : l, p = lines[i], q = lines[i + 1];
     if (!p || !q) return true;
+    if (atom(back ? p : q)) { act(st, () => ({ lines: len(x) ? lines : [...lines.slice(0, l), ...lines.slice(l + 1)], a: { l: back || !len(x) ? i : i + 1, o: 0 } })); return true; }   // erst auswählen, beim nächsten Mal weg
     act(st, () => {
       const drop = !len(q) ? [p] : !len(p) ? [q] : p.kind === "code" || q.kind === "code" ? null : [{ ...p, runs: Markdown.merge([...p.runs, ...q.runs]) }];
       return { lines: drop ? [...lines.slice(0, i), ...drop, ...lines.slice(i + 2)] : lines, a: { l: i, o: len(p) } };
@@ -250,7 +266,8 @@ const Editor = {};
   function copy(st, data) {
     const lines = read(st), { a, b } = current(st, lines);
     const part = lines.slice(a.l, b.l + 1).map((l, i, x) => ({ ...bare(l), runs: cut(l, i ? 0 : a.o, i === x.length - 1 ? b.o : 1e9) }));
-    if (part.length === 1) part[0] = part[0].kind === "code" ? { kind: "p", runs: [{ t: textOf(part[0]) }] } : { kind: "p", runs: part[0].runs };
+    while (part.length > 1 && atom(part.at(-1)) && !part.at(-1).runs.length) part.pop();
+    if (part.length === 1 && !atom(part[0])) part[0] = part[0].kind === "code" ? { kind: "p", runs: [{ t: textOf(part[0]) }] } : { kind: "p", runs: part[0].runs };
     data.setData("text/plain", part.map(textOf).join("\n"));
     data.setData("text/html", `<div data-docsi>${part.map(l => html([l])).join("")}</div>`);
   }
@@ -275,6 +292,7 @@ const Editor = {};
   function shape(st, kind, tone) {
     act(st, (lines, sel) => {
       const part = lines.slice(sel.a.l, sel.b.l + 1);
+      if (part.some(atom)) return null;
       if (part.every(l => l.kind === kind && l.tone === tone)) kind = "p";
       let fresh;
       if (solo(kind)) {   // mehrere Zeilen werden ein Kasten oder ein Codeblock
@@ -320,6 +338,7 @@ const Editor = {};
     const list = parse(value);
     st.known.clear(); st.undo.length = st.redo.length = 0; st.text = null; st.typing = 0; st.next = null; st.sel = null;
     st.el.innerHTML = list.map(g => html(g.lines, g.glue)).join("") || "<p><br></p>";
+    if (atom(list.at(-1)?.lines[0])) st.el.insertAdjacentHTML("beforeend", "<p><br></p>");
     [...st.el.children].forEach((el, i) => list[i] && st.known.set(el.outerHTML, list[i].src));
     st.el.classList.toggle("blank", !list.length);
   }
@@ -344,7 +363,7 @@ const Editor = {};
       if (kind === "insertFromPaste" || kind === "insertFromDrop" || kind === "deleteByCut" || kind === "deleteByDrag") return stop();
       if (kind === "insertText") {
         const lines = read(st), sel = current(st, lines), l = lines[sel.a.l] || para(), on = st.next;
-        if (on || sel.a.l !== sel.b.l || /\n/.test(e.data || "")) return stop(() => typed(st, e.data || "", on));
+        if (on || atom(l) || sel.a.l !== sel.b.l || /\n/.test(e.data || "")) return stop(() => typed(st, e.data || "", on));
         // „- “ und „1. “ am Zeilenanfang werden zur Liste
         const lead = e.data === " " && l.kind === "p" && empty(sel) ? /^(?:([-*•])|(\d{1,3})[.)])$/.exec(textOf(l).slice(0, sel.a.o)) : null;
         if (lead) return stop(() => act(st, x => ({ lines: x.map((y, i) => i === sel.a.l ? { kind: lead[1] ? "ul" : "ol", runs: cut(y, sel.a.o), ...(+lead[2] > 1 && { start: +lead[2] }) } : y), a: { l: sel.a.l, o: 0 } })));
@@ -356,17 +375,23 @@ const Editor = {};
       if (st.busy) return;
       st.text = null; st.next = null;
       // Was ein Browser an fremder Auszeichnung hineinlegt, gleich wieder glätten
-      if (!e.isComposing && (!el.firstElementChild || el.querySelector("[style], font, div, b, i, strike, :scope > br") || [...el.childNodes].some(n => n.nodeType === 3))) { const lines = read(st), sel = current(st, lines); draw(st, lines); if (document.activeElement === el) select(st, clamp(lines, sel.a), clamp(lines, sel.b)); st.text = null; }
+      if (!e.isComposing && (!el.firstElementChild || el.querySelector("[style], font, div:not(.atom), b, i, strike, :scope > br") || [...el.childNodes].some(n => n.nodeType === 3))) { const lines = read(st), sel = current(st, lines); draw(st, lines); if (document.activeElement === el) select(st, clamp(lines, sel.a), clamp(lines, sel.b)); st.text = null; }
       el.classList.toggle("blank", !el.textContent && el.children.length < 2 && el.firstElementChild?.tagName === "P");
     }, true);
-    el.addEventListener("paste", e => { e.preventDefault(); insert(st, e.clipboardData); });
+    const picture = data => { const f = [...data.files].find(f => f.type.startsWith("image/")); if (!f || data.getData("text/plain").trim()) return false; Editor.onPicture?.(el, f); return true; };
+    el.addEventListener("blur", () => setTimeout(show, 0, st));
+    el.addEventListener("paste", e => { e.preventDefault(); if (!picture(e.clipboardData)) insert(st, e.clipboardData); });
     for (const what of ["copy", "cut"]) el.addEventListener(what, e => { if (empty(current(st))) return; e.preventDefault(); copy(st, e.clipboardData); if (what === "cut") act(st, (l, s) => put(st, [], l, s)); });
+    el.addEventListener("mousedown", e => {   // eine Abbildung anklicken wählt sie aus
+      const at = e.target.closest?.(".atom"); if (!at || !el.contains(at)) return;
+      e.preventDefault(); const l = spots(el).indexOf(at); select(st, { l, o: 0 });
+    });
     el.addEventListener("dragstart", e => e.preventDefault());
     el.addEventListener("drop", e => {
       e.preventDefault();
       const p = document.caretPositionFromPoint?.(e.clientX, e.clientY), r = p ? { node: p.offsetNode, o: p.offset } : (x => x && { node: x.startContainer, o: x.startOffset })(document.caretRangeFromPoint?.(e.clientX, e.clientY));
       if (r && el.contains(r.node)) select(st, clamp(read(st), spot(st, r.node, r.o)));
-      insert(st, e.dataTransfer);
+      if (!picture(e.dataTransfer)) insert(st, e.dataTransfer);
     });
     el.addEventListener("keydown", e => {
       if (e.isComposing) return;
@@ -376,7 +401,7 @@ const Editor = {};
       else if (cmd && !e.shiftKey && KEYS[key]) { e.preventDefault(); mark(st, ...KEYS[key]); Editor.onState?.(el); }
       else if (e.key === "ArrowDown" && !e.shiftKey && !cmd) {   // unter einem Kasten oder Codeblock am Ende geht es sonst nicht weiter
         const lines = read(st), { a } = current(st, lines);
-        if (a.l === lines.length - 1 && solo(lines[a.l].kind) && !textOf(lines[a.l]).slice(a.o).includes("\n")) { e.preventDefault(); act(st, x => ({ lines: [...x, para()], a: { l: x.length, o: 0 } })); }
+        if (a.l === lines.length - 1 && !atom(lines[a.l]) && solo(lines[a.l].kind) && !textOf(lines[a.l]).slice(a.o).includes("\n")) { e.preventDefault(); act(st, x => ({ lines: [...x, para()], a: { l: x.length, o: 0 } })); }
       }
     });
     return el;
@@ -387,7 +412,10 @@ const Editor = {};
     const sel = current(st);
     if (st.sel && (st.sel.a.l !== sel.a.l || st.sel.a.o !== sel.a.o || st.sel.b.o !== sel.b.o || st.sel.b.l !== sel.b.l)) st.next = null;
     st.sel = sel;
+    show(st);
   });
+  // Welche Abbildung ausgewählt ist, steht in ihrem Schattenbaum, nicht im Text. Ohne Markierung oder innerhalb einer Markierung
+  const show = st => spots(st.el).forEach((n, i) => { n.shadowRoot?.querySelector("div")?.classList.toggle("on", !!st.sel && document.activeElement === st.el && (empty(st.sel) ? i === st.sel.a.l : i >= st.sel.a.l && (i < st.sel.b.l || (i === st.sel.b.l && st.sel.b.o > 0)))); });
   const by = fn => (el, ...more) => { const st = all.get(el); return st && fn(st, ...more); };
   Object.assign(Editor, { state: by(state), mark: by(mark), clear: by(clear), shape: by(shape), link: by(link), box: by(box), swap: by(swap), has: by((st, own) => !!find(st, own)), focus: by(st => { if (document.activeElement === st.el) st.sel = current(st); if (st.sel) select(st, st.sel.a, st.sel.b); else st.el.focus(); }) });
 }

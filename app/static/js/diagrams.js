@@ -1,18 +1,25 @@
-/* Diagramme: ein Codeblock ```mermaid im Text wird als Bild gezeigt. Titel und Beschreibung stehen in den Zeilen accTitle und accDescr.
+/* Abbildungen im Text: Diagramme (Codeblock ```mermaid) und Bilder (Codeblock ```bild mit datei, titel, beschreibung, siehe pictures.js).
+   Bei Diagrammen stehen Titel und Beschreibung in den Zeilen accTitle und accDescr.
    Mermaid (vendor/mermaid.min.js) lädt erst, wenn ein Diagramm da ist, und zeichnet nur hier im Browser. Das Ergebnis wird als Bild
    eingesetzt: Skripte und Links darin laufen nicht, und sein Aussehen berührt die Seite nicht. Farben: design/theme.css, --figure-… */
 const Diagrams = {
-  LANG: "mermaid",
-  // Quelltext -> { title, descr, code }; code ist, was gezeichnet wird
+  LANGS: ["mermaid", "bild"],
+  is: x => x.kind === "code" && Diagrams.LANGS.includes(x.lang),
+  isPicture: source => /^\s*datei:/i.test(source),
+  block: source => "```" + Diagrams.LANGS[+Diagrams.isPicture(source)] + "\n" + source + "\n```",
+  // Quelltext -> { title, descr, code } oder bei Bildern { title, descr, file }; code ist, was gezeichnet wird
   parse(source) {
+    if (this.isPicture(source)) { const get = k => new RegExp(`^[ \\t]*${k}:[ \\t]*(.*?)[ \\t]*$`, "im").exec(source)?.[1] || ""; return { file: get("datei"), title: get("titel"), descr: get("beschreibung"), code: "" }; }
     const out = { title: "", descr: "" };
     out.code = String(source).replace(/^[ \t]*accDescr\s*\{([^}]*)\}[ \t]*(?:\n|$)/m, (_, t) => { out.descr = t.replace(/\s+/g, " ").trim(); return ""; })
       .replace(/^[ \t]*acc(Title|Descr)\s*:[ \t]*(.*)(?:\n|$)/gm, (_, k, t) => { out[k === "Title" ? "title" : "descr"] = t.trim(); return ""; });
     return out;
   },
   // Titel und Beschreibung gehören hinter die erste Zeile (flowchart …), so versteht sie auch jedes andere Mermaid-Werkzeug
-  write({ title, descr, code }) {
-    const rows = code.replace(/\s+$/, "").split("\n"), flat = s => s.replace(/\s+/g, " ").trim();
+  write({ title, descr, code, file }) {
+    const flat = s => s.replace(/\s+/g, " ").trim();
+    if (file) return `datei: ${file}\ntitel: ${flat(title)}\nbeschreibung: ${flat(descr)}`;
+    const rows = code.replace(/\s+$/, "").split("\n");
     let at = 0;
     if (rows[0]?.trim() === "---") { at = rows.findIndex((r, i) => i && r.trim() === "---") + 1; }
     while (at < rows.length - 1 && (!rows[at].trim() || rows[at].trim().startsWith("%%"))) at++;
@@ -20,7 +27,7 @@ const Diagrams = {
     return [...rows.slice(0, at + 1), ...own, ...rows.slice(at + 1)].join("\n");
   },
   // Alle Diagramme eines Absatzes, eines Abschnitts (text: Absätze) oder eines Buchs, in Lesereihenfolge
-  inPara: p => p.includes("mermaid") ? Markdown.blocks(p).filter(x => x.lang === Diagrams.LANG).map(x => x.t) : [],
+  inPara: p => /mermaid|bild/i.test(p) ? Markdown.blocks(p).filter(Diagrams.is).map(x => x.t) : [],
   ofTopic: t => t.text.flatMap(p => Diagrams.inPara(p)),
   ofBook: b => b.chapters.flatMap(c => [c, ...(c.sections || [])]).flatMap(t => Diagrams.ofTopic(t)),
   number(source, b) { const n = b?.chapters ? this.ofBook(b).indexOf(source) + 1 : 0; return n ? `Abbildung ${n}` : "Abbildung"; },
@@ -28,8 +35,8 @@ const Diagrams = {
 };
 {
   const { esc } = Links, root = document.documentElement;
-  const alt = source => { const { title, descr } = Diagrams.parse(source); return descr || (title ? `Diagramm: ${title}` : "Diagramm ohne Beschreibung"); };
-  Diagrams.html = (source, b) => `<figure class="figure" data-diagram="${esc(source)}"><div class="drawing"></div><figcaption><span>${esc(Diagrams.caption(source, b))}</span><button type="button" class="link" data-zoom>Vergrößern</button></figcaption></figure>`;
+  const alt = source => { const { title, descr } = Diagrams.parse(source); return descr || (title ? `Abbildung: ${title}` : "Abbildung ohne Beschreibung"); };
+  Diagrams.html = (source, b) => `<figure class="figure" data-diagram="${esc(source)}" data-book="${esc(b?.id || "kern")}"${Diagrams.isPicture(source) ? " data-picture" : ""}><div class="drawing"></div><figcaption><span>${esc(Diagrams.caption(source, b))}</span><button type="button" class="link" data-zoom>Vergrößern</button></figcaption></figure>`;
 
   // ---------- Zeichnen ----------
   let ready, busy = Promise.resolve(), count = 0;
@@ -60,6 +67,18 @@ const Diagrams = {
     return "";
   })().catch(() => "");
 
+  // Ein hochgeladenes Bild. Es kommt vom Server und sieht hell und dunkel gleich aus
+  async function fetched(source, book) {
+    const blob = await (await Api.send("GET", Store.url(`/books/${book}/images/${Diagrams.parse(source).file}`), null, { cache: "default" })).blob(), url = URL.createObjectURL(blob);
+    if (blob.type.startsWith("image/svg")) {
+      const svg = await blob.text(), el = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement, box = el.getAttribute("viewBox")?.split(/[\s,]+/).map(Number);
+      const size = (k, i) => /^[\d.]+(px)?$/.test(el.getAttribute(k) || "") ? parseFloat(el.getAttribute(k)) : box?.[i] || 600;
+      return { url, svg, w: Math.ceil(size("width", 2)), h: Math.ceil(size("height", 3)) };
+    }
+    const img = new Image(); img.src = url; await img.decode();
+    return { url, w: img.naturalWidth, h: img.naturalHeight };
+  }
+
   async function draw(source, light) {
     await load();
     const c = colors(light), id = `figure-${++count}`, family = getComputedStyle(document.body).getPropertyValue("--font").trim();
@@ -86,23 +105,25 @@ const Diagrams = {
     return { svg: text, url: URL.createObjectURL(new Blob([text], { type: "image/svg+xml" })), w, h };
   }
   // Mermaid zeichnet immer nur eins nach dem anderen
-  Diagrams.render = (source, light = false) => {
-    const key = mode(light) + "\n" + source;
+  Diagrams.render = (source, light = false, book = "kern") => {
+    const file = Diagrams.isPicture(source) && Diagrams.parse(source).file, key = file ? `${Store.project?.id} ${book} ${file}` : mode(light) + "\n" + source;
     if (!done.has(key)) {
-      const job = busy.then(() => draw(source, light)).catch(e => {
+      const job = file ? fetched(source, book).catch(e => { done.delete(key); return { error: e?.status === 404 ? "Die Datei fehlt in diesem Buch." : e?.text || "Die Datei ist beschädigt." }; }).then(r => { if (!r.error) done.set(key, r); return r; })
+        : busy.then(() => draw(source, light)).catch(e => {
         document.getElementById(`dfigure-${count}`)?.remove();
         return { error: String(e?.message || e).split("\n").slice(0, 4).join("\n").slice(0, 400) };
       }).then(r => { done.set(key, r); if (done.size > 80) { const [old, was] = done.entries().next().value; done.delete(old); if (was.url) setTimeout(() => URL.revokeObjectURL(was.url), 60000); } return r; });
-      busy = job; done.set(key, job);
+      if (!file) busy = job;
+      done.set(key, job);
     }
     return done.get(key);
   };
   // Für das PDF: auf Papier, dreifach aufgelöst
-  Diagrams.png = async source => {
-    const r = await Diagrams.render(source, true);
+  Diagrams.png = async (source, book) => {
+    const r = await Diagrams.render(source, true, book);
     if (r.error) return r;
-    const img = new Image(); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(r.svg)}`; await img.decode();
-    const scale = Math.min(3, 6000 / Math.max(r.w, r.h)), canvas = Object.assign(document.createElement("canvas"), { width: r.w * scale, height: r.h * scale });
+    const img = new Image(); img.src = r.svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(r.svg)}` : r.url; await img.decode();
+    const scale = Math.min(r.svg ? 3 : 1, 6000 / Math.max(r.w, r.h)), canvas = Object.assign(document.createElement("canvas"), { width: r.w * scale, height: r.h * scale });
     canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
     return { url: canvas.toDataURL("image/png"), w: r.w, h: r.h };
   };
@@ -110,20 +131,30 @@ const Diagrams = {
   function show(fig, r) {
     const source = fig.dataset.diagram, at = fig.querySelector(".drawing");
     fig.classList.toggle("broken-figure", !!r.error);
-    if (r.error) at.innerHTML = `<p class="bad">Dieses Diagramm lässt sich nicht zeichnen.</p>${Markdown.code(source)}<p class="edited">${esc(r.error)}</p>`;
+    if (r.error) at.innerHTML = `<p class="bad">${Diagrams.isPicture(source) ? "Dieses Bild lässt sich nicht zeigen." : `Dieses Diagramm lässt sich nicht zeichnen.</p>${Markdown.code(source)}<p>`}</p><p class="edited">${esc(r.error)}</p>`;
     else at.innerHTML = `<img src="${r.url}" width="${r.w}" height="${r.h}" alt="${esc(alt(source))}">`;
   }
   async function fill(fig) {
-    const source = fig.dataset.diagram, now = mode();
+    const source = fig.dataset.diagram, now = fig.dataset.picture === undefined ? mode() : "bild";
     if (fig.dataset.done === now) return;
     fig.dataset.done = now;
-    const r = Diagrams.render(source);
+    const r = Diagrams.render(source, false, fig.dataset.book);
     if (!(r instanceof Promise)) return show(fig, r);
-    if (!fig.querySelector("img")) fig.querySelector(".drawing").innerHTML = '<p class="edited">Diagramm wird gezeichnet …</p>';
+    if (!fig.querySelector("img")) fig.querySelector(".drawing").innerHTML = '<p class="edited">Abbildung wird geladen …</p>';
     const out = await r;
     if (fig.isConnected && fig.dataset.done === now) show(fig, out);
   }
-  const all = () => document.querySelectorAll(".figure[data-diagram]").forEach(fill);
+  // Beim Schreiben steht statt des Quelltexts das Bild. Es liegt neben dem Text (shadow), damit der Editor es nie als Text liest
+  async function atom(pre) {
+    const source = pre.dataset.src, now = mode(), box = pre.shadowRoot || pre.attachShadow({ mode: "open" });
+    if (pre.dataset.lang === "bild" ? box.done : box.done === now) return;
+    box.done = now;
+    const css = `<style>:host { display: block; } div.on { outline: 2px solid var(--primary); outline-offset: 2px; } div { padding: 16px; border-radius: var(--radius); background: var(--figure-${pre.dataset.lang === "bild" ? "image" : "paper"}); } img { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: auto; } p { margin: 6px 0 0; font: var(--size-small)/1.5 var(--font); color: var(--muted); white-space: normal; }</style>`;
+    const r = await Diagrams.render(source, false, Docs.book()?.id);
+    if (box.done === now) box.innerHTML = css + (r.error ? `<p>${esc(r.error)}</p>` : `<div><img src="${r.url}" width="${r.w}" height="${r.h}" alt=""></div>`) + `<p>${esc(Diagrams.caption(source, Docs.book()))}</p>`;
+  }
+  Diagrams.label = source => `${Diagrams.parse(source).title || "Abbildung"}: ${alt(source)}`;
+  const all = () => { document.querySelectorAll(".figure[data-diagram]").forEach(fill); document.querySelectorAll("div.atom").forEach(atom); };
   new MutationObserver(list => { if (list.some(m => m.addedNodes.length)) all(); }).observe(document.body, { childList: true, subtree: true });
   new MutationObserver(all).observe(root, { attributes: true, attributeFilter: ["data-mode", "data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", all);
@@ -141,8 +172,9 @@ const Diagrams = {
   document.addEventListener("click", async e => {
     const btn = e.target.closest?.("[data-zoom]"), img = btn ? null : e.target.closest?.(".figure .drawing img");
     if (!btn && !img) return;
-    const fig = (btn || img).closest(".figure"), r = await Diagrams.render(fig.dataset.diagram);
+    const fig = (btn || img).closest(".figure"), r = await Diagrams.render(fig.dataset.diagram, false, fig.dataset.book);
     if (r.error) return;
+    area.classList.toggle("photo", fig.dataset.picture !== undefined);
     size = r; scale = 1; title.textContent = fig.querySelector("figcaption span").textContent;
     area.innerHTML = `<img src="${r.url}" alt="${esc(alt(fig.dataset.diagram))}">`;
     if (!zoom.open) zoom.showModal();

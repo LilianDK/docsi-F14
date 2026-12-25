@@ -31,4 +31,5 @@ def allowed(request: Request) -> bool:
     origin = request.headers.get("origin")
     return (request.client is not None and request.client.host in LOOPBACK and name in LOOPBACK
             and not any(h in request.headers for h in ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-real-ip"))
-            and (origin is None or origin == f"http://{host}"))
+            and (origin is None or origin == f"http://{host}"
+                 or origin == "null" and request.method == "GET" and request.url.path.startswith("/vendor/drawio/")))   # der Rahmen von draw.io

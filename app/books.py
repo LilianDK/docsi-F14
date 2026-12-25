@@ -11,6 +11,7 @@ from pathlib import Path
 import book_template
 import changes
 import database as db
+import figures
 import inventory
 import tables
 
@@ -152,18 +153,21 @@ def save_cover(c, account: dict, project: str, book: str, settings: dict, rev: i
         raise Conflict("Jemand anderes hat das Deckblatt inzwischen geändert.", now)
     for key in ("image", "logo"):
         if settings.get(key, "none") != "none":
-            _image(c, project, book, settings[key])
+            if _image(c, project, book, settings[key])["type"] == figures.SVG:
+                raise NotFound("Auf dem Deckblatt sind PNG, JPG und WebP möglich.")
     c.execute("INSERT OR REPLACE INTO covers (project, book, settings, who, at, rev) VALUES (?, ?, ?, ?, ?, ?)",
               (project, book, db.dumps(settings), account["id"], db.now(), rev + 1))
     return {"settings": settings, "rev": rev + 1}
 
 
 def image_type(data: bytes) -> str | None:
-    """Am Inhalt erkannt, nicht am Namen. SVG bleibt draußen, weil es Skripte enthalten kann."""
+    """Am Inhalt erkannt, nicht am Namen."""
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image/png"
     if data.startswith(b"\xff\xd8\xff"):
         return "image/jpeg"
+    if figures.is_svg(data):
+        return figures.SVG
     return "image/webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else None
 
 
@@ -191,6 +195,12 @@ def image(c, account: dict, project: str, book: str, image_id: str) -> tuple[byt
     return row["data"], row["type"]
 
 
+def pictures(c, project: str, book: str, ids: set[str]) -> dict[str, tuple[bytes, str]]:
+    """Bilder aus dem Text für den Export. Was es nicht mehr gibt, fehlt darin."""
+    rows = (c.execute("SELECT id, type, data FROM images WHERE project = ? AND book = ? AND id = ?", (project, book, i)).fetchone() for i in ids)
+    return {r["id"]: (r["data"], r["type"]) for r in rows if r}
+
+
 def standard_picture(name: str) -> bytes | None:
     """Bild aus static/design/bilder, falls es sich einfrieren lässt."""
     path = PICTURES / name
@@ -202,6 +212,8 @@ def standard_picture(name: str) -> bytes | None:
 
 def _freeze_look(c, project: str, book_id: str, book: dict, brand: dict) -> dict:
     """Hält fest, was sonst aus static/design käme. So sieht ein altes Release auch nach einem neuen Logo aus wie damals."""
+    for image_id in figures.files(book):
+        c.execute("UPDATE images SET released = 1 WHERE project = ? AND book = ? AND id = ?", (project, book_id, image_id))
     look = {"brand": brand["name"], "audience": book["audience"]["name"] if book["audience"] else ""}
     for key in ("image", "logo"):
         chosen = book["cover"].get(key, "")
