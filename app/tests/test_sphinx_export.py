@@ -65,3 +65,9 @@ def test_real_release_with_changes_and_cover(client, project, tmp_path):
     assert "deckblatt.jpg" in zipfile.ZipFile(io.BytesIO(data)).namelist()
     assert "Handbuch" in pages["index.html"] and "Intern" in pages["index.html"] and "Auditor" not in pages["index.html"]
     assert "[neu: Neuer]" in pages["aenderungen.html"] and "Hieß vorher" in pages["aenderungen.html"]
+
+
+def test_diagrams_stay_readable_as_text():
+    """Ohne Erweiterung kennt Sphinx kein Mermaid, der Quelltext bleibt als Codeblock stehen."""
+    from sphinx_export import safe_markdown
+    assert safe_markdown("```mermaid\nflowchart LR\n```") == "```text\nflowchart LR\n```"

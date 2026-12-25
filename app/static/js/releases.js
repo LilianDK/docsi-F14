@@ -89,7 +89,7 @@ const Releases = {
       ...t.lines.map(l => ({ text: l.flatMap((s, i) => [...(s.op === "ins" && l[i - 1]?.op === "del" ? [" "] : []), { text: s.t, ...INK[s.op] }]), margin: [10, 0, 0, 4] }))]),
     ...(c && renumbered(c) ? [{ text: renumbered(c), style: "small", margin: [0, 14, 0, 0] }] : [])
   ];
-  const layout = (b, cover) => {
+  const layout = (b, cover, drawn) => {
     const r = b.release;
     const rich = (p, cut = Links.parse) => cut.call(Links, p).map(s => { const g = s.to && Links.target(b, s.to); return { text: s.t, ...(s.b && { bold: true }), ...(s.m && { background: ink("code") }), ...(g && { color: ink("link"), ...(g.web ? { link: g.href } : { linkToDestination: g.id }) }) }; });
     const grid = t => {
@@ -100,6 +100,7 @@ const Releases = {
     };
     const part = x => x.items ? { [x.kind]: x.items.map(i => ({ text: rich(i, Markdown.pieces) })), ...(x.kind === "ol" && { start: x.start }), margin: [0, 0, 0, 8] }
       : x.kind === "h" ? { text: rich(x.t, Markdown.pieces), bold: true, fontSize: 11.5, margin: [0, 8, 0, 4], headlineLevel: 2 }
+      : drawn.get(x.lang === Diagrams.LANG && x.t)?.url ? { headlineLevel: 9, unbreakable: true, margin: [0, 4, 0, 12], stack: [{ image: drawn.get(x.t).url, fit: [Math.min(475, drawn.get(x.t).w * .8), 620] }, { text: Diagrams.caption(x.t, b), style: "small", margin: [0, 6, 0, 0] }] }
       : x.kind === "code" ? { margin: [0, 0, 0, 10], layout: "noBorders", table: { widths: ["*"], body: [[{ text: x.t, preserveLeadingSpaces: true, fontSize: 9, fillColor: ink("code"), margin: [6, 5, 6, 5] }]] } }
       : { text: rich(x.t, Markdown.pieces), margin: [0, 0, 0, 8] };
     const body = t => Tables.flow(t).flatMap(x => x.table ? [grid(x.table)] : Markdown.blocks(x.p).map(part));
@@ -127,8 +128,9 @@ const Releases = {
   Releases.pdf = async id => {
     const b = Versions.book(id);
     if (!window.pdfMake) { await load(LIB + "pdfmake.min.js"); await load(LIB + "vfs_fonts.js"); }
-    const cover = await Covers.pdf(b, ink);
-    return new Promise((ok, no) => { try { pdfMake.createPdf(layout(b, cover)).getBlob(ok); } catch (e) { no(e); } });
+    const cover = await Covers.pdf(b, ink), drawn = new Map();
+    for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source));
+    return new Promise((ok, no) => { try { pdfMake.createPdf(layout(b, cover, drawn)).getBlob(ok); } catch (e) { no(e); } });
   };
   $("release").addEventListener("click", async e => {
     if (e.target.id === "sphinx") {

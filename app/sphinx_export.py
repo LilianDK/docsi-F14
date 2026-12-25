@@ -111,7 +111,8 @@ def _changes_page(delta: dict) -> str:
 
 def safe_markdown(text: str) -> str:
     """MyST-Direktiven wie ```{include} entschärfen: KI-Text darf beim Bauen keine Dateien einbinden."""
-    return re.sub(r"([`~:]{3,})[ \t]*\{[^}\n]*\}?", r"\1text", text)
+    text = re.sub(r"([`~:]{3,})[ \t]*\{[^}\n]*\}?", r"\1text", text)
+    return re.sub(r"^([ \t]*[`~]{3,})[ \t]*mermaid[ \t]*$", r"\1text", text, flags=re.M)   # Sphinx zeichnet ohne Erweiterung keine Diagramme
 
 
 def _toctree(entries: list[str], numbered: bool = False) -> str:

@@ -78,6 +78,13 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   --cell-3: light-dark(#fff1c4, #5a4d1c);
   --cell-4: light-dark(#fce1de, #6a2a26);
   --cell-5: light-dark(#e7eaec, #33484f);
+  /* Diagramme: Kästen, Linien, Schrift, Gruppen, Notizen und der Grund hinter Beschriftungen. Im PDF gelten die hellen Werte */
+  --figure-box: light-dark(#d9ebf1, #1f5264);
+  --figure-edge: light-dark(#316a81, #9bd0db);
+  --figure-text: light-dark(#163441, #ffffff);
+  --figure-group: light-dark(#eef5f7, #1a3946);
+  --figure-note: light-dark(#fff1c4, #5a4d1c);
+  --figure-paper: light-dark(#ffffff, #17323d);
   /* Schatten und Abdunkeln hinter Fenstern */
   --shadow-dialog: 0 24px 64px rgb(11 32 41 / .35);
   --shadow-button: 0 6px 20px rgb(11 32 41 / .3);

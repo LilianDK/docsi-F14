@@ -2,6 +2,7 @@
 const Chapter = {};
 {
   const { $, esc, bookIcon, when, find, num } = Book;
+  let slow;                   // Diagramme erst nach einer Pause beim Tippen neu zeichnen
   let seen = "";              // zuletzt gezeichneter Stand des Kapitels
 
   // Typ und letzte Änderung stören beim Lesen: Den Typ gibt es beim Bearbeiten, beides beim Zeigen auf die Überschrift
@@ -24,8 +25,8 @@ const Chapter = {};
   // Text eines Topics, beim Bearbeiten als Eingabefeld
   const body = (t, b) => S.editing
     ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><textarea class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" rows="3">${esc(t.text.join("\n\n"))}</textarea><div class="bars" id="bars-${t.id}"></div></div>
-      <div class="linking"><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
-      <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div>`
+      <div class="linking"><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button><button type="button" class="link" data-do="figure-new">Diagramm hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
+      <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div><div class="tables" id="figures-${t.id}">${figures(t, b)}</div>`
     : Tables.flow(t).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
 
   // Zwei haben dieselbe Stelle geändert: beide Fassungen zeigen, einer entscheidet
@@ -82,6 +83,27 @@ const Chapter = {};
     });
   }
 
+  // Diagramme stehen als Codeblock im Text. Hier sind sie zu sehen und lassen sich im Fenster bearbeiten
+  const figures = (t, b) => Diagrams.ofTopic(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>${esc(Diagrams.number(x, b))}</b><button type="button" class="link" data-do="figure-edit">Bearbeiten</button><button type="button" class="link" data-do="figure-drop">Entfernen</button></p>${Diagrams.html(x, b)}</div>`).join("")
+    + (Diagrams.ofTopic(t).length ? '<p class="edited">Ein Diagramm steht im Text zwischen den Zeilen ```mermaid und ```. Verschieben Sie diesen Block, um es an eine andere Stelle zu setzen.</p>' : "");
+  const showFigures = id => { const f = Book.topic(id), at = $("figures-" + id); if (!f || !at) return; const html = figures(f.t, f.b); if (at.dataset.html !== html) at.innerHTML = at.dataset.html = html; };
+  function changeFigure(id, n, what) {
+    const list = () => Diagrams.ofTopic(Book.topic(id).t), old = list()[n];
+    const save = fresh => {
+      const area = $("edit-" + id), now = list(), goal = n === undefined ? -1 : now[n] === old ? n : now.indexOf(old), block = fresh === null ? "" : "```mermaid\n" + fresh + "\n```";
+      let seen = 0;
+      // Der Codeblock kann mit Text im selben Absatz stehen, deshalb nur genau ihn austauschen
+      const next = Markdown.paras(area.value).map(p => p.replace(/^[ \t]*(`{3,}|~{3,})[ \t]*mermaid[ \t]*$[\s\S]*?(?:^[ \t]*\1.*$|(?![\s\S]))/gim, all => seen++ === goal ? block : all));
+      if (goal < 0 && fresh !== null) next.push(block);   // neu, oder jemand anderes hat es inzwischen geändert: dann bleiben beide
+      area.value = next.filter(p => p.trim()).join("\n\n");
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+      showFigures(id);
+      (document.querySelector(`#figures-${CSS.escape(id)} [data-n="${goal < 0 ? list().length - 1 : goal}"] button`) || area).focus();
+    };
+    if (what === "drop") return save(null);
+    Diagrams.edit(old, save);
+  }
+
   // Kopfzeile: links der Stand, rechts fragen und bearbeiten. Release erstellen steht unter „Mehr“
   function drawVersion() {
     const { b } = find(S.current), can = Store.canEdit(b.id), last = Versions.releases(b.id).at(-1), changed = Versions.changed(b);
@@ -124,7 +146,7 @@ const Chapter = {};
     if (!id) return;
     const title = e.target.matches(".edit-title");
     Store.put("edits", id, { ...Store.data.edits[id], [title ? "title" : "text"]: e.target.value, who: Team.who, at: new Date().toISOString() }, 600);
-    if (title) Docs.drawBooks(); else $("links-" + id).innerHTML = linked(e.target.value, find(S.current).b);
+    if (title) Docs.drawBooks(); else { $("links-" + id).innerHTML = linked(e.target.value, find(S.current).b); clearTimeout(slow); slow = setTimeout(showFigures, 600, id); }
     drawVersion();
     Notes.draw();
   });
@@ -135,6 +157,7 @@ const Chapter = {};
     if (what === "link") Links.open($("edit-" + id), find(S.current).b);
     if (what.startsWith("ai")) think(id, what);
     if (what === "mine" || what === "theirs") { Store.decide(id, what === "mine"); draw(); drawVersion(); $("edit-" + id).focus({ preventScroll: true }); }
+    if (what.startsWith("figure-")) { const n = e.target.closest("[data-n]")?.dataset.n; changeFigure(id, n === undefined ? undefined : +n, what.slice(7)); }
     if (what.startsWith("table-")) { const n = e.target.closest("[data-n]")?.dataset.n; changeTable(id, n === undefined ? undefined : +n, what.slice(6)); }
   });
   $("chapter").addEventListener("keydown", e => {
@@ -150,6 +173,7 @@ const Chapter = {};
         boxes(t, f.b);
         const html = tables(t, f.b), at = $("tables-" + t.id);
         if (at.dataset.html !== html) { at.innerHTML = html; at.dataset.html = html; }
+        if (el !== document.activeElement) showFigures(t.id);
       }
       for (const el of document.querySelectorAll(".edit-title")) {
         const t = [f.c, ...(f.c.sections || [])].find(t => t.id === el.dataset.topic);
