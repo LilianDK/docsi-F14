@@ -165,22 +165,32 @@ async def _search(project: str) -> None:
         await asyncio.to_thread(_store, entry, [s for s in found if (s["topic"], s["text"]) not in decided], state, note)
 
 
+PARTLY = "Einen Teil der Stellen hat die KI nicht geprüft. Mit „Neu suchen“ versucht sie es noch einmal."
+
+
 async def _look(entry: dict, spots: list[dict], broken: str) -> tuple[list[dict], str, str, str]:
     """(Stellen, Stand der Suche, Hinweis, warum die KI ausfällt). Ohne KI gibt es nur Stellen mit denselben Worten und kein Urteil."""
     says = {"kind": KINDS[entry["term"]], "text": entry["text"], "quote": entry["quote"]}
     near = await conflicts.candidates(says, spots)
     note = broken   # Hat die KI eben nicht geantwortet, wartet nicht jedes weitere Ergebnis noch einmal auf sie
     if near and not broken:
-        try:
-            found = []
-            for book in dict.fromkeys(s["book"] for s in near):   # ein Aufruf je Buch, das Buch ist die Rollengrenze
+        found, missed = [], near
+        for book in dict.fromkeys(s["book"] for s in near):   # ein Aufruf je Buch, das Buch ist die Rollengrenze
+            try:
                 found += await conflicts.judge(says, [s for s in near if s["book"] == book])
-            return found + conflicts.also(found, spots), "judged", "", ""
-        except LLM_ERRORS as exc:
-            note = llm.error_text(exc, llm.settings())
-            broken = "" if isinstance(exc, llm.LLMAnswerError) else note   # eine unverständliche Antwort sagt nichts über die nächste
-    plain = [{**s, "verdict": "related", "sure": False, "reason": "", "suggestion": "", "old": "", "new": ""} for s in near if s["clear"]]
-    return plain[:MAX_WITHOUT_AI], "words" if near else "judged", note if near else "", broken
+                missed = [s for s in missed if s["book"] != book]
+            except LLM_ERRORS as exc:
+                note = llm.error_text(exc, llm.settings())
+                if not isinstance(exc, llm.LLMAnswerError):   # eine unverständliche Antwort sagt nichts über die nächste
+                    broken = note
+                    break
+        if len(missed) < len(near):
+            return found + conflicts.also(found, spots) + _unjudged(missed), "judged", PARTLY if missed else "", broken
+    return _unjudged(near), "words" if near else "judged", note if near else "", broken
+
+
+def _unjudged(spots: list[dict]) -> list[dict]:
+    return [{**s, "verdict": "related", "sure": False, "reason": "", "suggestion": "", "old": "", "new": ""} for s in spots if s["clear"]][:MAX_WITHOUT_AI]
 
 
 def _store(entry: dict, found: list[dict], state: str, note: str) -> None:

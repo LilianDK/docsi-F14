@@ -132,6 +132,24 @@ def test_conflict_is_found_and_the_suggestion_applied(client, project, key, fake
     assert (ref["status"], ref["text"], ref["meeting"]) == ("confirmed", "Die App läuft auf Port 8780.", SECRET)
 
 
+def test_one_unreadable_answer_does_not_lose_the_other_books(monkeypatch):
+    spot = lambda book: {"book": book, "topic": f"{book}-x", "nr": "1", "title": "X", "about": "", "text": f"Port 8770 in {book}.", "kind": "text", "clear": True}   # noqa: E731
+
+    async def candidates(says, spots):
+        return spots
+
+    async def judge(says, spots):
+        if spots[0]["book"] == "b":
+            raise inbox.llm.LLMAnswerError("unverständlich")
+        return [{**s, "verdict": "conflict", "sure": True, "reason": "", "suggestion": "", "old": "", "new": ""} for s in spots]
+    monkeypatch.setattr(inbox.conflicts, "candidates", candidates)
+    monkeypatch.setattr(inbox.conflicts, "judge", judge)
+    entry = {"term": "decision", "text": "Port 8780", "quote": ""}
+    found, state, note, broken = asyncio.run(inbox._look(entry, [spot("a"), spot("b"), spot("c")], ""))
+    assert [(f["book"], f["verdict"]) for f in found] == [("a", "conflict"), ("c", "conflict"), ("b", "related")]
+    assert (state, note, broken) == ("judged", inbox.PARTLY, "")
+
+
 def test_table_cell_is_changed_only_when_it_is_still_there(client, project, key, fake_llm):
     table = {"caption": "Einstellungen", "head": 1, "rows": [[{"t": "Name"}, {"t": "Standard"}], [{"t": "APP_PORT", "m": 1}, {"t": "8770"}]]}
     write(client, project, "kern-configuration", "", tables=[table])
