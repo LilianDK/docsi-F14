@@ -21,6 +21,15 @@ docker compose logs app     # zeigt beim ersten Start den Einrichtungscode
 
 Dann http://localhost:8770 öffnen und mit dem Code das erste Konto anlegen. Es verwaltet Projekte, Zielgruppen und Zugriff.
 
+Zum Ausprobieren auf dem eigenen Rechner geht es auch ohne Docker und ohne Anmeldung (Python ab 3.12):
+
+```bash
+cd app && pip install -r requirements.txt
+LOCAL_ACCOUNT="Mein Name" DATA_DIR=../data uvicorn main:app --host 127.0.0.1 --port 8770
+```
+
+`LOCAL_ACCOUNT` schaltet die Anmeldung ab. Die App startet so nur auf 127.0.0.1 und antwortet nur über localhost. Im Netz bleibt die Anmeldung Pflicht.
+
 ## Aussehen ändern
 
 Farben, Schriften, Bilder, Name, Logo, Tiere und Dackel stehen in [`app/static/design`](app/static/design/ANLEITUNG.md).

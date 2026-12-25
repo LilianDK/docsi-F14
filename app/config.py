@@ -17,6 +17,9 @@ LLM_VERIFY_TLS = os.getenv("LLM_VERIFY_TLS", "true").strip().lower() != "false"
 # Kleines Embedding-Modell für die Schreibhilfe (Doppeltes finden). Leer = nur Wörter vergleichen
 LLM_EMBED_MODEL = os.getenv("LLM_EMBED_MODEL", "bge-m3").strip()
 LLM_EMBED_BASE_URL = (os.getenv("LLM_EMBED_BASE_URL", "").strip() or LLM_BASE_URL).rstrip("/")
+# Nur zum Ausprobieren auf dem eigenen Rechner: Name des Kontos, mit dem man ohne Anmeldung alles darf. Leer = Anmeldung nötig.
+# Gilt nur über localhost (siehe local_mode.py) und fehlt deshalb mit Absicht in docker-compose.yml und im Helm-Chart
+LOCAL_ACCOUNT = os.getenv("LOCAL_ACCOUNT", "").strip()[:60]
 DATA_DIR = os.getenv("DATA_DIR", "./data")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 

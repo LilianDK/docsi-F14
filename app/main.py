@@ -11,6 +11,7 @@ Aufbau:
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
   similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen
+  local_mode.py     Ausprobieren auf dem eigenen Rechner ohne Anmeldung
   sphinx_export.py  Buch als Sphinx-Projekt (ZIP)
   tables.py         Tabellen: Format, Text daraus, Umwandlung für KI und Export
   static/           Oberfläche (Aussehen: static/design)
@@ -26,18 +27,20 @@ import auth
 import books
 import inventory
 import llm
+import local_mode
 import similar
 import tables
 import tracing
 from api import accounts, chat, comments, covers, projects, releases, writing
 from api.common import Account
-from config import HERE, VERSION
+from config import HERE, LOCAL_ACCOUNT, VERSION
 
 BUILD = os.getenv("APP_BUILD", "").strip()  # im Cluster der Image-Tag (sha-…), nur in /api/health
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    local_mode.refuse_network()
     auth.announce_setup()
     yield
     tracing.flush()  # offene Langfuse-Traces beim Beenden senden
@@ -100,6 +103,8 @@ CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe
 @app.middleware("http")
 async def protect(request: Request, call_next):
     """Schreibende Aufrufe nur aus der eigenen Oberfläche: Fremde Seiten können diesen Header nicht setzen."""
+    if LOCAL_ACCOUNT and not local_mode.allowed(request):
+        return JSONResponse({"detail": "Diese App läuft ohne Anmeldung und ist nur auf dem eigenen Rechner über localhost erreichbar."}, status_code=403)
     if request.url.path.startswith("/api/") and request.method not in ("GET", "HEAD") and request.headers.get("x-docsi") != "1":
         return JSONResponse({"detail": "Aufruf nicht erlaubt."}, status_code=403)
     response = await call_next(request)

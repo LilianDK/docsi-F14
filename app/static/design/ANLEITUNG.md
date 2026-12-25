@@ -10,6 +10,7 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Rundung aller Ecken | `theme.css`, Teil 4 (`--radius`) |
 | Farbe und Breite der Leiste | `theme.css`, Teil 3 (`--glass`) und Teil 4 (`--sidebar`) |
 | Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
+| Symbol im Browser-Tab | `bilder/symbol.svg` ersetzen, dazu `bilder/symbol.png` (64 × 64) für ältere Browser |
 | Muster am unteren Rand | `bilder/hintergrund.jpg` und `bilder/hintergrund-dunkel.jpg` ersetzen |
 | Wie hoch das Muster reicht | `theme.css`, Teil 4 (`--pattern-height`), `0px` schaltet es aus |
 | Fläche hinter dem Text | `theme.css`, Teil 3 (`--page`) |

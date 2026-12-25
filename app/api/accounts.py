@@ -31,9 +31,33 @@ class Setup(BaseModel):
 
 
 @router.get("/api/session")
-def session(token: Annotated[str | None, Cookie(alias=auth.COOKIE)] = None):
+def session(request: Request, response: Response, token: Annotated[str | None, Cookie(alias=auth.COOKIE)] = None):
     account = auth.account_for(token)
-    return {"version": config.VERSION, "account": account, "setup": not account and auth.needs_setup()}
+    if not config.LOCAL_ACCOUNT:
+        return {"version": config.VERSION, "account": account, "setup": not account and auth.needs_setup()}
+    if not account:
+        first = auth.needs_setup()
+        token = auth.local_session()
+        if first:
+            books.first_audience()
+        _set_cookie(request, response, token)
+        account = auth.account_for(token)
+    with db.read() as c:
+        people = [dict(r) for r in c.execute("SELECT id, name FROM accounts WHERE active = 1 ORDER BY name")]
+    return {"version": config.VERSION, "account": account, "setup": False, "local": people}
+
+
+class Switch(BaseModel):
+    account: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+
+@router.post("/api/local/switch")
+def local_switch(body: Switch, _account: Account, request: Request, response: Response):
+    """Nur ohne Anmeldung auf dem eigenen Rechner: die App als ein anderes Konto sehen."""
+    if not config.LOCAL_ACCOUNT:
+        raise HTTPException(404, "Nicht gefunden.")
+    _set_cookie(request, response, auth.local_switch(body.account))
+    return {}
 
 
 @router.post("/api/setup")
