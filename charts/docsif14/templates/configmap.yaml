@@ -12,6 +12,7 @@ data:
   LLM_MODEL: {{ .Values.llm.model | quote }}
   LLM_TEMPERATURE: {{ .Values.llm.temperature | quote }}
   LLM_TIMEOUT: {{ .Values.llm.timeout | quote }}
+  LLM_REASONING_EFFORT: {{ .Values.llm.reasoningEffort | quote }}
   LLM_MAX_CHARS: {{ .Values.llm.maxChars | quote }}
   LLM_VERIFY_TLS: {{ .Values.llm.verifyTls | quote }}
   LLM_EMBED_MODEL: {{ .Values.llm.embedModel | quote }}

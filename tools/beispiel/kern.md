@@ -253,6 +253,7 @@ Tabelle: Einstellungen | 28,24,48
 | `LLM_MODEL` | gemma4 | Name des Sprachmodells |
 | `LLM_TEMPERATURE` | 0.2 | Streuung der Antworten |
 | `LLM_TIMEOUT` | 300 | Wartezeit in Sekunden |
+| `LLM_REASONING_EFFORT` | none | Wie lange das Modell vor der Antwort nachdenkt. Leer: der KI-Server entscheidet |
 | `LLM_MAX_CHARS` | 60000 | So viele Zeichen gehen höchstens an die KI |
 | `LLM_VERIFY_TLS` | true | Zertifikat des KI-Servers prüfen |
 | `LLM_EMBED_MODEL` | bge-m3 | Kleines Modell der Schreibhilfe, leer heißt nur Wörter vergleichen |

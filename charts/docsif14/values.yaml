@@ -14,6 +14,8 @@ llm:
   model: gemma4
   temperature: "0.2"
   timeout: "300"
+  # Nachdenken vor der Antwort: none, low, medium oder high. Leer = der KI-Server entscheidet
+  reasoningEffort: "none"
   maxChars: "60000"
   # false nur bei selbstsignierten Zertifikaten im eigenen Netz
   verifyTls: "true"

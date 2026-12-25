@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.9.1
+
+- Die KI antwortet schneller und bricht nicht mehr mitten im Text ab. Sie denkt vor der Antwort nicht mehr lange nach. Wie viel sie nachdenkt, legt `LLM_REASONING_EFFORT` fest.
+
 ### 0.9.0
 
 - Bilder im Text: beim Bearbeiten „Bild hinzufügen“ wählen, ein Bild in den Text ziehen oder mit Strg+V einfügen. Möglich sind PNG, JPG, WebP und SVG. Fotos verlieren dabei Aufnahmeort und andere versteckte Angaben.

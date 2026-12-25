@@ -11,6 +11,9 @@ LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemma4")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.2"))
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))
+# Wie lange ein Modell vor der Antwort nachdenkt. „none“: gar nicht. Sonst füllt das Denken bei Ollama den Kontext, und die Antwort
+# bricht ab. Leer = Feld nicht mitschicken
+LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "none").strip()
 LLM_MAX_CHARS = int(os.getenv("LLM_MAX_CHARS", "60000"))
 # Zertifikat des KI-Servers prüfen (false nur bei selbstsignierten Zertifikaten im eigenen Netz)
 LLM_VERIFY_TLS = os.getenv("LLM_VERIFY_TLS", "true").strip().lower() != "false"

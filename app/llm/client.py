@@ -33,11 +33,15 @@ class LLMAnswerError(Exception):
 async def ask(name: str, messages: list[dict], s, **metadata) -> dict:
     """Eine Anfrage an die KI. name und metadata erscheinen im Tracing. s: LLMSettings."""
     payload = {"model": s.model, "messages": messages, "temperature": config.LLM_TEMPERATURE}
+    if config.LLM_REASONING_EFFORT:
+        payload["reasoning_effort"] = config.LLM_REASONING_EFFORT
     with tracing.observe(name, as_type="generation", model=s.model,
                          model_parameters={"temperature": config.LLM_TEMPERATURE}, input=tracing.content(messages),
                          metadata=metadata) as gen:
         async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT, verify=s.verify_tls) as client:
             resp = await client.post(f"{s.base_url}/chat/completions", json=payload, headers=api_key.headers(s.api_key))
+            if resp.status_code in (400, 422) and payload.pop("reasoning_effort", None):   # nicht jeder Server kennt das Feld
+                resp = await client.post(f"{s.base_url}/chat/completions", json=payload, headers=api_key.headers(s.api_key))
         resp.raise_for_status()
         try:
             data = resp.json()
@@ -46,6 +50,8 @@ async def ask(name: str, messages: list[dict], s, **metadata) -> dict:
         except (ValueError, KeyError, IndexError, TypeError, AttributeError):
             raise LLMAnswerError("Die Antwort des KI-Servers hat ein unbekanntes Format.") from None
         gen.update(output=tracing.content(text), usage_details=_usage(data.get("usage") or {}))
+    if not text and choice.get("finish_reason") == "length":
+        raise LLMAnswerError("Der Platz für die Antwort hat nicht gereicht. Der Kontext des Modells ist am KI-Server zu klein eingestellt.")
     if not text:
         raise LLMAnswerError("Die KI hat keinen Text geliefert.")
     return {"text": text, "model": s.model, "cut_off": choice.get("finish_reason") == "length"}
