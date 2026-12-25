@@ -38,13 +38,12 @@ const Access = {};
   });
 }
 
-/* Seite „Konto“: eigenes Passwort, abmelden, Version und Release Notes der App */
+/* Seite „Konto“: eigenes Passwort, abmelden */
 const Account = {};
 {
   const $ = id => document.getElementById(id);
-  Account.show = async () => {
+  Account.show = () => {
     $("account-name").textContent = Store.me.name; $("account-state").textContent = "";
-    try { const n = await Api.json("GET", "release-notes"); $("app-version").textContent = `Version ${n.version}`; $("app-notes").innerHTML = Markdown.paras(n.markdown.replace(/<!--[\s\S]*?-->/g, "").replace(/^# .*/m, "")).map(p => Markdown.html(p, null)).join(""); } catch {}
   };
   $("account-form").addEventListener("submit", async e => {
     e.preventDefault();

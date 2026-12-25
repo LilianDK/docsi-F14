@@ -61,7 +61,7 @@ const Session = {
     layout.hidden = true;
     try {
       const s = await Api.json("GET", "session");
-      Session.version = s.version;
+      Session.version = s.version; About.show(s.version);
       if (s.local) local(s.local, s.account);
       if (s.account) await start(s.account); else Session.show(s.setup);
     } catch (e) { layout.hidden = true; box.hidden = false; form.hidden = true; $("login-off").hidden = false; $("login-off").firstChild.textContent = e.text || "Die App konnte nicht starten. "; }

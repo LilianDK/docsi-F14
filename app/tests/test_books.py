@@ -183,7 +183,11 @@ def test_new_code_keeps_the_texts(client, project):
 
 def test_health_and_notes(client, fake_llm):
     assert client.get("/api/health").json()["llm"] == "ok"
-    assert client.get("/api/session").json()["version"] in client.get("/api/release-notes").json()["markdown"]
+    about = client.get("/api/about").json()
+    assert about["versions"][0]["version"] == about["version"] == client.get("/api/session").json()["version"], "Bitte RELEASE_NOTES.md ergänzen"
+    assert all(v["text"] for v in about["versions"]) and len({v["version"] for v in about["versions"]}) == len(about["versions"])
+    assert {"fastapi", "pdfmake"} <= {p["name"] for p in about["parts"]} and all(p["license"] for p in about["parts"])
+    assert client.get("/api/sbom").json()["bomFormat"] == "CycloneDX"
 
 
 def test_first_audiences_are_there_once(client, project):

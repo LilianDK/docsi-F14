@@ -9,10 +9,15 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.8
+
+- Unten im Menü steht die Version von docsi. Ein Klick darauf zeigt, was neu ist, und woraus docsi besteht: alle Bestandteile mit Version und Lizenz, dazu die SBOM zum Herunterladen. Nach einem Update erscheint dort ein Punkt.
+- Neue Seite „Eingang“: bloodhound kann Ergebnisse aus Besprechungen schicken. docsi sucht die betroffenen Stellen und zeigt Widersprüche, Sie entscheiden. Verweise auf Besprechungen gibt es nur in der Working Version, nie in einem Release.
+
 ### 0.7.7
 
 - Codeblöcke haben oben rechts ein Symbol zum Kopieren, in Texten, Releases und Antworten von „Buch fragen“. Sie heben sich deutlicher vom Hintergrund ab.
-- SBOM im Format CycloneDX (`sbom/`, erzeugt von `tools/sbom.py`) mit allen Python-Paketen, Bibliotheken und Schriften. Ein Test meldet, wenn sie veraltet ist. Das Container-Image bekommt genau diese Versionen (`constraints.txt`).
+- SBOM im Format CycloneDX (erzeugt von `tools/sbom.py`) mit allen Python-Paketen, Bibliotheken und Schriften. Ein Test meldet, wenn sie veraltet ist. Das Container-Image bekommt genau diese Versionen (`constraints.txt`).
 - Langfuse erfasst jetzt auch die Vektoren der Schreibhilfe und Fehler. Texte gehen nur noch mit, wenn `LANGFUSE_LOG_CONTENT=true` gesetzt ist.
 - Chart für den Cluster: tägliche Sicherung in eigenen Speicher, mehr Arbeitsspeicher, Zugang zu privaten Images. Der Betrieb ohne Anmeldung ist dort fest ausgeschaltet.
 

@@ -108,7 +108,7 @@ Ohne Modell testen: `uvicorn tools.mock_llm:app --port 11999`, dazu `LLM_BASE_UR
 - **Kapitel und Abschnitte**: `app/book_template.py`.
 - **Version**: `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
 - **SBOM**: nach jeder neuen Version, jedem neuen Paket und jeder neuen Datei in `static/vendor` `python3.12 tools/sbom.py` ausführen und
-  `sbom/` und `app/constraints.txt` mit committen. Ein Test meldet, wenn sie veraltet ist.
+  `app/sbom.cdx.json` und `app/constraints.txt` mit committen. Ein Test meldet, wenn sie veraltet ist.
 
 ## Betrieb im Cluster
 

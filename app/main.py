@@ -19,11 +19,13 @@ Aufbau:
   tables.py         Tabellen: Format, Text daraus, Umwandlung für KI und Export
   static/           Oberfläche (Aussehen: static/design)
 """
+import json
 import os
+import re
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import auth
@@ -38,6 +40,7 @@ from api import accounts, chat, comments, covers, inbox, projects, releases, wri
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 
+SBOM = HERE / "sbom.cdx.json"   # erzeugt von tools/sbom.py
 BUILD = os.getenv("APP_BUILD", "").strip()  # im Cluster der Image-Tag (sha-…), nur in /api/health
 
 
@@ -94,9 +97,23 @@ async def health(_account: Account):
     return {"app": "ok", "version": VERSION, "build": BUILD, "tracing": tracing.enabled(), "embed": await vectors.status(), "embed_model": llm.embed_model(), **await llm.check(llm.settings())}
 
 
-@app.get("/api/release-notes")
-def release_notes(_account: Account):
-    return {"version": VERSION, "markdown": (HERE / "RELEASE_NOTES.md").read_text(encoding="utf-8")}
+@app.get("/api/about")
+def about(_account: Account):
+    """Was in jeder Version von docsi neu ist (neueste zuerst) und woraus die App besteht."""
+    notes = (HERE / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+    parts = json.loads(SBOM.read_text(encoding="utf-8"))["components"]
+    return {"version": VERSION, "versions": [{"version": v, "text": text.strip()} for v, text in re.findall(r"^### (\d[\d.]*)\n(.*?)(?=^##|\Z)", notes, re.M | re.S)],
+            "parts": [{"name": p["name"], "version": p["version"], "license": sbom_license(p)} for p in parts]}
+
+
+def sbom_license(part: dict) -> str:
+    entry = part["licenses"][0]
+    return entry.get("expression") or entry["license"].get("id") or entry["license"]["name"]
+
+
+@app.get("/api/sbom")
+def sbom(_account: Account):
+    return FileResponse(SBOM, media_type="application/vnd.cyclonedx+json", filename=f"docsi-f14-{VERSION}.cdx.json")
 
 
 # ---------- Oberfläche ----------
@@ -108,7 +125,8 @@ CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe
 async def protect(request: Request, call_next):
     """Schreibende Aufrufe nur aus der eigenen Oberfläche: Fremde Seiten können diesen Header nicht setzen."""
     # Der Eingang für bloodhound prüft einen eigenen Schlüssel und liest nichts aus. Er geht auch aus einem Container auf demselben Rechner
-    if LOCAL_ACCOUNT and not request.url.path.startswith("/api/intake") and not local_mode.allowed(request):
+    intake = request.url.path == "/api/intake" or request.url.path.startswith("/api/intake/")
+    if LOCAL_ACCOUNT and not intake and not local_mode.allowed(request):
         return JSONResponse({"detail": "Diese App läuft ohne Anmeldung und ist nur auf dem eigenen Rechner über localhost erreichbar."}, status_code=403)
     if request.url.path.startswith("/api/") and request.method not in ("GET", "HEAD") and request.headers.get("x-docsi") != "1":
         return JSONResponse({"detail": "Aufruf nicht erlaubt."}, status_code=403)

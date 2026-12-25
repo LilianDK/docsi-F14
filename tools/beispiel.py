@@ -2,7 +2,8 @@
 
 Läuft über die normalen Endpunkte einer App ohne Anmeldung (LOCAL_ACCOUNT), braucht nur Python und ändert keine anderen Projekte:
     python tools/beispiel.py http://localhost:8770
-Gibt es das Projekt schon, bricht das Skript ab.
+Gibt es das Projekt schon, bricht das Skript ab. Mit --sbom trägt es dort nur die Bestandteile aus app/sbom.cdx.json als Tabelle ein
+oder erneuert sie. Alles andere in dem Abschnitt bleibt stehen.
 """
 import http.cookiejar
 import json
@@ -32,7 +33,7 @@ COMMENTS = [
 # Änderungen nach dem ersten Release, damit der Vergleich etwas zeigt: (Abschnitt, alt, neu)
 LATER = [
     ("kern-backup", "Sichern Sie mindestens einmal am Tag und vor jedem", "Prüfen Sie jede Sicherung, indem Sie ihre Größe mit der vorherigen vergleichen.\n\nSichern Sie mindestens einmal am Tag und vor jedem"),
-    ("kern-updates", "und prüfen Sie die Versionsnummer.", "und prüfen Sie die Versionsnummer unter „Konto“."),
+    ("kern-updates", "und prüfen Sie die Versionsnummer.", "und prüfen Sie die Versionsnummer unten im Menü."),
     ("kern-stakeholder", None, ["Projektleitung", "Sehen, was sich zwischen zwei Ständen geändert hat", "Releases mit Liste der Änderungen"]),
 ]
 
@@ -71,6 +72,29 @@ def read(file: str, version: str) -> dict[str, dict]:
                 text.append(line)
         topics[topic] = {"title": "", "text": re.sub(r"\n{3,}", "\n\n", "\n".join(text)).strip(), "tables": tables}
     return topics
+
+
+PARTS, PARTS_TOPIC = "Bestandteile und Lizenzen (SBOM)", "kern-abhaengigkeiten"
+
+
+def parts_table() -> dict:
+    bom = json.loads((HERE.parent / "app/sbom.cdx.json").read_text(encoding="utf-8"))
+    def license_name(entry: dict) -> str:
+        return entry.get("expression") or entry["license"].get("id") or entry["license"]["name"]
+    rows = [[p["name"], p["version"], license_name(p["licenses"][0]), p.get("purl", "")] for p in bom["components"]]
+    return {"caption": PARTS, "head": 1, "widths": [24, 14, 20, 42], "wide": False,
+            "rows": [[{"t": t} for t in row] for row in [["Name", "Version", "Lizenz", "Kennung (purl)"], *rows]]}
+
+
+def add_parts(base: str) -> None:
+    app = App(base)
+    found = next((p for p in app.send("GET", "/projects") if p["name"] == NAME), None)
+    if not found:
+        raise SystemExit(f"Ein Projekt „{NAME}“ gibt es noch nicht.")
+    now = app.send("GET", f"/projects/{found['id']}")["edits"].get(PARTS_TOPIC, {"title": "", "text": "", "tables": [], "rev": 0})
+    tables = [t for t in now["tables"] if t["caption"] != PARTS] + [parts_table()]
+    app.send("PUT", f"/projects/{found['id']}/topics/{PARTS_TOPIC}", {"title": now["title"], "text": now["text"], "tables": tables, "rev": now["rev"]})
+    print(f"„{PARTS}“ steht in {PARTS_TOPIC}, mit {len(tables[-1]['rows']) - 1} Zeilen.")
 
 
 def main(base: str) -> None:
@@ -132,4 +156,5 @@ def main(base: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8770")
+    address = next((a for a in sys.argv[1:] if not a.startswith("--")), "http://localhost:8770")
+    add_parts(address) if "--sbom" in sys.argv else main(address)

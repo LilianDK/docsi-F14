@@ -65,3 +65,29 @@ meter { width: 100%; height: 10px; border-radius: var(--radius); }
   .project { min-height: 44px; }
   #login-form { padding: 28px 24px; }
 }
+
+/* Version von docsi unten in der Leiste, dahinter das Fenster „Was ist neu in docsi“ (js/about.js) */
+/* Fest über dem Muster, mit eigenem Hintergrund, damit die Schrift darauf lesbar bleibt */
+.about-bar { position: fixed; bottom: 10px; left: 12px; z-index: 7; }
+.about-open { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius); background: var(--glass); color: var(--shelf-muted); font-size: var(--size-small); cursor: pointer; }
+.about-open:focus-visible { outline-color: var(--shelf-here); }
+.about-open:hover { color: var(--shelf-strong); }
+.about-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.about-open.new::after { content: ""; width: 8px; height: 8px; border-radius: var(--radius); background: var(--shelf-here); }
+.about { width: min(720px, calc(100vw - 32px)); }
+.about summary { min-height: 36px; font-weight: 500; line-height: 36px; color: var(--heading); cursor: pointer; }
+.about > details { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.about details ul { max-height: none; margin: 4px 0 16px; padding-left: 1.2em; overflow: visible; list-style: disc; }
+.about .older { padding-left: 18px; }
+.about li { margin-bottom: 8px; }
+.about table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: var(--size-ui); }
+.about :is(th, td) { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+.about h2:focus { outline: none; }
+.about .vrow { position: sticky; bottom: -16px; margin: 0 -28px -16px; padding: 8px 20px; background: var(--surface); }
+@media (min-width: 641px) {
+  .shelf-off .about-bar { left: 0; width: var(--sidebar-small); }
+  .shelf-off .about-open { position: relative; justify-content: center; width: 36px; min-height: 36px; margin: auto; padding: 0; }
+  .shelf-off .about-open span { display: none; }
+  .shelf-off .about-open.new::after { position: absolute; top: 4px; right: 4px; }
+}
+@media (max-width: 640px) { .shelf-off .about-bar { display: none; } }

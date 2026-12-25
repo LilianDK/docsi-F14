@@ -46,6 +46,7 @@
   <ul id="books" class="books"></ul>
   <p id="none" class="none" hidden>Kein Kapitel gefunden.</p>
 </div></nav>
+<footer class="about-bar"><button id="about-open" class="about-open" type="button" aria-haspopup="dialog"><span id="about-version"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg></button></footer>
 <div class="page">
 <header class="topbar">
   <div class="drop"><button id="me" class="mode" type="button" aria-controls="me-panel" aria-expanded="false"></button>
@@ -127,7 +128,6 @@
     <label>Neues Passwort, mindestens 10 Zeichen<input id="own-password" type="password" minlength="10" maxlength="200" autocomplete="new-password" required></label>
     <button class="add" type="submit">Passwort ändern</button></form>
   <p id="account-state" class="state" role="status"></p>
-  <section><h2>docsi-F14</h2><p id="app-version" class="meta"></p><details><summary>Was ist neu?</summary><div id="app-notes"></div></details></section>
 </main>
 </div>
 </div>
@@ -164,6 +164,11 @@
 <dialog id="password-box" class="link-box" aria-labelledby="password-who"><form id="password-form">
   <h2 id="password-who"></h2><label for="password-new">Mindestens 10 Zeichen</label><input id="password-new" type="password" minlength="10" maxlength="200" autocomplete="new-password" required>
   <p id="password-error" class="bad" role="alert"></p><div class="vrow"><button id="password-cancel" type="button">Abbrechen</button><button type="submit">Setzen</button></div></form></dialog>
+<dialog id="about" class="link-box about" aria-labelledby="about-title">
+  <h2 id="about-title" tabindex="-1" autofocus>Was ist neu in docsi</h2>
+  <div id="about-notes"></div>
+  <details><summary>Bestandteile und Lizenzen</summary><div id="about-parts"></div></details>
+  <div class="vrow"><button id="about-close" type="button">Schließen</button></div></dialog>
 <button id="mark-btn" class="mark-btn" type="button" hidden>Kommentieren</button>
 <script src="js/intro.js"></script>
 <script src="js/scroll.js"></script>
@@ -201,6 +206,7 @@
 <script src="js/access.js"></script>
 <script src="js/references.js"></script>
 <script src="js/inbox.js"></script>
+<script src="js/about.js"></script>
 <script src="js/dackel.js"></script>
 <script src="js/session.js"></script>
 </body>

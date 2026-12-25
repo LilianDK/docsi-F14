@@ -1,6 +1,6 @@
 name: sbom-check
 
-# Prüft, ob sbom/ zu Paketen, Bibliotheken, Schriften und Version passt (sonst: python3.12 tools/sbom.py ausführen und committen).
+# Prüft, ob app/sbom.cdx.json zu Paketen, Bibliotheken, Schriften und Version passt (sonst: python3.12 tools/sbom.py ausführen und committen).
 on:
   push:
   pull_request:

@@ -1,4 +1,4 @@
-"""Erzeugt sbom/docsi-f14.cdx.json (CycloneDX 1.6) und app/constraints.txt.
+"""Erzeugt app/sbom.cdx.json (CycloneDX 1.6) und app/constraints.txt.
 
     python3.12 tools/sbom.py            nach jeder neuen Version, jedem neuen Paket und jeder neuen Datei in static/vendor
     python3.12 tools/sbom.py --pruefen  nur vergleichen, ohne Netz (läuft auch als Test)
@@ -18,7 +18,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APP, OUT, EXTRA = ROOT / "app", ROOT / "sbom/docsi-f14.cdx.json", Path(__file__).with_name("sbom-extra.json")
+APP, OUT, EXTRA = ROOT / "app", ROOT / "app/sbom.cdx.json", Path(__file__).with_name("sbom-extra.json")
 CONSTRAINTS = APP / "constraints.txt"
 SHIPPED = ("static/vendor/*.js", "static/design/schriften/*.woff2")   # fremde Dateien, die mit ausgeliefert werden
 # Freitext aus älteren Paketen auf SPDX-Kennungen
@@ -113,7 +113,6 @@ def build() -> None:
            "components": parts + others,
            "dependencies": [{"ref": root, "dependsOn": sorted(direct + [o["bom-ref"] for o in others])}, *({"ref": r, "dependsOn": d} for r, d in sorted(tree.items()))]}
     bom["serialNumber"] = f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, json.dumps(bom, sort_keys=True))}"   # gleicher Inhalt, gleiche Nummer
-    OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(bom, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     CONSTRAINTS.write_text("# Von tools/sbom.py erzeugt, nicht von Hand ändern: genau diese Versionen kommen ins Container-Image\n"
                            + "".join(f"{p['name']}=={p['version']}\n" for p in parts), encoding="utf-8")

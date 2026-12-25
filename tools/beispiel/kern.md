@@ -349,7 +349,7 @@ Sichern Sie mindestens einmal am Tag und vor jedem [Update](#kern-updates).
 
 ## kern-updates
 1. Erstellen Sie eine [Sicherung](#kern-backup).
-2. Lesen Sie unter „Konto“ den Abschnitt „Was ist neu?“.
+2. Klicken Sie unten im Menü auf die Versionsnummer und lesen Sie, was neu ist.
 3. Holen Sie den neuen Stand.
 4. Bauen und starten Sie die App neu.
 5. Laden Sie die Seite im Browser neu und prüfen Sie die Versionsnummer.
