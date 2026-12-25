@@ -17,7 +17,7 @@ TIMEOUT = httpx.Timeout(20, connect=3)
 PAUSE = 300   # Sekunden nach einem Fehler
 BATCH = 32
 
-_paused_until = 0.0
+_paused: dict[str, float] = {}   # Modell -> Zeitpunkt, bis zu dem es nicht mehr gefragt wird
 
 
 class EmbedError(Exception):
@@ -28,21 +28,21 @@ def embed_model() -> str:
     return config.LLM_EMBED_MODEL
 
 
-def embed_ready() -> bool:
-    return bool(config.LLM_EMBED_MODEL) and time.monotonic() >= _paused_until
+def embed_ready(model: str = "") -> bool:
+    model = model or config.LLM_EMBED_MODEL
+    return bool(model) and time.monotonic() >= _paused.get(model, 0)
 
 
-async def embed(texts: list[str]) -> list[list[float]]:
-    global _paused_until
-    if not embed_ready():
+async def embed(texts: list[str], model: str = "") -> list[list[float]]:
+    if not embed_ready(model):
         raise EmbedError
-    s, result = settings(), []
+    s, result, model = settings(), [], model or config.LLM_EMBED_MODEL
     try:
-        with tracing.observe("embed", as_type="embedding", model=config.LLM_EMBED_MODEL, input=tracing.content(texts), metadata={"texts": len(texts)}):
+        with tracing.observe("embed", as_type="embedding", model=model, input=tracing.content(texts), metadata={"texts": len(texts)}):
             async with httpx.AsyncClient(timeout=TIMEOUT, verify=s.verify_tls) as client:
                 for start in range(0, len(texts), BATCH):
                     part = texts[start:start + BATCH]
-                    resp = await client.post(f"{config.LLM_EMBED_BASE_URL}/embeddings", json={"model": config.LLM_EMBED_MODEL, "input": part},
+                    resp = await client.post(f"{config.LLM_EMBED_BASE_URL}/embeddings", json={"model": model, "input": part},
                                              headers=api_key.headers(s.api_key))
                     resp.raise_for_status()
                     rows = sorted(resp.json()["data"], key=lambda r: r.get("index", 0))
@@ -51,14 +51,13 @@ async def embed(texts: list[str]) -> list[list[float]]:
                         raise ValueError
                     result += vectors
     except (httpx.HTTPError, api_key.ApiKeyError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        _paused_until = time.monotonic() + PAUSE
+        _paused[model] = time.monotonic() + PAUSE
         raise EmbedError from exc
     return result
 
 
 async def embed_check() -> str:
     """ok, off (abgeschaltet), missing (Modell fehlt) oder error."""
-    global _paused_until
     if not config.LLM_EMBED_MODEL:
         return "off"
     s = settings()
@@ -67,7 +66,7 @@ async def embed_check() -> str:
             resp = await client.post(f"{config.LLM_EMBED_BASE_URL}/embeddings", json={"model": config.LLM_EMBED_MODEL, "input": ["Test"]},
                                      headers=api_key.headers(s.api_key))
         if resp.status_code == 200 and resp.json()["data"][0]["embedding"]:
-            _paused_until = 0.0   # nach dem Laden des Modells gleich weiter, nicht erst nach der Pause
+            _paused.pop(config.LLM_EMBED_MODEL, None)   # nach dem Laden des Modells gleich weiter, nicht erst nach der Pause
             return "ok"
         return "missing" if resp.status_code in (400, 404) else "error"
     except (httpx.HTTPError, api_key.ApiKeyError, ValueError, KeyError, IndexError, TypeError):

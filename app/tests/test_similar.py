@@ -122,7 +122,7 @@ def test_check_respects_rights(client, project, member, fake_llm):
 def embedder(monkeypatch):
     """KI-Server mit einem Modell, das Bedeutung kennt: Paare aus EXAMPLES["doppelt"] und BACKUP/OTHER liegen nah beieinander."""
     monkeypatch.setattr(config, "LLM_EMBED_MODEL", "bge-m3")
-    monkeypatch.setitem(llm.embed.__globals__, "_paused_until", 0.0)
+    llm.embed.__globals__["_paused"].clear()
     vectors._memory.clear()
     vectors._limits.clear()
     near = [*vectors.EXAMPLES["doppelt"][1:], [BACKUP, AGAIN, OTHER]]

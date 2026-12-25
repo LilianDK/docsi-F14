@@ -29,6 +29,14 @@ async def embeddings(req: Request):
     return {"data": [{"index": i, "embedding": v} for i, v in enumerate(rows)]}
 
 
+@app.post("/v1/rerank")
+async def rerank(req: Request):
+    """Anteil der Wörter der Frage, die in der Stelle vorkommen."""
+    body = await req.json()
+    asked = set(re.findall(r"\w{4,}", body["query"].lower()))
+    return {"results": [{"index": i, "relevance_score": sum(w in t.lower() for w in asked) / max(1, len(asked))} for i, t in enumerate(body["documents"])]}
+
+
 @app.post("/v1/chat/completions")
 async def chat(req: Request):
     prompt = (await req.json())["messages"][-1]["content"]
@@ -46,6 +54,8 @@ async def chat(req: Request):
     if "<diff>" in prompt:   # Code-Abgleich: eine Änderung erklären
         answer = {"aussage": "Im Eingang bleiben beim Ändern alle Zeilen erhalten.", "dokumentation": "inbox" in prompt.split("</datei>")[0]}
         return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}]}
+    if prompt.startswith("<stellen>"):   # Buch fragen: Das Antwortmodell ordnet die Stellen
+        return {"choices": [{"message": {"content": json.dumps({"reihenfolge": [int(n) for n in re.findall(r"^\((\d+)\)", prompt, re.M)][::-1]})}, "finish_reason": "stop"}]}
     if "<zweiter" in prompt:   # Schreibhilfe: ein Hinweis soll geprüft werden
         answer = {"urteil": "doppelt", "grund": "Beide beschreiben dieselbe Sicherung.", "vorschlag": "Gesichert wird auch am Wochenende, siehe [Backup](#kern-backup)."}
         return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}]}

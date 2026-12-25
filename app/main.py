@@ -15,6 +15,7 @@ Aufbau:
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
   repos.py          Stand eines Branches von GitLab oder GitHub holen
+  rag.py            Suche für „Buch fragen“: Wörter, Bedeutung, Begriffsmodell, Reranker
   sheets.py         Delta-Sheets: Änderung im Code, Auswirkung auf die Dokumentation, Vorschlag
   similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen, dazu paragraphs.py (Absätze) und vectors.py (Bedeutung)
   style.py          Schreibhilfe: klare Sprache, Wortliste

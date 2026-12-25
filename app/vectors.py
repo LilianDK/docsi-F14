@@ -21,6 +21,7 @@ EXAMPLES = json.loads((Path(__file__).parent / "similar_examples.json").read_tex
 _log = logging.getLogger(__name__)
 _memory: OrderedDict[tuple[str, str], array.array] = OrderedDict()   # (Modell, Hash) -> Vektor der Länge 1
 _limits: dict[str, float | None] = {}   # Modell -> Schwelle, None = trennt Doppeltes nicht gut genug von Verwandtem
+also: list = []                         # weitere Aufgaben nach dem Speichern: async def job(project)
 _waiting: dict[str, asyncio.Task] = {}  # Projekt -> geplante Aktualisierung
 
 
@@ -101,14 +102,15 @@ async def index(project: str) -> None:
 
 def index_later(project: str) -> None:
     """Im Hintergrund, kurz nach dem Speichern. Mehrere Änderungen hintereinander zählen als eine."""
-    if project in _waiting or not llm.embed_ready():
+    if project in _waiting:
         return
 
     async def run():
         await asyncio.sleep(INDEX_DELAY)
         _waiting.pop(project, None)
         try:
-            await index(project)
+            for job in (index, *also) if llm.embed_ready() else also:
+                await job(project)
         except llm.EmbedError:
             pass   # steht im Status auf der Seite Projekte, die Schreibhilfe vergleicht solange Wörter
         except Exception:

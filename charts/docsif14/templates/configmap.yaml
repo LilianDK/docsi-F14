@@ -17,6 +17,8 @@ data:
   LLM_VERIFY_TLS: {{ .Values.llm.verifyTls | quote }}
   LLM_EMBED_MODEL: {{ .Values.llm.embedModel | quote }}
   LLM_EMBED_BASE_URL: {{ .Values.llm.embedBaseUrl | quote }}
+  LLM_RERANK_BASE_URL: {{ .Values.llm.rerankBaseUrl | quote }}
+  LLM_RERANK_MODEL: {{ .Values.llm.rerankModel | quote }}
   REPO_HOSTS: {{ .Values.repo.hosts | quote }}
   REPO_VERIFY_TLS: {{ .Values.repo.verifyTls | quote }}
   REPO_CA_FILE: {{ if .Values.repo.caConfigMap }}"/etc/docsi-ca/ca.crt"{{ else }}""{{ end }}

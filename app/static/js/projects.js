@@ -35,7 +35,7 @@ const Projects = { list: [] };
       ${now && Store.level("kern") > 2 ? `<section><h2>Eingang</h2><p>Ergebnisse aus Besprechungen, die bloodhound schickt, und welche Stellen der Dokumentation sie betreffen.</p><p class="acts"><a class="link" href="#eingang">Eingang öffnen</a></p></section>` : ""}
       ${admin && trash.length ? `<section><h2>Papierkorb</h2><ul class="plist trash">${trash.map(p => `<li><span><b>${esc(p.name)}</b> <span class="meta">Gelöscht am ${esc(day(p.removed))}${p.who ? ` von ${esc(p.who)}` : ""}, bleibt bis ${esc(day(p.until))}</span></span>
         <span class="acts"><button type="button" class="link" data-restore="${p.id}" aria-label="${esc(p.name)} wiederherstellen">Wiederherstellen</button><button type="button" class="link" data-ask="${p.id}" aria-label="${esc(p.name)} endgültig löschen">Endgültig löschen</button></span>${asked === p.id ? confirm(p, true) : ""}</li>`).join("")}</ul></section>` : ""}
-      <section><h2>KI</h2><p id="llm-state">${esc(llm || "Wird geprüft …")}</p></section>`;
+      <section><h2>KI</h2><p id="llm-state">${esc(llm || "Wird geprüft …")}</p>${admin ? `<p class="acts"><a class="link" href="#suche">${T("Suche einstellen")}</a></p>` : ""}</section>`;
     // Eingaben im Formular bleiben stehen, solange sich nichts geändert hat
     if (html !== shown) { const kept = ["project-name", "project-confirm"].map(id => [id, $(id)?.value]); $("projects-body").innerHTML = shown = html; for (const [id, v] of kept) if (v && $(id)) $(id).value = v; }
   };

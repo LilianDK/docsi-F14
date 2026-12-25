@@ -79,7 +79,7 @@ def names(text: str) -> frozenset[str]:
     return frozenset((m[1] or m[0]).lower() for m in _NAME.finditer(text))
 
 
-def _word_scores(says: dict, spots: list[dict]) -> list[float]:
+def word_scores(says: dict, spots: list[dict]) -> list[float]:
     """Gemeinsame Wortstücke, seltene zählen mehr. Übersetzung und Wortlaut zählen einzeln, die bessere Seite gewinnt."""
     full = [(similar.pieces(_readable(s)), similar.pieces(f"{s['title']} {s['about']}")) for s in spots]
     seen = Counter(p for own, about in full for p in own | about)
@@ -119,7 +119,7 @@ async def candidates(says: dict, spots: list[dict], most: int = MAX_SPOTS) -> li
     spots = [s for s in spots if (s["topic"], s["text"]) != (says.get("topic"), says["text"])]
     if not spots:
         return []
-    words = await asyncio.to_thread(_word_scores, says, spots)
+    words = await asyncio.to_thread(word_scores, says, spots)
     best = max(words)
     clear = {i for i, w in enumerate(words) if w >= SAME_WORDS and w >= .45 * best}
     order = sorted(clear, key=lambda i: -words[i])

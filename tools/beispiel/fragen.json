@@ -1,0 +1,174 @@
+{
+ "_": "Fragen an das Beispielbuch „Vollständige Dokumentation“ und die Abschnitte, in denen die Antwort steht. Einer davon genügt. Gemessen wird mit tools/fragen.py.",
+ "fragen": [
+  {
+   "frage": "Welcher Port ist voreingestellt?",
+   "abschnitte": [
+    "kern-installation",
+    "kern-schnittstellen",
+    "kern-configuration"
+   ]
+  },
+  {
+   "frage": "Was mache ich, wenn der Port schon benutzt wird?",
+   "abschnitte": [
+    "kern-problemloesung"
+   ]
+  },
+  {
+   "frage": "Wie sichere ich die Daten?",
+   "abschnitte": [
+    "kern-backup"
+   ]
+  },
+  {
+   "frage": "Was muss ich vor einem Update erledigen?",
+   "abschnitte": [
+    "kern-updates",
+    "kern-backup"
+   ]
+  },
+  {
+   "frage": "Wie komme ich nach einer misslungenen Aktualisierung zurück zum vorigen Stand?",
+   "abschnitte": [
+    "kern-updates"
+   ]
+  },
+  {
+   "frage": "Kann man einen Freeze nachträglich korrigieren?",
+   "abschnitte": [
+    "kern-entscheidungen"
+   ]
+  },
+  {
+   "frage": "Was sehe ich, wenn zwei Leute gleichzeitig speichern?",
+   "abschnitte": [
+    "kern-fehlermeldungen"
+   ]
+  },
+  {
+   "frage": "Verlassen unsere Texte das Haus?",
+   "abschnitte": [
+    "kern-entscheidungen",
+    "kern-schnittstellen"
+   ]
+  },
+  {
+   "frage": "Warum läuft nur ein Prozess?",
+   "abschnitte": [
+    "kern-entscheidungen",
+    "kern-operations"
+   ]
+  },
+  {
+   "frage": "Welcher Baustein ist für Passwörter zuständig?",
+   "abschnitte": [
+    "kern-komponenten"
+   ]
+  },
+  {
+   "frage": "Wo steht der Code für das erste Konto?",
+   "abschnitte": [
+    "kern-installation",
+    "kern-logging"
+   ]
+  },
+  {
+   "frage": "Was braucht das LLM, damit es läuft?",
+   "abschnitte": [
+    "kern-installation",
+    "kern-problemloesung"
+   ]
+  },
+  {
+   "frage": "Welche Module hängen am LLM?",
+   "abschnitte": [
+    "kern-korrespondenzen",
+    "kern-komponenten"
+   ]
+  },
+  {
+   "frage": "Wie prüft der Cluster, ob die App lebt?",
+   "abschnitte": [
+    "kern-monitoring"
+   ]
+  },
+  {
+   "frage": "Wie oft sollen Rechte kontrolliert werden?",
+   "abschnitte": [
+    "kern-wartung"
+   ]
+  },
+  {
+   "frage": "Wer darf schreiben und wer nur kommentieren?",
+   "abschnitte": [
+    "kern-administration"
+   ]
+  },
+  {
+   "frage": "Wie bekomme ich unser altes Word-Handbuch hinein?",
+   "abschnitte": [
+    "kern-administration"
+   ]
+  },
+  {
+   "frage": "Welches Token braucht GitLab?",
+   "abschnitte": [
+    "kern-administration"
+   ]
+  },
+  {
+   "frage": "Werden Prompts an Langfuse übertragen?",
+   "abschnitte": [
+    "kern-logging",
+    "kern-configuration"
+   ]
+  },
+  {
+   "frage": "Warum fehlt in den Antworten ein Teil des Buchs?",
+   "abschnitte": [
+    "kern-problemloesung"
+   ]
+  },
+  {
+   "frage": "Which Python version do I need?",
+   "abschnitte": [
+    "kern-abhaengigkeiten",
+    "kern-installation"
+   ]
+  },
+  {
+   "frage": "How do I restore a backup?",
+   "abschnitte": [
+    "kern-backup"
+   ]
+  },
+  {
+   "frage": "Was passiert nach fünf falschen Passwörtern?",
+   "abschnitte": [
+    "kern-fehlermeldungen"
+   ]
+  },
+  {
+   "frage": "Worauf wirkt sich DATA_DIR aus?",
+   "abschnitte": [
+    "kern-configuration",
+    "kern-korrespondenzen"
+   ]
+  },
+  {
+   "frage": "In welcher Tabelle liegen die Kommentare?",
+   "abschnitte": [
+    "kern-entitaeten",
+    "kern-datenfelder"
+   ]
+  },
+  {
+   "frage": "Wohin wächst der Speicherbedarf und wer kümmert sich darum?",
+   "abschnitte": [
+    "kern-monitoring",
+    "kern-wartung"
+   ]
+  }
+ ]
+}

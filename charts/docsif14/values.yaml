@@ -22,6 +22,9 @@ llm:
   # Embedding-Modell der Schreibhilfe. Leer = nur Wörter vergleichen. embedBaseUrl leer = wie baseUrl
   embedModel: bge-m3
   embedBaseUrl: ""
+  # Reranker für „Buch fragen“ mit /v1/rerank (llama.cpp, vLLM). Leer = ohne diesen Schritt
+  rerankBaseUrl: ""
+  rerankModel: bge-reranker-v2-m3
 # Code aus GitLab oder GitHub holen. Verbunden wird je Projekt in der App
 repo:
   # Freigegebene Server mit Komma getrennt. Leer = jeder, den ein Administrator einträgt

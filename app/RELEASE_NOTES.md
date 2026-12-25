@@ -9,6 +9,15 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.14.0
+
+- „Buch fragen“ sucht in großen Büchern jetzt nach Wörtern, nach Bedeutung und über das Begriffsmodell. Es erkennt Synonyme und folgt den bestätigten Beziehungen.
+- Neue Seite „Suche einstellen“ für Administratoren, unter Projekte bei KI. Dort lassen sich alle Bestandteile ändern: Länge der Stellen, Modelle, Beziehungen, Reranker und wie viel an die KI geht.
+- Ein Testfeld zeigt zu einer Frage jeden Schritt mit seinen Treffern, mit und ohne Begriffsmodell nebeneinander.
+- Ein Reranker lässt sich anbinden (`LLM_RERANK_BASE_URL`). Ohne eigenen Server kann das Antwortmodell diese Aufgabe übernehmen.
+- „Buch fragen“ lässt sich auf Kapitel eingrenzen und liest auf Wunsch auch die Kommentare oder nur sie. Kommentare gibt es nur in der Working Version.
+- Unter der Antwort steht, aus welchen Abschnitten die gelesenen Stellen stammen.
+
 ### 0.13.0
 
 - Bestehende Dokumentation lässt sich aus Word, HTML oder einem ZIP mit HTML-Seiten und Bildern hochladen. Daraus entsteht ein Delta-Sheet mit einer Zeile je Abschnitt.

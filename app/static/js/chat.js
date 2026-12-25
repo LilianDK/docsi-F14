@@ -29,6 +29,18 @@ const Chat = {};
   }
   // Abschnittsnummern werden Links, wenn es sie im Buch gab
   const answer = (m, b) => Markdown.paras(m.text).map(p => Markdown.html(p, b)).join("").replace(/\[(\d+(?:\.\d+)?)\]/g, (all, nr) => m.refs?.[nr] ? `<a href="#${esc(m.refs[nr].id)}" title="${esc(m.refs[nr].title)}">${nr}</a>` : all);
+  // Eingrenzen: Kapitel und Kommentare, gilt je Buch, bis die Seite neu geladen wird
+  const limits = {};
+  const limit = k => limits[k] ||= { chapters: [], comments: "no" };
+  const COMMENTS = { no: T("Ohne Kommentare"), with: T("Mit Kommentaren"), only: T("Nur Kommentare") };
+  function drawLimit(b) {
+    const now = limit(key(b)), box = $("chat-limit"), names = b.chapters.flatMap((c, i) => now.chapters.includes(c.id) ? [`${i + 1}`] : []);
+    box.querySelector("summary").textContent = [names.length ? T("Kapitel {n}", { n: names.join(", ") }) : T("Alle Kapitel"), ...(b.release ? [] : [COMMENTS[now.comments].replace(/^./, a => a.toLowerCase())])].join(", ");
+    if (box.dataset.book === key(b)) return;
+    box.dataset.book = key(b);
+    box.querySelector("div").innerHTML = `${b.release ? "" : `<label>${T("Kommentare")}<select id="chat-comments">${Object.entries(COMMENTS).map(([v, l]) => `<option value="${v}"${v === now.comments ? " selected" : ""}>${l}</option>`).join("")}</select></label>`}
+      <div role="group" aria-label="${T("Nur in diesen Kapiteln suchen")}">${b.chapters.map((c, i) => `<label><input type="checkbox" value="${esc(c.id)}"${now.chapters.includes(c.id) ? " checked" : ""}>${i + 1} ${esc(c.title)}</label>`).join("")}</div>`;
+  }
   function draw() {
     const b = Docs.book();
     if (!b) return;
@@ -36,6 +48,7 @@ const Chat = {};
     if (shownId && shownId !== id) $("ask").value = "";
     shownId = id;
     $("chat-title").textContent = b.title;
+    drawLimit(b);
     $("chat-scope").textContent = `Durchsucht nur dieses Buch, gerade ${b.release ? "" : "die "}${version(b)}. Den Verlauf sehen nur Sie.`;
     $("chat-log").innerHTML = list.map(m => m.role === "user" ? `<p class="q">${esc(m.text)}</p>`
       : m.hits ? `<div class="a"><p>${esc(m.text)}</p>${m.hits.length ? `<ul>${m.hits.map(h => `<li><a href="#${esc(h.id)}">${esc(h.nr)} ${esc(h.title)}</a></li>`).join("")}</ul>` : ""}</div>`
@@ -54,9 +67,9 @@ const Chat = {};
     draw();
     try {
       if (!b.release) await Store.flush();
-      const { text, truncated, cut_off } = await Api.json("POST", Store.url(`/books/${b.id}/chat`), { question: q, history, release: b.release?.id }, { signal: run.ctl.signal });
-      const more = [cut_off && "Antwort gekürzt", truncated && "Das Buch ist sehr groß, gelesen wurden nur die passendsten Abschnitte"].filter(Boolean).join(". ");
-      list.push({ role: "assistant", text: text + (more && `\n\n(${more})`), refs: Object.fromEntries(topics(b).map(t => [t.nr, { id: link(b, t.id), title: t.title }]).filter(([nr]) => text.includes(`[${nr}]`))) });
+      const { text, part, read, cut_off } = await Api.json("POST", Store.url(`/books/${b.id}/chat`), { question: q, history, release: b.release?.id, topics: limit(k).chapters.filter(id => b.chapters.some(c => c.id === id)), comments: b.release ? "no" : limit(k).comments }, { signal: run.ctl.signal });
+      const more = [cut_off && T("Antwort gekürzt"), part && read.length && T("Gelesen: Stellen aus {list}", { list: read.map(n => `[${n}]`).join(", ") })].filter(Boolean).join(". ");
+      list.push({ role: "assistant", text: text + (more && `\n\n(${more})`), refs: Object.fromEntries(topics(b).map(t => [t.nr, { id: link(b, t.id), title: t.title }]).filter(([nr]) => (text + more).includes(`[${nr}]`))) });
     } catch (e) {
       // Ohne KI hilft wenigstens die Stichwortsuche in diesem Buch
       const hits = e.status === 502 ? rank(b, q).filter(t => t.score).slice(0, 5).map(({ id, nr, title }) => ({ id: link(b, id), nr, title })) : [];
@@ -75,6 +88,12 @@ const Chat = {};
   }
   Docs.onShow = () => { if (open) Docs.book() ? draw() : toggle(false); };
   document.addEventListener("click", e => { if (e.target.matches(".ask-open") && Docs.book()) toggle(!open); });
+  $("chat-limit").addEventListener("change", () => {
+    const now = limit(shownId);
+    now.chapters = [...$("chat-limit").querySelectorAll("input:checked")].map(i => i.value);
+    now.comments = $("chat-comments")?.value || "no";
+    drawLimit(Docs.book());
+  });
   $("chat-close").addEventListener("click", () => toggle(false));
   $("chat").addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
   $("chat-clear").addEventListener("click", () => { delete load()[shownId]; save(); draw(); $("ask").focus(); });

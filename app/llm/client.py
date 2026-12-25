@@ -30,6 +30,17 @@ class LLMAnswerError(Exception):
     """Der KI-Server hat geantwortet, aber ohne brauchbaren Text."""
 
 
+async def models(s) -> list[str]:
+    """Namen aller Modelle auf dem KI-Server, leer bei einem Fehler."""
+    try:
+        async with httpx.AsyncClient(timeout=5, verify=s.verify_tls) as client:
+            found = await client.get(f"{s.base_url}/models", headers=api_key.headers(s.api_key))
+            found.raise_for_status()
+            return sorted(m["id"] for m in found.json()["data"])
+    except (httpx.HTTPError, api_key.ApiKeyError, ValueError, KeyError, TypeError):
+        return []
+
+
 async def ask(name: str, messages: list[dict], s, **metadata) -> dict:
     """Eine Anfrage an die KI. name und metadata erscheinen im Tracing. s: LLMSettings."""
     payload = {"model": s.model, "messages": messages, "temperature": config.LLM_TEMPERATURE}

@@ -50,6 +50,10 @@ CREATE TABLE IF NOT EXISTS hidden_hints (
 CREATE TABLE IF NOT EXISTS terms (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, word TEXT NOT NULL, avoid TEXT NOT NULL,
   short TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', PRIMARY KEY (project, id));
+-- Einstellungen, die Administratoren in der App ändern, siehe rag.py
+CREATE TABLE IF NOT EXISTS app_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- Vektoren der Stellen für „Buch fragen“
+CREATE TABLE IF NOT EXISTS chunk_vectors (project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, model TEXT NOT NULL, hash TEXT NOT NULL, data BLOB NOT NULL, PRIMARY KEY (project, model, hash));
 -- Verbindung zu GitLab oder GitHub. token verlässt den Server nie, siehe repos.py
 CREATE TABLE IF NOT EXISTS repos (
   project TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE, kind TEXT NOT NULL, url TEXT NOT NULL, branch TEXT NOT NULL,

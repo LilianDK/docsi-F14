@@ -28,6 +28,7 @@ helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 - Kapitel und Abschnitte: `app/book_template.py`. Die ids nie ändern, Texte, Links und Vergleiche hängen daran.
 - Tabellenformat und Linkregeln gibt es zweimal, in Python und JavaScript (`tables`, `links`), auch die Nummern von Tabellen und Abbildungen und was als Abkürzung zählt (`abbreviations`), ebenso die Auszeichnung im Text (`marks.py`, `js/markdown.js`, Rückweg in `js/markdown-write.js`). Immer beide ändern.
 - Sprachen der Dokumentation stehen nur in `app/languages.py`. Neue Texte der Oberfläche über `T()` (`js/text.js`), damit sie übersetzbar bleiben.
+- „Buch fragen“: Suche und alle Einstellungen in `app/rag.py`. Serveradressen kommen nur aus Umgebungsvariablen, nie aus der Oberfläche. Nach Änderungen `tools/fragen.py`.
 - Begriffsmodell: Regeln in `app/concepts.py`, Dateiformat dort in `FIELDS` und `File`. Andere Bücher zeigen nur Bestätigtes, das in ihnen vorkommt.
 - Barrierefreiheit nach WCAG 2.2 AA ist Pflicht: Tastatur, Fokus, Namen, Kontrast in hell und dunkel, 400 % Zoom. Vor jeder Auslieferung `tools/wcag.cjs`.
 - Kein Normtext in Vorlagen oder Beispielen.

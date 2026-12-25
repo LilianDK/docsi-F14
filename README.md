@@ -122,7 +122,17 @@ Wörter. Läuft Ollama direkt auf dem Rechner, genügt `ollama pull bge-m3`. Was
 „KI fragen“ an einem Hinweis nutzt das große Modell (`LLM_MODEL`): Es beurteilt den Treffer und schlägt eine Lösung vor.
 Die Schwelle misst die App je Modell an den Beispielen in `app/similar_examples.json`.
 
-Dazu achtet sie auf klare Sprache, frei nach dem Tipp „80 % des Wegs zu ASD-STE100“: kurze Sätze, eine Anweisung je Satz, aktiv, ein Wort
+**Buch fragen** sucht in großen Büchern die passenden Stellen (`app/rag.py`): nach Wörtern, nach Bedeutung (`LLM_EMBED_MODEL`) und über
+das Begriffsmodell. Dort erkennt es Begriffe der Frage, auch Synonyme, und folgt ihren Beziehungen. Es zählt nur, was bestätigt ist und was
+das Buch zeigen darf. Alles lässt sich unter Projekte › KI › „Suche einstellen“ ändern und dort mit einem Testfeld prüfen, mit und ohne
+Begriffsmodell nebeneinander. Bücher bis 12.000 Zeichen liest die KI ganz.
+
+Ein Reranker ist ein eigenes kleines Modell, das die Treffer neu ordnet. Er braucht einen Server mit `/v1/rerank`, den Ollama nicht anbietet.
+Zum Beispiel llama.cpp: `llama-server -m bge-reranker-v2-m3.gguf --reranking --port 8012`, dann `LLM_RERANK_BASE_URL=http://localhost:8012/v1`.
+Mit vLLM geht es genauso. Ohne Server entfällt der Schritt, oder das Antwortmodell übernimmt ihn (langsamer).
+`python tools/fragen.py --ki` misst an 26 Beispielfragen, wie oft die richtige Stelle gefunden wird.
+
+Dazu achtet die Schreibhilfe auf klare Sprache, frei nach dem Tipp „80 % des Wegs zu ASD-STE100“: kurze Sätze, eine Anweisung je Satz, aktiv, ein Wort
 für eine Sache. Gezählt wird ohne KI (`app/style.py`), „Umformulieren“ nutzt das große Modell. Entwürfe der KI folgen denselben Regeln
 (`STYLE` in `app/llm/prompts.py`). Welche Wörter gelten, steht je Projekt auf der Seite Wortliste. Eine Prüfung nach der Norm ist das nicht.
 

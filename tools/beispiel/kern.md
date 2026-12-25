@@ -68,6 +68,7 @@ Tabelle: Bausteine des Servers | 26,74
 | `repos.py` | Holt den Stand eines Branches von GitLab oder GitHub |
 | `changes.py` | Vergleicht zwei Fassungen eines Buchs |
 | `similar.py`, `style.py` | Schreibhilfe: Doppeltes, passende Links, klare Sprache |
+| `rag.py` | Sucht für „Buch fragen“ nach Wörtern, Bedeutung und Begriffsmodell |
 | `tables.py`, `links.py` | Regeln für Tabellen und Links |
 | `sphinx_export.py` | Gibt ein Buch als Sphinx-Projekt aus |
 | `llm/` | Prompts und Anbindung an das Sprachmodell |
@@ -267,7 +268,9 @@ Tabelle: Einstellungen | 28,24,48
 | `LLM_REASONING_EFFORT` | none | Wie lange das Modell vor der Antwort nachdenkt. Leer: der KI-Server entscheidet |
 | `LLM_MAX_CHARS` | 60000 | So viele Zeichen gehen höchstens an die KI |
 | `LLM_VERIFY_TLS` | true | Zertifikat des KI-Servers prüfen |
-| `LLM_EMBED_MODEL` | bge-m3 | Kleines Modell der Schreibhilfe, leer heißt nur Wörter vergleichen |
+| `LLM_EMBED_MODEL` | bge-m3 | Kleines Modell für Schreibhilfe und Suche, leer heißt nur Wörter vergleichen |
+| `LLM_RERANK_BASE_URL` | leer | Server des Rerankers für „Buch fragen“, leer heißt ohne diesen Schritt |
+| `LLM_RERANK_MODEL` | bge-reranker-v2-m3 | Name des Rerankers |
 | `REPO_HOSTS` | leer | Freigegebene Git-Server, leer heißt jeder, den ein Administrator einträgt |
 | `REPO_VERIFY_TLS` | true | Zertifikat des Git-Servers prüfen |
 | `REPO_CA_FILE` | leer | Zertifikat der eigenen Zertifizierungsstelle für den Git-Server |
@@ -430,7 +433,7 @@ Prüfen Sie `LLM_BASE_URL` und ob der KI-Server läuft. In einem Container ist `
 
 **Antworten der KI übersehen Teile des Buchs**
 
-Bei langen Büchern kürzt die App den Text auf `LLM_MAX_CHARS` Zeichen und weist darauf hin. Auch der KI-Server hat eine Grenze. Stellen Sie beide passend ein, siehe [Configuration](#kern-configuration).
+Bei langen Büchern liest die KI nur die Stellen, die am besten zur Frage passen. Unter der Antwort steht, aus welchen Abschnitten sie stammen. Ein Administrator kann das auf der Seite „Projekte“ unter „Suche einstellen“ ändern und testen. Auch der KI-Server hat eine Grenze, siehe [Configuration](#kern-configuration).
 
 **Der Port ist belegt**
 

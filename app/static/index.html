@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/inbox.css">
 <link rel="stylesheet" href="css/concepts.css">
 <link rel="stylesheet" href="css/sheets.css">
+<link rel="stylesheet" href="css/rag.css">
 <link rel="stylesheet" href="css/narrow.css">
 <link rel="stylesheet" href="css/dackel.css">
 <link rel="stylesheet" href="css/intro.css">
@@ -120,6 +121,7 @@
   <div id="inbox-keys"></div>
 </main>
 <main class="users pages" id="sheets" hidden><div id="sheets-body"></div><p id="sheets-state" class="state" role="status"></p></main>
+<main class="users pages" id="rag" hidden><div id="rag-body"></div><p id="rag-state" class="state" role="status"></p></main>
 <main class="users pages" id="projects" hidden><div id="projects-body"></div><p id="project-state" class="state" role="status"></p></main>
 <main class="users pages" id="access" hidden>
   <p class="from"><a href="#projekte">Projekte</a></p><h1>Zugriff</h1>
@@ -144,6 +146,7 @@
 <aside id="chat" class="chat" aria-label="Buch fragen" hidden>
   <div class="chat-head"><h2 id="chat-title"></h2><button id="chat-close" type="button">Schließen</button></div>
   <p id="chat-scope" class="chat-scope"></p>
+  <details id="chat-limit" class="chat-limit"><summary></summary><div></div></details>
   <div id="chat-log" class="chat-log" role="log" tabindex="0" aria-label="Verlauf"></div>
   <form id="chat-form"><textarea id="ask" rows="2" maxlength="2000" placeholder="Frage zu diesem Buch" aria-label="Frage zu diesem Buch"></textarea>
     <div><button id="chat-send" class="go" type="submit">Fragen</button><button id="chat-clear" type="button">Verlauf löschen</button></div></form>
@@ -251,6 +254,7 @@
 <script src="js/review.js"></script>
 <script src="js/releases.js"></script>
 <script src="js/chat.js"></script>
+<script src="js/rag.js"></script>
 <script src="js/projects.js"></script>
 <script src="js/access.js"></script>
 <script src="js/references.js"></script>
