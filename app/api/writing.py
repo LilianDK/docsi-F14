@@ -14,6 +14,7 @@ import llm
 import similar
 import style
 import tables
+import vectors
 from api.common import LLM_ERRORS, Account, Id, Key, llm_failed
 
 MAX_TEXT = 200_000   # Zeichen je Abschnitt, steht auch in static/js/store.js
@@ -33,7 +34,7 @@ async def save_topic(project_id: Id, topic: Key, body: TopicText, account: Accou
         with db.write() as c:
             return books.save_topic(c, account, project_id, topic, body.title, body.text, body.tables, body.rev)
     saved = await run_in_threadpool(save)
-    similar.index_later(project_id)
+    vectors.index_later(project_id)
     return saved
 
 

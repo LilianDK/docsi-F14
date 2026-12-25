@@ -111,9 +111,16 @@ def working(c, project: str, book_id: str) -> dict:
             "chapters": [fill(t) for t in book["chapters"]]}
 
 
+FROZEN = ("id", "type", "title", "text", "tables")   # Felder eines Abschnitts, die in ein Release dürfen
+
+
+def _frozen(topic: dict) -> dict:
+    return {**{k: topic[k] for k in FROZEN if k in topic}, **({"sections": [_frozen(t) for t in topic["sections"]]} if "sections" in topic else {})}
+
+
 def _content(book: dict) -> str:
-    """Was ein Release festhält. Die Beschreibung der Zielgruppe bleibt draußen, sie ist nur für den Prompt."""
-    return db.dumps({k: v for k, v in book.items() if k != "audience"})
+    """Was ein Release festhält: nur, was hier aufgezählt ist. Beschreibung der Zielgruppe, Kommentare und interne Verweise bleiben draußen."""
+    return db.dumps({**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]]})
 
 
 def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:

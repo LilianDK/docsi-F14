@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.7.6
+
+- Aufgeräumt: Schreibhilfe und Stile sind auf kleinere Dateien verteilt. Ein Release enthält nur noch ausdrücklich aufgezählte Felder. Die Bedienung ist unverändert.
+
 ### 0.7.5
 
 - „Endnutzer“ und „Auditor“ gibt es von Anfang an als Zielgruppen, mit fertiger Beschreibung für die KI. Bestehende Installationen bekommen „Endnutzer“ einmalig dazu. Beide lassen sich umbenennen, anpassen und entfernen.

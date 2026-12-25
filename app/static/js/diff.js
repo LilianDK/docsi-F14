@@ -60,7 +60,7 @@ const Diff = {
   flat: b => b.chapters.flatMap((c, i) => [c, ...(c.sections || [])].map((t, j) => ({ ...t, nr: j ? `${i + 1}.${j}` : `${i + 1}` })))
 };
 {
-  const { esc, when } = Docs, SIGN = { "": "", del: "−", ins: "+", mix: "±" }, NAME = { del: "Entfernt", ins: "Neu", mix: "Geändert" };
+  const { esc } = Docs, SIGN = { "": "", del: "−", ins: "+", mix: "±" }, NAME = { del: "Entfernt", ins: "Neu", mix: "Geändert" };
   const sign = op => `<span class="dsign"${op ? ` role="img" aria-label="${NAME[op]}"` : ' aria-hidden="true"'}>${SIGN[op]}</span>`;
   // Links lesbar, mit Nummer und Titel aus dem jeweiligen Stand
   const say = (t, b) => esc(Links.plain(t, b, g => !g ? "Link defekt" : `Link zu ${g.web ? g.href : `${g.nr} ${g.title}`}`));

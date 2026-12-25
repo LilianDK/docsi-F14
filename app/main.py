@@ -10,7 +10,8 @@ Aufbau:
   database.py       SQLite im Datenordner
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
-  similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen
+  similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen, dazu paragraphs.py (Absätze) und vectors.py (Bedeutung)
+  style.py          Schreibhilfe: klare Sprache, Wortliste
   local_mode.py     Ausprobieren auf dem eigenen Rechner ohne Anmeldung
   sphinx_export.py  Buch als Sphinx-Projekt (ZIP)
   tables.py         Tabellen: Format, Text daraus, Umwandlung für KI und Export
@@ -28,9 +29,9 @@ import books
 import inventory
 import llm
 import local_mode
-import similar
 import tables
 import tracing
+import vectors
 from api import accounts, chat, comments, covers, projects, releases, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
@@ -88,7 +89,7 @@ def healthz():
 
 @app.get("/api/health")
 async def health(_account: Account):
-    return {"app": "ok", "version": VERSION, "build": BUILD, "tracing": tracing.enabled(), "embed": await similar.status(), "embed_model": llm.embed_model(), **await llm.check(llm.settings())}
+    return {"app": "ok", "version": VERSION, "build": BUILD, "tracing": tracing.enabled(), "embed": await vectors.status(), "embed_model": llm.embed_model(), **await llm.check(llm.settings())}
 
 
 @app.get("/api/release-notes")

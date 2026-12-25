@@ -11,6 +11,7 @@ from conftest import write
 import config
 import llm
 import similar
+import vectors
 
 BACKUP = "Das Backup läuft jede Nacht um 2 Uhr und sichert die Datenbank sowie alle hochgeladenen Dateien."
 AGAIN = "Jede Nacht um 2 Uhr werden die Datenbank und alle hochgeladenen Dateien gesichert."
@@ -24,10 +25,10 @@ def ask(client, project, text, topic="kern-installation"):
 
 
 def test_words_separate_the_examples():
-    score = {k: [similar.same_words(a, b) for a, b in pairs] for k, pairs in similar.EXAMPLES.items()}
+    score = {k: [similar.same_words(a, b) for a, b in pairs] for k, pairs in vectors.EXAMPLES.items()}
     assert max(score["verwandt"]) < similar.SAME_WORDS - .08
     assert sum(s >= similar.SAME_WORDS for s in score["doppelt"]) >= len(score["doppelt"]) - 1
-    assert not any(similar.parallel(a, b) for a, b in similar.EXAMPLES["doppelt"])
+    assert not any(similar.parallel(a, b) for a, b in vectors.EXAMPLES["doppelt"])
 
 
 def test_same_sentence_about_something_else_is_not_double():
@@ -122,9 +123,9 @@ def embedder(monkeypatch):
     """KI-Server mit einem Modell, das Bedeutung kennt: Paare aus EXAMPLES["doppelt"] und BACKUP/OTHER liegen nah beieinander."""
     monkeypatch.setattr(config, "LLM_EMBED_MODEL", "bge-m3")
     monkeypatch.setitem(llm.embed.__globals__, "_paused_until", 0.0)
-    similar._memory.clear()
-    similar._limits.clear()
-    near = [*similar.EXAMPLES["doppelt"][1:], [BACKUP, AGAIN, OTHER]]
+    vectors._memory.clear()
+    vectors._limits.clear()
+    near = [*vectors.EXAMPLES["doppelt"][1:], [BACKUP, AGAIN, OTHER]]
     state = {"status": 200, "calls": [], "blind": False}
 
     def handle(request):
@@ -148,14 +149,14 @@ def embedder(monkeypatch):
 
 def test_meaning_finds_other_words(client, project, embedder, data_dir):
     write(client, project, "kern-backup", BACKUP)
-    asyncio.run(similar.index(project.split("/")[-1]))
+    asyncio.run(vectors.index(project.split("/")[-1]))
     assert ask(client, project, OTHER)["hints"][0]["id"] == "kern-backup"
     calls = len(embedder["calls"])
     ask(client, project, OTHER)
     assert len(embedder["calls"]) == calls   # derselbe Text wird nicht noch einmal berechnet
     # Was nicht mehr im Buch steht, verschwindet auch aus den Vektoren
     write(client, project, "kern-backup", "kurz", rev=1)
-    asyncio.run(similar.index(project.split("/")[-1]))
+    asyncio.run(vectors.index(project.split("/")[-1]))
     assert sqlite3.connect(data_dir / "docsi.db").execute("SELECT COUNT(*) FROM vectors").fetchone() == (0,)
 
 

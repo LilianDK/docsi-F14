@@ -1,4 +1,4 @@
-/* Bildlaufleiste wird beim Rollen deutlicher (Klasse rolling, siehe books.css) */
+/* Bildlaufleiste wird beim Rollen deutlicher (Klasse rolling, siehe css/books.css) */
 {
   const timers = new Map();
   addEventListener("scroll", e => {

@@ -201,3 +201,9 @@ def test_own_audience_for_users_is_not_doubled(client, project):
     client.put(f"/api/audiences/u{'1' * 16}", json={"name": "Anwender", "description": "Meine"})
     books.first_audiences()
     assert [b["title"] for b in client.get(project).json()["books"]][1:] == ["Dokumentation für Auditor", "Dokumentation für Anwender"]
+
+
+def test_release_holds_only_listed_fields():
+    topic = {"id": "kern-a", "type": "concept", "title": "A", "text": "x", "verweis": "intern"}
+    content = books._content({"title": "B", "cover": {}, "audience": {"name": "geheim"}, "verweise": ["intern"], "chapters": [{**topic, "sections": [topic]}]})
+    assert "intern" not in content and "geheim" not in content and "kern-a" in content

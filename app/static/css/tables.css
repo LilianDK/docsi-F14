@@ -1,0 +1,57 @@
+/* Tabellen: nur waagerechte Linien */
+.scroll { overflow-x: auto; margin: 20px 0 24px; }
+.scroll table { width: 100%; border-collapse: collapse; font-size: var(--size-small); line-height: 1.45; }
+.scroll table.many { min-width: 760px; }
+caption { padding: 0 0 10px; text-align: left; color: var(--muted); }
+:is(.scroll, .table-area) :is(th, td) { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.scroll :is(th, td) { word-break: normal; overflow-wrap: break-word; }
+.scroll th { color: var(--heading); font-weight: 600; }
+.scroll thead tr:last-child th, .scroll thead th[rowspan] { border-bottom-color: var(--heading); }
+.scroll :is(th, td):first-child:not([class*="f-"]) { padding-left: 0; }
+:is(th, td).a-c { text-align: center !important; }
+:is(th, td).a-r { text-align: right !important; font-variant-numeric: tabular-nums; }
+:is(th, td).b { font-weight: 600; color: var(--heading); }
+:is(th, td).m { font-family: var(--mono); font-size: var(--size-tiny); color: var(--heading); }
+.f-1 { background: var(--cell-1); } .f-2 { background: var(--cell-2); } .f-3 { background: var(--cell-3); } .f-4 { background: var(--cell-4); } .f-5 { background: var(--cell-5); }
+.tables > div { margin-top: 16px; }
+.tables .linking { margin: 0; }
+.tables b { color: var(--heading); }
+
+/* Fenster „Tabelle bearbeiten“ */
+.table-box { width: min(1240px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); padding: 24px 28px 14px; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow-dialog); }
+.table-box[open] { display: flex; flex-direction: column; }
+.table-box::backdrop { background: var(--dim); }
+.table-title { font-size: var(--size-small); color: var(--muted); }
+#table-caption, #table-code, #table-width, #table-head { border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; color: var(--text); }
+#table-caption { display: block; width: 100%; min-height: 40px; padding: 4px 0; font: 400 var(--size-h3) var(--serif); color: var(--heading); }
+:is(#table-caption, #table-code, #table-width, #table-head):focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
+.table-tools { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 12px 0; font-size: var(--size-small); color: var(--muted); }
+.table-tools > div { display: flex; align-items: center; min-height: 38px; }
+.table-tools span { margin-right: 6px; }
+.table-tools label { display: flex; align-items: center; gap: 8px; }
+.table-tools button { min-height: 34px; padding: 0 8px; border: 0; border-radius: var(--radius); background: none; color: var(--heading); font-size: var(--size-small); font-weight: 500; cursor: pointer; }
+.table-tools button:hover:enabled { background: var(--chosen); }
+.table-tools button[aria-pressed="true"] { background: var(--chosen); font-weight: 600; }
+.table-tools .fills button { width: 26px; min-height: 26px; height: 26px; margin: 0 3px; padding: 0; border: 1px solid var(--field); border-radius: var(--radius); }
+.table-tools .fills button.f-1 { background: var(--cell-1); } .table-tools .fills button.f-2 { background: var(--cell-2); } .table-tools .fills button.f-3 { background: var(--cell-3); } .table-tools .fills button.f-4 { background: var(--cell-4); } .table-tools .fills button.f-5 { background: var(--cell-5); }
+.table-tools .fills button[aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
+#table-width { width: 52px; min-height: 32px; padding: 0; text-align: right; }
+#table-head { min-height: 32px; }
+#table-head option { background: var(--surface); }
+#table-wide { width: 17px; height: 17px; accent-color: var(--action); }
+.table-area { flex: 1; min-height: 160px; overflow: auto; margin: 0 -4px; padding: 4px; }
+#table-grid { width: 100%; border-collapse: collapse; font-size: var(--size-small); line-height: 1.45; }
+.table-area #table-grid td { position: relative; min-width: 48px; padding: 0; border: 1px solid var(--line); cursor: text; }
+#table-grid td.head { font-weight: 600; color: var(--heading); border-bottom-color: var(--heading); }
+#table-grid td > div { min-height: 38px; padding: 8px 10px; outline: none; white-space: pre-wrap; }
+#table-grid td.sel { box-shadow: inset 0 0 0 2px var(--here); }
+#table-grid.many-sel td.sel { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--here) 22%, transparent); }
+.grip { position: absolute; top: 0; right: -5px; z-index: 1; width: 9px; height: 100%; cursor: col-resize; touch-action: none; }
+.grip:hover, .grip:active { background: linear-gradient(to right, transparent 3px, var(--here) 3px 6px, transparent 6px); }
+#table-latex { padding-top: 12px; font-size: var(--size-small); color: var(--muted); }
+#table-code { display: block; width: 100%; padding: 8px 0; font: var(--size-tiny)/1.5 var(--mono); resize: vertical; }
+.table-box .vrow { padding-top: 10px; }
+.table-box .vrow button { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none; color: var(--heading); font-size: var(--size-ui); font-weight: 500; cursor: pointer; }
+.table-box .vrow button:hover:enabled { background: var(--chosen); }
+.table-box .vrow .go { padding: 0 18px; margin: 0; background: var(--action); color: var(--on-action); font-weight: 600; }
+.table-box .vrow .go:hover:enabled { background: color-mix(in srgb, var(--action) 86%, var(--primary)); }

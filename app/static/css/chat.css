@@ -1,0 +1,49 @@
+/* Chat je Buch */
+.chat { position: fixed; top: var(--topbar-height); right: 0; bottom: 0; z-index: 7; display: flex; flex-direction: column; width: min(400px, 100%); padding: 20px 28px 16px; background: var(--surface); border-left: 1px solid var(--line); }
+.chat-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.chat h2 { margin: 8px 0 0; font-size: var(--size-h3); }
+.chat button { margin-right: -12px; color: var(--primary); }
+.chat .go { margin: 0 4px 0 0; color: var(--on-action); }
+.chat-scope { margin: 4px 0 16px; font-size: var(--size-small); color: var(--muted); }
+.chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 16px; }
+.chat-log p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.chat-log .q { width: fit-content; max-width: 88%; margin: 8px 0 14px auto; padding: 9px 14px; border-radius: var(--radius); background: var(--quiet); }
+.chat-log .a { margin-bottom: 24px; font: var(--size-field)/1.6 var(--serif); }
+.chat-log .a > * { margin: 0 0 10px; font-size: var(--size-field); }
+.chat-log .a :is(ul, ol) { padding-left: 1.4em; }
+.chat-log .a .sub { font-size: var(--size-lead); }
+.chat-log .err { color: var(--muted); }
+.chat-log ul { margin: 6px 0 0; padding-left: 1.2em; }
+.chat textarea { display: block; margin-bottom: 10px; resize: none; }
+
+@media (min-width: 1100px) {
+  #reader { --both: calc(var(--column) + 40px + var(--notes)); }
+  #chapter { max-width: var(--both); }
+  :is(.notes-off, .asking) #chapter { max-width: var(--column); }
+  .topic { display: grid; grid-template-columns: minmax(0, var(--column)) var(--notes); gap: 40px; }
+  .notes-off .topic { display: block; }
+  /* Ohne Kommentare dürfen Tabellen und Code über den Text hinausragen, nach beiden Seiten gleich weit */
+  .asking #reader { --room: calc(100vw - var(--sidebar) - 2 * var(--gutter) - 472px); }
+  :is(.notes-off, .asking) .topic > .content > :is(.scroll, pre) { width: fit-content; min-width: 100%; max-width: max(100%, min(var(--column-wide), var(--room))); margin-left: 50%; transform: translateX(-50%); }
+  /* Rechts am Rand der Fläche bleibt der Griff beim Lesen stehen, die Suche sitzt über der Kommentarspalte */
+  .reader { padding-inline: calc(var(--edge) + 56px); }
+  .ntools { display: contents; }
+  #find-notes { position: absolute; top: 28px; right: max(var(--edge) + 56px, (100% - var(--both)) / 2); width: var(--notes); }
+  .reader:has(#find-notes:not([hidden])) .topic:first-of-type .thread { padding-top: 64px; }
+  #note-hits { left: auto; right: 0; }
+  .notes-grip { position: absolute; inset: 28px calc(var(--edge) / 2) var(--pattern-height) auto; }
+  #reader:not(.notes-off) .notes-grip { right: max(var(--edge) / 2, (100% - var(--both)) / 2 - 52px); }
+  .notes-grip > button { position: sticky; top: calc(var(--topbar-height) + 16px); width: 40px; padding: 0; }
+  #notes-fold:has(.badge) { flex-direction: column; padding: 10px 0; }
+  #find-open { top: calc(var(--topbar-height) + 84px); }
+  .topic .thread { padding-top: 8px; }
+  .topic > .content { min-width: 0; }
+  .asking #reader, .asking .release { margin-right: 400px; }
+  .asking .topic { display: block; }
+  .asking :is(.version, .rbar) { padding-right: var(--gutter); }
+  /* „Abschnitt kommentieren“ erst zeigen, wenn man beim Abschnitt ist */
+  @media (hover: hover) {
+    :is(.tform > .link, .last) { opacity: 0; transition: opacity .15s; }
+    .topic:hover :is(.tform > .link, .last), .thread:focus-within .last, .tform > .link:focus-visible { opacity: 1; }
+  }
+}
