@@ -43,9 +43,11 @@ def data_dir(tmp_path, monkeypatch):
     """Jeder Test bekommt einen eigenen, leeren Datenordner."""
     import auth
     import config
+    from llm import limit
     monkeypatch.setattr(config, "DATA_DIR", str(tmp_path))
     monkeypatch.setattr(auth, "_scrypt", lambda password, salt: password.encode() + salt)   # Rechenzeit sparen
     auth._fails.clear()
+    limit._ollama.clear()
     monkeypatch.setattr(config, "LLM_EMBED_MODEL", "")   # Schreibhilfe ohne Modell, test_similar.py stellt eins ein
     return tmp_path
 
@@ -58,14 +60,37 @@ class FakeLLM:
         self.status = 200
         self.finish_reason = "stop"
         self.requests: list[dict] = []
+        self.ollama: dict | None = None   # {num_ctx: Grenze des geladenen Modells, most: höchste}
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"data": [{"id": "gemma4:latest"}]})
+        if "/api/" in request.url.path:   # die eigene Schnittstelle von Ollama, nur wenn ein Test sie einschaltet
+            return self.handle_ollama(request)
         self.requests.append(json.loads(request.content))
         if self.status != 200:
             return httpx.Response(self.status, json={"error": {"message": "kaputt"}})
         return httpx.Response(200, json={"choices": [{"message": {"content": self.answer}, "finish_reason": self.finish_reason}]})
+
+
+    def handle_ollama(self, request: httpx.Request) -> httpx.Response:
+        if self.ollama is None:
+            return httpx.Response(404)
+        path = request.url.path
+        if path == "/api/version":
+            return httpx.Response(200, json={"version": "0.13.0"})
+        if path == "/api/ps":
+            return httpx.Response(200, json={"models": [{"name": "gemma4:latest", "size": 200, "size_vram": 150, "context_length": self.ollama["num_ctx"]}]})
+        if path == "/api/show":
+            return httpx.Response(200, json={"model_info": {"gemma4.context_length": self.ollama["most"]}})
+        body = json.loads(request.content)
+        self.requests.append(body)
+        self.ollama["num_ctx"] = body["options"]["num_ctx"]
+        if self.status != 200:
+            return httpx.Response(self.status, json={"error": "kaputt"})
+        if sum(len(m["content"]) for m in body["messages"]) / 3.5 > body["options"]["num_ctx"]:
+            return httpx.Response(400, json={"error": "the input length exceeds the context length"})
+        return httpx.Response(200, json={"message": {"role": "assistant", "content": self.answer}, "done_reason": self.finish_reason, "prompt_eval_count": 9, "eval_count": 2})
 
 
 @pytest.fixture

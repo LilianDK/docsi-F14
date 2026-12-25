@@ -44,10 +44,23 @@ def _collect(account: dict, project: str, book: str, body: Scope) -> dict:
                 "delta": changes.as_text(frozen["changes"]) if frozen else None, "settings": rag.load(c)}
 
 
-async def _prepare(project: str, found: dict, question: str, before: str, settings: rag.Settings) -> dict:
+async def _prepare(project: str, found: dict, question: str, before: str, settings: rag.Settings, used: int = 0) -> dict:
     if not found["facts"]:   # Ein Release ohne eigenes Begriffsmodell: Das heutige hilft nur beim Finden
         settings = settings.model_copy(update={"facts": False})
-    return await rag.prepare(project, found["book"], found["extra"], found["graph"], found["delta"], question, before, settings, found["only"], found["text"])
+    return await rag.prepare(project, found["book"], found["extra"], found["graph"], found["delta"], question, before, settings, found["only"], found["text"], used)
+
+
+def _recent(history: list[Turn], room: int) -> list[dict]:
+    """Die letzten Nachrichten, die zusammen in room Zeichen passen, beginnend mit einer Frage."""
+    out = []
+    for t in reversed(history):
+        room -= len(t.content)
+        if room < 0:
+            break
+        out.insert(0, t.model_dump())
+    while out and out[0]["role"] != "user":
+        out.pop(0)
+    return out
 
 
 @router.post("/api/projects/{project_id}/books/{book}/chat")
@@ -56,10 +69,11 @@ async def chat(project_id: Id, book: Key, body: Question, account: Account):
     found = await run_in_threadpool(_collect, account, project_id, book, body)
     if not found["text"] and not found["extra"]:
         return {"text": "Hier gibt es keine Kommentare.", "read": [], "part": False, "cut_off": False}
-    before = next((t.content for t in reversed(body.history) if t.role == "user"), "")
-    ready = await _prepare(project_id, found, body.question, before, found["settings"])
-    messages = llm.chat_messages(found["book"]["title"], found["version"], ready["content"], ready["part"], [t.model_dump() for t in body.history], body.question)
     settings = rag.model_settings(found["settings"])
+    history = _recent(body.history, await llm.room(settings) // 4)
+    before = next((t.content for t in reversed(body.history) if t.role == "user"), "")
+    ready = await _prepare(project_id, found, body.question, before, found["settings"], len(body.question) + sum(len(t["content"]) for t in history))
+    messages = llm.chat_messages(found["book"]["title"], found["version"], ready["content"], ready["part"], history, body.question)
     try:
         answer = await llm.ask("llm-book-chat", messages, settings, book=book, part=ready["part"])
     except LLM_ERRORS as exc:

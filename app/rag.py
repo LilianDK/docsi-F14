@@ -281,7 +281,7 @@ def _best(scores: list[float], most: int) -> list[int]:
 
 async def _choose(question: str, texts: list[str], s: Settings) -> list[int]:
     """Das Antwortmodell als Reranker: Plätze der brauchbaren Stellen, beste zuerst."""
-    answer = await llm.ask("llm-rerank", llm.choose_messages(question, texts), model_settings(s))
+    answer = await llm.ask("llm-rerank", llm.choose_messages(question, texts, await llm.room(model_settings(s))), model_settings(s))
     try:
         order = json.JSONDecoder().raw_decode(answer["text"][answer["text"].index("{"):])[0]["reihenfolge"]
         return list(dict.fromkeys(n - 1 for n in order if type(n) is int and 0 < n <= len(texts)))
@@ -392,10 +392,12 @@ def _follows(question: str) -> bool:
     return len(question.split()) < 3 or bool(_BACK.search(question))
 
 
-async def prepare(project: str, book: dict, extra: list[dict], graph: dict, delta: str | None, question: str, before: str, s: Settings, only: set[str] | None = None, text: bool = True) -> dict:
-    """{content, part, spots, picked, facts, steps}. extra: Kommentare. before: vorige Frage, sie hilft bei kurzen Nachfragen. text: Buchtext mitlesen."""
-    changed = f"\n\n{delta[:config.LLM_MAX_CHARS // 4]}" if delta else ""
-    room = config.LLM_MAX_CHARS - len(changed)
+async def prepare(project: str, book: dict, extra: list[dict], graph: dict, delta: str | None, question: str, before: str, s: Settings, only: set[str] | None = None, text: bool = True, used: int = 0) -> dict:
+    """{content, part, spots, picked, facts, steps}. extra: Kommentare. before: vorige Frage, sie hilft bei kurzen Nachfragen. text: Buchtext mitlesen. used: Zeichen,
+    die Frage und Verlauf schon brauchen."""
+    most = max(1_000, await llm.room(model_settings(s)) - used)
+    changed = f"\n\n{delta[:most // 4]}" if delta else ""
+    room = most - len(changed)
     everything = _whole(book, extra, only, text)
     if len(everything) <= min(s.whole, room):
         return {"content": everything + changed, "part": False, "spots": [], "picked": [], "facts": [], "steps": []}

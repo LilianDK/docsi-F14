@@ -267,7 +267,7 @@ Tabelle: Einstellungen | 28,24,48
 | `LLM_TEMPERATURE` | 0.2 | Streuung der Antworten |
 | `LLM_TIMEOUT` | 300 | Wartezeit in Sekunden |
 | `LLM_REASONING_EFFORT` | none | Wie lange das Modell vor der Antwort nachdenkt. Leer: der KI-Server entscheidet |
-| `LLM_MAX_CHARS` | 60000 | So viele Zeichen gehen höchstens an die KI |
+| `LLM_MAX_CHARS` | 60000 | So viele Zeichen gehen höchstens an die KI, solange keine Token-Grenze bekannt ist |
 | `LLM_VERIFY_TLS` | true | Zertifikat des KI-Servers prüfen |
 | `LLM_EMBED_MODEL` | bge-m3 | Kleines Modell für Schreibhilfe und Suche, leer heißt nur Wörter vergleichen |
 | `LLM_RERANK_BASE_URL` | leer | Server des Rerankers für „Buch fragen“, leer heißt ohne diesen Schritt |
@@ -434,7 +434,7 @@ Prüfen Sie `LLM_BASE_URL` und ob der KI-Server läuft. In einem Container ist `
 
 **Antworten der KI übersehen Teile des Buchs**
 
-Bei langen Büchern liest die KI nur die Stellen, die am besten zur Frage passen. Unter der Antwort steht, aus welchen Abschnitten sie stammen. Ein Administrator kann das auf der Seite „Projekte“ unter „Suche einstellen“ ändern und testen. Auch der KI-Server hat eine Grenze, siehe [Configuration](#kern-configuration).
+Bei langen Büchern liest die KI nur die Stellen, die am besten zur Frage passen. Unter der Antwort steht, aus welchen Abschnitten sie stammen. Ein Administrator kann das auf der Seite „Projekte“ unter „KI und Suche einstellen“ ändern und testen. Dort steht auch die Token-Grenze der KI. Ist ein Text zu lang, meldet die App das.
 
 **Der Port ist belegt**
 

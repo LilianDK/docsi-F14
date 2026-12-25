@@ -7,13 +7,42 @@ import re
 import zlib
 
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 app = FastAPI()
+served = {"context": 4096}   # Grenze des „geladenen“ Modells, wie bei Ollama
 
 
 @app.get("/v1/models")
 def models():
     return {"data": [{"id": "mock"}]}
+
+
+@app.get("/api/version")
+def version():
+    return {"version": "mock"}
+
+
+@app.get("/api/ps")
+def loaded():
+    return {"models": [{"name": "mock", "size": 100, "size_vram": 100 if served["context"] <= 16_384 else 70, "context_length": served["context"]}]}
+
+
+@app.post("/api/show")
+def show():
+    return {"model_info": {"mock.context_length": 131_072}}
+
+
+@app.post("/api/chat")
+async def own_chat(req: Request):
+    """Die eigene Schnittstelle von Ollama: Grenze je Anfrage, zu Langes wird abgelehnt."""
+    body = await req.json()
+    served["context"], prompt = body["options"]["num_ctx"], body["messages"][-1]["content"]
+    if sum(len(m["content"]) for m in body["messages"]) / 3.5 > served["context"]:
+        return JSONResponse({"error": "the input length exceeds the context length"}, 400)
+    word = re.match(r"Das Kennwort lautet (\w+)", prompt)
+    text = word[1] if word else (await chat(req))["choices"][0]["message"]["content"]
+    return {"message": {"role": "assistant", "content": text}, "done_reason": "stop", "prompt_eval_count": len(prompt) // 4, "eval_count": 40}
 
 
 @app.post("/v1/embeddings")

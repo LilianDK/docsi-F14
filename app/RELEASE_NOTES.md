@@ -9,6 +9,14 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.15.1
+
+- Die Token-Grenze der KI lässt sich in docsi einstellen, unter Projekte bei KI auf der Seite „KI und Suche einstellen“. Bei Ollama schickt docsi den Wert mit jeder Anfrage mit, am KI-Server ändert sich nichts.
+- Eine Prüfung zeigt, ob der Wert auf dem Rechner funktioniert, wie lange die Antwort dauert und ob das Modell in den Grafikspeicher passt.
+- docsi teilt Texte nach dieser Grenze auf. Was trotzdem nicht passt, wird gemeldet statt still gekürzt.
+- Beim KI-Entwurf steht der Hinweis auf gekürztes Material jetzt auch, wenn nur die vollständige Dokumentation zu lang war.
+- Bei anderen KI-Servern, zum Beispiel vLLM, dient der Wert als bekannte Grenze.
+
 ### 0.15.0
 
 - Kommen in der Dokumentation neue Begriffe öfter vor, fragt docsi im Eingang nach: aufnehmen, einem vorhandenen Begriff zuordnen oder ignorieren. Ignorierte kommen nicht wieder.

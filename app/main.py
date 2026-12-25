@@ -1,7 +1,7 @@
 """docsi-F14 · Software-Dokumentation als Bücher: Web-Oberfläche und API.
 
 Aufbau:
-  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, inbox, concepts, sheets
+  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets
   auth.py           Konten, Passwörter, Sitzungen
   books.py          Bücher zusammensetzen und Rechte prüfen (jeder Zugriff auf Inhalte)
   book_template.py  Kapitel und Abschnitte der Bücher, nach DITA typisiert
@@ -44,7 +44,7 @@ import local_mode
 import tables
 import tracing
 import vectors
-from api import accounts, chat, comments, concepts, covers, inbox, new_terms, projects, releases, sheets, writing
+from api import accounts, chat, comments, concepts, covers, inbox, limit, new_terms, projects, releases, sheets, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 
@@ -101,7 +101,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat, inbox, concepts, sheets, new_terms):
+for part in (accounts, projects, writing, comments, covers, releases, chat, limit, inbox, concepts, sheets, new_terms):
     app.include_router(part.router)
 
 

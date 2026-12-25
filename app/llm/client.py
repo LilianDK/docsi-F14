@@ -1,13 +1,17 @@
-"""Gespräch mit dem KI-Server über die OpenAI-kompatible Chat-Completions-API."""
+"""Gespräch mit dem KI-Server über die OpenAI-kompatible Chat-Completions-API.
+
+Ist eine Token-Grenze eingestellt und der Server ein Ollama, geht die Anfrage an dessen eigene Schnittstelle /api/chat. Nur dort lässt sie sich mitschicken.
+"""
 import re
 from dataclasses import dataclass
 
 import httpx
 
 import config
+import database as db
 import tracing
 
-from . import api_key
+from . import api_key, limit
 
 CERTIFICATE_HINT = ("Das Zertifikat des KI-Servers wird nicht anerkannt. Bei selbstsignierten Zertifikaten im eigenen Netz "
                     "LLM_VERIFY_TLS=false setzen (im Chart llm.verifyTls)")
@@ -15,15 +19,18 @@ CERTIFICATE_HINT = ("Das Zertifikat des KI-Servers wird nicht anerkannt. Bei sel
 
 @dataclass
 class LLMSettings:
-    """Verbindung zur KI, ausschließlich aus der .env bzw. den Umgebungsvariablen (im Cluster: ConfigMap/Secret)."""
+    """Verbindung zur KI aus der .env bzw. den Umgebungsvariablen (im Cluster: ConfigMap/Secret). Nur die Token-Grenze steht in der App."""
     base_url: str
     model: str
     api_key: str = ""
     verify_tls: bool = True
+    context: int = 0   # Token je Anfrage samt Antwort, 0: wie am Server eingestellt
 
 
 def settings() -> LLMSettings:
-    return LLMSettings(config.LLM_BASE_URL, config.LLM_MODEL, config.LLM_API_KEY, config.LLM_VERIFY_TLS)
+    with db.read() as c:
+        context = limit.load(c)
+    return LLMSettings(config.LLM_BASE_URL, config.LLM_MODEL, config.LLM_API_KEY, config.LLM_VERIFY_TLS, context)
 
 
 class LLMAnswerError(Exception):
@@ -42,30 +49,67 @@ async def models(s) -> list[str]:
 
 
 async def ask(name: str, messages: list[dict], s, **metadata) -> dict:
-    """Eine Anfrage an die KI. name und metadata erscheinen im Tracing. s: LLMSettings."""
-    payload = {"model": s.model, "messages": messages, "temperature": config.LLM_TEMPERATURE}
-    if config.LLM_REASONING_EFFORT:
-        payload["reasoning_effort"] = config.LLM_REASONING_EFFORT
+    """Eine Anfrage an die KI. name und metadata erscheinen im Tracing. s: LLMSettings. Was sicher nicht in die Grenze passt, geht gar nicht erst hinaus."""
+    most, length = await limit.limit(s), sum(len(m["content"]) for m in messages)
+    if most and length / 4 > most:
+        raise LLMAnswerError(_too_long(most, length))
+    direct = bool(s.context) and await limit.is_ollama(s)
+    url, payload = (f"{limit.root(s)}/api/chat", _for_ollama(messages, s)) if direct else (f"{s.base_url}/chat/completions", _for_openai(messages, s))
     with tracing.observe(name, as_type="generation", model=s.model,
-                         model_parameters={"temperature": config.LLM_TEMPERATURE}, input=tracing.content(messages),
+                         model_parameters={"temperature": config.LLM_TEMPERATURE, **({"context": s.context} if s.context else {})}, input=tracing.content(messages),
                          metadata=metadata) as gen:
         async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT, verify=s.verify_tls) as client:
-            resp = await client.post(f"{s.base_url}/chat/completions", json=payload, headers=api_key.headers(s.api_key))
-            if resp.status_code in (400, 422) and payload.pop("reasoning_effort", None):   # nicht jeder Server kennt das Feld
-                resp = await client.post(f"{s.base_url}/chat/completions", json=payload, headers=api_key.headers(s.api_key))
+            resp = await client.post(url, json=payload, headers=api_key.headers(s.api_key))
+            if _refused_length(resp):
+                raise LLMAnswerError(_too_long(most, length))
+            if resp.status_code in (400, 422) and payload.pop("think" if direct else "reasoning_effort", None) is not None:   # nicht jeder Server und nicht jedes Modell kennt das Feld
+                resp = await client.post(url, json=payload, headers=api_key.headers(s.api_key))
         resp.raise_for_status()
         try:
             data = resp.json()
-            choice = data["choices"][0]
-            text = _clean(choice["message"].get("content") or "")
+            text, stopped, usage = _read_ollama(data) if direct else _read_openai(data)
         except (ValueError, KeyError, IndexError, TypeError, AttributeError):
             raise LLMAnswerError("Die Antwort des KI-Servers hat ein unbekanntes Format.") from None
-        gen.update(output=tracing.content(text), usage_details=_usage(data.get("usage") or {}))
-    if not text and choice.get("finish_reason") == "length":
-        raise LLMAnswerError("Der Platz für die Antwort hat nicht gereicht. Der Kontext des Modells ist am KI-Server zu klein eingestellt.")
+        gen.update(output=tracing.content(text), usage_details=usage)
+    if not text and stopped == "length":
+        raise LLMAnswerError(f"Der Platz für die Antwort hat nicht gereicht. {_WHERE}")
     if not text:
         raise LLMAnswerError("Die KI hat keinen Text geliefert.")
-    return {"text": text, "model": s.model, "cut_off": choice.get("finish_reason") == "length"}
+    return {"text": text, "model": s.model, "cut_off": stopped == "length"}
+
+
+_WHERE = "Die Token-Grenze stellt ein Administrator unter „Projekte“ bei „KI und Suche einstellen“ ein."
+
+
+def _too_long(most: int, length: int) -> str:
+    size, known = f"{length // limit.CHARS:,}".replace(",", "."), f", die Grenze liegt bei {most:,}".replace(",", ".") if most else ""
+    return f"Der Text ist zu lang für die KI: rund {size} Token{known}. Es wurde nichts gekürzt und nichts geschickt. {_WHERE}" if most and length / 4 > most else \
+        f"Der Text ist zu lang für die KI, der Server hat ihn abgelehnt: rund {size} Token{known}. {_WHERE}"
+
+
+def _refused_length(resp: httpx.Response) -> bool:
+    """Lehnt der Server die Anfrage ab, weil sie nicht in das Kontextfenster passt? (Ollama und vLLM formulieren das verschieden)"""
+    return resp.status_code in (400, 413, 422, 500) and bool(re.search(r"context (length|size|window)|prompt (is )?too long|input length", resp.text[:2000], re.I))
+
+
+def _for_openai(messages: list[dict], s) -> dict:
+    return {"model": s.model, "messages": messages, "temperature": config.LLM_TEMPERATURE, **({"reasoning_effort": config.LLM_REASONING_EFFORT} if config.LLM_REASONING_EFFORT else {})}
+
+
+def _for_ollama(messages: list[dict], s) -> dict:
+    """truncate und shift: Ollama soll ablehnen, was nicht passt, statt still den Anfang wegzulassen. Ältere Fassungen übergehen die Felder."""
+    think = {"none": False, "low": "low", "medium": "medium", "high": "high"}.get(config.LLM_REASONING_EFFORT)
+    return {"model": s.model, "messages": messages, "stream": False, "truncate": False, "shift": False,
+            "options": {"num_ctx": s.context, "temperature": config.LLM_TEMPERATURE}, **({} if think is None else {"think": think})}
+
+
+def _read_openai(data: dict) -> tuple[str, str | None, dict | None]:
+    choice, usage = data["choices"][0], data.get("usage") or {}
+    return _clean(choice["message"].get("content") or ""), choice.get("finish_reason"), _usage(usage.get("prompt_tokens"), usage.get("completion_tokens"), usage.get("total_tokens"))
+
+
+def _read_ollama(data: dict) -> tuple[str, str | None, dict | None]:
+    return _clean(data["message"].get("content") or ""), data.get("done_reason"), _usage(data.get("prompt_eval_count"), data.get("eval_count"))
 
 
 def _clean(text: str) -> str:
@@ -75,9 +119,8 @@ def _clean(text: str) -> str:
     return wrapped[1].strip() if wrapped else text
 
 
-def _usage(usage: dict) -> dict | None:
-    pairs = {"input": usage.get("prompt_tokens"), "output": usage.get("completion_tokens"), "total": usage.get("total_tokens")}
-    return {k: v for k, v in pairs.items() if isinstance(v, int)} or None
+def _usage(asked, answered, total=None) -> dict | None:
+    return {k: v for k, v in {"input": asked, "output": answered, "total": total}.items() if isinstance(v, int)} or None
 
 
 def _is_certificate_error(exc: Exception) -> bool:

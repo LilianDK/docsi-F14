@@ -44,7 +44,7 @@ def test_real_errors_are_still_reported(fake_llm):
 
 def test_no_room_for_an_answer(fake_llm):
     fake_llm.answer, fake_llm.finish_reason = "", "length"
-    with pytest.raises(client.LLMAnswerError, match="Kontext"):
+    with pytest.raises(client.LLMAnswerError, match="Platz für die Antwort"):
         ask()
 
 

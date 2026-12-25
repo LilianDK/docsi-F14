@@ -113,8 +113,10 @@ docker compose exec ollama ollama pull gemma4
 docker compose exec ollama ollama pull bge-m3     # Schreibhilfe
 ```
 
-Ollama kürzt lange Anfragen ohne Fehlermeldung. Bei größeren Projekten mit `OLLAMA_CONTEXT_LENGTH=16384` oder mehr starten
-oder `LLM_MAX_CHARS` verkleinern.
+Ollama kürzt lange Anfragen von sich aus ohne Fehlermeldung. Deshalb gibt es unter Projekte › KI › „KI und Suche einstellen“ die
+Token-Grenze (Vorschlag 16.384). docsi schickt sie über `/api/chat` mit jeder Anfrage mit und lehnt zu Langes sichtbar ab. Bei Servern
+ohne diese Schnittstelle, z. B. vLLM, dort die Grenze des Servers eintragen, docsi teilt Texte danach auf. Ohne Angabe gilt bei Ollama
+die Grenze des geladenen Modells, sonst `LLM_MAX_CHARS`.
 
 Die Schreibhilfe meldet beim Bearbeiten doppelte Absätze und schlägt Links vor, immer nur innerhalb eines Buchs. Mit einem kleinen
 Embedding-Modell (`LLM_EMBED_MODEL`, Standard `bge-m3`) findet sie dieselbe Aussage auch in anderen Worten, ohne vergleicht sie nur
@@ -124,7 +126,7 @@ Die Schwelle misst die App je Modell an den Beispielen in `app/similar_examples.
 
 **Buch fragen** sucht in großen Büchern die passenden Stellen (`app/rag.py`): nach Wörtern, nach Bedeutung (`LLM_EMBED_MODEL`) und über
 das Begriffsmodell. Dort erkennt es Begriffe der Frage, auch Synonyme, und folgt ihren Beziehungen. Es zählt nur, was bestätigt ist und was
-das Buch zeigen darf. Alles lässt sich unter Projekte › KI › „Suche einstellen“ ändern und dort mit einem Testfeld prüfen, mit und ohne
+das Buch zeigen darf. Alles lässt sich unter Projekte › KI › „KI und Suche einstellen“ ändern und dort mit einem Testfeld prüfen, mit und ohne
 Begriffsmodell nebeneinander. Bücher bis 8.000 Zeichen liest die KI ganz.
 
 Neue Begriffe, die in der Dokumentation öfter vorkommen, schlägt docsi im Eingang vor (`app/new_terms.py`).

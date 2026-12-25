@@ -1,4 +1,4 @@
-/* Seite „Suche einstellen“, nur für Administratoren: alle Bestandteile von „Buch fragen“ und ein Testfeld, das jeden Schritt mit seinen Treffern zeigt.
+/* Seite „KI und Suche einstellen“, nur für Administratoren: Token-Grenze (limit.js), alle Bestandteile von „Buch fragen“ und ein Testfeld, das jeden Schritt mit seinen Treffern zeigt.
    Das Testfeld rechnet mit den Werten im Formular, auch wenn sie noch nicht gespeichert sind. */
 const Rag = {};
 {
@@ -17,7 +17,7 @@ const Rag = {};
     return `<form id="rag-form" class="user" autocomplete="off"><datalist id="rag-models">${info.models.map(m => `<option value="${esc(m)}">`).join("")}</datalist>
       ${part(T("Stellen"), T("Das Buch wird in kurze Stellen geteilt. Tabellen behalten ihren Kopf."),
         number("size", T("Zeichen je Stelle"), 200, 4000) + tick("overlap", T("Letzten Absatz in der nächsten Stelle wiederholen"), s.overlap)
-        + number("whole", T("Kleine Bücher bis zu so vielen Zeichen ganz lesen"), 0, 400000, T("0 heißt: immer suchen. Das Kontextfenster des Antwortmodells muss dafür reichen.")))}
+        + number("whole", T("Kleine Bücher bis zu so vielen Zeichen ganz lesen"), 0, 400000, T("0 heißt: immer suchen. Passt ein Buch nicht in die Token-Grenze, sucht docsi auch.")))}
       ${part(T("Wörter"), T("Vergleicht Wortstücke. Stark bei Namen, Einstellungen und Nummern."), tick("words", T("Nach Wörtern suchen"), s.words))}
       ${part(T("Bedeutung"), T("Vergleicht den Sinn. Findet auch andere Formulierungen und andere Sprachen."), tick("meaning", T("Nach Bedeutung suchen"), s.meaning) + model("embed", T("Embedding-Modell"), std.embed))}
       ${part(T("Begriffsmodell"), T("Erkennt Begriffe der Frage, auch Synonyme und Wörter, die man nicht verwenden soll. Folgt dann ihren Beziehungen. Es zählt nur, was bestätigt ist."),
@@ -57,7 +57,8 @@ const Rag = {};
       <label>${T("Frage")}<input id="rag-question" maxlength="2000" required value="${esc(asked)}"></label>${tick("with-answer", T("Auch antworten lassen, dauert länger"), false)}
       <p class="acts"><button type="submit" class="add">${T("Suchen")}</button></p></form><div id="rag-result" tabindex="-1" role="region" aria-label="${T("Ergebnis")}"></div></section>` : "";
   function draw() {
-    body.innerHTML = `<p class="from"><a href="#projekte">${T("Projekte")}</a></p><h1>${T("Suche einstellen")}</h1>
+    body.innerHTML = `<p class="from"><a href="#projekte">${T("Projekte")}</a></p><h1>${T("KI und Suche einstellen")}</h1>
+      <section id="limit"></section><h2>${T("Suche")}</h2>
       <p class="intro">${T("So sucht „Buch fragen“ die Stellen, aus denen die KI antwortet. Die Einstellungen gelten für alle Projekte und Bücher.")}</p>
       ${problem ? `<p class="bad">${esc(problem)}</p>` : info ? form() + trial() : `<p>${T("Wird geladen …")}</p>`}`;
     if (info && $("rag-result")) $("rag-result").innerHTML = shown();
@@ -69,12 +70,14 @@ const Rag = {};
       verbs = Store.project && Store.level("kern") > 1 ? (await Api.json("GET", Store.url("/books/kern/concepts"))).verbs : [];
     } catch (e) { info = null; problem = e.text; }
     draw();
+    if (info) Limit.draw();
   };
   body.addEventListener("click", e => {
     if (e.target.dataset.act !== "defaults") return;
-    info.settings = { ...info.defaults }; draw(); say(T("Vorgaben eingesetzt, noch nicht gespeichert.")); body.querySelector("[data-act=defaults]").focus();
+    info.settings = { ...info.defaults }; draw(); Limit.draw(); say(T("Vorgaben eingesetzt, noch nicht gespeichert.")); body.querySelector("[data-act=defaults]").focus();
   });
   body.addEventListener("submit", async e => {
+    if (e.target.id === "limit-form") return;
     e.preventDefault();
     const button = e.target.querySelector("[type=submit]");
     if (e.target.id === "rag-form") {

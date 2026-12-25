@@ -115,6 +115,9 @@ def show_hints(project_id: Id, topic: Key, account: Account):
 @router.post("/api/projects/{project_id}/topics/{topic}/draft")
 async def draft_topic(project_id: Id, topic: Key, account: Account):
     """Vorschlag der KI für einen Abschnitt. Gespeichert wird nichts, das entscheidet, wer schreibt."""
+    settings = llm.settings()
+    room = await llm.room(settings)
+
     def collect():
         with db.read() as c:
             book_id = books.book_of_topic(c, topic)
@@ -129,9 +132,8 @@ async def draft_topic(project_id: Id, topic: Key, account: Account):
             hint = next(t["hint"] for t in links.flat(books.templates(c)[book_id]) if t["id"] == topic)
         now = next(t for t in links.flat(book) if t["id"] == topic)
         found = {"name": project["name"], "inventory": json.loads(project["inventory"])}
-        return *llm.section_messages(found, book, now, hint, core, style.limit(now["type"]), terms), now.get("tables", [])
+        return *llm.section_messages(found, book, now, hint, core, style.limit(now["type"]), terms, room), now.get("tables", [])
     messages, truncated, own = await run_in_threadpool(collect)
-    settings = llm.settings()
     try:
         answer = await llm.ask("llm-write-section", messages, settings, topic=topic, truncated=truncated)
     except LLM_ERRORS as exc:
