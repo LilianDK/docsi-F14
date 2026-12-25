@@ -1,7 +1,7 @@
 # docsi-F14 im Cluster
 
-So kommt docsi-F14 mit Argo CD in den Cluster und an ein vorhandenes Langfuse. Die Reihenfolge ist wichtig: Erst der letzte Schritt
-in Teil 1 veröffentlicht etwas.
+So kommt docsi-F14 mit Argo CD in den Cluster und an ein vorhandenes Langfuse. Legen Sie zuerst das
+Repository bei Docker Hub an, denn GitHub baut und veröffentlicht das Image bei jedem Push auf `main`.
 
 Ersetzen Sie in den Befehlen alles in `<…>`. Geben Sie Zugangsdaten nur in GitHub und in Ihrem eigenen Terminal ein, nie im Repository.
 
@@ -12,8 +12,7 @@ Ersetzen Sie in den Befehlen alles in `<…>`. Geben Sie Zugangsdaten nur in Git
 2. Erstellen Sie bei Docker Hub zwei Zugriffstoken: einen mit „Read & Write“ für GitHub, einen mit „Read-only“ für den Cluster.
 3. Öffnen Sie in GitHub **Settings > Secrets and variables > Actions**. Legen Sie die Secrets `DOCKERHUB_USERNAME` und
    `DOCKERHUB_TOKEN` an, mit dem Token für GitHub.
-4. Legen Sie dort zuletzt unter „Variables“ `DOCKERHUB_BEREIT` mit dem Wert `ja` an. Vorher baut GitHub nichts.
-5. Starten Sie unter **Actions > Docker Hub** den Ablauf mit „Run workflow“.
+4. Starten Sie unter **Actions > Docker Hub** den Ablauf mit „Run workflow“.
 
 Der Ablauf baut das Image, lädt es hoch und trägt Name und Tag in `charts/docsif14/values-prod.yaml` ein. Danach läuft er bei jedem Push
 auf `main` von selbst.

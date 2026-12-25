@@ -1,8 +1,7 @@
 # Baut das Image und lädt es auf Docker Hub hoch.
-# Läuft erst, wenn in GitHub die Variable DOCKERHUB_BEREIT auf „ja“ steht. Vorher das Docker-Hub-Repository docsi-f14-app privat
-# anlegen, sonst legt der erste Push es je nach Kontoeinstellung öffentlich an. Schritt für Schritt: docs/cluster.md
+# Vorher das Docker-Hub-Repository docsi-f14-app privat anlegen, sonst legt der erste Push es je nach Kontoeinstellung
+# öffentlich an. Schritt für Schritt: docs/cluster.md
 # Einmalig in GitHub unter Settings > Secrets and variables > Actions anlegen:
-#   Variable DOCKERHUB_BEREIT = ja (zuletzt)
 #   DOCKERHUB_USERNAME  Docker-Hub-Benutzername
 #   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write")
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
@@ -33,7 +32,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'pull_request' || vars.DOCKERHUB_BEREIT == 'ja'
     runs-on: ubuntu-latest
     strategy:
       matrix:
