@@ -79,7 +79,8 @@ Dazu achtet sie auf klare Sprache, frei nach dem Tipp „80 % des Wegs zu ASD-ST
 für eine Sache. Gezählt wird ohne KI (`app/style.py`), „Umformulieren“ nutzt das große Modell. Entwürfe der KI folgen denselben Regeln
 (`STYLE` in `app/llm/prompts.py`). Welche Wörter gelten, steht je Projekt auf der Seite Wortliste. Eine Prüfung nach der Norm ist das nicht.
 
-Tracing mit Langfuse ist aus, bis `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` gesetzt sind.
+Tracing mit Langfuse ist aus, bis `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` gesetzt sind. Es erfasst jeden Aufruf an die KI mit Dauer,
+Tokens und Fehlern. Texte gehen nur mit `LANGFUSE_LOG_CONTENT=true` dorthin.
 
 ## Entwicklung
 
@@ -93,19 +94,14 @@ Ohne Modell testen: `uvicorn tools.mock_llm:app --port 11999`, dazu `LLM_BASE_UR
 
 - **Kapitel und Abschnitte**: `app/book_template.py`.
 - **Version**: `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
-- **SBOM**: nach Änderungen an `requirements.txt` `tools/sbom.sh` ausführen (Linux/macOS, Python 3.12) und `sbom/` committen.
+- **SBOM**: nach jeder neuen Version, jedem neuen Paket und jeder neuen Datei in `static/vendor` `python3.12 tools/sbom.py` ausführen und
+  `sbom/` und `app/constraints.txt` mit committen. Ein Test meldet, wenn sie veraltet ist.
 
 ## Betrieb im Cluster
 
 `docker-hub.yml` baut bei jedem Push auf `main` das Image, lädt es auf Docker Hub und schreibt den Tag in
 `charts/docsif14/values-prod.yaml`. Argo CD übernimmt den Rest ([`argocd/application.yaml`](argocd/application.yaml)).
-
-Vorher in GitHub die Secrets `DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` anlegen. API-Schlüssel gehören nicht ins Repo:
-
-```powershell
-kubectl create namespace docsif14
-kubectl -n docsif14 create secret generic docsif14-secrets --from-literal=LLM_API_KEY=...
-```
+Einrichtung, Langfuse, Sicherung und Zurückspielen: [`docs/cluster.md`](docs/cluster.md).
 
 ## Lizenz
 

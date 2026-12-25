@@ -31,7 +31,7 @@ helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 - Kein Normtext in Vorlagen oder Beispielen.
 - Bei jeder Änderung an der App `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
 - Neue Einstellung: `app/config.py`, `.env.example`, `docker-compose.yml`, Helm (`values.yaml`, `configmap.yaml`) zusammen ändern.
-- Neue Abhängigkeit: danach `tools/sbom.sh` ausführen und `sbom/` mit committen.
+- Neue Version, neues Paket, neue Datei in `static/vendor`: danach `python3.12 tools/sbom.py` ausführen, `sbom/` und `app/constraints.txt` mit committen.
 
 ## Sicherheit
 
