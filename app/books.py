@@ -18,6 +18,7 @@ import figures
 import fill
 import inventory
 import languages
+import layouts
 import links
 import outline
 import sbom
@@ -69,7 +70,7 @@ def first_audiences() -> None:
 
 
 def audiences(c) -> list[dict]:
-    rows = c.execute("SELECT id, name, description, position FROM audiences WHERE removed = 0 ORDER BY position, id")
+    rows = c.execute("SELECT id, name, description, position, form FROM audiences WHERE removed = 0 ORDER BY position, id")
     return [dict(r) for r in rows]
 
 
@@ -189,6 +190,8 @@ def working(c, project: str, book_id: str) -> dict:
                 **({"tables": own} if own else {}), **({"sections": [fill(s) for s in topic["sections"]]} if topic.get("sections") else {})}
     result = {"title": book["title"], "audience": book["audience"], "cover": cover(c, project, book_id)["settings"],
               "chapters": [fill(t) for t in book["chapters"]]}
+    if look := layouts.of_book(c, project, book):
+        result["layout"] = {**look["settings"], "limit": look["limit"], "product": look["product"]}
     return {**result, "abbr": abbreviations.of_book(result, vocabulary(c, project)), "concepts": concepts.of_book(c, project, book_id, result)}
 
 
@@ -205,7 +208,7 @@ def _content(book: dict) -> str:
 
 def frozen(book: dict) -> dict:
     """Was ein Release festhält: nur, was hier aufgezählt ist. Beschreibung der Zielgruppe, Kommentare und interne Verweise bleiben draußen."""
-    return {**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]],
+    return {**{k: book[k] for k in ("title", "cover", "layout") if k in book}, "chapters": [_frozen(t) for t in book["chapters"]],
                      **({"abbr": [{k: a[k] for k in ("short", "long", "note")} for a in book["abbr"]]} if book.get("abbr") else {}),
                      **({"concepts": book["concepts"]} if book.get("concepts") else {}), **({"sbom": book["sbom"]} if book.get("sbom") else {})}
 
@@ -304,7 +307,11 @@ def _freeze_look(c, project: str, book_id: str, book: dict, brand: dict) -> dict
     """Hält fest, was sonst aus static/design käme. So sieht ein altes Release auch nach einem neuen Logo aus wie damals."""
     for image_id in figures.files(book):
         c.execute("UPDATE images SET released = 1 WHERE project = ? AND book = ? AND id = ?", (project, book_id, image_id))
+    for image_id in layouts.images(book.get("layout")):
+        c.execute("UPDATE images SET released = 1 WHERE project = ? AND book = ? AND id = ?", (project, book_id, image_id))
     look = {"brand": brand["name"], "audience": book["audience"]["name"] if book["audience"] else ""}
+    if book.get("layout"):
+        look["colors"] = brand.get("colors", {})   # die Standardfarben aus theme.css, wie sie heute sind
     for key in ("image", "logo"):
         chosen = book["cover"].get(key, "")
         if chosen not in ("", "none"):
@@ -443,7 +450,7 @@ def state(c, account: dict, project_id: str) -> dict:
         if allowed.get(book_id, 0) < COMMENT:
             continue
         now = complete(c, project_id, book_id)
-        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "sbom": parts if now.get("sbom") else None, "changed": last.get(book_id) != (_content(now), _texts(_translated(c, project_id, book_id, now))),
+        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "layout": layouts.of_book(c, project_id, book), "abbr": now["abbr"], "sbom": parts if now.get("sbom") else None, "changed": last.get(book_id) != (_content(now), _texts(_translated(c, project_id, book_id, now))),
                       "languages": translate.about(c, project_id, book_id, now),
                       **({"outline": outline.about(c, project_id, first[book_id])} if allowed[book_id] >= EDIT else {})})
         topics |= {t["id"] for chapter in book["chapters"] for t in [chapter, *chapter.get("sections", [])]}

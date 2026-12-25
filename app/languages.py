@@ -14,7 +14,7 @@ WORDS = {"en": {
     "Noch kein Text.": "No text yet.", "Bild ohne Beschreibung": "Image without description", "fehlt": "is missing",
     "Stand": "Status", "Zielgruppe": "Audience", "Organisation": "Organisation", "Ansprechpartner": "Contact", "Vertraulichkeit": "Confidentiality",
     "Änderungen gegenüber Release": "Changes since release", "Keine Änderungen an den Abschnitten": "No changes to the sections",
-    "Das Deckblatt wurde geändert.": "The cover was changed.", "Das Abkürzungsverzeichnis wurde geändert.": "The list of abbreviations was changed.",
+    "Das Deckblatt wurde geändert.": "The cover was changed.", "Das Layout wurde geändert.": "The layout was changed.", "Das Abkürzungsverzeichnis wurde geändert.": "The list of abbreviations was changed.",
     "Das Begriffsmodell wurde geändert.": "The concept model was changed.", "Das Buch hieß vorher": "The book was previously called", "Hieß vorher": "Previously called",
     "entfernt": "removed", "neu": "new", "Neu": "New", "Geändert": "Changed", "Umbenannt": "Renamed", "Verschoben": "Moved", "Nur neue Nummer": "Only a new number", "Entfallen": "Removed"}}
 _now: ContextVar[str] = ContextVar("language", default=MAIN)

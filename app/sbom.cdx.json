@@ -8,7 +8,7 @@
       "type": "application",
       "bom-ref": "docsi-f14",
       "name": "docsi-f14",
-      "version": "0.24.0",
+      "version": "0.25.0",
       "licenses": [
         {
           "license": {
@@ -20,7 +20,7 @@
     "properties": [
       {
         "name": "docsi:version",
-        "value": "0.24.0"
+        "value": "0.25.0"
       },
       {
         "name": "docsi:basis",
@@ -53,6 +53,22 @@
       {
         "name": "docsi:app/static/design/schriften/lesen.woff2",
         "value": "29de894c768689feef6ab4ef274a9a16d19bfc5b0c3cbfcdac80ef220816210c"
+      },
+      {
+        "name": "docsi:app/static/design/schriften/pdf-bedienung-fett.ttf",
+        "value": "15bcfd8fdaf77dc8b1b81a92089be5283c60df3b4751f5112f19b614c5ad6c37"
+      },
+      {
+        "name": "docsi:app/static/design/schriften/pdf-bedienung.ttf",
+        "value": "5268b07b10fed69067dbe9ff8cddfc66bed3b1176127e5ce929cc34860a43661"
+      },
+      {
+        "name": "docsi:app/static/design/schriften/pdf-lesen-fett.ttf",
+        "value": "e25dbdfd571d415dfc5bd3011383bb311b10d2f2c1cbd1fbd1e1eab67143a433"
+      },
+      {
+        "name": "docsi:app/static/design/schriften/pdf-lesen.ttf",
+        "value": "9b91ed447c63a936d4fb21d5fabf0754c15667ac4b374efb524a41523ae7c60f"
       }
     ]
   },
@@ -1229,6 +1245,110 @@
       ]
     },
     {
+      "type": "file",
+      "bom-ref": "Instrument Sans@1.000",
+      "name": "Instrument Sans",
+      "version": "1.000",
+      "description": "Schrift der Bedienung im PDF, normal, aus bedienung.woff2 erzeugt. Datei: app/static/design/schriften/pdf-bedienung.ttf",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5268b07b10fed69067dbe9ff8cddfc66bed3b1176127e5ce929cc34860a43661"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/Instrument/instrument-sans"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "Instrument Sans@1.000",
+      "name": "Instrument Sans",
+      "version": "1.000",
+      "description": "Schrift der Bedienung im PDF, fett, aus bedienung.woff2 erzeugt. Datei: app/static/design/schriften/pdf-bedienung-fett.ttf",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "15bcfd8fdaf77dc8b1b81a92089be5283c60df3b4751f5112f19b614c5ad6c37"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/Instrument/instrument-sans"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "Literata@3.103",
+      "name": "Literata",
+      "version": "3.103",
+      "description": "Schrift der Texte im PDF, normal, aus lesen.woff2 erzeugt. Datei: app/static/design/schriften/pdf-lesen.ttf",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9b91ed447c63a936d4fb21d5fabf0754c15667ac4b374efb524a41523ae7c60f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/googlefonts/literata"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "Literata@3.103",
+      "name": "Literata",
+      "version": "3.103",
+      "description": "Schrift der Texte im PDF, fett, aus lesen.woff2 erzeugt. Datei: app/static/design/schriften/pdf-lesen-fett.ttf",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e25dbdfd571d415dfc5bd3011383bb311b10d2f2c1cbd1fbd1e1eab67143a433"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/googlefonts/literata"
+        }
+      ]
+    },
+    {
       "type": "container",
       "bom-ref": "pkg:docker/python@3.12-slim",
       "name": "python",
@@ -1255,6 +1375,10 @@
       "ref": "docsi-f14",
       "dependsOn": [
         "Instrument Sans@1.000",
+        "Instrument Sans@1.000",
+        "Instrument Sans@1.000",
+        "Literata@3.103",
+        "Literata@3.103",
         "Literata@3.103",
         "Roboto@3.011",
         "pkg:docker/python@3.12-slim",
@@ -1506,5 +1630,5 @@
       "dependsOn": []
     }
   ],
-  "serialNumber": "urn:uuid:3fc5f697-7e82-5781-8a1c-14d9d9994319"
+  "serialNumber": "urn:uuid:0f989219-7ecc-59fc-b3f6-986f855e1433"
 }

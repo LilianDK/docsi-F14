@@ -13,5 +13,9 @@
   {"type": "file", "name": "Instrument Sans", "version": "1.000", "license": "OFL-1.1", "url": "https://github.com/Instrument/instrument-sans",
    "file": "app/static/design/schriften/bedienung.woff2", "note": "Schrift der Bedienung"},
   {"type": "file", "name": "Literata", "version": "3.103", "license": "OFL-1.1", "url": "https://github.com/googlefonts/literata",
-   "file": "app/static/design/schriften/lesen.woff2", "note": "Schrift der Texte"}
+   "file": "app/static/design/schriften/lesen.woff2", "note": "Schrift der Texte"},
+ {"type": "file", "name": "Instrument Sans", "version": "1.000", "license": "OFL-1.1", "url": "https://github.com/Instrument/instrument-sans", "file": "app/static/design/schriften/pdf-bedienung.ttf", "note": "Schrift der Bedienung im PDF, normal, aus bedienung.woff2 erzeugt"},
+ {"type": "file", "name": "Instrument Sans", "version": "1.000", "license": "OFL-1.1", "url": "https://github.com/Instrument/instrument-sans", "file": "app/static/design/schriften/pdf-bedienung-fett.ttf", "note": "Schrift der Bedienung im PDF, fett, aus bedienung.woff2 erzeugt"},
+ {"type": "file", "name": "Literata", "version": "3.103", "license": "OFL-1.1", "url": "https://github.com/googlefonts/literata", "file": "app/static/design/schriften/pdf-lesen.ttf", "note": "Schrift der Texte im PDF, normal, aus lesen.woff2 erzeugt"},
+ {"type": "file", "name": "Literata", "version": "3.103", "license": "OFL-1.1", "url": "https://github.com/googlefonts/literata", "file": "app/static/design/schriften/pdf-lesen-fett.ttf", "note": "Schrift der Texte im PDF, fett, aus lesen.woff2 erzeugt"}
 ]

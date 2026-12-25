@@ -1,7 +1,7 @@
 """Projekte, Zielgruppen und wer welches Buch lesen oder bearbeiten darf."""
 import hashlib
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
@@ -154,6 +154,7 @@ def set_access(project_id: Id, body: Access, _admin: Admin):
 class Audience(BaseModel):
     name: str = Field(max_length=60)
     description: str = Field(max_length=2000)
+    form: Literal["", "onepager", "sheet"] = ""   # Gliederung: nach der Norm, One-Pager oder Produktblatt
 
 
 @router.get("/api/audiences")
@@ -166,12 +167,12 @@ def list_audiences(_admin: Admin):
 def change_audience(audience_id: Key, body: Audience, _admin: Admin):
     """Anlegen, ändern, oder eine entfernte Zielgruppe samt ihrem Buch zurückholen. Die Kennung wählt die Oberfläche."""
     with db.write() as c:
-        if c.execute("UPDATE audiences SET name = ?, description = ?, removed = 0 WHERE id = ?", (body.name, body.description, audience_id)).rowcount:
+        if c.execute("UPDATE audiences SET name = ?, description = ?, form = ?, removed = 0 WHERE id = ?", (body.name, body.description, body.form, audience_id)).rowcount:
             return {}
         if not re.fullmatch(r"u[0-9a-f]{16}", audience_id):
             raise books.NotFound("Diese Zielgruppe gibt es nicht.")
         position = c.execute("SELECT COALESCE(MAX(position), -1) + 1 FROM audiences").fetchone()[0]
-        c.execute("INSERT INTO audiences (id, name, description, position) VALUES (?, ?, ?, ?)", (audience_id, body.name, body.description, position))
+        c.execute("INSERT INTO audiences (id, name, description, position, form) VALUES (?, ?, ?, ?, ?)", (audience_id, body.name, body.description, position, body.form))
     return {}
 
 

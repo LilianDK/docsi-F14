@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/diagrams.css">
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/outline.css">
+<link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/diff.css">
 <link rel="stylesheet" href="css/chat.css">
 <link rel="stylesheet" href="css/inbox.css">
@@ -99,7 +100,7 @@
     <section>
       <div id="user-list"></div>
       <p id="undo" class="undo" role="status" hidden><span></span><button id="undo-btn" type="button">Rückgängig</button></p>
-      <button id="user-add" class="add" type="button">Zielgruppe hinzufügen</button>
+      <button id="user-add" class="add" type="button">Zielgruppe hinzufügen</button> <button id="user-flyer" class="add" type="button">Vorlage „Interessenten“ hinzufügen</button>
       <p id="user-state" class="state" role="status"></p>
     </section>
     <section class="prompt"><h2>Vorschau für den Prompt</h2><pre id="prompt"></pre></section>
@@ -107,6 +108,7 @@
 </main>
 <main class="users" id="lists" hidden><div id="lists-body"></div></main>
 <main class="users" id="outline" hidden><div id="outline-body"></div><p id="outline-keys" hidden>Mit Pfeil nach oben und unten verschieben, mit Pfeil nach rechts zum Abschnitt, mit Pfeil nach links zum Kapitel machen.</p><p id="outline-state" class="state" role="status"></p></main>
+<main class="users pages" id="layout" hidden><div class="cols"><div id="layout-body"></div><section class="lview" id="layout-view" tabindex="0" aria-label="Vorschau"><p id="layout-state" class="state" role="status"></p><ul id="layout-notes" aria-label="Hinweise zum Layout"></ul><div id="layout-pages"></div></section></div></main>
 <main class="users pages" id="fill" hidden><div id="fill-body"></div><p id="fill-state" class="state" role="status"></p></main>
 <main class="users pages" id="translate" hidden><div id="translate-body"></div><p id="translate-state" class="state" role="status"></p></main>
 <main class="users" id="concepts" hidden><div class="ccols"><div id="concepts-body"></div><aside id="concept-detail" aria-label="Ausgewählter Begriff" hidden></aside></div><p id="concept-state" class="state" role="status"></p></main>
@@ -258,6 +260,8 @@
 <script src="js/chapter.js"></script>
 <script src="js/lists.js"></script>
 <script src="js/outline.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/layout-editor.js"></script>
 <script src="js/fill.js"></script>
 <script src="js/translations.js"></script>
 <script src="js/tasks.js"></script>

@@ -27,7 +27,7 @@ def apply(c, project: str, templates: dict[str, dict]) -> dict[str, dict]:
     result = {}
     for book_id, book in templates.items():
         now = _row(c, project, book_id)
-        result[book_id] = {**book, "chapters": _build(book, now)} if now["tree"] else book
+        result[book_id] = {**book, "chapters": (now["tree"] and _build(book, now)) or book["chapters"]}   # leer, wenn die Zielgruppe jetzt eine andere Gliederung hat
     return result
 
 
@@ -56,7 +56,7 @@ def about(c, project: str, book: dict) -> dict:
     out: alles, was es gibt und gerade nicht im Buch steht. extras: Kapitel, die sich zusätzlich hinzufügen lassen.
     """
     now = _row(c, project, book["id"])
-    inside = {t["id"] for t in links.flat({"chapters": _build(book, now)} if now["tree"] else book)}
+    inside = {t["id"] for t in links.flat({"chapters": (now["tree"] and _build(book, now)) or book["chapters"]})}
     parents = {t["id"]: t["parent"] for t in [*links.flat(book), *_extras(book)]}
     more = [{"id": t["id"], "type": t["type"], "title": t["title"], "hint": t["hint"],
              "sections": [{"id": s["id"], "type": s["type"], "title": s["title"]} for s in t.get("sections", []) if s["id"] not in inside]}

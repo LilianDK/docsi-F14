@@ -66,9 +66,12 @@ def walk(book: dict, change) -> dict:
         here = lambda text: change(text, t["id"])   # noqa: E731
         return {**t, "title": here(t["title"]), "text": "\n\n".join(_paragraph(p, here) for p in tables.paragraphs(t["text"])),
                 **({"tables": [_table(x, here) for x in t["tables"]]} if t.get("tables") else {}), **({"sections": [topic(s) for s in t["sections"]]} if t.get("sections") else {})}
-    audience = book.get("audience")
+    audience, layout = book.get("audience"), book.get("layout")
+    if layout:
+        layout = {**layout, **{k: cover(layout[k]) for k in ("header", "footer") if layout.get(k)},
+                  "blocks": [{**b, **{k: cover(b[k]) for k in ("text", "alt") if b.get(k) and b["kind"] != "qr"}} for b in layout["blocks"]]}
     return {**book, "title": cover(book["title"]), "cover": {k: cover(v) if k in ("title", "subtitle", "text", "level") else v for k, v in book["cover"].items()},
-            **({"audience": {**audience, "name": cover(audience["name"])}} if audience else {}), "chapters": [topic(t) for t in book["chapters"]],
+            **({"layout": layout} if layout else {}), **({"audience": {**audience, "name": cover(audience["name"])}} if audience else {}), "chapters": [topic(t) for t in book["chapters"]],
             **({"abbr": [{**a, "long": cover(a["long"]), "note": cover(a["note"])} for a in book["abbr"]]} if book.get("abbr") else {})}
 
 

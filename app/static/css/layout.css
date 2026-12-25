@@ -1,0 +1,52 @@
+/* Layout von One-Pager und Produktblatt (js/layout-editor.js) */
+#layout .cols { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 4vw, 64px); }
+#layout .intro { margin-bottom: 16px; }
+#layout h2 { margin: 24px 0 4px; }
+#layout .meta { margin: 0 0 8px; }
+.lblocks .oname { flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: var(--size-text); }
+.lblocks small { color: var(--muted); font: 400 var(--size-small) var(--font); }
+.ltools, .lgroup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: 8px 8px 16px; }
+#layout .wide { grid-column: 1 / -1; }
+#layout label { display: grid; align-content: start; color: var(--muted); font-size: var(--size-small); }
+#layout :is(input:not([type=checkbox], [type=color]), select, textarea) { width: 100%; min-height: 40px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; color: var(--text); font: 400 var(--size-ui)/1.4 var(--font); }
+#layout :is(input, select, textarea):focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
+#layout option { background: var(--surface); }
+#layout textarea { resize: vertical; }
+#layout .tick { display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--text); font-size: var(--size-ui); }
+#layout .tick input { width: 18px; height: 18px; accent-color: var(--action); }
+#layout .tick input:focus-visible, #layout input[type=color]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; box-shadow: none; }
+#layout input[type=color] { width: 64px; height: 36px; padding: 2px; border: 1px solid var(--field); border-radius: var(--radius); background: none; }
+.lcolor { display: flex; align-items: end; gap: 12px; }
+#layout details { border-top: 1px solid var(--line); }
+#layout summary { min-height: 44px; padding: 10px 8px; color: var(--heading); font: 400 var(--size-lead) var(--serif); cursor: pointer; }
+.ladd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 16px; margin: 12px 0 20px; }
+.ladd small { grid-column: 1 / -1; }
+#layout .lsaved { max-height: none; margin: 0; padding: 0; overflow: visible; list-style: none; }
+.lsaved li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 40px; }
+/* Vorschau: bleibt beim Einstellen im Blick */
+.lview { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 72px - var(--pattern-height)); overflow: auto; padding: 0 4px 16px; }
+#layout-notes { max-height: none; margin: 0 0 12px; padding: 0; overflow: visible; list-style: none; font-size: var(--size-small); }
+#layout-notes li { padding: 4px 0; }
+#layout-notes .link { min-height: 24px; margin: 0; }
+#layout .pick button { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none; color: var(--primary); font: 500 var(--size-small) var(--font); cursor: pointer; }
+#layout .pick button[aria-pressed=true] { background: var(--chosen); color: var(--heading); }
+#layout .pick button:hover:enabled { background: var(--chosen); }
+#layout-notes .bad { color: var(--bad); font-weight: 600; }
+.lpage { margin: 0 0 20px; }
+.lpage svg { display: block; width: 100%; height: auto; box-shadow: var(--shadow-sheet); touch-action: pan-y; user-select: none; }
+.lpage.over svg { outline: 3px solid var(--bad); }
+.lpage figcaption { margin-top: 6px; color: var(--muted); font-size: var(--size-small); }
+.lpage.over figcaption { color: var(--bad); font-weight: 600; }
+.lpage text { white-space: pre; }
+.spot { fill: transparent; stroke: none; }
+#layout .spot { cursor: pointer; }
+#layout .spot:hover, #layout .spot.on { stroke: var(--figure-edge); stroke-width: 1.5; stroke-dasharray: 4 3; }
+#layout .spot.goal { stroke: var(--figure-edge); stroke-width: 3; }
+#layout .dragging .spot { cursor: grabbing; }
+.release .lpages { display: grid; gap: 16px; max-width: 620px; }
+@media (max-width: 900px) { #layout .cols { grid-template-columns: minmax(0, 1fr); } .lview { position: static; max-height: none; } }
+@media (max-width: 480px) { .ltools, .lgroup { grid-template-columns: minmax(0, 1fr); } }
+.user select { width: 100%; min-height: 40px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: none; color: var(--text); font: 400 var(--size-ui)/1.4 var(--font); }
+.user select option { background: var(--surface); }
+.user select:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px var(--primary); }
+.user label small { display: block; margin-top: 4px; }

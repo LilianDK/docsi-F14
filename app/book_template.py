@@ -71,6 +71,26 @@ USER_CHAPTERS = [
 ]
 
 
+# Eigene Gliederung für Interessenten statt der aus USER_CHAPTERS. Wählbar je Zielgruppe (audiences.form), das Aussehen regelt layouts.py
+_OPEN = " Was sich nicht belegen lässt, als „Offen:“ hinschreiben."
+_FLYER = [
+    ("kernaussage", "concept", "Kernaussage", "Ein bis zwei Sätze: für wen das Produkt ist und was damit besser geht."),
+    ("problem", "concept", "Das Problem", "Welche Schwierigkeit die Leser heute haben, in ihren Worten. Höchstens drei Sätze."),
+    ("loesung", "concept", "Die Lösung", "Wie das Produkt diese Schwierigkeit löst. Höchstens drei Sätze, ohne Technik."),
+    ("vorteile", "reference", "Ihre Vorteile", "Drei bis fünf Listenpunkte, der Nutzen zuerst: „**Nutzen in wenigen Wörtern:** ein Satz, wie es dazu kommt“."),
+    ("ansicht", "reference", "So sieht es aus", "Ein Bild oder Diagramm mit Titel und Beschreibung, dazu höchstens ein Satz."),
+    ("belege", "reference", "Belege", "Zahlen, Kundenstimmen und Zertifikate, die es wirklich gibt, jeweils mit Herkunft und Datum." + _OPEN),
+    ("eckdaten", "reference", "Eckdaten", "Vier bis acht Listenpunkte „**Angabe:** Wert“, zum Beispiel Einsatz, Voraussetzungen, Schnittstellen, Lizenz."),
+    ("schritt", "task", "Nächster Schritt", "Was die Leser als Nächstes tun können und wen sie ansprechen. Ein bis zwei Sätze." + _OPEN),
+]
+_MORE = [
+    ("funktionen", "reference", "Funktionen im Überblick", "Was es heute schon gibt, geordnet nach den Aufgaben der Leser. Geplantes gehört nicht hierher."),
+    ("voraussetzungen", "reference", "Voraussetzungen", "Was man für den Einsatz braucht: Systeme, Vorwissen, Einrichtung."),
+]
+TITLES = {"onepager": "One-Pager", "sheet": "Produktblatt"}
+FORMS = {"onepager": _FLYER, "sheet": [*_FLYER[:5], _MORE[0], *_FLYER[5:7], _MORE[1], _FLYER[7]]}
+
+
 def _sheet(label: str, caption: str, columns: tuple[str, ...]) -> dict:
     """Leere Tabelle mit Spaltenköpfen zum Einfügen."""
     return {"label": label, "table": {"caption": caption, "head": 1, "widths": [], "wide": len(columns) > 5,
@@ -145,7 +165,8 @@ def core() -> dict:
 
 
 def user_book(audience: dict) -> dict:
-    return {"id": audience["id"], "title": f"Dokumentation für {audience['name'].strip() or 'Ohne Namen'}",
+    form = audience.get("form", "")
+    return {"id": audience["id"], "title": f"{TITLES.get(form, 'Dokumentation')} für {audience['name'].strip() or 'Ohne Namen'}",
             "color": str(audience["position"] % COLORS + 1), "icon": "user",
-            "audience": {"name": audience["name"], "description": audience["description"]},
-            "chapters": [_topic(f"{audience['id']}-{key}", kind, title, hint) for key, kind, title, hint in USER_CHAPTERS]}
+            "audience": {"name": audience["name"], "description": audience["description"], **({"form": form} if form else {})},
+            "chapters": [_topic(f"{audience['id']}-{key}", kind, title, hint) for key, kind, title, hint in FORMS.get(form, USER_CHAPTERS)]}

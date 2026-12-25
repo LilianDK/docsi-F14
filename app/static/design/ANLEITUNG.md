@@ -44,3 +44,4 @@ Bei einem hellen oder dunklen neuen Einstiegsbild auch `--intro-text` anpassen, 
 Als `.woff2` ablegen. Ohne eigene Datei geht auch eine installierte Schrift: in `theme.css`, Teil 2, zum Beispiel `--serif: Georgia, serif;`.
 Vorher prüfen, ob die Lizenz der Schrift das Einbinden erlaubt.
 Das PDF nutzt eine eigene feste Schrift, seine Farben heißen `--pdf-…`.
+One-Pager und Produktblatt setzen auch die beiden eigenen Schriften. Dafür liegen sie zusätzlich als `pdf-lesen.ttf`, `pdf-lesen-fett.ttf`, `pdf-bedienung.ttf` und `pdf-bedienung-fett.ttf` daneben, denn ein PDF kann `.woff2` nicht einbetten. Beim Tausch einer Schrift beide Fassungen ersetzen.

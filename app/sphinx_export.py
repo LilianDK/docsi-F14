@@ -209,6 +209,8 @@ def _changes_page(delta: dict) -> str:
     rows = [f"# {say('Änderungen gegenüber Release')} {delta['from']['n']}\n", (_summary(delta) or say("Keine Änderungen an den Abschnitten")) + ".\n"]
     if delta["cover"]:
         rows.append(say("Das Deckblatt wurde geändert.") + "\n")
+    if delta.get("layout"):
+        rows.append(say("Das Layout wurde geändert.") + "\n")
     if delta.get("abbr"):
         rows.append(say("Das Abkürzungsverzeichnis wurde geändert.") + "\n")
     if delta.get("concepts"):

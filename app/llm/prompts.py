@@ -29,10 +29,19 @@ STYLE = """Schreibstil:
 Das ist eine Richtlinie. Genauigkeit geht vor: Fachbegriffe, Zahlen, Bedingungen, Ausnahmen und Warnungen bleiben immer vollständig."""
 
 
-def _style(kind: str, most: int, terms: list[dict]) -> str:
+# Für One-Pager und Produktblatt: werbend, aber nur mit dem, was stimmt
+FLYER = """- Der Text wirbt für das Produkt. Nenne zuerst den Nutzen für die Leser, dann wie es dazu kommt. Schreibe klar und konkret, ohne Übertreibung, Superlative und Floskeln.
+- Halte dich an die genannte Länge. Der ganze Text muss auf wenig Platz passen.
+- Zahlen, Kundenstimmen, Namen von Kunden, Auszeichnungen und Zertifikate nur, wenn sie wörtlich im Material stehen. Fehlen sie, schreibe „Offen:“ und nenne, was gebraucht wird.
+- Geplantes, interne Abläufe und Einzelheiten zur Sicherheit gehören nicht in diesen Text."""
+
+
+def _style(kind: str, most: int, terms: list[dict], audience: dict | None = None) -> str:
     form = "Gib je Satz eine Anweisung und sprich den Leser direkt an. Nenne eine Bedingung vor der Anweisung." if kind == "task" else \
         "Beschreibe, was etwas ist oder tut. Anweisungen gehören in Anleitungen."
     text = STYLE.format(most=most, form=form)
+    if (audience or {}).get("form"):
+        text = text.replace("- Lass Füllwörter, Floskeln und Werbung weg. Lass aber keine", "- Lass Füllwörter weg. Lass aber keine") + "\n" + FLYER
     known = [f"- „{t['word']}“" + (f", Abkürzung {t['short']}" if t.get("short") else "") + (f", nicht: {', '.join(t['avoid'])}" if t["avoid"] else "")
              for t in terms if t["word"]]
     return text + ("\n\nWortliste dieses Projekts. Verwende genau diese Wörter:\n" + "\n".join(known) if known else "")
@@ -95,7 +104,7 @@ def _reader(audience: dict | None) -> str:
 
 def task_messages(now: str, audience: dict | None, topic: dict, most: int, terms: list[dict]) -> list[dict]:
     """Eine Änderung der vollständigen Dokumentation für ein anderes Buch formulieren."""
-    system = TASK_PROMPT.replace("{reader}", _reader(audience)).replace("{title}", topic["title"]).replace("{style}", _style(topic["type"], most, terms))
+    system = TASK_PROMPT.replace("{reader}", _reader(audience)).replace("{title}", topic["title"]).replace("{style}", _style(topic["type"], most, terms, audience))
     return [{"role": "system", "content": system}, {"role": "user", "content": f"<aenderung>\n{now}\n</aenderung>"}]
 
 
@@ -117,7 +126,7 @@ Regeln:
 
 def fill_messages(book: dict, topic: dict, hint: str, content: str, most: int, terms: list[dict]) -> list[dict]:
     """Auftrag für einen leeren Abschnitt. content: passende Stellen der vollständigen Dokumentation, jede mit ihrer Nummer (rag.prepare)."""
-    system = FILL_PROMPT.replace("{reader}", _reader(book["audience"])).replace("{style}", _style(topic["type"], most, terms))
+    system = FILL_PROMPT.replace("{reader}", _reader(book["audience"])).replace("{style}", _style(topic["type"], most, terms, book["audience"]))
     outline = "\n".join(f"{t['nr']} {t['title']}" for t in links.flat(book))
     order = f"Gliederung des Buchs „{book['title']}“:\n{outline}\n\nSchreibe den Abschnitt „{topic['title']}“.\nInhalt: {hint}\nForm: {SHAPE[topic['type']]}"
     return [{"role": "system", "content": system}, {"role": "user", "content": f"<material>\n{content}\n</material>\n\n{order}"}]

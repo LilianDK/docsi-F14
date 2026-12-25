@@ -74,10 +74,10 @@ const Diagrams = {
     if (blob.type.startsWith("image/svg")) {
       const svg = await blob.text(), el = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement, box = el.getAttribute("viewBox")?.split(/[\s,]+/).map(Number);
       const size = (k, i) => /^[\d.]+(px)?$/.test(el.getAttribute(k) || "") ? parseFloat(el.getAttribute(k)) : box?.[i] || 600;
-      return { url, svg, w: Math.ceil(size("width", 2)), h: Math.ceil(size("height", 3)) };
+      return { url, blob, svg, w: Math.ceil(size("width", 2)), h: Math.ceil(size("height", 3)) };
     }
     const img = new Image(); img.src = url; await img.decode();
-    return { url, w: img.naturalWidth, h: img.naturalHeight };
+    return { url, blob, w: img.naturalWidth, h: img.naturalHeight };
   }
 
   async function draw(source, light) {
@@ -102,8 +102,8 @@ const Diagrams = {
     const box = el.getAttribute("viewBox")?.split(/[\s,]+/).map(Number), w = Math.ceil(box?.[2] || parseFloat(el.getAttribute("width")) || 600), h = Math.ceil(box?.[3] || parseFloat(el.getAttribute("height")) || 400);
     el.setAttribute("width", w); el.setAttribute("height", h); el.style.maxWidth = "none";
     const style = doc.createElementNS("http://www.w3.org/2000/svg", "style"); style.textContent = await fontRule(); el.prepend(style);
-    const text = new XMLSerializer().serializeToString(doc);
-    return { svg: text, url: URL.createObjectURL(new Blob([text], { type: "image/svg+xml" })), w, h };
+    const text = new XMLSerializer().serializeToString(doc), blob = new Blob([text], { type: "image/svg+xml" });
+    return { svg: text, blob, url: URL.createObjectURL(blob), w, h };
   }
   // Mermaid zeichnet immer nur eins nach dem anderen
   Diagrams.render = (source, light = false, book = "kern") => {

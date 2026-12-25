@@ -26,6 +26,11 @@ CREATE TABLE IF NOT EXISTS topics (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL,
   title TEXT NOT NULL, text TEXT NOT NULL, tables TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, id));
 -- Eigener Aufbau eines Buchs, siehe outline.py. own: selbst angelegte Abschnitte, auch herausgenommene. Ohne Zeile gilt die Vorlage
+CREATE TABLE IF NOT EXISTS layouts (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
+  settings TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));
+CREATE TABLE IF NOT EXISTS layout_templates (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, settings TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS outlines (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
   tree TEXT NOT NULL, own TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));
@@ -140,7 +145,8 @@ CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SEL
 # Spalten, die nach der ersten Version dazukamen: CREATE TABLE IF NOT EXISTS ergänzt sie in einer vorhandenen Datenbank nicht
 ADDED = (("terms", "short", "TEXT NOT NULL DEFAULT ''"), ("terms", "note", "TEXT NOT NULL DEFAULT ''"),
          ("sheet_rows", "data", "TEXT NOT NULL DEFAULT ''"), ("projects", "removed", "TEXT"), ("projects", "remover", "TEXT"),
-         ("releases", "points", "TEXT NOT NULL DEFAULT '[]'"), ("releases", "translations", "TEXT NOT NULL DEFAULT '{}'"))
+         ("releases", "points", "TEXT NOT NULL DEFAULT '[]'"), ("releases", "translations", "TEXT NOT NULL DEFAULT '{}'"),
+         ("audiences", "form", "TEXT NOT NULL DEFAULT ''"))
 
 _ready: set[Path] = set()
 

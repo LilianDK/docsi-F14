@@ -5,7 +5,8 @@ const Users = {
 {
   const $ = id => document.getElementById(id);
   let removed = null;
-  const put = ({ name, desc, order }, id, more = {}, delay) => Store.put("audiences", id, { name, desc, order, ...more }, delay);
+  const FORMS = { "": T("Dokumentation nach der Norm"), onepager: T("One-Pager, eine Seite"), sheet: T("Produktblatt, zwei bis vier Seiten") };
+  const put = ({ name, desc, order, form }, id, more = {}, delay) => Store.put("audiences", id, { name, desc, order, form, ...more }, delay);
 
   // Zeilen bleiben stehen, damit beim Tippen nichts verloren geht, wenn andere etwas ändern
   function draw() {
@@ -17,12 +18,13 @@ const Users = {
         el.className = "user"; el.dataset.id = u.id;
         el.innerHTML = `<label>${T("Name")}<input maxlength="60" autocomplete="off" data-k="name"></label>
           <label>${T("Beschreibung")}<textarea rows="3" maxlength="2000" data-k="desc" placeholder="${T("Was macht diese Zielgruppe, was weiß sie schon, was braucht sie?")}"></textarea></label>
+          <label>${T("Gliederung")}<select data-k="form">${Object.entries(FORMS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select><small>${T("Beim Wechsel bleiben alle Texte gespeichert. Zu sehen sind die der gewählten Gliederung.")}</small></label>
           <button type="button">${T("Entfernen")}</button>`;
         for (const f of el.querySelectorAll("[data-k]")) f.id = f.dataset.k + "-" + u.id;
       }
       for (const f of el.querySelectorAll("[data-k]")) {
-        if (f !== document.activeElement && f.value !== u[f.dataset.k]) f.value = u[f.dataset.k];
-        f.readOnly = !Store.canWrite();
+        if (f !== document.activeElement && f.value !== (u[f.dataset.k] || "")) f.value = u[f.dataset.k] || "";
+        f.readOnly = !Store.canWrite(); if (f.tagName === "SELECT") f.disabled = !Store.canWrite();
       }
       el.querySelector("button").disabled = !Store.canWrite();
       return el;
@@ -32,7 +34,7 @@ const Users = {
       box.replaceChildren(...rows);
       if (focus && document.activeElement?.id !== focus) $(focus)?.focus();
     }
-    $("user-add").disabled = !Store.canWrite();
+    $("user-add").disabled = $("user-flyer").disabled = !Store.canWrite();
     $("undo").hidden = !removed;
     if (removed) $("undo").firstChild.textContent = T("„{a}“ entfernt.", { a: removed.name || T("Ohne Namen") })+" ";
     $("prompt").textContent = list.map(u => `Zielgruppe: ${u.name.trim() || "Ohne Namen"}\nBeschreibung: ${u.desc.trim() || "fehlt noch"}`).join("\n\n") || T("Noch keine Zielgruppe angelegt.");
@@ -57,11 +59,9 @@ const Users = {
     put(u, u.id);
     draw(); $("name-" + u.id).focus();
   });
-  $("user-add").addEventListener("click", () => {
-    const id = "u" + Api.id(8); removed = null;
-    put({ name: "", desc: "", order: Date.now() }, id);
-    draw(); $("name-" + id).focus();
-  });
+  const add = u => { const id = "u" + Api.id(8); removed = null; put({ ...u, order: Date.now() }, id); draw(); $("name-" + id).focus(); };
+  $("user-add").addEventListener("click", () => add({ name: "", desc: "", form: "" }));
+  $("user-flyer").addEventListener("click", () => add({ name: "Interessenten", form: "onepager", desc: "Überlegt, ob die Software passt, und entscheidet oder empfiehlt sie. Kennt das eigene Problem, aber nicht das Produkt und nicht seine Technik. Hat wenig Zeit und will zuerst den Nutzen sehen, dann Belege, Eckdaten und den nächsten Schritt." }));
   Store.listeners.push(draw);
   draw();
 }

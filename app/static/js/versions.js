@@ -22,7 +22,7 @@ const Versions = {
   frozen(meta, f, language = "de") {
     const other = f.translations?.[language];
     if (other) f = { ...f, content: other.content, changes: other.changes, look: { ...f.look, audience: other.audience } };
-    return { id: meta.book, language: other ? language : "de", key: `${meta.book}@${meta.id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover, abbr: f.content.abbr || [], concepts: f.content.concepts || null, sbom: f.content.sbom || null,
+    return { id: meta.book, language: other ? language : "de", key: `${meta.book}@${meta.id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover, layout: f.content.layout || null, abbr: f.content.abbr || [], concepts: f.content.concepts || null, sbom: f.content.sbom || null,
       chapters: f.content.chapters.map(c => ({ ...this.topic(c), ...(c.sections && { sections: c.sections.map(s => this.topic(s)) }) })),
       release: { ...meta, look: f.look, changes: f.changes, points: f.points } };
   },
@@ -47,7 +47,7 @@ const Versions = {
   // stand: der geprüfte Inhalt. Hat er sich geändert, lehnt der Server ab
   async freeze(b, note, stand, why) {
     await Store.flush();
-    const r = await Api.json("POST", Store.url(`/books/${b.id}/releases`), { note, stand, why, brand: { name: MARKE.name, logo: MARKE.logo, image: Covers.STANDARD } });
+    const r = await Api.json("POST", Store.url(`/books/${b.id}/releases`), { note, stand, why, brand: { name: MARKE.name, logo: MARKE.logo, image: Covers.STANDARD, ...(b.layout && { colors: Layout.standard() }) } });
     await Store.poll();
     return r;
   }

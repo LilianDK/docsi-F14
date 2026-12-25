@@ -1,7 +1,7 @@
 """Releases, Vergleich davor und Export als Sphinx-Projekt."""
 import json
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel, Field, StringConstraints
@@ -26,6 +26,7 @@ class Brand(BaseModel):
     name: str = Field("docsi-F14", max_length=80)
     logo: FileName = ""
     image: FileName = "einstieg.jpg"
+    colors: dict[Literal["text", "accent", "tint", "paper"], Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$")]] = {}   # Standardfarben für layouts.py
 
 
 class NewRelease(BaseModel):

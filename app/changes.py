@@ -60,7 +60,7 @@ def compare(before: dict, now: dict) -> dict:
             result.append({"id": t["id"], "nr": None, "title": None, "was": {"nr": t["nr"], "title": t["title"]}, "kinds": ["entfallen"],
                            "lines": [[{"op": "del", "t": say(p, before)}] for p in _read(t)]})
     return {"title": before["title"] if before["title"] != now["title"] else None, "cover": before.get("cover") != now.get("cover"),
-            "abbr": before.get("abbr", []) != now.get("abbr", []), "concepts": _concepts(before, now), "list": result}
+            "layout": before.get("layout") != now.get("layout"), "abbr": before.get("abbr", []) != now.get("abbr", []), "concepts": _concepts(before, now), "list": result}
 
 
 def _concepts(before: dict, now: dict) -> dict | None:
@@ -110,6 +110,8 @@ def as_text(changes: dict | None) -> str:
         rows += ["  " + "".join(marks[p["op"]].format(p["t"]) for p in line) for line in e["lines"]]
     if changes["cover"]:
         rows.append("Das Deckblatt wurde geändert.")
+    if changes.get("layout"):
+        rows.append("Das Layout wurde geändert.")
     if changes.get("abbr"):
         rows.append("Das Abkürzungsverzeichnis wurde geändert.")
     if changes.get("concepts"):

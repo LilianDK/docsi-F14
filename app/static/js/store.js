@@ -1,13 +1,13 @@
 /* Stand des offenen Projekts im Browser. Der Server schickt nur, was dieses Konto sehen darf, und prüft jedes Recht selbst.
    Eigene Änderungen gelten hier sofort und gehen kurz danach zum Server. Neues von anderen wird alle paar Sekunden geholt.
-   Sammlungen: audiences (Zielgruppen), edits (Überschrift, Text, Tabellen je Abschnitt), comments, covers (Deckblatt je Buch), releases,
+   Sammlungen: audiences (Zielgruppen), edits (Überschrift, Text, Tabellen je Abschnitt), comments, covers (Deckblatt je Buch), layouts (Layout je Buch mit eigener Gliederung), releases,
    terms (Wortliste) */
 const Store = {
   ready: false, error: "", saving: 0,
   MAX_TEXT: 200000,              // Zeichen je Abschnitt, wie in app/api/writing.py
   me: null, project: null,       // Konto; { id, name, source } des offenen Projekts
   books: [], people: {},
-  data: { audiences: {}, edits: {}, comments: {}, covers: {}, releases: {}, terms: {} },
+  data: { audiences: {}, edits: {}, comments: {}, covers: {}, layouts: {}, releases: {}, terms: {} },
   clashes: {},                   // Abschnitt -> { theirs }: beide haben dieselbe Stelle geändert
   listeners: [],
   emit() { for (const f of this.listeners) f(); },
@@ -22,7 +22,8 @@ const Store = {
 };
 {
   const queue = new Map(), snaps = {}, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const FIELDS = { edits: ["title", "text", "tables"], covers: ["title", "subtitle", "org", "contact", "level", "text", "image", "logo", "hide"] };
+  const FIELDS = { edits: ["title", "text", "tables"], covers: ["title", "subtitle", "org", "contact", "level", "text", "image", "logo", "hide"],
+    layouts: ["size", "landscape", "top", "right", "bottom", "left", "columns", "gap", "text", "accent", "tint", "paper", "heading_font", "text_font", "body_size", "heading_size", "title_size", "line", "header", "footer", "numbers", "background", "logo", "blocks"] };
   let etag = "", timer, writes = 0;
 
   const ROUTES = {
@@ -31,9 +32,10 @@ const Store = {
       return Api.json("PUT", Store.url(`/topics/${id}`), { title: v.title || "", text: v.text || "", tables: v.tables || [], rev });
     },
     covers: async (id, v, rev) => { const { rev: _, ...settings } = v, r = await Api.json("PUT", Store.url(`/books/${id}/cover`), { settings, rev }); return { ...r.settings, rev: r.rev }; },
+    layouts: async (id, v, rev) => { const { rev: _, ...settings } = v, r = await Api.json("PUT", Store.url(`/books/${id}/layout`), { settings, rev }); return { ...r.settings, rev: r.rev }; },
     comments: async (id, v, old) => { if (!v) await Api.send("DELETE", Store.url(`/comments/${id}`)); else if (old) await Api.send("PATCH", Store.url(`/comments/${id}`), { done: v.done }); else { const { topic, text, parent, quote, before, after, start } = v; await Api.send("POST", Store.url("/comments"), { id, topic, text, parent, quote, before, after, start }); } },
     terms: async (id, v) => { await Api.send(v ? "PUT" : "DELETE", Store.url(`/terms/${id}`), v || undefined); },
-    audiences: async (id, v) => { await Api.send(v.removed ? "DELETE" : "PUT", `audiences/${id}`, v.removed ? undefined : { name: v.name, description: v.desc }); }
+    audiences: async (id, v) => { await Api.send(v.removed ? "DELETE" : "PUT", `audiences/${id}`, v.removed ? undefined : { name: v.name, description: v.desc, form: v.form || "" }); }
   };
 
   // Eigene, noch nicht bestätigte Änderungen haben Vorrang vor dem Stand vom Server
@@ -66,7 +68,7 @@ const Store = {
       if (q.value === value) queue.delete(key);
     } catch (e) {
       if (e.status === 409 && e.current) {
-        const theirs = c === "covers" ? { ...e.current.settings, rev: e.current.rev } : e.current, m = merge(c, q.base, q.value, theirs);
+        const theirs = c === "covers" || c === "layouts" ? { ...e.current.settings, rev: e.current.rev } : e.current, m = merge(c, q.base, q.value, theirs);
         (snaps[c] ||= {})[id] = theirs;
         if (m.clash && c === "edits") { q.held = true; Store.clashes[id] = { theirs }; } else { q.value = m.out; q.base = theirs; }
       } else if (e.status === 0 || e.status === 401 || e.status >= 500) {   // später noch einmal, nichts geht verloren
@@ -125,14 +127,14 @@ const Store = {
       const state = r.status === 304 ? null : await r.json();
       // Wurde inzwischen etwas gespeichert, ist diese Antwort vielleicht schon veraltet
       if (before === writes && Store.project?.id === id) {
-        const list = Object.fromEntries(users.map(u => [u.id, { name: u.name, desc: u.description, order: u.position }]));
+        const list = Object.fromEntries(users.map(u => [u.id, { name: u.name, desc: u.description, form: u.form, order: u.position }]));
         if (!same(list, snaps.audiences)) { snaps.audiences = list; apply("audiences"); fresh = true; }
         if (state) {
           etag = r.headers.get("ETag") || "";
           Store.project = { id, name: state.name, source: state.source, drafts: state.drafts, tasks: state.tasks };
           Store.books = state.books; Store.people = state.people;
-          Object.assign(snaps, { edits: state.edits, comments: state.comments, covers: Object.fromEntries(state.books.map(b => [b.id, { ...b.cover.settings, rev: b.cover.rev }])), releases: Object.fromEntries(state.releases.map(r => [r.id, r])), terms: state.terms || {} });
-          for (const c of ["edits", "comments", "covers", "releases", "terms"]) apply(c);
+          Object.assign(snaps, { edits: state.edits, comments: state.comments, covers: Object.fromEntries(state.books.map(b => [b.id, { ...b.cover.settings, rev: b.cover.rev }])), layouts: Object.fromEntries(state.books.filter(b => b.layout).map(b => [b.id, { ...b.layout.settings, rev: b.layout.rev }])), releases: Object.fromEntries(state.releases.map(r => [r.id, r])), terms: state.terms || {} });
+          for (const c of ["edits", "comments", "covers", "layouts", "releases", "terms"]) apply(c);
           fresh = true;
         }
         if (!Store.ready || Store.offline) { Store.ready = true; Store.offline = false; Store.error = ""; fresh = true; }

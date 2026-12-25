@@ -21,8 +21,8 @@ const Releases = {
     const old = c && older(c.from.id, b);
     return `<section class="delta${Diff.split ? " wide" : ""}"><h2 id="r-${DELTA}" tabindex="-1">${T("Änderungen")}${c ? ` ${T("gegenüber Release {a}", { a: esc(c.from.n) })}` : ""}</h2>
     ${!c ? `<p>${T("Erste Version. Es gibt noch kein früheres Release zum Vergleichen.")}</p>` : `
-    <p>${c.list.length ? `${esc(Changes.counted(c.summary))}. ` : c.title || c.cover || c.abbr || c.concepts ? "" : T("Keine Änderungen.") + " "}${T("Verglichen mit")} <a href="#release-${esc(c.from.id)}">${T("Release {a}", { a: esc(c.from.n) })}</a> ${T("vom {a}.", { a: esc(when(c.from.at)) })}</p>
-    ${c.title ? `<p>${T("Das Buch hieß vorher „{a}“.", { a: esc(c.title) })}</p>` : ""}${c.cover ? `<p>${T("Das Deckblatt wurde geändert.")}</p>${old ? Diff.cover(old, b) : ""}` : ""}${c.abbr ? `<p>${T("Das Abkürzungsverzeichnis wurde geändert.")}</p>` : ""}${c.concepts ? `<p>${esc(Changes.concepts(c.concepts, T))}</p>` : ""}
+    <p>${c.list.length ? `${esc(Changes.counted(c.summary))}. ` : c.title || c.cover || c.layout || c.abbr || c.concepts ? "" : T("Keine Änderungen.") + " "}${T("Verglichen mit")} <a href="#release-${esc(c.from.id)}">${T("Release {a}", { a: esc(c.from.n) })}</a> ${T("vom {a}.", { a: esc(when(c.from.at)) })}</p>
+    ${c.title ? `<p>${T("Das Buch hieß vorher „{a}“.", { a: esc(c.title) })}</p>` : ""}${c.cover ? `<p>${T("Das Deckblatt wurde geändert.")}</p>${old ? Diff.cover(old, b) : ""}` : ""}${c.layout ? `<p>${T("Das Layout wurde geändert.")}</p>` : ""}${c.abbr ? `<p>${T("Das Abkürzungsverzeichnis wurde geändert.")}</p>` : ""}${c.concepts ? `<p>${esc(Changes.concepts(c.concepts, T))}</p>` : ""}
     ${old && c.list.some(real) ? Diff.switch() : ""}${c.list.some(real) ? `<ul>${c.list.filter(real).map(t => `<li>
       <div class="kinds">${t.kinds.map(k => `<span class="kind ${k}">${T(Changes.KINDS[k])}</span>`).join("")}</div>
       <div><a href="#release-${esc(t.nr ? r.id : c.from.id)}-${esc(t.id)}">${esc(t.nr || t.was.nr)} ${esc(t.title ?? t.was.title)}</a>
@@ -83,7 +83,12 @@ const Releases = {
     button.disabled = false;
   });
 
-  Releases.draw = () => { const b = Versions.book(Releases.current); Languages.in(b, () => show(b)); };
+  Releases.draw = () => { const b = Versions.book(Releases.current); Languages.in(b, () => show(b)); if (b?.layout) pages(b); };
+  // One-Pager und Produktblatt: oben die Seiten, wie sie im PDF stehen
+  async function pages(b) {
+    const made = await Layout.make(b).catch(() => null), box = $("release-pages");
+    if (made && box && Releases.current === b.release.id) box.innerHTML = made.pages.map((_, i) => `<div class="lpage">${Layout.svg(made, i)}</div>`).join("");
+  }
   function show(b) {
     const r = b?.release;
     if (!b) {
@@ -101,7 +106,7 @@ const Releases = {
         <button class="ask-open" type="button">${T("Release fragen")}</button><button id="sphinx" type="button" title="${T("Quelltext zum Bauen von HTML, PDF oder EPUB")}">${T("Sphinx-Projekt")}</button><button id="website" type="button" title="${T("Zum Öffnen im Browser, auch ohne Server und Internet")}">${T("Website")}</button><button id="pdf" class="go" type="button">${T("PDF herunterladen")}</button><span id="pdf-state" role="status"></span></div>
       <header>${Covers.html(b, "release-title")}
         <p>${T("Release {a}, {b}, erstellt von {c}", { a: esc(r.n), b: esc(when(r.at)), c: esc(Team.name(r.who)) })}</p>${b.language !== "de" ? `<p>${Languages.WHAT[b.language]}: ${Languages.state(r.languages[b.language])}</p>` : ""}${r.note ? `<p class="text">${esc(r.note)}</p>` : ""}</header>
-      <nav aria-label="${T("Inhalt")}"><ol><li><a href="#release-${esc(r.id)}-${DELTA}"><b>${T("Änderungen")}${c ? ` ${T("gegenüber Release {a}", { a: esc(c.from.n) })}` : ""}</b></a></li>${chapters.map(c => `<li><a href="${esc(link(c))}">${c.nr} ${esc(c.title)}</a></li>`).join("")}${lists ? `<li><a href="#release-${esc(r.id)}-${LISTS}">${T("Verzeichnisse")}</a></li>` : ""}</ol></nav>
+      ${b.layout ? `<div class="lpages" id="release-pages"></div>` : ""}<nav aria-label="${T("Inhalt")}"><ol><li><a href="#release-${esc(r.id)}-${DELTA}"><b>${T("Änderungen")}${c ? ` ${T("gegenüber Release {a}", { a: esc(c.from.n) })}` : ""}</b></a></li>${chapters.map(c => `<li><a href="${esc(link(c))}">${c.nr} ${esc(c.title)}</a></li>`).join("")}${lists ? `<li><a href="#release-${esc(r.id)}-${LISTS}">${T("Verzeichnisse")}</a></li>` : ""}</ol></nav>
       ${Check.left(b.release)}
       ${delta(c, r, b)}
       ${chapters.map(c => `<section${T.doc}><h2 id="r-${esc(c.id)}" tabindex="-1">${c.nr} ${esc(c.title)}</h2>${hint(c)}${text(c)}
@@ -118,9 +123,10 @@ const Releases = {
   const INK = { del: { decoration: "lineThrough", color: ink("removed") }, ins: { bold: true, color: ink("added") } };
   const deltaPdf = c => [
     { text: c ? `${T("Änderungen")} ${T("gegenüber Release {a}", { a: c.from.n })}` : T("Änderungen"), style: "h1", tocItem: true, pageBreak: "before" },
-    { text: !c ? T("Erste Version. Es gibt noch kein früheres Release zum Vergleichen.") : `${c.list.length ? Changes.counted(c.summary) + ". " : c.title || c.cover || c.abbr || c.concepts ? "" : T("Keine Änderungen.") + " "}${T("Verglichen mit")} Release ${c.from.n} ${T("vom {a}.", { a: when(c.from.at) })}`, margin: [0, 0, 0, 8] },
+    { text: !c ? T("Erste Version. Es gibt noch kein früheres Release zum Vergleichen.") : `${c.list.length ? Changes.counted(c.summary) + ". " : c.title || c.cover || c.layout || c.abbr || c.concepts ? "" : T("Keine Änderungen.") + " "}${T("Verglichen mit")} Release ${c.from.n} ${T("vom {a}.", { a: when(c.from.at) })}`, margin: [0, 0, 0, 8] },
     ...(c?.title ? [{ text: T("Das Buch hieß vorher „{a}“.", { a: c.title }), margin: [0, 0, 0, 8] }] : []),
     ...(c?.cover ? [{ text: T("Das Deckblatt wurde geändert."), margin: [0, 0, 0, 8] }] : []),
+    ...(c?.layout ? [{ text: T("Das Layout wurde geändert."), margin: [0, 0, 0, 8] }] : []),
     ...(c?.abbr ? [{ text: T("Das Abkürzungsverzeichnis wurde geändert."), margin: [0, 0, 0, 8] }] : []),
     ...(c?.concepts ? [{ text: Changes.concepts(c.concepts), margin: [0, 0, 0, 8] }] : []),
     ...(c?.list.some(t => t.lines.length) ? [{ text: [T("Im Text:") + " ", { text: T("entfernt"), ...INK.del }, ", ", { text: T("neu"), ...INK.ins }], style: "small" }] : []),
@@ -183,6 +189,7 @@ const Releases = {
     };
   };
   Releases.pdf = async b => {
+    if (b.layout) return (await Layout.pdf(b)).blob;
     await Releases.pdfLib();
     const code = b.language || "de", cover = await T.inExport(code, () => Covers.pdf(b, ink)), drawn = new Map();
     for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source, b.shelf || b.id));

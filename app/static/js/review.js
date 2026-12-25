@@ -6,7 +6,7 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
   let shown = null;        // { book, sig, c, old, now, stand, same }
   let error = "", note = "", why = "", busy = false, ticket = 0, fresh = false;
   const book = () => Docs.books().find(b => b.id === Review.current);
-  const sig = b => JSON.stringify([b.title, Store.data.covers[b.id], b.chapters]);
+  const sig = b => JSON.stringify([b.title, Store.data.covers[b.id], Store.data.layouts[b.id], b.chapters]);
   // „Angesehen“ gilt für genau diesen Inhalt: Ändert sich der Abschnitt noch einmal, ist das Häkchen wieder weg
   const seen = new Set((() => { try { return JSON.parse(localStorage.getItem("docsi-seen")) || []; } catch { return []; } })());
   const print = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -50,6 +50,7 @@ const Review = { current: null, parse: hash => /^pruefen-(.+)$/.exec(hash)?.[1] 
       <p class="intro">${same ? T("Seit Release {a} hat sich nichts geändert.", { a: esc(last.n) }) : !c ? T("Das ist das erste Release dieses Buchs. Zum Vergleichen gibt es noch nichts.") : `${T("Working Version gegenüber")} <a href="#release-${esc(c.from.id)}">${T("Release {a}", { a: esc(c.from.n) })}</a> ${T("vom {a}:", { a: esc(when(c.from.at)) })} ${esc(Changes.counted(c.summary) || T("nur Titel, Deckblatt oder Verzeichnisse geändert"))}.`}</p>
       ${c?.title ? `<p>${T("Buchtitel:")} <del>${esc(c.title)}</del> <ins>${esc(now.title)}</ins></p>` : ""}
       ${list.length ? `<nav aria-label="${T("Geänderte Abschnitte")}"><ul class="dlist">${list.map(e => `<li><button type="button" data-go="${esc(e.id)}">${esc(e.nr || e.was.nr)} ${esc(e.title ?? e.was.title)}</button><span>${e.kinds.map(k => T(Changes.KINDS[k])).join(", ")}</span><span class="dseen" data-for="${esc(e.id)}">${seen.has(key(e)) ? T("Angesehen") : ""}</span></li>`).join("")}</ul></nav>` : ""}
+      ${c?.layout ? `<section class="dtopic"><h2>${T("Layout")}</h2><p>${T("Das Layout wurde geändert.")}</p></section>` : ""}
       ${c?.cover ? `<section class="dtopic"><h2>${T("Deckblatt")}</h2>${Diff.cover(old, now)}</section>` : ""}
       ${c?.abbr ? `<section class="dtopic"><h2>${T("Abkürzungen")}</h2><p>${T("Das Abkürzungsverzeichnis hat sich geändert.")}</p></section>` : ""}
       ${c?.concepts ? `<section class="dtopic"><h2>${T("Begriffsmodell")}</h2><p>${esc(Changes.concepts(c.concepts, T))}</p></section>` : ""}

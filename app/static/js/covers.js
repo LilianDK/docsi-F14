@@ -46,9 +46,10 @@ const Covers = {
     c.getContext("2d").drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, c.width, c.height);
     return c;
   };
+  Covers.canvas = canvas;
   const toBlob = (c, type) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("leer")), type, .85));
   // Hochladen, vorher verkleinert. Auch SVG wird dabei zu PNG, der Server nimmt keins an
-  const keep = async (src, width, type) => (await Api.json("POST", Store.url(`/books/${Covers.current}/images`), Api.form([["file", await toBlob(await canvas(src, width), type)]]))).id;
+  const keep = Covers.keep = async (src, width, type, book = Covers.current) => (await Api.json("POST", Store.url(`/books/${book}/images`), Api.form([["file", await toBlob(await canvas(src, width), type)]]))).id;
 
   // Titelseite für das PDF, Maße in Punkt auf A4
   Covers.pdf = async (b, ink) => {

@@ -48,6 +48,7 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
    Ändert sich die vollständige Dokumentation später, stehen im Eingang Aufgaben für die anderen Bücher.
 5. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
 6. **Übersetzen**: Die KI überträgt ein Buch ins Englische. Ein Umschalter wechselt die Sprache an derselben Stelle.
+7. **One-Pager und Produktblatt**: Zielgruppen können eine eigene, kurze Gliederung haben. Der Layout-Editor bestimmt, wie die Seiten im PDF aussehen.
 7. **Release erstellen**: prüft zuerst das ganze Buch auf Doppeltes, Widersprüche, defekte Links und offene Punkte, zeigt dann den Vergleich mit dem letzten Release und friert das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
 ## Aufbau eines Buchs

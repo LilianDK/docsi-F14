@@ -128,6 +128,8 @@ body::after { background: url("bilder/hintergrund.jpg") left bottom / max(100%, 
   --cover-empty: #daebef;      /* Fläche oben, wenn kein Bild gewählt ist */
   /* PDF: immer auf weißem Papier, deshalb nur ein Wert */
   --pdf-text: #213a43;
+  --pdf-paper: #ffffff;        /* Blatt und helle Fläche bei One-Pager und Produktblatt */
+  --pdf-tint: #e6f1f4;
   --pdf-muted: #566c74;
   --pdf-link: #316a81;
   --pdf-added: #14663a;

@@ -9,6 +9,17 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.25.0
+
+- **Zielgruppe „Interessenten“**: eine Vorlage auf der Seite „Zielgruppen“. Je Zielgruppe wählen Sie die Gliederung: Dokumentation nach der Norm, One-Pager mit einer Seite oder Produktblatt mit bis zu vier Seiten. Beim Wechsel bleiben alle Texte gespeichert.
+- „Initial befüllen“, Aufgaben und Übersetzen gelten auch dafür. Die KI schreibt hier werbend und klar. Sie hat die Anweisung, Zahlen, Kundenstimmen und Zertifikate nur aus der Quelle zu nehmen und Fehlendes mit „Offen:“ zu kennzeichnen.
+- **Layout-Editor**: Bausteine auf einem Raster hinzufügen, verschieben, vergrößern und ausblenden, mit Maus oder Tastatur. Es gibt Titel, Kernaussage, Text, Vorteile, Bild, Zahlen, Zitat, Eckdaten, Kontakt, Logo und QR-Code.
+- Einstellbar sind Format, Ränder, Spalten, Abstände, Farben, Schriften, Größen, Kopf- und Fußzeile, Hintergrund und Logo. Drei Vorlagen sind dabei, eigene lassen sich für alle Projekte speichern.
+- Die Vorschau zeigt dieselben Seiten wie das PDF. Passt der Inhalt nicht auf die vorgesehenen Seiten, steht das rot dabei, abgeschnitten wird nichts. Hinweise gibt es auch bei schwachem Kontrast und fehlenden Bildbeschreibungen.
+- Ein Release hält das Layout mit fest.
+- Die Bildbeschreibungen stehen im Release und auf der Website, aber noch nicht im PDF.
+- Behoben: Der Download als Website brach ab, wenn das Buch ein Diagramm oder Bild enthielt.
+
 ### 0.24.0
 
 - **Bücher übersetzen**: Die KI überträgt ein Buch Absatz für Absatz ins Englische, auch Überschriften, Tabellen, Beschriftungen und das Deckblatt. Code, Befehle und Linkziele bleiben gleich.

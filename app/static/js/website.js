@@ -18,7 +18,7 @@ const Website = {
     for (const source of new Set(Diagrams.ofBook(b))) {
       const r = await Diagrams.render(source, true, b.shelf || b.id); n++;
       if (r.error) continue;
-      const blob = await (await fetch(r.url)).blob(), file = `bilder/abbildung-${n}.${SUFFIX[blob.type.split(";")[0]] || "png"}`;
+      const { blob } = r, file = `bilder/abbildung-${n}.${SUFFIX[blob.type.split(";")[0]] || "png"}`;
       files.push({ name: file, data: new Uint8Array(await blob.arrayBuffer()) });
       found.set(source, { file, w: r.w, h: r.h });
     }
@@ -41,8 +41,8 @@ const Website = {
     const piece = s => s.op ? `<${s.op}>${esc(s.t)}</${s.op}>` : esc(s.t), { was, renumbered, real } = Releases;
     if (!c) return `<p>${T("Erste Version. Es gibt noch kein früheres Release zum Vergleichen.")}</p>`;
     const small = s => s ? `<p class="was">${esc(s)}</p>` : "";
-    return `<p>${c.list.length ? `${esc(Changes.counted(c.summary))}. ` : c.title || c.cover || c.abbr || c.concepts ? "" : T("Keine Änderungen.") + " "}${T("Verglichen mit")} Release ${esc(c.from.n)} ${T("vom {a}.", { a: esc(T.day(c.from.at)) })}</p>
-      ${c.title ? `<p>${T("Das Buch hieß vorher „{a}“.", { a: esc(c.title) })}</p>` : ""}${c.cover ? `<p>${T("Das Deckblatt wurde geändert.")}</p>` : ""}${c.abbr ? `<p>${T("Das Abkürzungsverzeichnis wurde geändert.")}</p>` : ""}${c.concepts ? `<p>${esc(Changes.concepts(c.concepts))}</p>` : ""}
+    return `<p>${c.list.length ? `${esc(Changes.counted(c.summary))}. ` : c.title || c.cover || c.layout || c.abbr || c.concepts ? "" : T("Keine Änderungen.") + " "}${T("Verglichen mit")} Release ${esc(c.from.n)} ${T("vom {a}.", { a: esc(T.day(c.from.at)) })}</p>
+      ${c.title ? `<p>${T("Das Buch hieß vorher „{a}“.", { a: esc(c.title) })}</p>` : ""}${c.cover ? `<p>${T("Das Deckblatt wurde geändert.")}</p>` : ""}${c.layout ? `<p>${T("Das Layout wurde geändert.")}</p>` : ""}${c.abbr ? `<p>${T("Das Abkürzungsverzeichnis wurde geändert.")}</p>` : ""}${c.concepts ? `<p>${esc(Changes.concepts(c.concepts))}</p>` : ""}
       ${c.list.some(t => t.lines.length) ? `<p>${T("Im Text:")} <del>${T("entfernt")}</del>, <ins>${T("neu")}</ins></p>` : ""}
       ${c.list.filter(real).map(t => `<section class="change"><h2>${t.nr ? `<a href="#${esc(t.id)}">${esc(t.nr)} ${esc(t.title)}</a>` : `${esc(t.was.nr)} ${esc(t.was.title)}`}</h2>
         <p class="kinds">${t.kinds.map(k => `<span class="kind ${k}">${T(Changes.KINDS[k])}</span>`).join(" ")}</p>${t.was && t.nr ? small(was(t)) : ""}${t.lines.map(Changes.readable).map(l => `<p class="text line">${l.map(piece).join("")}</p>`).join("")}</section>`).join("")}
