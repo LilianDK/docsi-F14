@@ -30,7 +30,7 @@ const Chapter = {};
     ? `${Drafts.html(t)}<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit"${T.doc} id="edit-${t.id}" data-topic="${t.id}" aria-label="${T("Text: {a}", { a: esc(t.title) })}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
       <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">${T("Formatieren")}</button><button type="button" class="link" data-do="link">${T("Verlinken")}</button><button type="button" class="link" data-do="table-new">${T("Tabelle hinzufügen")}</button><button type="button" class="link" data-do="picture-new">${T("Bild hinzufügen")}</button><button type="button" class="link" data-do="figure-new">${T("Diagramm hinzufügen")}</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(T(t.insert.label))}</button>` : ""}${Store.level("kern") > 1 ? `<button type="button" class="link" data-do="ai">${T("Mit KI schreiben")}</button>` : ""}<button type="button" class="link" data-do="terms">${T("Wortliste")}</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div><div class="tables" id="figures-${t.id}">${figures(t, b)}</div>`
-    : Drafts.html(t) + reading(t, b) || `<p class="text empty">${T("Noch kein Text. {a}", { a: esc(t.hint) })}</p>`;
+    : (foreign(b) ? "" : Drafts.html(t)) + reading(t, b) || `<p class="text empty">${T("Noch kein Text. {a}", { a: esc(t.hint) })}</p>`;
 
   // Zwei haben dieselbe Stelle geändert: beide Fassungen zeigen, einer entscheidet
   const clash = (t, b) => {
@@ -122,19 +122,26 @@ const Chapter = {};
     const since = !last ? T("Noch kein Release") : `${changed ? T("Geändert seit") : T("Unverändert seit")} <a href="#release-${esc(last.id)}">${T("Release {a}", { a: esc(last.n) })}</a>`;
     // Ruhig, solange man liest: Gespeichert steht nur beim Schreiben da, das Übrige unter „Mehr“
     $("version").innerHTML = `<div class="vrow"><p class="vinfo" role="status" title="${esc(!last ? since : `${changed ? T("Geändert") : T("Unverändert")} ${T("seit Release {a}", { a: last.n })}`)}"><b>${T("Working Version")}</b> ${S.editing || Store.error ? esc(Store.status()) : ""}</p>
-        <button class="ask-open" type="button">${T("Buch fragen")}</button>
-        ${Store.level(b.id) > 2 ? `<button id="edit" type="button"${can ? "" : " disabled"}>${S.editing ? T("Fertig") : T("Bearbeiten")}</button>` : ""}</div>`;
+        ${Languages.buttons(b.languages, b.language || Languages.MAIN)}<button class="ask-open" type="button">${T("Buch fragen")}</button>
+        ${Store.level(b.id) > 2 && !foreign(b) ? `<button id="edit" type="button"${can ? "" : " disabled"}>${S.editing ? T("Fertig") : T("Bearbeiten")}</button>` : ""}</div>`;
     $("since").innerHTML = since; $("since").hidden = false;
     $("freeze").hidden = Store.level(b.id) < 3; $("freeze").disabled = !(can && changed);
   }
 
   // Was man vom Kapitel sieht. rev und Zeitpunkt gehören nicht dazu, sonst würde nach jedem Speichern neu gezeichnet
-  const look = (b, c) => b.title + JSON.stringify(b.abbr) + JSON.stringify([c, ...(c.sections || [])].map(t => Drafts.of(t.id))) + JSON.stringify(c, (k, v) => k === "edit" ? undefined : v);
-  function draw() {
-    const { b, i, c } = find(S.current);
+  const look = (b, c) => (b.language || "") + JSON.stringify(b.languages) + b.title + JSON.stringify(b.abbr) + JSON.stringify([c, ...(c.sections || [])].map(t => Drafts.of(t.id))) + JSON.stringify(c, (k, v) => k === "edit" ? undefined : v);
+  const draw = () => { const f = find(S.current); Languages.in(f.b, () => show(f)); };
+  const foreign = b => b.language && b.language !== Languages.MAIN;
+  // Über einem übersetzten Kapitel: wie weit die Übersetzung geprüft ist
+  const translated = (b, c) => {
+    if (!foreign(b)) return "";
+    const n = [c, ...(c.sections || [])].reduce((n, t) => n + (b.languages[b.language].open[t.id] || 0), 0);
+    return n ? `<div class="box draft"><p><b>${T("Maschinell übersetzt.")}</b> ${n === 1 ? T("1 Text in diesem Kapitel ist noch nicht geprüft.") : T("{n} Texte in diesem Kapitel sind noch nicht geprüft.", { n })}${b.level > 2 ? ` <a href="#uebersetzen-${b.id}.${esc([c, ...(c.sections || [])].find(t => b.languages[b.language].open[t.id]).id)}">${T("Übersetzung prüfen")}</a>` : ""}</p></div>` : "";
+  };
+  function show({ b, i, c }) {
     seen = look(b, c);
     const prev = b.chapters[i - 1], next = b.chapters[i + 1];
-    $("chapter").innerHTML = `<p class="from">${bookIcon(b)}<span${T.doc}>${esc(b.title)}</span></p>
+    $("chapter").innerHTML = `<p class="from">${bookIcon(b)}<span${T.doc}>${esc(b.title)}</span></p>${translated(b, c)}
       <section class="topic" data-topic="${c.id}"><div class="content"${S.editing ? "" : T.doc}><h1 id="title" tabindex="-1"${c.sections ? "" : about(c)}>${heading(c, num(b, c))}</h1>
       ${c.sections ? "" : type(c)}
       ${body(c, b)}</div><div class="thread" data-topic="${c.id}"></div></section>

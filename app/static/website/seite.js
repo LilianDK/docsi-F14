@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id), root = document.documentElement, esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
   const mode = $("mode"), system = matchMedia("(prefers-color-scheme: dark)"), dark = () => root.dataset.mode ? root.dataset.mode === "dark" : system.matches;
-  const draw = () => { mode.textContent = dark() ? "Hell" : "Dunkel"; };
+  const draw = () => { mode.textContent = dark() ? T("Hell") : T("Dunkel"); };
   mode.addEventListener("click", () => { root.dataset.mode = dark() ? "light" : "dark"; try { localStorage.setItem("docsi-website-mode", root.dataset.mode); } catch {} draw(); });
   system.addEventListener("change", draw); mode.hidden = false; draw();
 
@@ -25,11 +25,11 @@
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     root.classList.toggle("finding", !!words.length); hits.hidden = !words.length;
     if (!words.length) { found.textContent = ""; return; }
-    let all; try { all = await load(); } catch { found.textContent = "Die Suche lässt sich nicht laden."; return; }
+    let all; try { all = await load(); } catch { found.textContent = T("Die Suche lässt sich nicht laden."); return; }
     if (input.value.toLowerCase().split(/\s+/).filter(Boolean).join() !== words.join()) return;
     const score = t => words.filter(w => t.head.includes(w)).length * 10 + words.reduce((n, w) => n + Math.min(5, t.low.split(w).length - 1), 0);
     const list = all.filter(t => words.every(w => t.low.includes(w) || t.head.includes(w))).sort((a, b) => score(b) - score(a));
-    found.textContent = list.length === 1 ? "1 Treffer" : list.length > MOST ? `${list.length} Treffer, die besten ${MOST}` : list.length ? `${list.length} Treffer` : "Nichts gefunden";
+    found.textContent = list.length === 1 ? T("1 Treffer") : list.length > MOST ? T("{a} Treffer, die besten {b}", { a: list.length, b: MOST }) : list.length ? T("{a} Treffer", { a: list.length }) : T("Nichts gefunden");
     hits.innerHTML = list.slice(0, MOST).map(t => `<li><a href="${esc(t.url)}"><b>${mark(t.title, words)}</b><span>${around(t, words)}</span></a></li>`).join("");
   }
   $("find").hidden = false;

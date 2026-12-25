@@ -56,7 +56,7 @@ class FakeLLM:
     """Ersetzt den KI-Server: jede ausgehende HTTP-Anfrage der App landet hier."""
 
     def __init__(self):
-        self.answer = "## Überblick\n\nText"
+        self.answer = "## Überblick\n\nText"   # oder eine Funktion der Anfrage
         self.status = 200
         self.finish_reason = "stop"
         self.requests: list[dict] = []
@@ -70,7 +70,7 @@ class FakeLLM:
         self.requests.append(json.loads(request.content))
         if self.status != 200:
             return httpx.Response(self.status, json={"error": {"message": "kaputt"}})
-        return httpx.Response(200, json={"choices": [{"message": {"content": self.answer}, "finish_reason": self.finish_reason}]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": self.answer(self.requests[-1]) if callable(self.answer) else self.answer}, "finish_reason": self.finish_reason}]})
 
 
     def handle_ollama(self, request: httpx.Request) -> httpx.Response:

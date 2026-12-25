@@ -1,6 +1,6 @@
 /* Aufgaben im Eingang: Die vollständige Dokumentation hat sich geändert, und die Bücher der Zielgruppen müssen vielleicht nachziehen (app/tasks.py).
    Entscheiden tut immer eine Person: übernehmen, schon erledigt oder betrifft das Buch nicht. */
-const Tasks = { count: () => Object.values(Store.project?.tasks || {}).flatMap(b => Object.values(b)).reduce((a, b) => a + b, 0) };
+const Tasks = { count: () => Object.values(Store.project?.tasks || {}).flatMap(b => Object.values(b)).reduce((a, b) => a + b, 0) + Languages.changed().reduce((n, x) => n + x.n, 0) };
 {
   const { $, esc } = Book, box = $("tasks-body"), FEW = 10;
   let data = null, only = "", every = false, html = "", timer, unfolded = false;
@@ -35,11 +35,12 @@ const Tasks = { count: () => Object.values(Store.project?.tasks || {}).flatMap(b
   };
   function draw() {
     const names = new Map((data?.tasks || []).map(t => [t.book, t.title])), list = (data?.tasks || []).filter(t => !only || t.book === only), open = list.filter(t => t.status === "open"), done = list.filter(t => t.status !== "open");
-    const next = !data?.tasks.length ? "" : `<section><h2 id="tasks-title" tabindex="-1">${T("Aufgaben")}: ${open.length}</h2>
+    const old = Languages.changed();   // Übersetzungen, deren Original sich geändert hat
+    const next = (!old.length ? "" : `<section><h2>${T("Übersetzungen")}</h2><p>${T("Das Original hat sich geändert, die KI hat neu übersetzt. Bitte prüfen.")}</p><ul class="plain-list">${old.map(({ b, code, n }) => `<li><a href="#uebersetzen-${esc(b.id)}"><span${T.doc}>${esc(b.title)}</span>, ${Languages.WHAT[code]}: ${n === 1 ? T("1 Text") : T("{n} Texte", { n })}</a></li>`).join("")}</ul></section>`) + (!data?.tasks.length ? "" : `<section><h2 id="tasks-title" tabindex="-1">${T("Aufgaben")}: ${open.length}</h2>
       <p>${T("Die vollständige Dokumentation hat sich geändert. Prüfen Sie, was die anderen Bücher davon brauchen. Von selbst ändert sich dort nichts.")}</p>
       ${names.size > 1 ? `<p class="tfilter"><label>${T("Buch")} <select id="task-book"><option value="">${T("Alle Bücher")}</option>${[...names].map(([id, name]) => `<option value="${esc(id)}"${id === only ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></p>` : ""}
       ${(every ? open : open.slice(0, FEW)).map(card).join("")}${open.length > FEW && !every ? `<p class="acts">${act("every", T("Alle {n} zeigen", { n: open.length }))}</p>` : ""}
-      ${done.length ? `<details class="group" id="tasks-done"${unfolded ? " open" : ""}><summary>${T("Erledigte Aufgaben")}: ${done.length}</summary>${done.map(card).join("")}</details>` : ""}</section>`;
+      ${done.length ? `<details class="group" id="tasks-done"${unfolded ? " open" : ""}><summary>${T("Erledigte Aufgaben")}: ${done.length}</summary>${done.map(card).join("")}</details>` : ""}</section>`);
     if (next === html) return;
     const at = document.activeElement, id = box.contains(at) && at.id, cursor = at.selectionStart, card_ = box.contains(at) && at.closest("[data-id]")?.dataset.id, what = at.dataset?.act;
     box.innerHTML = html = next;

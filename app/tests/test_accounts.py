@@ -40,7 +40,7 @@ def test_nothing_without_login(client, project):
             path = route.path.replace("{project_id}", project.split("/")[-1])
             for name in ("account_id", "release", "comment_id", "image", "key_id", "entry_id", "spot_id"):
                 path = path.replace(f"{{{name}}}", "a" * 32)
-            path = path.replace("{book}", "kern").replace("{topic}", "kern-installation").replace("{audience_id}", "auditor")
+            path = path.replace("{book}", "kern").replace("{topic}", "kern-installation").replace("{audience_id}", "auditor").replace("{lang}", "en").replace("{piece}", "a" * 32)
             for method in route.methods - {"HEAD"}:
                 assert stranger.request(method, path).status_code == 401, (method, path)
                 checked += 1

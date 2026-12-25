@@ -7,7 +7,7 @@ import marks
 import tables
 
 MIN_CHARS = 40   # kürzere Absätze ähneln sich zu oft zufällig
-_CODE = re.compile(r"\s*(`{3,}|~{3,})")
+CODE = re.compile(r"\s*(`{3,}|~{3,})")
 _HEADING = re.compile(r"#{1,6} ")
 
 
@@ -20,7 +20,7 @@ def readable(paragraph: str) -> str:
 
 def prose(text: str) -> list[str]:
     """Absätze ohne Code, Zwischenüberschriften und Platzhalter für Tabellen."""
-    return [p for p in tables.words({"text": text}) if not _CODE.match(p) and not _HEADING.match(p)]
+    return [p for p in tables.words({"text": text}) if not CODE.match(p) and not _HEADING.match(p)]
 
 
 def comparable(text: str) -> list[tuple[str, str]]:

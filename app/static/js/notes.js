@@ -17,7 +17,7 @@ const Notes = {};
   const found = {};
   let marked = "";
   function drawMarks() {
-    if (S.editing) { marked = ""; return; }
+    if (S.editing || none()) { marked = ""; return; }
     const jobs = [...document.querySelectorAll(".topic")].map(el => {
       const { text } = Anchors.read(el);
       const list = threads(el.dataset.topic).filter(k => k.quote);
@@ -43,14 +43,16 @@ const Notes = {};
 
   // Kommentarspalte ein- und ausklappen. Der Griff zeigt, wie viele Kommentare in diesem Kapitel offen sind
   function drawFold() {
-    const n = openNotes(find(S.current).c), folded = isFolded(), btn = $("notes-fold");
+    const n = openNotes(find(S.current).c), folded = isFolded(), btn = $("notes-fold"); btn.hidden = none();
     const name = folded ? T("Kommentare ausklappen") : T("Kommentare einklappen");
     $("reader").classList.toggle("notes-off", folded);
     btn.setAttribute("aria-expanded", !folded); btn.title = name;
     btn.setAttribute("aria-label", T("{a}, {b} offen", { a: name, b: n }));
     btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${folded ? "M4 5h16v11H11l-5 4v-4H4z" : "m9 6 6 6-6 6"}"/></svg>${folded && n ? `<span class="badge">${n}</span>` : ""}`;
   }
-  const isFolded = () => !(peek || S.commenting || (!closed && (opened || S.editing || openNotes(find(S.current).c))));
+  // In einer Übersetzung gibt es keine Kommentare: Sie gehören zum Original und bleiben in seiner Sprache
+  const none = () => { const { language } = find(S.current).b; return !!language && language !== Languages.MAIN; };
+  const isFolded = () => none() || !(peek || S.commenting || (!closed && (opened || S.editing || openNotes(find(S.current).c))));
   function fold(on) {
     closed = on; opened = !on; peek = false; store.set("notes", on ? "zu" : "auf");
     if (on && S.commenting) S.commenting = null;
@@ -61,6 +63,7 @@ const Notes = {};
   $("notes-fold").addEventListener("click", () => fold(!isFolded()));
   // Zu einem Kommentar springen, auch in ein anderes Kapitel. Erledigte werden dafür aufgeklappt und kurz markiert
   function goNote(topic, id) {
+    if (none()) Languages.chosen = Languages.MAIN;
     if (S.view !== "docs" || find(topic)?.c.id !== S.current) { S.goal = { topic, id }; location.hash = topic; return; }
     unfold();
     S.active = id; marked = ""; draw();
@@ -130,7 +133,7 @@ const Notes = {};
   function offer() {
     const range = selection(), btn = $("mark-btn");
     if (!range && Notes.late) { Notes.late = false; Docs.refresh(); }
-    anchor = range && !S.editing && Store.canWrite() ? Anchors.fromRange(range) : null;
+    anchor = range && !none() && !S.editing && Store.canWrite() ? Anchors.fromRange(range) : null;
     btn.hidden = !anchor;
     if (!anchor) return;
     const box = [...range.getClientRects()].at(-1) || range.getBoundingClientRect();

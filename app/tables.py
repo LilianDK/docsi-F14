@@ -7,11 +7,12 @@ Der Absatz [Tabelle 2] setzt die zweite Tabelle an diese Stelle, alle übrigen f
 import re
 import unicodedata
 
+import languages
 import links
 import marks
 
 MAX_ROWS, MAX_COLS, MAX_CHARS = 2000, 60, 1_000_000
-_SPOT = re.compile(r"\s*\[Tabelle (\d+)\]\s*", re.I)
+SPOT = re.compile(r"\s*\[Tabelle (\d+)\]\s*", re.I)
 _DIVIDER = re.compile(r"\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*")
 
 
@@ -93,7 +94,7 @@ def flow(topic: dict) -> list:
     """Absätze (str) und Tabellen (dict) in Lesereihenfolge."""
     tables, used, result = topic.get("tables", []), set(), []
     for p in paragraphs(topic["text"]):
-        spot = _SPOT.fullmatch(p)
+        spot = SPOT.fullmatch(p)
         n = int(spot[1][:6]) - 1 if spot else -1
         if 0 <= n < len(tables) and n not in used:
             used.add(n)
@@ -111,12 +112,12 @@ def numbers(book: dict) -> dict[int, int]:
 
 def label(table: dict, number: int) -> str:
     """„Tabelle 3: Titel“"""
-    return f"Tabelle {number}" + (f": {table['caption']}" if table["caption"] else "")
+    return f"{languages.say('Tabelle')} {number}" + (f": {table['caption']}" if table["caption"] else "")
 
 
 def words(topic: dict) -> list[str]:
     """Aller Text eines Abschnitts in Zeilen, erst Absätze, dann Tabellen. Platzhalter fehlen."""
-    return [*(p for p in paragraphs(topic["text"]) if not _SPOT.fullmatch(p)), *(line for t in topic.get("tables", []) for line in lines(t))]
+    return [*(p for p in paragraphs(topic["text"]) if not SPOT.fullmatch(p)), *(line for t in topic.get("tables", []) for line in lines(t))]
 
 
 def plain(topic: dict, book: dict, **form) -> str:

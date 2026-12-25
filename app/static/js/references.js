@@ -29,7 +29,7 @@ const References = { list: [], inbox: null };
   function draw() {
     watch.disconnect();
     for (const el of $("chapter").querySelectorAll(".meet")) el.remove();
-    if (S.view === "docs" && !S.editing) for (const topic of $("chapter").querySelectorAll(".topic")) {
+    if (S.view === "docs" && !S.editing && !Docs.book()?.language) for (const topic of $("chapter").querySelectorAll(".topic")) {
       const content = topic.querySelector(".content"), last = new Map();
       for (const r of References.list.filter(r => r.topic === topic.dataset.topic)) {
         const at = place(content, r), el = document.createElement("details");

@@ -9,6 +9,15 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.24.0
+
+- **Bücher übersetzen**: Die KI überträgt ein Buch Absatz für Absatz ins Englische, auch Überschriften, Tabellen, Beschriftungen und das Deckblatt. Code, Befehle und Linkziele bleiben gleich.
+- Ein Umschalter im Buch und im Release wechselt zwischen Deutsch und Englisch und bleibt an derselben Stelle.
+- Geschrieben wird weiter auf Deutsch. Ändert sich ein Absatz, übersetzt die KI nur diesen neu, und der Eingang nennt ihn. Was Sie von Hand verbessert haben, bleibt gespeichert und dient als Vorlage.
+- Auf der Seite „Übersetzen“ steht jede Übersetzung neben dem Original. Fehlt darin eine Zahl, ein Code, ein Link oder eine Verneinung, sagt docsi das. Bis jemand eine Übersetzung bestätigt, gilt sie als maschinell.
+- Ein Release enthält alle Sprachen, mit der Angabe, wie viel übersetzt und geprüft ist. PDF, Website und Sphinx-Projekt gibt es in jeder davon.
+- Texte in Diagrammen und Bildern werden nicht übersetzt, ebenso wenig Kommentare.
+
 ### 0.23.0
 
 - **Initial befüllen**: Die KI schreibt die leeren Abschnitte eines Buchs einmal aus der vollständigen Dokumentation, passend zur Zielgruppe. Sie wählen vorher aus, was sie schreiben soll. Vorhandener Text bleibt immer.

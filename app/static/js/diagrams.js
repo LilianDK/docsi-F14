@@ -30,12 +30,12 @@ const Diagrams = {
   inPara: p => /mermaid|bild/i.test(p) ? Markdown.blocks(p).filter(Diagrams.is).map(x => x.t) : [],
   ofTopic: t => t.text.flatMap(p => Diagrams.inPara(p)),
   ofBook: b => b.chapters.flatMap(c => [c, ...(c.sections || [])]).flatMap(t => Diagrams.ofTopic(t)),
-  number(source, b) { const n = b?.chapters ? this.ofBook(b).indexOf(source) + 1 : 0; return n ? `Abbildung ${n}` : "Abbildung"; },
+  number(source, b) { const n = b?.chapters ? this.ofBook(b).indexOf(source) + 1 : 0; return n ? `${T.d("Abbildung")} ${n}` : T.d("Abbildung"); },
   caption(source, b) { const { title } = this.parse(source); return this.number(source, b) + (title ? `: ${title}` : ""); }
 };
 {
   const { esc } = Links, root = document.documentElement;
-  const alt = source => { const { title, descr } = Diagrams.parse(source); return descr || (title ? `Abbildung: ${title}` : "Abbildung ohne Beschreibung"); };
+  const alt = source => { const { title, descr } = Diagrams.parse(source); return descr || (title ? `${T.d("Abbildung")}: ${title}` : T.d("Abbildung ohne Beschreibung")); };
   Diagrams.alt = alt;
   Diagrams.html = (source, b) => `<figure class="figure" data-diagram="${esc(source)}" data-book="${esc(b?.id || "kern")}"${Diagrams.isPicture(source) ? " data-picture" : ""}><div class="drawing"></div><figcaption><span>${esc(Diagrams.caption(source, b))}</span><button type="button" class="link" data-zoom>${T("Vergrößern")}</button></figcaption></figure>`;
 
@@ -154,7 +154,7 @@ const Diagrams = {
     const r = await Diagrams.render(source, false, Docs.book()?.id);
     if (box.done === now) box.innerHTML = css + (r.error ? `<p>${esc(r.error)}</p>` : `<div><img src="${r.url}" width="${r.w}" height="${r.h}" alt=""></div>`) + `<p>${esc(Diagrams.caption(source, Docs.book()))}</p>`;
   }
-  Diagrams.label = source => `${Diagrams.parse(source).title || "Abbildung"}: ${alt(source)}`;
+  Diagrams.label = source => `${Diagrams.parse(source).title || T.d("Abbildung")}: ${alt(source)}`;
   const all = () => { document.querySelectorAll(".figure[data-diagram]").forEach(fill); document.querySelectorAll("div.atom").forEach(atom); };
   new MutationObserver(list => { if (list.some(m => m.addedNodes.length)) all(); }).observe(document.body, { childList: true, subtree: true });
   new MutationObserver(all).observe(root, { attributes: true, attributeFilter: ["data-mode", "data-theme"] });

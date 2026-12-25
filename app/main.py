@@ -12,6 +12,7 @@ Aufbau:
   sbom.py           Softwarebestandteile aus CycloneDX, SPDX oder Lock-Dateien
   fill.py           Bücher der Zielgruppen initial aus der vollständigen Dokumentation befüllen
   tasks.py          Aufgaben für andere Bücher, wenn sich die vollständige Dokumentation ändert
+  translate.py      Bücher übersetzen, Absatz für Absatz
   work.py           Arbeit im Hintergrund dafür
   outline.py        Eigener Aufbau eines Buchs, die Vorlage ist nur der Anfang
   links.py          Links im Text und Nummerierung
@@ -50,7 +51,7 @@ import tables
 import tracing
 import vectors
 import work
-from api import accounts, chat, check, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sbom, sheets, tasks, writing
+from api import accounts, chat, check, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sbom, sheets, tasks, translations, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 from sbom import SbomError
@@ -114,7 +115,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat, check, limit, inbox, concepts, sheets, new_terms, outline, sbom, tasks):
+for part in (accounts, projects, writing, comments, covers, releases, chat, check, limit, inbox, concepts, sheets, new_terms, outline, sbom, tasks, translations):
     app.include_router(part.router)
 
 

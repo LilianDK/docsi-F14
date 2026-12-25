@@ -19,6 +19,7 @@ import marks
 import paragraphs
 import similar
 import style
+import translate
 import vectors
 from book_template import CORE_ID
 
@@ -126,6 +127,9 @@ def _points(c, project: str, book_id: str, topics: list[dict], terms: list[dict]
     found += [_point("draft", at[r["topic"]]) for r in fill.open_drafts(c, project) if r["topic"] in at]
     if count := c.execute("SELECT COUNT(*) FROM tasks WHERE project = ? AND book = ? AND status = 'open'", (project, book_id)).fetchone()[0]:
         found.append(_point("task", None, what=str(count), count=count))
+    for lang, n in translate.about(c, project, book_id, books.complete(c, project, book_id)).items():
+        if left := n["total"] - n["checked"]:
+            found.append(_point("translation", None, what=f"{lang} {left} {n['total'] - n['done']}", lang=lang, count=left, missing=n["total"] - n["done"]))
     if book_id == CORE_ID:
         rows = c.execute("SELECT s.id, s.n, COUNT(*) AS count FROM sheet_rows r JOIN sheets s ON s.id = r.sheet WHERE s.project = ? AND s.closed IS NULL AND r.status = 'open' "
                          "GROUP BY s.id ORDER BY s.n", (project,))
@@ -154,7 +158,7 @@ def _merge(points: list[dict], pairs: list[dict], notes: dict[str, dict]) -> lis
         verdict = json.loads(notes[pair["key"]]["verdict"]) if pair["key"] in notes else None
         if not verdict or verdict["verdict"] != "related":
             result.append({**pair, "kind": (verdict or {}).get("verdict", "similar"), "verdict": verdict})
-    order = ("conflict", "double", "similar", "link", "missing", "expired", "draft", "task", "open", "word", "comments", "sheet")
+    order = ("conflict", "double", "similar", "link", "missing", "expired", "draft", "task", "translation", "open", "word", "comments", "sheet")
     result = sorted([*result[:MAX_PAIRS], *points], key=lambda p: order.index(p["kind"]))
     return [{**p, "reason": notes[p["key"]]["reason"] if p["key"] in notes else ""} for p in result]
 

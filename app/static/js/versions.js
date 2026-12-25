@@ -14,12 +14,15 @@ const Versions = {
     return { ...b, color: this.color(b), chapters: b.chapters.map(c => ({ ...fill(c), ...(c.sections && { sections: c.sections.map(fill) }) })) };
   },
   // Release als Buch, null solange der Inhalt fehlt. key trennt seinen Chat von dem der Working Version
-  book(id) {
+  // language: ohne Angabe die gewählte, falls es das Release darin gibt
+  book(id, language = Languages.chosen) {
     const meta = Store.data.releases[id], f = this.loaded[id];
-    return meta && f?.content ? this.frozen(meta, f) : null;
+    return meta && f?.content ? this.frozen(meta, f, language) : null;
   },
-  frozen(meta, f) {
-    return { id: meta.book, key: `${meta.book}@${meta.id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover, abbr: f.content.abbr || [], concepts: f.content.concepts || null, sbom: f.content.sbom || null,
+  frozen(meta, f, language = "de") {
+    const other = f.translations?.[language];
+    if (other) f = { ...f, content: other.content, changes: other.changes, look: { ...f.look, audience: other.audience } };
+    return { id: meta.book, language: other ? language : "de", key: `${meta.book}@${meta.id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover, abbr: f.content.abbr || [], concepts: f.content.concepts || null, sbom: f.content.sbom || null,
       chapters: f.content.chapters.map(c => ({ ...this.topic(c), ...(c.sections && { sections: c.sections.map(s => this.topic(s)) }) })),
       release: { ...meta, look: f.look, changes: f.changes, points: f.points } };
   },
@@ -38,8 +41,8 @@ const Versions = {
     await Store.flush(); await Store.poll();
     const r = await Api.json("GET", Store.url(`/books/${b.id}/changes`)), id = r.changes?.from.id;
     if (id) await this.load(id);
-    if (id && !this.book(id)) throw { text: this.loaded[id]?.error || T("Das letzte Release konnte nicht geladen werden.") };
-    return { c: r.changes, stand: r.stand, same: r.same, old: id ? this.book(id) : null, now: { ...Docs.books().find(x => x.id === b.id), cover: Covers.get(b.id) } };
+    if (id && !this.book(id, "de")) throw { text: this.loaded[id]?.error || T("Das letzte Release konnte nicht geladen werden.") };
+    return { c: r.changes, stand: r.stand, same: r.same, old: id ? this.book(id, "de") : null, now: { ...Docs.books().find(x => x.id === b.id), cover: Covers.get(b.id) } };
   },
   // stand: der geprüfte Inhalt. Hat er sich geändert, lehnt der Server ab
   async freeze(b, note, stand, why) {

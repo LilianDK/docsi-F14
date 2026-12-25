@@ -2,19 +2,22 @@
 import io
 import re
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 import changes
 import concepts
 import figures
+import languages
 import links
 import marks
 import tables
+from languages import say
 
 CONF = """# Von docsi-F14 erzeugt
 project = {name!r}
 release = {version!r}
-language = "de"
+language = {language!r}
 extensions = ["myst_parser"]
 myst_enable_extensions = ["attrs_inline"]
 suppress_warnings = ["misc.highlighting_failure"]   # Codeblock in einer Sprache, die Sphinx nicht kennt
@@ -38,7 +41,7 @@ def build_zip(name: str, book: dict, version: str, front: dict, delta: dict | No
               pictures: dict[str, tuple[bytes, str]] | None = None) -> bytes:
     """Genau ein Buch, als Working Version oder Release. front: Deckblatt. inventory: Referenz aus dem Code, nur auf Wunsch. pictures: id -> (Datei, Typ)."""
     title = f"{name}: {front['title']}"
-    files = {"conf.py": CONF.format(name=title, version=version), "README.txt": README, "_static/farben.css": _colors()}
+    files = {"conf.py": CONF.format(name=title, version=version, language=languages.current()), "README.txt": README, "_static/farben.css": _colors()}
     entries = []
     if delta:
         files["aenderungen.md"] = _changes_page(delta)
@@ -89,34 +92,34 @@ def _topic(topic: dict, level: int, known: set[str], shots: dict[str, str], orde
     text = "\n\n".join(f"\0{i}\0" if isinstance(p, dict) else p for i, p in enumerate(parts))
 
     def shot(f: dict, source: str) -> str:
-        caption = _escape(f"Abbildung {order.get(source, '')}" + (f": {f['title']}" if f["title"] else ""))
-        alt = re.sub(r"\s+", " ", f["descr"] or f["title"] or "Bild ohne Beschreibung")
-        parts.append(f"```{{figure}} ../{shots[f['file']]}\n:alt: {alt}\n\n{caption}\n```" if f["file"] in shots else f"*{caption} fehlt.*")
+        caption = _escape(f"{say('Abbildung')} {order.get(source, '')}" + (f": {f['title']}" if f["title"] else ""))
+        alt = re.sub(r"\s+", " ", f["descr"] or f["title"] or say("Bild ohne Beschreibung"))
+        parts.append(f"```{{figure}} ../{shots[f['file']]}\n:alt: {alt}\n\n{caption}\n```" if f["file"] in shots else f"*{caption} {say('fehlt')}.*")
         return f"\n\n\0{len(parts) - 1}\0\n\n"
 
     text = figures.replace(text, shot)
     text = links.LINK.sub(lambda m: m[1] if m[2][0] == "#" and m[2][1:] not in known else m[0], text)
     text = re.sub("\0(\\d+)\0", lambda m: _part(parts[int(m[1])], known, counted), _formatted(_headings(safe_markdown(text), level + 1)))
-    return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{text or '*Noch kein Text.*'}\n"
+    return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{text or '*' + say('Noch kein Text.') + '*'}\n"
 
 
 def _lists_page(book: dict, topics: list[dict], order: dict[str, int], counted: dict[int, int]) -> str:
     """Abbildungs-, Tabellen- und Abkürzungsverzeichnis. Leer, wenn es nichts zu zeigen gibt."""
     pictures = {n: (topic, title) for topic in reversed(topics) for source, title in figures.titles(topic["text"]) for n in [order[source]]}
     grids = {counted[id(t)]: (topic, tables.label(t, counted[id(t)])) for topic in topics for t in topic.get("tables", [])}
-    named = {n: (topic, f"Abbildung {n}" + (f": {title}" if title else "")) for n, (topic, title) in pictures.items()}
+    named = {n: (topic, f"{say('Abbildung')} {n}" + (f": {title}" if title else "")) for n, (topic, title) in pictures.items()}
     parts = []
     for name, found in (("Abbildungen", named), ("Tabellen", grids)):
         if found:
-            parts += [f"## {name}", "\n".join(f"- [{_escape(' '.join(text.split()))}](#{topic['id']})" for _, (topic, text) in sorted(found.items()))]
+            parts += [f"## {say(name)}", "\n".join(f"- [{_escape(' '.join(text.split()))}](#{topic['id']})" for _, (topic, text) in sorted(found.items()))]
     if book.get("abbr"):
         rows = (f"- **{_escape(a['short'])}**: {_escape(a['long'])}" + (f". {_escape(a['note'])}" if a["note"] else "") for a in book["abbr"])
-        parts += ["## Abkürzungen", "\n".join(rows)]
+        parts += ["## " + say("Abkürzungen"), "\n".join(rows)]
     if book.get("concepts"):
         rows = ("- **" + _escape(e["name"]) + "**" + (f" ({_escape(e['short'])})" if e["short"] else "") + (f": {_escape(e['note'])}" if e["note"] else "")
-                + (f"  \n  *{_escape(', '.join(e['links']))}*" if e["links"] else "") for e in concepts.glossary(book["concepts"]))
-        parts += ["## Begriffe", "\n".join(rows)]
-    return "\n\n".join(["# Verzeichnisse", *parts]) + "\n" if parts else ""
+                + (f"  \n  *{_escape(', '.join(e['links']))}*" if e["links"] else "") for e in concepts.glossary(book["concepts"], languages.current()))
+        parts += ["## " + say("Begriffe"), "\n".join(rows)]
+    return "\n\n".join(["# " + say("Verzeichnisse"), *parts]) + "\n" if parts else ""
 
 
 def _part(part, known: set[str], counted: dict[int, int]) -> str:
@@ -195,22 +198,29 @@ def _headings(text: str, top: int) -> str:
     return "\n".join(lines).strip()
 
 
+def _summary(delta: dict) -> str:
+    if languages.current() == languages.MAIN:
+        return delta["summary"]
+    count = Counter(k for e in delta["list"] for k in e["kinds"])
+    return ", ".join(f"{count[k]} {say(name).lower()}" for k, name in changes.KINDS.items() if count[k])
+
+
 def _changes_page(delta: dict) -> str:
-    rows = [f"# Änderungen gegenüber Release {delta['from']['n']}\n", (delta["summary"] or "Keine Änderungen an den Abschnitten") + ".\n"]
+    rows = [f"# {say('Änderungen gegenüber Release')} {delta['from']['n']}\n", (_summary(delta) or say("Keine Änderungen an den Abschnitten")) + ".\n"]
     if delta["cover"]:
-        rows.append("Das Deckblatt wurde geändert.\n")
+        rows.append(say("Das Deckblatt wurde geändert.") + "\n")
     if delta.get("abbr"):
-        rows.append("Das Abkürzungsverzeichnis wurde geändert.\n")
+        rows.append(say("Das Abkürzungsverzeichnis wurde geändert.") + "\n")
     if delta.get("concepts"):
-        rows.append(_escape(changes.concepts_text(delta["concepts"])) + "\n")
+        rows.append((_escape(changes.concepts_text(delta["concepts"])) if languages.current() == languages.MAIN else say("Das Begriffsmodell wurde geändert.")) + "\n")
     if delta["title"]:
-        rows.append(f"Das Buch hieß vorher „{_escape(delta['title'])}“.\n")
-    marks = {"": "{}", "del": "[entfernt: {}]", "ins": "[neu: {}]"}
+        rows.append(f"{say('Das Buch hieß vorher')} „{_escape(delta['title'])}“.\n")
+    marks = {"": "{}", "del": f"[{say('entfernt')}: {{}}]", "ins": f"[{say('neu')}: {{}}]"}
     for e in delta["list"]:
         title = _escape(e["title"] if e["nr"] else e["was"]["title"])
-        rows.append(f"**{f'[{title}](#{e["id"]})' if e['nr'] else title}** ({', '.join(changes.KINDS[k] for k in e['kinds'])})\n")
+        rows.append(f"**{f'[{title}](#{e["id"]})' if e['nr'] else title}** ({', '.join(say(changes.KINDS[k]) for k in e['kinds'])})\n")
         if e["was"] and e["nr"] and e["was"]["title"] != e["title"]:
-            rows.append(f"Hieß vorher „{_escape(e['was']['title'])}“.\n")
+            rows.append(f"{say('Hieß vorher')} „{_escape(e['was']['title'])}“.\n")
         rows += [_block("".join(marks[p["op"]].format(p["t"]) for p in line), "text") for line in e["lines"]]
     return "\n".join(rows)
 

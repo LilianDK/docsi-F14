@@ -1,15 +1,27 @@
 /* Texte der Oberfläche. T("… {n} …", { n: 3 }) setzt Werte ein. Geschrieben wird deutsch, die englischen Texte stehen in js/en.js.
-   Umgeschaltet wird unter „Mehr“, je Browser. Deutsch bleibt, was zur Dokumentation gehört: Kapitel, Texte, PDF und Export. */
+   Umgeschaltet wird unter „Mehr“, je Browser. Unabhängig davon ist die Sprache eines Buchs: T.d("Tabelle") richtet sich nach ihr. */
 const T = (text, values = {}) => (T.words[text] || text).replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
 T.language = "de";
 T.locale = "de-DE";
 T.words = {};             // deutscher Text -> Text in der gewählten Sprache
 T.german = (text, values = {}) => text.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
-// Für alles, was die App verlässt: Darin steht jeder Text deutsch, auch bei englischer Oberfläche. make darf nicht warten
-T.inGerman = make => {
-  const { language, locale, words, doc } = T;
-  Object.assign(T, { language: "de", locale: "de-DE", words: {}, doc: "" });
-  try { return make(); } finally { Object.assign(T, { language, locale, words, doc }); }
+T.book = "de";           // Sprache des Buchs, das gerade gezeichnet wird
+const LOCALES = { de: "de-DE", en: "en-GB" };
+T.wordsOf = code => code === "de" ? {} : T.english;
+// Feste Wörter der Dokumentation, zum Beispiel „Tabelle“ in „Tabelle 3: Ports“
+T.d = (text, values = {}) => T.german(T.wordsOf(T.book)[text] || text, values);
+T.day = at => new Date(at).toLocaleDateString(LOCALES[T.book], { dateStyle: "medium" });
+// Zeichnen für ein Buch in dieser Sprache. T.doc sagt Vorleseprogrammen, wie sie es sprechen. make darf nicht warten
+T.inBook = (code, make) => {
+  const { book, doc } = T;
+  Object.assign(T, { book: code, doc: code === T.language ? "" : ` lang="${code}"` });
+  try { return make(); } finally { Object.assign(T, { book, doc }); }
+};
+// Für alles, was die App verlässt: Darin ist jeder Text in der Sprache des Buchs, egal wie die Oberfläche eingestellt ist. make darf nicht warten
+T.inExport = (code, make) => {
+  const { language, locale, words, doc, book } = T;
+  Object.assign(T, { language: code, locale: LOCALES[code], words: T.wordsOf(code), doc: "", book: code });
+  try { return make(); } finally { Object.assign(T, { language, locale, words, doc, book }); }
 };
 {
   let patterns = null;

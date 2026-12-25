@@ -18,7 +18,7 @@ const Book = (() => {
   const bookIcon = b => `<svg class="book-icon" viewBox="${BUCH.viewBox}" fill="${b.color}" aria-hidden="true"><path d="${BUCH.form}"/></svg>`;
   const when = (at, locale = T.locale) => new Date(at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
 
-  const books = () => Store.books.map(b => Versions.working(b));
+  const books = () => Store.books.map(b => Languages.shown(Versions.working(b)));
   const find = id => {
     for (const b of books()) for (const [i, c] of b.chapters.entries()) {
       if (c.id === id) return { b, i, c };

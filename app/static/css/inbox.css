@@ -70,3 +70,19 @@
 .flist .level2 { padding-left: 28px; }
 .flist label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .flist input { flex: none; width: 18px; height: 18px; accent-color: var(--action); }
+
+/* Übersetzen (js/translations.js): Original und Übersetzung nebeneinander */
+#translate > div { max-width: 1100px; }
+.langs { display: inline-flex; }
+.langs button { min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--size-small); cursor: pointer; }
+.langs button[aria-pressed="true"] { color: var(--heading); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.tfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 0 0 16px; }
+.tfilter select { max-width: 100%; }
+.tfilter .tick { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 36px; padding: 18px 0; border-top: 1px solid var(--line); }
+.pair p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.pair .text { white-space: pre-line; }
+.pair textarea { width: 100%; }
+.plain-list { margin: 0 0 28px; padding: 0; list-style: none; }
+.plain-list a { display: inline-block; padding: 8px 0; }
+@media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }

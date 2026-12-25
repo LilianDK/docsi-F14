@@ -11,7 +11,6 @@ const Covers = {
 };
 {
   const $ = id => document.getElementById(id), { esc, bookIcon } = Docs;
-  const day = at => new Date(at).toLocaleDateString("de-DE", { dateStyle: "medium" });
 
   // Alles, was auf dem Deckblatt steht, für Vorschau, Release und PDF
   Covers.of = b => {
@@ -22,9 +21,9 @@ const Covers = {
       title: c.title?.trim() || b.title, subtitle: c.subtitle?.trim(), text: c.text?.trim(), level: c.level?.trim(),
       image: pick(c.image, look.image, STANDARD), logo: pick(c.logo, look.logo, look.brand ? "" : MARKE.logo), brand: c.logo === "none" ? "" : look.brand || MARKE.name,
       rows: [
-        !hide.release && ["Stand", r ? `Release ${r.n}, ${day(r.at)}` : `Release ${(Versions.releases(b.id).at(-1)?.n || 0) + 1}, Datum beim Einfrieren`],
-        !hide.audience && audience?.trim() && ["Zielgruppe", audience.trim()],
-        c.org?.trim() && ["Organisation", c.org.trim()], c.contact?.trim() && ["Ansprechpartner", c.contact.trim()], c.level?.trim() && ["Vertraulichkeit", c.level.trim()]
+        !hide.release && [T.d("Stand"), r ? `Release ${r.n}, ${T.day(r.at)}` : `Release ${(Versions.releases(b.id).at(-1)?.n || 0) + 1}${T.d(", Datum beim Einfrieren")}`],
+        !hide.audience && audience?.trim() && [T.d("Zielgruppe"), audience.trim()],
+        c.org?.trim() && [T.d("Organisation"), c.org.trim()], c.contact?.trim() && [T.d("Ansprechpartner"), c.contact.trim()], c.level?.trim() && [T.d("Vertraulichkeit"), c.level.trim()]
       ].filter(Boolean)
     };
   };

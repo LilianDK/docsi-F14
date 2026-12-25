@@ -23,6 +23,7 @@ import outline
 import sbom
 import tables
 import tasks
+import translate
 
 RELEASES, COMMENT, EDIT = 1, 2, 3
 PICTURES = Path(__file__).parent / "static" / "design" / "bilder"   # Standardbild und Logo
@@ -199,10 +200,16 @@ def _frozen(topic: dict) -> dict:
 
 
 def _content(book: dict) -> str:
+    return db.dumps(frozen(book))
+
+
+def frozen(book: dict) -> dict:
     """Was ein Release festhält: nur, was hier aufgezählt ist. Beschreibung der Zielgruppe, Kommentare und interne Verweise bleiben draußen."""
-    return db.dumps({**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]],
+    return {**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]],
                      **({"abbr": [{k: a[k] for k in ("short", "long", "note")} for a in book["abbr"]]} if book.get("abbr") else {}),
-                     **({"concepts": book["concepts"]} if book.get("concepts") else {}), **({"sbom": book["sbom"]} if book.get("sbom") else {})})
+                     **({"concepts": book["concepts"]} if book.get("concepts") else {}), **({"sbom": book["sbom"]} if book.get("sbom") else {})}
+
+
 
 
 def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:
@@ -308,26 +315,53 @@ def _freeze_look(c, project: str, book_id: str, book: dict, brand: dict) -> dict
     return look
 
 
+def _translated(c, project: str, book: str, now: dict) -> dict[str, dict]:
+    """{Sprache: {content, audience, total, done, checked}}. Kommt mit ins Release."""
+    return {code: {"content": frozen(t["book"]), "audience": (t["book"]["audience"] or {}).get("name", ""), **{k: t[k] for k in ("total", "done", "checked")}}
+            for code, t in translate.of_book(c, project, book, now).items()}
+
+
+def _texts(translations: dict[str, dict]) -> str:
+    """Wortlaut der Übersetzungen, zum Vergleichen."""
+    return db.dumps({code: [t["content"], t["audience"], t["checked"]] for code, t in translations.items()})
+
+
+def _changes_in(translations: dict[str, dict], last, delta: dict | None) -> dict[str, dict]:
+    """Die Änderungen je Sprache. Gab es die Sprache im letzten Release noch nicht, stehen nur die Überschriften da, denn der alte Wortlaut fehlt."""
+    before, result = json.loads(last["translations"]) if last else {}, {}
+    for code, t in translations.items():
+        found = None
+        if delta and code in before:
+            found = {"from": delta["from"], **changes.compare(before[code]["content"], t["content"])}
+            found["summary"] = changes.summary(found["list"])
+        elif delta:
+            names = {x["id"]: x["title"] for x in links.flat(t["content"])}
+            found = {**delta, "title": None, "list": [{**e, "title": names.get(e["id"], e["title"]), "lines": [], "was": e["was"] and {**e["was"], "title": names.get(e["id"], e["was"]["title"])},
+                                                        "kinds": [k for k in e["kinds"] if k != "umbenannt"] or ["geaendert"]} for e in delta["list"]]}
+        result[code] = {**t, "changes": found}
+    return result
+
+
 def _since_last(c, project: str, book: str, now: dict):
-    """(letztes Release, Inhalt der Working Version, Änderungen). Ohne Release oder ohne Änderung ist der letzte Wert None."""
+    """(letztes Release, Inhalt der Working Version, Änderungen, Übersetzungen). Ohne Release oder ohne Änderung sind die Änderungen None."""
     last = c.execute("SELECT * FROM releases WHERE project = ? AND book = ? ORDER BY n DESC LIMIT 1", (project, book)).fetchone()
-    content = _content(now)
-    if not last or last["content"] == content:
-        return last, content, None
+    content, translations = _content(now), _translated(c, project, book, now)
+    if not last or last["content"] == content and _texts(json.loads(last["translations"])) == _texts(translations):
+        return last, content, None, translations
     delta = {"from": {"id": last["id"], "n": last["n"], "at": last["at"]}, **changes.compare(json.loads(last["content"]), json.loads(content))}
-    return last, content, {**delta, "summary": changes.summary(delta["list"])}
+    return last, content, {**delta, "summary": changes.summary(delta["list"])}, translations
 
 
-def _stand(content: str) -> str:
-    return hashlib.sha256(content.encode()).hexdigest()[:32]
+def _stand(content: str, translations: dict[str, dict]) -> str:
+    return hashlib.sha256((content + (_texts(translations) if translations else "")).encode()).hexdigest()[:32]
 
 
 def review(c, account: dict, project: str, book: str) -> dict:
     """Was das nächste Release ändern würde. stand bezeichnet genau den geprüften Inhalt, freeze() vergleicht damit."""
     require(c, account, project, book, COMMENT)
     project_row(c, project)
-    last, content, delta = _since_last(c, project, book, complete(c, project, book))
-    return {"stand": _stand(content), "same": bool(last) and delta is None, "changes": delta}
+    last, content, delta, translations = _since_last(c, project, book, complete(c, project, book))
+    return {"stand": _stand(content, translations), "same": bool(last) and delta is None, "changes": delta}
 
 
 def freeze(c, account: dict, project: str, book: str, note: str, brand: dict, stand: str | None = None, points: list[dict] = ()) -> dict:
@@ -336,15 +370,15 @@ def freeze(c, account: dict, project: str, book: str, note: str, brand: dict, st
     require(c, account, project, book, EDIT)
     project_row(c, project)
     now = complete(c, project, book)
-    last, content, delta = _since_last(c, project, book, now)
-    if stand and stand != _stand(content):
+    last, content, delta, translations = _since_last(c, project, book, now)
+    if stand and stand != _stand(content, translations):
         raise Conflict("Das Buch hat sich inzwischen geändert. Bitte den Vergleich noch einmal ansehen.")
     if last and not delta:
         raise Conflict("Seit dem letzten Release hat sich nichts geändert.")
     release = {"id": db.new_id(), "n": last["n"] + 1 if last else 1}
-    c.execute("INSERT INTO releases (id, project, book, n, at, note, who, content, look, changes, points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    c.execute("INSERT INTO releases (id, project, book, n, at, note, who, content, look, changes, points, translations) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
               (release["id"], project, book, release["n"], db.now(), note, account["id"], content,
-               db.dumps(_freeze_look(c, project, book, now, brand)), db.dumps(delta), db.dumps(list(points))))
+               db.dumps(_freeze_look(c, project, book, now, brand)), db.dumps(delta), db.dumps(list(points)), db.dumps(_changes_in(translations, last, delta))))
     return release
 
 
@@ -355,7 +389,7 @@ def release(c, account: dict, project: str, release_id: str) -> dict:
     require(c, account, project, row["book"], RELEASES)
     # Offene Punkte der Prüfung sind intern: Sie sieht nur, wer auch die Working Version lesen darf
     points = json.loads(row["points"]) if levels(c, account, project).get(row["book"], 0) >= COMMENT else []
-    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, **{k: json.loads(row[k]) for k in ("content", "look", "changes")}, "points": points}
+    return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, **{k: json.loads(row[k]) for k in ("content", "look", "changes", "translations")}, "points": points}
 
 
 def front(c, project: str, book_id: str, content: dict, found: dict | None) -> dict:
@@ -364,9 +398,10 @@ def front(c, project: str, book_id: str, content: dict, found: dict | None) -> d
     hide, image_id = chosen.get("hide", {}), chosen.get("image") or look.get("image")
     picture = None if image_id == "none" else _image(c, project, book_id, image_id)["data"] if image_id else standard_picture("einstieg.jpg")
     audience = look["audience"] if found else (content["audience"] or {}).get("name", "")
-    stand = f"Release {found['n']}, {'.'.join(reversed(found['at'][:10].split('-')))}" if found else "Working Version"
-    rows = [("Stand", "" if hide.get("release") else stand), ("Zielgruppe", "" if hide.get("audience") else audience),
-            ("Organisation", chosen.get("org", "")), ("Ansprechpartner", chosen.get("contact", "")), ("Vertraulichkeit", chosen.get("level", ""))]
+    stand = f"Release {found['n']}, {'.'.join(reversed(found['at'][:10].split('-'))) if languages.current() == languages.MAIN else found['at'][:10]}" if found else "Working Version"
+    say = languages.say
+    rows = [(say("Stand"), "" if hide.get("release") else stand), (say("Zielgruppe"), "" if hide.get("audience") else audience),
+            (say("Organisation"), chosen.get("org", "")), (say("Ansprechpartner"), chosen.get("contact", "")), (say("Vertraulichkeit"), chosen.get("level", ""))]
     return {"title": chosen.get("title", "").strip() or content["title"], "subtitle": chosen.get("subtitle", "").strip(),
             "text": chosen.get("text", "").strip(), "rows": [(k, v.strip()) for k, v in rows if v.strip()], "picture": picture}
 
@@ -374,6 +409,7 @@ def front(c, project: str, book_id: str, content: dict, found: dict | None) -> d
 def _release_meta(row, book: dict | None) -> dict:
     delta = json.loads(row["changes"])
     return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, "title": json.loads(row["content"])["title"],
+            "languages": {code: {k: t[k] for k in ("total", "done", "checked")} for code, t in json.loads(row["translations"]).items()},
             "color": book["color"] if book else "other", "icon": book["icon"] if book else "user",
             "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "other": bool(delta["title"] or delta["cover"] or delta.get("abbr") or delta.get("concepts"))}}
 
@@ -401,13 +437,14 @@ def state(c, account: dict, project_id: str) -> dict:
     if not allowed:
         raise NotFound("Projekt nicht gefunden.")
     releases = [r for r in c.execute("SELECT * FROM releases WHERE project = ? ORDER BY book, n", (project_id,)) if r["book"] in allowed]
-    last = {r["book"]: r["content"] for r in releases}
+    last = {r["book"]: (r["content"], _texts(json.loads(r["translations"]))) for r in releases}
     books, topics, known, first, parts = [], set(), templates(c, project_id), templates(c), sbom.about(c, project_id)
     for book_id, book in known.items():
         if allowed.get(book_id, 0) < COMMENT:
             continue
         now = complete(c, project_id, book_id)
-        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "sbom": parts if now.get("sbom") else None, "changed": last.get(book_id) != _content(now),
+        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "sbom": parts if now.get("sbom") else None, "changed": last.get(book_id) != (_content(now), _texts(_translated(c, project_id, book_id, now))),
+                      "languages": translate.about(c, project_id, book_id, now),
                       **({"outline": outline.about(c, project_id, first[book_id])} if allowed[book_id] >= EDIT else {})})
         topics |= {t["id"] for chapter in book["chapters"] for t in [chapter, *chapter.get("sections", [])]}
     edits = {r["id"]: _edit(r) for r in c.execute("SELECT * FROM topics WHERE project = ?", (project_id,)) if r["id"] in topics}
@@ -427,13 +464,24 @@ def state(c, account: dict, project_id: str) -> dict:
     return result
 
 
-def content(c, account: dict, project_id: str, book: str, release_id: str | None) -> tuple[dict, str, dict | None]:
-    """Inhalt genau eines Buchs, nach Prüfung der Rechte: (Buch, Fassung, Release)."""
+def content(c, account: dict, project_id: str, book: str, release_id: str | None, language: str = languages.MAIN) -> tuple[dict, str, dict | None]:
+    """Inhalt genau eines Buchs, nach Prüfung der Rechte: (Buch, Fassung, Release). In einer anderen Sprache nur, wenn es sie gibt."""
     if release_id:
         found = release(c, account, project_id, release_id)
         if found["book"] != book:
             raise NotFound("Das Release gehört zu einem anderen Buch.")
+        if language != languages.MAIN:
+            there = found["translations"].get(language)
+            if not there:
+                raise NotFound("Dieses Release gibt es nicht in dieser Sprache.")
+            found = {**found, "content": there["content"], "changes": there["changes"], "look": {**found["look"], "audience": there["audience"]}}
         return found["content"], f"Release {found['n']}", found
     require(c, account, project_id, book, COMMENT)
     project_row(c, project_id)
-    return complete(c, project_id, book), "Working Version", None
+    now = complete(c, project_id, book)
+    if language != languages.MAIN:
+        there = translate.of_book(c, project_id, book, now).get(language)
+        if not there:
+            raise NotFound("Diese Übersetzung gibt es noch nicht.")
+        now = there["book"]
+    return now, "Working Version", None

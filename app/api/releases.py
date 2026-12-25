@@ -3,7 +3,7 @@ import json
 import re
 from typing import Annotated
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 import book_template
@@ -11,6 +11,7 @@ import books
 import check
 import database as db
 import figures
+import languages
 import sphinx_export
 from api.common import Account, Id, Key
 
@@ -61,10 +62,10 @@ def get_release(project_id: Id, release: Id, account: Account):
 
 
 @router.get("/api/projects/{project_id}/books/{book}/export")
-def export(project_id: Id, book: Key, account: Account, release: str | None = None, reference: bool = False):
+def export(project_id: Id, book: Key, account: Account, release: str | None = None, reference: bool = False, language: Annotated[str, Query(pattern=r"^[a-z]{2}$")] = languages.MAIN):
     """Ein Buch als Sphinx-Projekt. Die Referenz aus dem Code gibt es nur zur vollständigen Dokumentation."""
-    with db.read() as c:
-        content, version, frozen = books.content(c, account, project_id, book, release)
+    with languages.speaking(language), db.read() as c:
+        content, version, frozen = books.content(c, account, project_id, book, release, language)
         project = books.project_row(c, project_id)
         pictures = books.pictures(c, project_id, book, figures.files(content))
         front = books.front(c, project_id, book, content, frozen)
@@ -72,7 +73,7 @@ def export(project_id: Id, book: Key, account: Account, release: str | None = No
         if reference:
             books.require(c, account, project_id, book_template.CORE_ID, books.COMMENT)
             found = json.loads(project["inventory"]) if book == book_template.CORE_ID else None
-    plain = f"{project['name']}-{content['title']}-{version}".translate(str.maketrans(dict(zip("äöüÄÖÜß", ("ae", "oe", "ue", "Ae", "Oe", "Ue", "ss")))))
-    name = re.sub(r"[^A-Za-z0-9._-]+", "-", plain).strip("-.")
-    return Response(sphinx_export.build_zip(project["name"], content, version, front, frozen and frozen["changes"], found if found and found["modules"] else None, pictures),
-                    media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})
+        plain = f"{project['name']}-{content['title']}-{version}{'' if language == languages.MAIN else f'-{language}'}".translate(str.maketrans(dict(zip("äöüÄÖÜß", ("ae", "oe", "ue", "Ae", "Oe", "Ue", "ss")))))
+        name = re.sub(r"[^A-Za-z0-9._-]+", "-", plain).strip("-.")
+        data = sphinx_export.build_zip(project["name"], content, version, front, frozen and frozen["changes"], found if found and found["modules"] else None, pictures)
+    return Response(data, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})

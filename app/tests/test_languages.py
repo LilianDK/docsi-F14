@@ -17,11 +17,11 @@ def english() -> dict[str, str]:
 def used() -> dict[str, str]:
     """Text -> Datei, für alle festen Aufrufe von T() und den festen Text der Seite."""
     found = {}
-    for file in JS.glob("*.js"):
+    for file in [*JS.glob("*.js"), APP / "static/website/seite.js"]:
         if file.name in ("en.js", "text.js"):
             continue
         source = file.read_text(encoding="utf-8")
-        texts = re.findall(rf"\bT\({TEXT}", source) + [t for pair in re.findall(rf"\bT\([^\"()]+\? {TEXT} : {TEXT}", source) for t in pair]
+        texts = re.findall(rf"\bT(?:\.d)?\({TEXT}", source) + [t for pair in re.findall(rf"\bT\([^\"()]+\? {TEXT} : {TEXT}", source) for t in pair]
         found.update({json.loads(f'"{t}"'): file.name for t in texts if t})
     page = re.sub(r"(?s)<!--.*?-->|<script.*?</script>|^.*<body>", "", (APP / "static/index.html").read_text(encoding="utf-8"))
     texts = re.findall(r'(?:aria-label|title|placeholder|alt)="([^"]+)"', page) + re.findall(r">([^<]+)<", page)

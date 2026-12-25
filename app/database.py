@@ -69,6 +69,13 @@ CREATE TABLE IF NOT EXISTS marks (
 CREATE TABLE IF NOT EXISTS tasks (
   id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, source TEXT NOT NULL, book TEXT NOT NULL, topic TEXT NOT NULL,
   changes TEXT NOT NULL, spot TEXT NOT NULL, note TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', reason TEXT NOT NULL DEFAULT '', who TEXT, made TEXT NOT NULL, at TEXT);
+-- Übersetzungen, siehe translate.py. key: Wortlaut des Originals. status: machine, checked, failed. old: Übersetzung des vorigen Wortlauts
+CREATE TABLE IF NOT EXISTS book_languages (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, lang TEXT NOT NULL, paused INTEGER NOT NULL DEFAULT 0,
+  urgent INTEGER NOT NULL DEFAULT 1, problem TEXT NOT NULL DEFAULT '', who TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (project, book, lang));
+CREATE TABLE IF NOT EXISTS translations (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, lang TEXT NOT NULL, key TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL,
+  status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', old TEXT NOT NULL DEFAULT 'null', who TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (project, book, lang, key));
 CREATE TABLE IF NOT EXISTS hidden_hints (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   topic TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (project, account, topic, key));
@@ -133,7 +140,7 @@ CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SEL
 # Spalten, die nach der ersten Version dazukamen: CREATE TABLE IF NOT EXISTS ergänzt sie in einer vorhandenen Datenbank nicht
 ADDED = (("terms", "short", "TEXT NOT NULL DEFAULT ''"), ("terms", "note", "TEXT NOT NULL DEFAULT ''"),
          ("sheet_rows", "data", "TEXT NOT NULL DEFAULT ''"), ("projects", "removed", "TEXT"), ("projects", "remover", "TEXT"),
-         ("releases", "points", "TEXT NOT NULL DEFAULT '[]'"))
+         ("releases", "points", "TEXT NOT NULL DEFAULT '[]'"), ("releases", "translations", "TEXT NOT NULL DEFAULT '{}'"))
 
 _ready: set[Path] = set()
 

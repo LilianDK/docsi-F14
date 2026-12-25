@@ -170,7 +170,7 @@ const Tables = {
     }
     return order.get(`${topic}/${n}`) || 0;
   },
-  label: (t, nr) => nr ? `Tabelle ${nr}${t.caption ? `: ${t.caption}` : ""}` : t.caption,
+  label: (t, nr) => nr ? `${T.d("Tabelle")} ${nr}${t.caption ? `: ${t.caption}` : ""}` : t.caption,
 
   // text(Zelle) liefert fertiges HTML, title steht über der Tabelle
   html(t, esc, text, title = t.caption) {
