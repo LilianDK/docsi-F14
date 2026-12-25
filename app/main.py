@@ -1,11 +1,12 @@
 """docsi-F14 · Software-Dokumentation als Bücher: Web-Oberfläche und API.
 
 Aufbau:
-  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, inbox, concepts
+  api/              Endpunkte: accounts, projects, writing, comments, covers, releases, chat, inbox, concepts, sheets
   auth.py           Konten, Passwörter, Sitzungen
   books.py          Bücher zusammensetzen und Rechte prüfen (jeder Zugriff auf Inhalte)
   book_template.py  Kapitel und Abschnitte der Bücher, nach DITA typisiert
   concepts.py       Begriffsmodell: Begriffe, Arten und Beziehungen, je Buch und je Sprache
+  code_facts.py     Was im Code steht und was sich zwischen zwei Ständen geändert hat, ohne KI
   conflicts.py      Zu einer Aussage betroffene Stellen finden und einordnen
   changes.py        Änderungen zwischen zwei Releases
   links.py          Links im Text und Nummerierung
@@ -13,6 +14,8 @@ Aufbau:
   inbox.py          Eingang: Ergebnisse aus Besprechungen und Verweise darauf, nur in der Working Version
   inventory.py      Python-Projekt vollständig erfassen (nur lesen, nie ausführen)
   llm/              Aufrufe an die interne KI (Prompts, HTTP)
+  repos.py          Stand eines Branches von GitLab oder GitHub holen
+  sheets.py         Delta-Sheets: Änderung im Code, Auswirkung auf die Dokumentation, Vorschlag
   similar.py        Schreibhilfe: Doppeltes finden, Links vorschlagen, dazu paragraphs.py (Absätze) und vectors.py (Bedeutung)
   style.py          Schreibhilfe: klare Sprache, Wortliste
   local_mode.py     Ausprobieren auf dem eigenen Rechner ohne Anmeldung
@@ -39,7 +42,7 @@ import local_mode
 import tables
 import tracing
 import vectors
-from api import accounts, chat, comments, concepts, covers, inbox, projects, releases, writing
+from api import accounts, chat, comments, concepts, covers, inbox, projects, releases, sheets, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 
@@ -96,7 +99,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat, inbox, concepts):
+for part in (accounts, projects, writing, comments, covers, releases, chat, inbox, concepts, sheets):
     app.include_router(part.router)
 
 

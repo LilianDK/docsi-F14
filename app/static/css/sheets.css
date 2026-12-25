@@ -1,0 +1,28 @@
+/* Code-Abgleich: Verbindung, Liste der Delta-Sheets und ein Blatt als Tabelle */
+#sheets { max-width: 1500px; }
+#sheets section { max-width: 860px; }
+#sheets .cbar { margin-top: 24px; }
+#sheets .cbar .acts { margin: 0; }
+#sheets .link:disabled { color: var(--muted); cursor: default; }
+#sheets meter { width: min(100%, 420px); }
+.scount { margin: 16px 0 4px; }
+.scount b { font-weight: 600; color: var(--heading); }
+.slist li { align-items: start; }
+.slist a { font: 400 var(--size-lead) var(--serif); }
+.sheet-table { width: 100%; min-width: 900px; table-layout: fixed; }
+.sheet-table :is(td, th) { vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+.sheet-table td { padding-block: 16px 10px; }
+.sheet-table tr:focus { outline: none; }
+.sheet-table tr:focus-visible { outline: 2px solid var(--primary); }
+.sheet-table p { margin: 4px 0; }
+.sheet-table b { font-weight: 600; color: var(--heading); }
+.sheet-table ul { margin: 0; padding: 0; list-style: none; }
+.sheet-table li { padding: 2px 0; }
+.sheet-table .why { display: block; color: var(--muted); }
+.sheet-table .acts { gap: 0 4px; }
+.tag:is(.gone, .stale) { background: var(--mark); color: var(--text); }
+.hunk { max-height: 320px; margin: 4px 0; overflow: auto; font: var(--size-small)/1.5 var(--mono); white-space: pre-wrap; }
+.hunk span { display: block; }
+.hunk .ins { background: var(--ins); }
+.hunk .del { background: var(--del); }
+.hunk .at { color: var(--muted); }

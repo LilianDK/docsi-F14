@@ -36,17 +36,18 @@
     Lists.current = books().find(b => b.id === Lists.parse(id))?.id || null;
     Concepts.current = books().find(b => b.id === Concepts.parse(id))?.id || null;
     Review.current = books().find(b => b.id === Review.parse(id) && Store.level(b.id) > 2)?.id || null;
-    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(Store.level("kern") > 2 && { eingang: "inbox" }), ...(admin && { zugriff: "access", zielgruppen: "users" }) };
-    S.view = Covers.current ? "cover" : Lists.current ? "lists" : Concepts.current ? "concepts" : Review.current ? "review" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
-    for (const v of ["docs", "cover", "lists", "concepts", "review", "users", "releases", "release", "projects", "access", "account", "terms", "inbox"]) $(v).hidden = v !== S.view;
-    $("nav-docs").hidden = $("search").hidden = !Store.books.length; $("nav-releases").hidden = !Store.project; $("nav-user").hidden = !admin || !Store.project;
-    for (const [nav, on] of [["nav-project", ["projects", "access", "terms"].includes(S.view)], ["nav-docs", ["docs", "cover", "lists", "concepts", "review"].includes(S.view)], ["nav-releases", S.view.startsWith("release")], ["nav-user", S.view === "users"], ["nav-inbox", S.view === "inbox"]]) $(nav).toggleAttribute("aria-current", on);
+    Sheets.current = Store.level("kern") > 2 ? Sheets.parse(id) : null;
+    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(Store.level("kern") > 2 && { eingang: "inbox", abgleich: "sheets" }), ...(admin && { zugriff: "access", zielgruppen: "users" }) };
+    S.view = Covers.current ? "cover" : Lists.current ? "lists" : Concepts.current ? "concepts" : Review.current ? "review" : Sheets.current ? "sheets" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
+    for (const v of ["docs", "cover", "lists", "concepts", "review", "users", "releases", "release", "projects", "access", "account", "terms", "inbox", "sheets"]) $(v).hidden = v !== S.view;
+    $("nav-docs").hidden = $("search").hidden = !Store.books.length; $("nav-releases").hidden = !Store.project; $("nav-user").hidden = !admin || !Store.project; $("nav-sheets").hidden = !Store.project?.source?.sheets;
+    for (const [nav, on] of [["nav-project", ["projects", "access", "terms"].includes(S.view)], ["nav-docs", ["docs", "cover", "lists", "concepts", "review"].includes(S.view)], ["nav-releases", S.view.startsWith("release")], ["nav-user", S.view === "users"], ["nav-inbox", S.view === "inbox"], ["nav-sheets", S.view === "sheets"]]) $(nav).toggleAttribute("aria-current", on);
     $("mark-btn").hidden = true;
     if (S.view !== "docs") {
       $("since").hidden = $("freeze").hidden = true;
       const same = S.view === "release" && Releases.current === release.id;
       Releases.current = release?.id || null;
-      ({ projects: Projects, access: Access, account: Account, inbox: Inbox, terms: Terms })[S.view]?.show();
+      ({ projects: Projects, access: Access, account: Account, inbox: Inbox, sheets: Sheets, terms: Terms })[S.view]?.show();
       if (S.view === "releases") Releases.drawList();
       if (S.view === "release" && (!same || !$("release-title"))) Releases.draw();
       if (S.view === "cover") { open = Covers.current; Covers.draw(); }

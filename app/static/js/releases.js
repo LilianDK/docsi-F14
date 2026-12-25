@@ -75,8 +75,9 @@ const Releases = {
   // PDF mit Deckblatt, Inhaltsverzeichnis und Seitenzahlen. pdfmake (0.2.20) liegt in vendor und wird erst beim ersten Mal geladen
   const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   const LIB = "vendor/";
+  Releases.pdfLib = async () => { if (!window.pdfMake) { await load(LIB + "pdfmake.min.js"); await load(LIB + "vfs_fonts.js"); } };
   /* Farben aus design/theme.css, für das PDF als #rrggbb */
-  const ink = name => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--pdf-" + name).trim(); return c.fillStyle; };
+  const ink = Releases.ink = name => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--pdf-" + name).trim(); return c.fillStyle; };
   const INK = { del: { decoration: "lineThrough", color: ink("removed") }, ins: { bold: true, color: ink("added") } };
   const deltaPdf = c => [
     { text: c ? `Änderungen gegenüber Release ${c.from.n}` : "Änderungen", style: "h1", tocItem: true, pageBreak: "before" },
@@ -144,7 +145,7 @@ const Releases = {
   };
   Releases.pdf = async id => {
     const b = Versions.book(id);
-    if (!window.pdfMake) { await load(LIB + "pdfmake.min.js"); await load(LIB + "vfs_fonts.js"); }
+    await Releases.pdfLib();
     const cover = await Covers.pdf(b, ink), drawn = new Map();
     for (const source of Diagrams.ofBook(b)) drawn.set(source, await Diagrams.png(source, b.id));
     return new Promise((ok, no) => { try { pdfMake.createPdf(layout(b, cover, drawn)).getBlob(ok); } catch (e) { no(e); } });

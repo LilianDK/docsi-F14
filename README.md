@@ -52,6 +52,23 @@ Jedes Buch hat die Seite **Begriffsmodell** mit Begriffen, Arten und Beziehungen
 Dokumentation bearbeitet. Eine JSON-Datei lässt sich dort einlesen, `tools/beispiel/begriffe.json` zeigt das Format. Eingelesenes ist ein Vorschlag, bis es jemand bestätigt.
 In das Projekt „docsi-F14“ kommt das Beispiel mit `python tools/beispiel.py --begriffe`. Weitere Sprachen stehen in `app/languages.py`.
 
+## Code-Abgleich mit GitLab oder GitHub
+
+Auf der Seite **Code-Abgleich** (über die Seite Projekte) holt docsi den Stand eines Branches und legt dazu ein **Delta-Sheet** an: links die Änderung im Code,
+daneben die Auswirkung auf die Dokumentation und ein Vorschlag. Was zu keinem Kapitel passt, steht auch da.
+
+- **Verbinden**: Adresse, Branch und Zugriffsschlüssel eintragen, das dürfen nur Administratoren. GitLab: Projekt-Zugriffstoken mit der Rolle Reporter und dem Recht `read_api`.
+  GitHub: Fine-grained Token nur für dieses Repository mit „Contents: Read“. Öffentliche Repositorys brauchen keinen.
+- **Neuen Stand holen**: auf Klick. Ohne Verbindung geht es auch mit einem ZIP auf der Seite Projekte.
+- **Was verglichen wird**: Einstellungen, Endpunkte, Ports, Abhängigkeiten, Datenbanktabellen, Schalter und Module, ohne KI. Sie lassen sich in Python am besten erkennen, in anderen
+  Sprachen über gängige Schreibweisen. Andere Änderungen erklärt `LLM_MODEL` und sucht die betroffenen Stellen, dabei gehen die geänderten Zeilen an Ihren KI-Server.
+- **Zähler**: „Dokumentiert“ gilt nur, wenn es wirklich im Text steht. Offenes bleibt offen, bis es drinsteht oder jemand es mit Begründung als nicht relevant vermerkt.
+- **Archiv**: Ist nichts mehr offen, lässt sich das Blatt abschließen. Danach ist es unveränderlich. Export als PDF und Excel geht jederzeit.
+- **Rechte**: Abgleichen darf, wer die vollständige Dokumentation bearbeitet. Delta-Sheets stehen nie in einem Release.
+- **Sicherheit**: Der Code wird nur gelesen, nie ausgeführt. Dateien mit Zugangsdaten wie `.env` oder Schlüssel liest docsi nicht ein. Den Zugriffsschlüssel zeigt die App nie
+  wieder an. Er steht mit dem zuletzt gelesenen Code in `data/docsi.db`, auch in jeder Sicherung. `REPO_HOSTS` begrenzt, von welchen Servern docsi holen darf.
+- **Eigene Zertifizierungsstelle**: PEM-Datei in den Container einbinden und in `REPO_CA_FILE` angeben.
+
 ## Ergebnisse aus Besprechungen (bloodhound)
 
 [bloodhound](https://github.com/LilianDK/bloodhound-f14) findet Entscheidungen, Anforderungen und Risiken in Protokollen und schickt ausgewählte an den **Eingang**.
@@ -67,7 +84,7 @@ docsi sucht dazu die betroffenen Stellen in allen Büchern, auch in Tabellen und
 
 ## Grenzen
 
-- Erfasst wird nur Python.
+- Die Referenz der Klassen und Funktionen gibt es nur für Python.
 - Die KI sieht README, Signaturen und die erste Zeile der Docstrings, nicht den Quelltext. Ab `LLM_MAX_CHARS` Zeichen wird
   gekürzt, die App weist darauf hin.
 - Die App läuft mit genau einem Prozess. Für die Sicherung die App kurz anhalten und den Ordner `data` kopieren.

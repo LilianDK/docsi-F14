@@ -385,6 +385,8 @@ def state(c, account: dict, project_id: str) -> dict:
     if allowed.get(book_template.CORE_ID, 0) >= COMMENT:   # Der Code gehört zur vollständigen Dokumentation
         found = json.loads(project["inventory"])
         result["source"] = {"modules": len(found["modules"]), "notes": found["notes"], "coverage": inventory.coverage(found["modules"])}
+        if allowed[book_template.CORE_ID] >= EDIT:
+            result["source"]["sheets"] = c.execute("SELECT EXISTS (SELECT 1 FROM sheets WHERE project = ?1) OR EXISTS (SELECT 1 FROM repos WHERE project = ?1)", (project_id,)).fetchone()[0] == 1
     return result
 
 

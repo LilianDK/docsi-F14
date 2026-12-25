@@ -1,4 +1,4 @@
-"""Stellen der Dokumentation, die eine Aussage betrifft: suchen, zeigen, ändern. Für den Eingang (inbox.py) und den Plan zum Code (code_plan.py).
+"""Stellen der Dokumentation, die eine Aussage betrifft: suchen, zeigen, ändern. Für den Eingang (inbox.py) und den Abgleich mit dem Code (sheets.py).
 
 Eine Stelle ist, was conflicts.passages() liefert, dazu das Urteil aus conflicts.judge(). Sie gilt nur, solange ihr Text genau so dasteht.
 """
@@ -48,7 +48,7 @@ def unjudged(spots: list[dict]) -> list[dict]:
 
 
 class Texts:
-    """Die Stellen der Bücher, die ein Konto lesen darf. Damit zeigen Eingang und Code-Plan nur, was noch genau so dasteht."""
+    """Die Stellen der Bücher, die ein Konto lesen darf. Damit zeigen Eingang und Delta-Sheet nur, was noch genau so dasteht."""
 
     def __init__(self, c, account: dict, project: str):
         self.levels = {b: n for b, n in books.levels(c, account, project).items() if n >= books.COMMENT}

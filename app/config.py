@@ -26,6 +26,12 @@ LOCAL_ACCOUNT = os.getenv("LOCAL_ACCOUNT", "").strip()[:60]
 DATA_DIR = os.getenv("DATA_DIR", "./data")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 
+# Abruf von Code aus GitLab oder GitHub. Freigegebene Server mit Komma getrennt, leer = jeder, den ein Administrator einträgt
+REPO_HOSTS = [h.strip().lower() for h in os.getenv("REPO_HOSTS", "").split(",") if h.strip()]
+REPO_VERIFY_TLS = os.getenv("REPO_VERIFY_TLS", "true").strip().lower() != "false"
+# Zertifikat der eigenen Zertifizierungsstelle (PEM-Datei), wenn der Git-Server eins davon nutzt
+REPO_CA_FILE = os.getenv("REPO_CA_FILE", "").strip()
+
 # Langfuse-Tracing (optional; aktiv, sobald Public und Secret Key gesetzt sind)
 LANGFUSE_PUBLIC_KEY = os.getenv("LANGFUSE_PUBLIC_KEY", "")
 LANGFUSE_SECRET_KEY = os.getenv("LANGFUSE_SECRET_KEY", "")

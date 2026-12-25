@@ -51,6 +51,27 @@ def read_sources(uploads: list[tuple[str, bytes]], max_bytes: int) -> tuple[dict
     return _strip_common_root(files), notes
 
 
+def unpack(data: bytes, wanted, max_bytes: int, max_files: int) -> dict[str, bytes]:
+    """Alle gewünschten Dateien eines ZIP-Archivs, ohne den gemeinsamen Ordner. wanted(name) entscheidet."""
+    try:
+        archive, files, total = zipfile.ZipFile(io.BytesIO(data)), {}, 0
+    except zipfile.BadZipFile:
+        raise InventoryError("Das ist kein lesbares ZIP-Archiv.") from None
+    for info in archive.infolist():
+        if info.is_dir() or not wanted(info.filename):
+            continue
+        try:
+            with archive.open(info) as entry:
+                content = entry.read(max_bytes - total + 1)   # Größenangabe im ZIP kann falsch sein
+        except (RuntimeError, NotImplementedError, zipfile.BadZipFile, OSError):
+            continue
+        total += len(content)
+        if total > max_bytes or len(files) >= max_files:
+            raise InventoryError("Das Archiv ist entpackt zu groß oder hat zu viele Dateien.")
+        files[info.filename] = content
+    return _strip_common_root(files)
+
+
 def _wanted(name: str) -> bool:
     path = PurePosixPath(name.replace("\\", "/"))
     if SKIP_DIRS & set(path.parts[:-1]) or path.name.startswith("._"):

@@ -50,6 +50,25 @@ CREATE TABLE IF NOT EXISTS hidden_hints (
 CREATE TABLE IF NOT EXISTS terms (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, word TEXT NOT NULL, avoid TEXT NOT NULL,
   short TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', PRIMARY KEY (project, id));
+-- Verbindung zu GitLab oder GitHub. token verlässt den Server nie, siehe repos.py
+CREATE TABLE IF NOT EXISTS repos (
+  project TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE, kind TEXT NOT NULL, url TEXT NOT NULL, branch TEXT NOT NULL,
+  token TEXT NOT NULL, sha TEXT NOT NULL DEFAULT '', at TEXT);
+-- Zuletzt gelesener Code (nur Textdateien ohne Zugangsdaten, gepackt), damit der nächste Stand damit verglichen werden kann
+CREATE TABLE IF NOT EXISTS sources (project TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE, files BLOB NOT NULL);
+-- Delta-Sheets: ein Blatt je eingelesenem Stand, eine Zeile je Änderung. final hält beim Abschließen alles fest, wie es dann dasteht
+CREATE TABLE IF NOT EXISTS sheets (
+  id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, n INTEGER NOT NULL, source TEXT NOT NULL, name TEXT NOT NULL,
+  before TEXT NOT NULL, after TEXT NOT NULL, commits TEXT NOT NULL, notes TEXT NOT NULL, first INTEGER NOT NULL, skipped INTEGER NOT NULL,
+  who TEXT NOT NULL, at TEXT NOT NULL, closer TEXT, closed TEXT, final TEXT, UNIQUE (project, n));
+CREATE TABLE IF NOT EXISTS sheet_rows (
+  id TEXT PRIMARY KEY, sheet TEXT NOT NULL REFERENCES sheets(id) ON DELETE CASCADE, n INTEGER NOT NULL, key TEXT NOT NULL, kind TEXT NOT NULL,
+  change TEXT NOT NULL, title TEXT NOT NULL, says TEXT NOT NULL, detail TEXT NOT NULL, path TEXT NOT NULL, line INTEGER NOT NULL, needs TEXT NOT NULL,
+  topic TEXT NOT NULL, slot TEXT, suggestion TEXT NOT NULL, spots TEXT NOT NULL, search TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'open', written TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', who TEXT, at TEXT);
+CREATE TRIGGER IF NOT EXISTS sheets_frozen BEFORE UPDATE ON sheets WHEN OLD.closed IS NOT NULL BEGIN SELECT RAISE(ABORT, 'Abgeschlossene Blätter sind unveränderlich'); END;
+CREATE TRIGGER IF NOT EXISTS sheet_rows_frozen BEFORE UPDATE ON sheet_rows WHEN (SELECT closed FROM sheets WHERE id = OLD.sheet) IS NOT NULL
+  BEGIN SELECT RAISE(ABORT, 'Abgeschlossene Blätter sind unveränderlich'); END;
 -- Begriffsmodell: Arten (kind), Beziehungsarten (verb), Begriffe (concept) und Beziehungen (link), data nach concepts.MODELS.
 -- confirmed = 0: Vorschlag, den noch niemand bestätigt hat. who ist leer, solange der Eintrag so ist, wie er eingelesen wurde
 CREATE TABLE IF NOT EXISTS concepts (

@@ -46,6 +46,8 @@ Tragen Sie in `charts/docsif14/values-prod.yaml` ein:
 | `langfuse.baseUrl` | Adresse Ihres Langfuse, so wie der Cluster sie erreicht |
 | `llm.baseUrl`, `llm.model` | KI-Server mit `/v1` am Ende und Name des Modells |
 | `llm.embedModel` | kleines Modell der Schreibhilfe, leer schaltet es ab |
+| `repo.hosts` | Git-Server, von denen docsi Code holen darf, zum Beispiel `gitlab.example.org` |
+| `repo.caConfigMap` | ConfigMap mit dem Zertifikat Ihrer eigenen Zertifizierungsstelle unter `ca.crt`, falls der Git-Server es braucht |
 | `persistence.storageClass`, `backup.storageClass` | leer heißt Standard des Clusters |
 
 Texte aus den Büchern gehen nicht an Langfuse, nur Dauer, Tokens, Modell und Art eines Fehlers. Wollen Sie auch Prompts und Antworten
@@ -86,6 +88,8 @@ Zurückspielen:
 3. Kopieren Sie in einem Hilfs-Pod, der beide Speicher einbindet, die gewünschte Datei über `/data/docsi.db`. Heben Sie die alte vorher
    unter anderem Namen auf. Löschen Sie eine vorhandene `/data/docsi.db-journal`.
 4. Schalten Sie „Auto-Sync“ wieder ein. Argo CD startet die App.
+
+Die Datenbank enthält auch die Zugriffsschlüssel für GitLab und GitHub und den zuletzt gelesenen Code. Schützen Sie die Sicherungen entsprechend.
 
 ## Zurück zu einer alten Version
 

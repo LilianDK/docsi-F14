@@ -4,13 +4,16 @@ import re
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 import book_template
 import books
+import code_facts
 import config
 import database as db
 import inventory
+import sheets
 from api.common import Account, Admin, Id, Key, Name
 
 MAX_BYTES = config.MAX_UPLOAD_MB * 1024 * 1024
@@ -38,24 +41,44 @@ def list_projects(account: Account):
         return books.list_projects(c, account)
 
 
-@router.post("/api/projects")
-def create_project(_admin: Admin, name: Annotated[Name, Form()], files: list[UploadFile] = File([])):
-    """Projekt anlegen, mit oder ohne Code. Den Code kann man jederzeit nachreichen oder erneuern."""
-    found = _read_upload(files) if files else inventory.EMPTY
-    project_id = db.new_id()
-    with db.write() as c:
-        c.execute("INSERT INTO projects (id, name, created, inventory) VALUES (?, ?, ?, ?)", (project_id, name, db.now(), db.dumps(found)))
-    return {"id": project_id}
-
-
-@router.put("/api/projects/{project_id}/source")
-def replace_source(project_id: Id, _admin: Admin, files: list[UploadFile] = File(...)):
-    """Neuen Stand des Codes einlesen. Texte, Kommentare und Releases bleiben."""
+def _take_in(admin: dict, project_id: str, files: list[UploadFile]) -> dict | None:
+    """Code eines Projekts übernehmen, liefert das neue Delta-Sheet. Einzelne Dateien sind kein ganzer Stand und ergeben keins."""
+    if len(files) == 1 and (files[0].filename or "").lower().endswith(".zip"):
+        data = files[0].file.read(MAX_BYTES + 1)
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, f"Upload größer als {config.MAX_UPLOAD_MB} MB.")
+        label = {"source": "zip", "name": files[0].filename[:200], "before": "", "after": "hochgeladen", "commits": []}
+        return sheets.take_in(admin, project_id, inventory.unpack(data, code_facts.wanted, MAX_BYTES * 4, code_facts.MAX_FILES), label)["sheet"]
     found = _read_upload(files)
     with db.write() as c:
         books.project_row(c, project_id)
         c.execute("UPDATE projects SET inventory = ? WHERE id = ?", (db.dumps(found), project_id))
-    return {}
+
+
+@router.post("/api/projects")
+async def create_project(admin: Admin, name: Annotated[Name, Form()], files: list[UploadFile] = File([])):
+    """Projekt anlegen, mit oder ohne Code. Den Code kann man jederzeit nachreichen oder erneuern."""
+    project_id = db.new_id()
+
+    def create():
+        with db.write() as c:
+            c.execute("INSERT INTO projects (id, name, created, inventory) VALUES (?, ?, ?, ?)", (project_id, name, db.now(), db.dumps(inventory.EMPTY)))
+        try:
+            return files and _take_in(admin, project_id, files)
+        except Exception:   # unlesbarer Code: dann auch kein leeres Projekt
+            with db.write() as c:
+                c.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+            raise
+    await run_in_threadpool(create)
+    return {"id": project_id}
+
+
+@router.put("/api/projects/{project_id}/source")
+async def replace_source(project_id: Id, admin: Admin, files: list[UploadFile] = File(...)):
+    """Neuen Stand des Codes einlesen: {sheet}. Texte, Kommentare und Releases bleiben."""
+    sheet = await run_in_threadpool(_take_in, admin, project_id, files)
+    sheets.explain_later(project_id)
+    return {"sheet": sheet}
 
 
 # ---------- Papierkorb (nur Administratoren) ----------

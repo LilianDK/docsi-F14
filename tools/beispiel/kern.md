@@ -62,6 +62,9 @@ Tabelle: Bausteine des Servers | 26,74
 | `auth.py` | Konten, Passwörter und Sitzungen |
 | `concepts.py` | Begriffsmodell: Begriffe, Arten und Beziehungen je Sprache |
 | `inventory.py` | Liest Python-Code ein, ohne ihn auszuführen |
+| `code_facts.py` | Findet Einstellungen, Endpunkte und mehr im Code und vergleicht zwei Stände |
+| `sheets.py` | Delta-Sheets: Änderung im Code, Auswirkung, Vorschlag, Archiv |
+| `repos.py` | Holt den Stand eines Branches von GitLab oder GitHub |
 | `changes.py` | Vergleicht zwei Fassungen eines Buchs |
 | `similar.py`, `style.py` | Schreibhilfe: Doppeltes, passende Links, klare Sprache |
 | `tables.py`, `links.py` | Regeln für Tabellen und Links |
@@ -78,6 +81,7 @@ Tabelle: Verbindungen von docsi-F14 | 22,20,34,24
 | Browser | App | Oberfläche und alle Aktionen | HTTP mit JSON, Port 8770 |
 | App | Datenbank | Lesen und speichern | SQLite-Datei `docsi.db` |
 | App | Sprachmodell | Entwürfe, Fragen, Schreibhilfe | HTTP, OpenAI-kompatibel |
+| App | GitLab oder GitHub (nur wenn verbunden) | Stand des Codes holen, auf Klick | HTTPS |
 | App | Langfuse (nur wenn eingerichtet) | Aufzeichnung der KI-Aufrufe | HTTP |
 
 Die App baut keine Verbindung zu einer Public Cloud auf, solange die eingestellten Adressen im eigenen Netz liegen.
@@ -93,6 +97,8 @@ Tabelle: Die wichtigsten Endpunkte | 46,54
 | `POST /api/projects/{id}/comments` | Kommentar anlegen |
 | `POST /api/projects/{id}/books/{buch}/chat` | Frage zu einem Buch |
 | `GET /api/projects/{id}/books/{buch}/concepts` | Begriffsmodell, wie das Buch es zeigt |
+| `POST /api/projects/{id}/repo/fetch` | Neuen Stand des Codes holen, ergibt ein Delta-Sheet |
+| `GET /api/projects/{id}/sheets/{blatt}` | Ein Delta-Sheet |
 | `GET /api/projects/{id}/books/{buch}/changes` | Vergleich mit dem letzten Release |
 | `POST /api/projects/{id}/books/{buch}/releases` | Release einfrieren |
 | `GET /api/projects/{id}/books/{buch}/export` | Buch als Sphinx-Projekt |
@@ -188,6 +194,7 @@ Tabelle: Release (releases) | 20,18,16,46
 Tabelle: Datenschnittstellen | 24,20,20,36
 | Schnittstelle | Quelle | Ziel | Format und Häufigkeit |
 | Code einlesen | ZIP oder `.py`-Dateien | Projekt | Hochladen, beim Anlegen oder bei neuem Stand |
+| Code abgleichen | GitLab oder GitHub | Delta-Sheet | ZIP-Archiv eines Branches, auf Klick |
 | Sphinx-Export | Buch | ZIP-Datei | Markdown für Sphinx, auf Klick |
 | Frage an das Sprachmodell | Buch | Sprachmodell | JSON, bei jeder Frage |
 
@@ -259,6 +266,9 @@ Tabelle: Einstellungen | 28,24,48
 | `LLM_MAX_CHARS` | 60000 | So viele Zeichen gehen höchstens an die KI |
 | `LLM_VERIFY_TLS` | true | Zertifikat des KI-Servers prüfen |
 | `LLM_EMBED_MODEL` | bge-m3 | Kleines Modell der Schreibhilfe, leer heißt nur Wörter vergleichen |
+| `REPO_HOSTS` | leer | Freigegebene Git-Server, leer heißt jeder, den ein Administrator einträgt |
+| `REPO_VERIFY_TLS` | true | Zertifikat des Git-Servers prüfen |
+| `REPO_CA_FILE` | leer | Zertifikat der eigenen Zertifizierungsstelle für den Git-Server |
 | `LOCAL_ACCOUNT` | leer | Betrieb ohne Anmeldung, nur auf dem eigenen Rechner |
 
 Zugangsdaten gehören nicht in das Repository. Im Cluster stehen sie in einem Secret.
@@ -280,6 +290,13 @@ Diese Aufgaben kann nur ein Administrator-Konto ausführen.
 2. Geben Sie unter „Neues Projekt“ einen Namen ein.
 3. Wählen Sie auf Wunsch den Code als ZIP oder als Python-Dateien.
 4. Klicken Sie auf „Projekt anlegen“.
+
+**Mit GitLab verbinden**
+
+1. Erstellen Sie in GitLab ein Projekt-Zugriffstoken mit der Rolle Reporter und dem Recht `read_api`.
+2. Öffnen Sie auf der Seite „Projekte“ den Punkt „Code-Abgleich“.
+3. Tragen Sie Adresse, Branch und Zugriffsschlüssel ein.
+4. Klicken Sie auf „Neuen Stand holen“.
 
 **Zugriff vergeben**
 

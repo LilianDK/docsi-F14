@@ -2,7 +2,7 @@
 #inbox > div { max-width: 860px; }
 #inbox .intro { margin-bottom: 24px; }
 #inbox section { max-width: none; }
-.menu:has(#nav-inbox:not([hidden])) { flex-wrap: wrap; justify-content: start; gap: 0 14px; }
+.menu:has(:is(#nav-inbox, #nav-sheets):not([hidden])) { flex-wrap: wrap; justify-content: start; gap: 0 14px; }
 #nav-inbox .badge { margin-left: 6px; }
 .meeting { margin: 28px 0 0; font: 400 var(--size-lead) var(--serif); }
 .result { margin: 12px 0 0; padding: 20px 0 8px; border-top: 1px solid var(--line); }

@@ -23,11 +23,12 @@ const Projects = { list: [] };
       <ul class="plist">${Projects.list.map(p => `<li${p.id === now?.id ? ' aria-current="true"' : ""}><button type="button" data-open="${p.id}">${esc(p.name)}</button><span class="meta">${p.id === now?.id ? "Geöffnet, a" : "A"}ngelegt am ${esc(day(p.created))}</span></li>`).join("")}</ul>
       ${admin ? `<form id="project-new" class="user" autocomplete="off"><h2>Neues Projekt</h2>
         <label>Name<input id="project-name" maxlength="60" required></label>
-        <label>Code, als ZIP oder einzelne Python-Dateien. Geht auch später<input id="project-files" type="file" multiple accept=".zip,.py,.pyi,.md,.txt,.rst"></label>
+        <label>Code, als ZIP oder einzelne Python-Dateien. Geht auch später<input id="project-files" type="file" multiple accept=".zip,.py,.pyi"></label>
         <p class="edited">Der Code wird nur gelesen, nie ausgeführt.</p><button class="add" type="submit">Projekt anlegen</button></form>` : ""}
       ${now && (src || admin) ? `<section><h2>Code von ${esc(now.name)}</h2>
         ${src?.modules ? `<p>${src.modules} ${src.modules === 1 ? "Modul" : "Module"} eingelesen.</p>${coverage(src.coverage)}${src.notes.length ? `<details><summary>Hinweise beim Einlesen: ${src.notes.length}</summary><ul>${src.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}` : "<p>Noch kein Code eingelesen.</p>"}
-        <p class="acts">${admin ? `<label class="link">${src?.modules ? "Neuen Stand einlesen" : "Code einlesen"}<input id="project-source" type="file" multiple accept=".zip,.py,.pyi,.md,.txt,.rst"></label>` : ""}
+        <p class="acts">${admin ? `<label class="link">${src?.modules ? "Neuen Stand einlesen" : "Code einlesen"}<input id="project-source" type="file" multiple accept=".zip,.py,.pyi"></label>` : ""}
+        ${Store.level("kern") > 2 ? '<a class="link" href="#abgleich">Code-Abgleich</a>' : ""}
         ${src?.modules ? '<button type="button" class="link" data-export>Vollständige Dokumentation mit Code-Referenz als Sphinx-Projekt</button>' : ""}
         ${admin ? `<a class="link" href="#zugriff">Zugriff verwalten</a><button type="button" class="link" data-ask="${now.id}">Projekt löschen</button>` : ""}</p>${asked === now.id ? confirm(now) : ""}</section>` : ""}
       ${now && Store.books.some(b => b.level > 2) ? `<section><h2>Wortliste</h2><p>Welche Wörter in ${esc(now.name)} gelten. Die Schreibhilfe und die KI richten sich danach.</p><p class="acts"><a class="link" href="#woerter">Wortliste öffnen</a></p></section>` : ""}
@@ -70,7 +71,7 @@ const Projects = { list: [] };
   $("projects").addEventListener("change", async e => {
     if (e.target.id !== "project-source" || !e.target.files.length) return;
     say("Code wird eingelesen …");
-    try { await Api.send("PUT", Store.url("/source"), Api.form(files(e.target))); await Store.poll(); say("Code eingelesen. Texte und Releases sind unverändert."); } catch (e) { say(e.text, true); }
+    try { const { sheet } = await Api.json("PUT", Store.url("/source"), Api.form(files(e.target))); await Store.poll(); if (sheet) return void (location.hash = `abgleich-${sheet.id}`); say("Code eingelesen. Texte und Releases sind unverändert."); } catch (e) { say(e.text, true); }
     shown = ""; Projects.draw();
   });
   $("projects").addEventListener("click", async e => {

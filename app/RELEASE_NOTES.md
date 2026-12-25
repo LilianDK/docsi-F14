@@ -9,6 +9,14 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.12.0
+
+- Ein Projekt lässt sich mit einem Repository verbinden: GitLab, auch auf dem eigenen Server, oder GitHub. „Neuen Stand holen“ liest den Branch ein, ausgeführt wird nichts.
+- Zu jedem Stand entsteht ein Delta-Sheet: Änderung im Code, Auswirkung auf die Dokumentation und ein Vorschlag, der sich auf Klick übernehmen lässt. Auch was zu keinem Kapitel passt, steht da.
+- Ein Zähler zeigt, wie viele Änderungen dokumentiert, offen oder nicht relevant sind. Dokumentiert heißt: Es steht wirklich im Text.
+- Delta-Sheets bleiben archiviert. Ein abgeschlossenes Blatt ist unveränderlich und hält fest, wer was entschieden hat. Export als PDF und Excel.
+- Ein als ZIP eingelesener Stand ergibt ebenfalls ein Delta-Sheet. Einzelne Python-Dateien nicht, weil sie kein ganzer Stand sind.
+
 ### 0.11.0
 
 - Jedes Buch hat die Seite „Begriffsmodell“: Begriffe, ihre Arten und Beziehungen, als Tabelle oder als Graph.

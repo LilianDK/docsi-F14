@@ -22,6 +22,13 @@ llm:
   # Embedding-Modell der Schreibhilfe. Leer = nur Wörter vergleichen. embedBaseUrl leer = wie baseUrl
   embedModel: bge-m3
   embedBaseUrl: ""
+# Code aus GitLab oder GitHub holen. Verbunden wird je Projekt in der App
+repo:
+  # Freigegebene Server mit Komma getrennt. Leer = jeder, den ein Administrator einträgt
+  hosts: ""
+  verifyTls: "true"
+  # ConfigMap mit dem Zertifikat der eigenen Zertifizierungsstelle unter dem Schlüssel ca.crt
+  caConfigMap: ""
 # Langfuse-Tracing (optional). Die Keys kommen aus dem Secret unten.
 langfuse:
   baseUrl: ""
