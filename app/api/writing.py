@@ -79,20 +79,22 @@ async def rephrase(project_id: Id, topic: Key, body: Paragraph, account: Account
 class Term(BaseModel):
     word: str = Field(max_length=80)
     avoid: list[Annotated[str, StringConstraints(max_length=80)]] = Field([], max_length=20)
+    short: str = Field("", max_length=20)
+    note: str = Field("", max_length=300)
 
 
 @router.put("/api/projects/{project_id}/terms/{term}")
 def save_term(project_id: Id, term: Id, body: Term, account: Account):
     """Wortliste: welches Wort gilt und welche dafür nicht. Die Kennung wählt die Oberfläche."""
     with db.write() as c:
-        style.save_term(c, account, project_id, term, body.word, body.avoid)
+        style.save_term(c, account, project_id, term, body.word, body.avoid, body.short, body.note)
     return {}
 
 
 @router.delete("/api/projects/{project_id}/terms/{term}")
 def remove_term(project_id: Id, term: Id, account: Account):
     with db.write() as c:
-        style.save_term(c, account, project_id, term, None, [])
+        style.save_term(c, account, project_id, term, None)
     return {}
 
 

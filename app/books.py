@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import abbreviations
 import book_template
 import changes
 import database as db
@@ -31,9 +32,9 @@ class Conflict(Exception):
 
 
 def terms(c, project: str) -> dict[str, dict]:
-    """Wortliste des Projekts: id -> {word, avoid}."""
-    rows = c.execute("SELECT id, word, avoid FROM terms WHERE project = ? ORDER BY word COLLATE NOCASE, id", (project,))
-    return {r["id"]: {"word": r["word"], "avoid": [a for a in r["avoid"].split("\n") if a]} for r in rows}
+    """Wortliste des Projekts: id -> {word, avoid, short, note}."""
+    rows = c.execute("SELECT id, word, avoid, short, note FROM terms WHERE project = ? ORDER BY word COLLATE NOCASE, id", (project,))
+    return {r["id"]: {"word": r["word"], "avoid": [a for a in r["avoid"].split("\n") if a], "short": r["short"], "note": r["note"]} for r in rows}
 
 
 def first_audiences() -> None:
@@ -108,8 +109,9 @@ def working(c, project: str, book_id: str) -> dict:
         own = json.loads(row["tables"]) if row else []
         return {"id": topic["id"], "type": topic["type"], "title": (row and row["title"]) or topic["title"], "text": row["text"] if row else "",
                 **({"tables": own} if own else {}), **({"sections": [fill(s) for s in topic["sections"]]} if topic.get("sections") else {})}
-    return {"title": book["title"], "audience": book["audience"], "cover": cover(c, project, book_id)["settings"],
-            "chapters": [fill(t) for t in book["chapters"]]}
+    result = {"title": book["title"], "audience": book["audience"], "cover": cover(c, project, book_id)["settings"],
+              "chapters": [fill(t) for t in book["chapters"]]}
+    return {**result, "abbr": abbreviations.of_book(result, list(terms(c, project).values()))}
 
 
 FROZEN = ("id", "type", "title", "text", "tables")   # Felder eines Abschnitts, die in ein Release dürfen
@@ -121,7 +123,8 @@ def _frozen(topic: dict) -> dict:
 
 def _content(book: dict) -> str:
     """Was ein Release festhält: nur, was hier aufgezählt ist. Beschreibung der Zielgruppe, Kommentare und interne Verweise bleiben draußen."""
-    return db.dumps({**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]]})
+    return db.dumps({**{k: book[k] for k in ("title", "cover")}, "chapters": [_frozen(t) for t in book["chapters"]],
+                     **({"abbr": [{k: a[k] for k in ("short", "long", "note")} for a in book["abbr"]]} if book.get("abbr") else {})})
 
 
 def save_topic(c, account: dict, project: str, topic: str, title: str, text: str, own: list[dict], rev: int) -> dict:
@@ -289,7 +292,7 @@ def _release_meta(row, book: dict | None) -> dict:
     delta = json.loads(row["changes"])
     return {**{k: row[k] for k in ("id", "book", "n", "at", "note", "who")}, "title": json.loads(row["content"])["title"],
             "color": book["color"] if book else "other", "icon": book["icon"] if book else "user",
-            "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "other": bool(delta["title"] or delta["cover"])}}
+            "since": delta and {"n": delta["from"]["n"], "summary": delta["summary"], "other": bool(delta["title"] or delta["cover"] or delta.get("abbr"))}}
 
 
 def state(c, account: dict, project_id: str) -> dict:
@@ -304,7 +307,8 @@ def state(c, account: dict, project_id: str) -> dict:
     for book_id, book in known.items():
         if allowed.get(book_id, 0) < COMMENT:
             continue
-        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "changed": last.get(book_id) != _content(working(c, project_id, book_id))})
+        now = working(c, project_id, book_id)
+        books.append({**book, "level": allowed[book_id], "cover": cover(c, project_id, book_id), "abbr": now["abbr"], "changed": last.get(book_id) != _content(now)})
         topics |= {t["id"] for chapter in book["chapters"] for t in [chapter, *chapter.get("sections", [])]}
     edits = {r["id"]: _edit(r) for r in c.execute("SELECT * FROM topics WHERE project = ?", (project_id,)) if r["id"] in topics}
     comments = {r["id"]: {**{k: r[k] for k in ("topic", "parent", "text", "who", "at")}, "done": bool(r["done"]), **json.loads(r["anchor"] or "{}")}

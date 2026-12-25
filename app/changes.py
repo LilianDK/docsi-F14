@@ -17,7 +17,8 @@ _TOKEN = re.compile(links.LINK.pattern.replace("(", "(?:").replace("(?:?:", "(?:
 
 
 def compare(before: dict, now: dict) -> dict:
-    """{title, cover, list}: title ist der frühere Buchtitel, falls geändert, cover sagt, ob sich das Deckblatt geändert hat.
+    """{title, cover, abbr, list}: title ist der frühere Buchtitel, falls geändert, cover und abbr sagen, ob sich Deckblatt oder
+    Abkürzungsverzeichnis geändert haben. In älteren Releases fehlt abbr.
     Jeder Eintrag in list hat id, nr, title, was, kinds, lines.
 
     lines sind die geänderten Absätze, jeder als Stücke {op: "" | "del" | "ins", t}.
@@ -53,7 +54,8 @@ def compare(before: dict, now: dict) -> dict:
         if t["id"] not in kept:
             result.append({"id": t["id"], "nr": None, "title": None, "was": {"nr": t["nr"], "title": t["title"]}, "kinds": ["entfallen"],
                            "lines": [[{"op": "del", "t": say(p, before)}] for p in _read(t)]})
-    return {"title": before["title"] if before["title"] != now["title"] else None, "cover": before.get("cover") != now.get("cover"), "list": result}
+    return {"title": before["title"] if before["title"] != now["title"] else None, "cover": before.get("cover") != now.get("cover"),
+            "abbr": before.get("abbr", []) != now.get("abbr", []), "list": result}
 
 
 def _read(topic: dict) -> list[str]:
@@ -82,6 +84,8 @@ def as_text(changes: dict | None) -> str:
         rows += ["  " + "".join(marks[p["op"]].format(p["t"]) for p in line) for line in e["lines"]]
     if changes["cover"]:
         rows.append("Das Deckblatt wurde geändert.")
+    if changes.get("abbr"):
+        rows.append("Das Abkürzungsverzeichnis wurde geändert.")
     return "\n".join(rows) if len(rows) > 1 else rows[0] + "\nKeine."
 
 

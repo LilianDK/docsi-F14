@@ -45,9 +45,10 @@ CREATE TABLE IF NOT EXISTS vectors (
 CREATE TABLE IF NOT EXISTS hidden_hints (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   topic TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (project, account, topic, key));
--- Wortliste: welches Wort gilt und welche dafür nicht (eins je Zeile)
+-- Wortliste: welches Wort gilt und welche dafür nicht (eins je Zeile). Mit Kurzform steht es im Abkürzungsverzeichnis, note erklärt es
 CREATE TABLE IF NOT EXISTS terms (
-  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, word TEXT NOT NULL, avoid TEXT NOT NULL, PRIMARY KEY (project, id));
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, id TEXT NOT NULL, word TEXT NOT NULL, avoid TEXT NOT NULL,
+  short TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', PRIMARY KEY (project, id));
 -- Eingang: Ergebnisse aus Besprechungen, geschickt von bloodhound. Der Schlüssel dazu liegt nur als Hash hier
 CREATE TABLE IF NOT EXISTS inbox_keys (id TEXT PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS inbox_senders (
@@ -65,6 +66,9 @@ CREATE TABLE IF NOT EXISTS inbox_spots (
 -- Releases sind eingefroren: Die Datenbank selbst lehnt Änderungen ab
 CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SELECT RAISE(ABORT, 'Releases sind unveränderlich'); END;
 """
+
+# Spalten, die nach der ersten Version dazukamen: CREATE TABLE IF NOT EXISTS ergänzt sie in einer vorhandenen Datenbank nicht
+ADDED = (("terms", "short", "TEXT NOT NULL DEFAULT ''"), ("terms", "note", "TEXT NOT NULL DEFAULT ''"))
 
 _ready: set[Path] = set()
 
@@ -87,6 +91,9 @@ def _open() -> sqlite3.Connection:
     connection.execute("PRAGMA foreign_keys = ON")
     if fresh:
         connection.executescript(SCHEMA)
+        for table, column, kind in ADDED:
+            if column not in {row["name"] for row in connection.execute(f"PRAGMA table_info({table})")}:
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
         _ready.add(path)
     return connection
 

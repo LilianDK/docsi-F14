@@ -130,7 +130,7 @@ def lost(own: str, new: str, also: str = "") -> list[str]:
 
 
 # ---------- Wortliste ----------
-def save_term(c, account: dict, project: str, term: str, word: str | None, avoid: list[str]) -> None:
+def save_term(c, account: dict, project: str, term: str, word: str | None, avoid: list[str] = (), short: str = "", note: str = "") -> None:
     """Anlegen oder ändern, word = None löscht. Die Liste gilt für alle Bücher, pflegen darf sie, wer eines davon bearbeitet."""
     books.project_row(c, project)
     if not books.edits(c, account, project):
@@ -141,8 +141,8 @@ def save_term(c, account: dict, project: str, term: str, word: str | None, avoid
     if len(books.terms(c, project).keys() - {term}) >= MAX_TERMS:
         raise books.Conflict(f"Die Wortliste ist voll. Mehr als {MAX_TERMS} Einträge gehen nicht.")
     clean = dict.fromkeys(" ".join(a.split()) for a in avoid)
-    c.execute("INSERT OR REPLACE INTO terms (project, id, word, avoid) VALUES (?, ?, ?, ?)",
-              (project, term, " ".join(word.split()), "\n".join(a for a in clean if a)))
+    c.execute("INSERT OR REPLACE INTO terms (project, id, word, avoid, short, note) VALUES (?, ?, ?, ?, ?, ?)",
+              (project, term, " ".join(word.split()), "\n".join(a for a in clean if a), " ".join(short.split()), " ".join(note.split())))
 
 
 # ---------- Umformulieren ----------

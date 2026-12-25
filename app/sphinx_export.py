@@ -46,13 +46,16 @@ def build_zip(name: str, book: dict, version: str, front: dict, delta: dict | No
     known = {t["id"] for t in topics}
     shots = {i: f"bilder/{i}.{figures.SUFFIX[kind]}" for i, (_, kind) in (pictures or {}).items()}
     files |= {shots[i]: data for i, (data, _) in (pictures or {}).items()}
-    order = figures.numbers(book)
+    order, counted = figures.numbers(book), tables.numbers(book)
     for chapter in topics:
         if chapter["parent"]:
             continue
-        parts = [_topic(chapter, 1, known, shots, order), *(_topic(t, 2, known, shots, order) for t in topics if t["parent"] == chapter["id"])]
+        parts = [_topic(chapter, 1, known, shots, order, counted), *(_topic(t, 2, known, shots, order, counted) for t in topics if t["parent"] == chapter["id"])]
         files[f"kapitel/{chapter['id']}.md"] = f"---\ndita_type: {chapter['type']}\n---\n\n" + "\n".join(parts)
         entries.append(f"kapitel/{chapter['id']}")
+    if lists := _lists_page(book, topics, order, counted):
+        files["verzeichnisse.md"] = lists
+        entries.append("verzeichnisse")
     if inventory:
         entries.append("referenz/index")
         files["referenz/index.md"] = "# Referenz aus dem Code\n\n" + _toctree([m["name"] for m in inventory["modules"]])
@@ -79,7 +82,7 @@ def _front_page(front: dict, picture: str) -> str:
     return "\n\n".join(p for p in parts if p) + "\n\n"
 
 
-def _topic(topic: dict, level: int, known: set[str], shots: dict[str, str], order: dict[str, int]) -> str:
+def _topic(topic: dict, level: int, known: set[str], shots: dict[str, str], order: dict[str, int], counted: dict[int, int]) -> str:
     """Abschnitt mit fester Sprungmarke. Links auf Fehlendes werden zu einfachem Text, sonst scheitert der Bau."""
     parts = tables.flow({**topic, "text": topic["text"].replace("\0", "")})
     text = "\n\n".join(f"\0{i}\0" if isinstance(p, dict) else p for i, p in enumerate(parts))
@@ -92,12 +95,27 @@ def _topic(topic: dict, level: int, known: set[str], shots: dict[str, str], orde
 
     text = figures.replace(text, shot)
     text = links.LINK.sub(lambda m: m[1] if m[2][0] == "#" and m[2][1:] not in known else m[0], text)
-    text = re.sub("\0(\\d+)\0", lambda m: _part(parts[int(m[1])], known), _formatted(_headings(safe_markdown(text), level + 1)))
+    text = re.sub("\0(\\d+)\0", lambda m: _part(parts[int(m[1])], known, counted), _formatted(_headings(safe_markdown(text), level + 1)))
     return f"({topic['id']})=\n{'#' * level} {_escape(topic['title'])}\n\n{text or '*Noch kein Text.*'}\n"
 
 
-def _part(part, known: set[str]) -> str:
-    return tables.to_rst(part, known) if isinstance(part, dict) else part
+def _lists_page(book: dict, topics: list[dict], order: dict[str, int], counted: dict[int, int]) -> str:
+    """Abbildungs-, Tabellen- und Abkürzungsverzeichnis. Leer, wenn es nichts zu zeigen gibt."""
+    pictures = {n: (topic, title) for topic in reversed(topics) for source, title in figures.titles(topic["text"]) for n in [order[source]]}
+    grids = {counted[id(t)]: (topic, tables.label(t, counted[id(t)])) for topic in topics for t in topic.get("tables", [])}
+    named = {n: (topic, f"Abbildung {n}" + (f": {title}" if title else "")) for n, (topic, title) in pictures.items()}
+    parts = []
+    for name, found in (("Abbildungen", named), ("Tabellen", grids)):
+        if found:
+            parts += [f"## {name}", "\n".join(f"- [{_escape(' '.join(text.split()))}](#{topic['id']})" for _, (topic, text) in sorted(found.items()))]
+    if book.get("abbr"):
+        rows = (f"- **{_escape(a['short'])}**: {_escape(a['long'])}" + (f". {_escape(a['note'])}" if a["note"] else "") for a in book["abbr"])
+        parts += ["## Abkürzungen", "\n".join(rows)]
+    return "\n\n".join(["# Verzeichnisse", *parts]) + "\n" if parts else ""
+
+
+def _part(part, known: set[str], counted: dict[int, int]) -> str:
+    return tables.to_rst(part, known, counted[id(part)]) if isinstance(part, dict) else part
 
 
 def _colors() -> str:
@@ -176,6 +194,8 @@ def _changes_page(delta: dict) -> str:
     rows = [f"# Änderungen gegenüber Release {delta['from']['n']}\n", (delta["summary"] or "Keine Änderungen an den Abschnitten") + ".\n"]
     if delta["cover"]:
         rows.append("Das Deckblatt wurde geändert.\n")
+    if delta.get("abbr"):
+        rows.append("Das Abkürzungsverzeichnis wurde geändert.\n")
     if delta["title"]:
         rows.append(f"Das Buch hieß vorher „{_escape(delta['title'])}“.\n")
     marks = {"": "{}", "del": "[entfernt: {}]", "ins": "[neu: {}]"}

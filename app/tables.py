@@ -103,6 +103,17 @@ def flow(topic: dict) -> list:
     return result + [t for n, t in enumerate(tables) if n not in used]
 
 
+def numbers(book: dict) -> dict[int, int]:
+    """Nummer je Tabelle im ganzen Buch, in Lesereihenfolge. Schlüssel ist id(Tabelle), denn zwei Tabellen dürfen gleich sein."""
+    order = [t for topic in links.flat(book) for t in flow(topic) if isinstance(t, dict)]
+    return {id(t): n for n, t in enumerate(order, 1)}
+
+
+def label(table: dict, number: int) -> str:
+    """„Tabelle 3: Titel“"""
+    return f"Tabelle {number}" + (f": {table['caption']}" if table["caption"] else "")
+
+
 def words(topic: dict) -> list[str]:
     """Aller Text eines Abschnitts in Zeilen, erst Absätze, dann Tabellen. Platzhalter fehlen."""
     return [*(p for p in paragraphs(topic["text"]) if not _SPOT.fullmatch(p)), *(line for t in topic.get("tables", []) for line in lines(t))]
@@ -155,7 +166,7 @@ def _cell(text: str, side: str) -> dict:
 
 
 # ---------- Export für Sphinx: Gittertabelle in reStructuredText, die einzige Form mit verbundenen Zellen für HTML und PDF ----------
-def to_rst(table: dict, known: set[str]) -> str:
+def to_rst(table: dict, known: set[str], number: int) -> str:
     rows = table["rows"]
     count = len(rows[0])
     head = min(table["head"], len(rows) - 1)
@@ -201,7 +212,7 @@ def to_rst(table: dict, known: set[str]) -> str:
                 x += _width(char)
     if head:
         paper[ys[head]] = ["=" if c == "-" else c for c in paper[ys[head]]]
-    caption = _rst_text(" ".join(table["caption"].split()), known)
+    caption = _rst_text(" ".join(label(table, number).split()), known)
     grid = "\n".join("   " + "".join(line).rstrip() for line in paper)
     # Der Inhalt ist vollständig maskiert und beginnt immer mit einem Gitterzeichen, kann den Block also nicht verlassen
     return f"```{{eval-rst}}\n.. table:: {caption}\n   :width: 100%\n\n{grid}\n```\n"

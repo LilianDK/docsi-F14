@@ -62,7 +62,7 @@ WRONG = "Öffnen Sie die Login-Maske auf Port 8443."
 def test_word_list_and_hiding(client, project):
     assert hints(client, project, WRONG) == []
     client.put(f"{project}/terms/{TERM}", json={"word": " Anmeldeseite ", "avoid": ["Login-Maske", "", "Login-Maske"]})
-    assert client.get(project).json()["terms"] == {TERM: {"word": "Anmeldeseite", "avoid": ["Login-Maske"]}}
+    assert client.get(project).json()["terms"] == {TERM: {"word": "Anmeldeseite", "avoid": ["Login-Maske"], "short": "", "note": ""}}
     [hint] = hints(client, project, WRONG)
     assert hint["own"] == WRONG and "Anmeldeseite" in hint["notes"][0]
     client.put(f"{project}/topics/kern-installation/hidden-hints/{hint['key']}")

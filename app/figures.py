@@ -15,6 +15,7 @@ import links
 
 _BLOCK = re.compile(r"^[ \t]*(`{3,}|~{3,})[ \t]*(bild|mermaid)[ \t]*\n(.*?)^[ \t]*\1[`~]*[ \t]*$", re.S | re.M | re.I)
 _LINE = re.compile(r"^[ \t]*(datei|titel|beschreibung):[ \t]*(.*?)[ \t]*$", re.M | re.I)
+_TITLE = re.compile(r"^[ \t]*accTitle\s*:[ \t]*(.*)$", re.M)   # Titel eines Diagramms
 _ID = re.compile(r"[0-9a-f]{32}")
 SVG = "image/svg+xml"
 SUFFIX = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", SVG: "svg"}
@@ -47,6 +48,12 @@ def numbers(book: dict) -> dict[str, int]:
     """Nummer je Abbildung, Schlüssel ist der Quelltext im Block. Gleiches behält die erste Nummer, wie in der Oberfläche."""
     order = [m[3].rstrip("\n") for t in links.flat(book) for m in _BLOCK.finditer(t["text"])]
     return {source: order.index(source) + 1 for source in order}
+
+
+def titles(text: str) -> list[tuple[str, str]]:
+    """(Quelltext, Titel) jeder Abbildung im Text."""
+    found = [(m[2].lower(), m[3].rstrip("\n")) for m in _BLOCK.finditer(text)]
+    return [(source, _parse(source)["title"] if kind == "bild" else (title[1].strip() if (title := _TITLE.search(source)) else "")) for kind, source in found]
 
 
 def is_svg(data: bytes) -> bool:

@@ -33,7 +33,8 @@ def _style(kind: str, most: int, terms: list[dict]) -> str:
     form = "Gib je Satz eine Anweisung und sprich den Leser direkt an. Nenne eine Bedingung vor der Anweisung." if kind == "task" else \
         "Beschreibe, was etwas ist oder tut. Anweisungen gehören in Anleitungen."
     text = STYLE.format(most=most, form=form)
-    known = [f"- „{t['word']}“, nicht: {', '.join(t['avoid'])}" if t["avoid"] else f"- „{t['word']}“" for t in terms if t["word"]]
+    known = [f"- „{t['word']}“" + (f", Abkürzung {t['short']}" if t.get("short") else "") + (f", nicht: {', '.join(t['avoid'])}" if t["avoid"] else "")
+             for t in terms if t["word"]]
     return text + ("\n\nWortliste dieses Projekts. Verwende genau diese Wörter:\n" + "\n".join(known) if known else "")
 
 
