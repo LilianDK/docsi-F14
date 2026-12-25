@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.19.0
+
+- Auf der Seite „Aufbau“ lassen sich weitere Kapitel aus Vorlagen hinzufügen, in jedem Buch einzeln.
+- „Konzepte“ enthält Sicherheits-, Berechtigungs-, Datenschutz-, Lösch-, Backup-, Notfall- und Protokollierungskonzept, jeweils mit Leitfragen und einer passenden Tabelle zum Einfügen.
+- „Produktangaben“ enthält Angaben für Produkte, die Sie an andere weitergeben. Die Themen orientieren sich an Anhang II der Verordnung (EU) 2024/2847. Eine rechtliche Prüfung ersetzt das nicht.
+- Die KI erfindet auch hier keine Fristen oder Zuständigen. Was fehlt, soll sie mit „Offen:“ kennzeichnen.
+
 ### 0.18.0
 
 - Der Aufbau eines Buchs lässt sich ändern, auf der Seite „Aufbau“ links im Buch: Kapitel und Abschnitte hinzufügen, umbenennen, verschieben und herausnehmen, mit Maus oder Tastatur.

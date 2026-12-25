@@ -1134,5 +1134,16 @@ T.english = {
   "Mit Pfeil nach oben und unten verschieben, mit Pfeil nach rechts zum Abschnitt, mit Pfeil nach links zum Kapitel machen.": "Move with the up and down arrow keys, make it a section with the right arrow key, a chapter with the left arrow key.",
   "Jemand anderes hat den Aufbau inzwischen geändert. Bitte noch einmal versuchen.": "Someone else has changed the structure in the meantime. Please try again.",
   "Ein Buch braucht mindestens ein Kapitel und höchstens {a} Kapitel und Abschnitte, jeden nur einmal.": "A book needs at least one chapter and at most {a} chapters and sections, each only once.",
-  "Weiter geht es in diese Richtung nicht.": "It cannot go any further in this direction."
+  "Weiter geht es in diese Richtung nicht.": "It cannot go any further in this direction.",
+  "Weitere Kapitel aus Vorlagen": "More chapters from templates",
+  "Mit Leitfragen je Abschnitt. Was Sie nicht brauchen, nehmen Sie danach wieder heraus.": "With guiding questions for each section. Take out afterwards what you do not need.",
+  "Hinzufügen: {a}": "Add: {a}",
+  "Hinzufügen": "Add",
+  "Tabelle für Maßnahmen einfügen": "Insert table for measures",
+  "Tabelle für Rollen einfügen": "Insert table for roles",
+  "Tabelle für personenbezogene Daten einfügen": "Insert table for personal data",
+  "Löschtabelle einfügen": "Insert deletion table",
+  "Tabelle für Sicherungen einfügen": "Insert table for backups",
+  "Tabelle für Kontakte einfügen": "Insert table for contacts",
+  "Tabelle für Ereignisse einfügen": "Insert table for events"
 };

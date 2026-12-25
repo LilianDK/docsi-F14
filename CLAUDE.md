@@ -26,7 +26,7 @@ helm lint charts/docsif14 -f charts/docsif14/values-prod.yaml --strict
 - Stile: je Bereich eine Datei in `static/css`, die Reihenfolge in `index.html` zählt, `narrow.css` (schmale Fenster) kommt nach ihnen.
 - In ein Release kommt nur, was in `books._content()` aufgezählt ist.
 - Kapitel und Abschnitte: `app/book_template.py`. Die ids nie ändern, Texte, Links und Vergleiche hängen daran.
-  Jedes Buch kann einen eigenen Aufbau haben (`app/outline.py`). Für ein Projekt deshalb immer `books.templates(c, project)` nehmen und nie voraussetzen, dass es einen Abschnitt der Vorlage gibt.
+  Jedes Buch kann einen eigenen Aufbau haben (`app/outline.py`) und Kapitel aus `EXTRA_CHAPTERS` dazunehmen. Für ein Projekt deshalb immer `books.templates(c, project)` nehmen und nie voraussetzen, dass es einen Abschnitt der Vorlage gibt.
 - Tabellenformat und Linkregeln gibt es zweimal, in Python und JavaScript (`tables`, `links`), auch die Nummern von Tabellen und Abbildungen und was als Abkürzung zählt (`abbreviations`), ebenso die Auszeichnung im Text (`marks.py`, `js/markdown.js`, Rückweg in `js/markdown-write.js`). Immer beide ändern.
 - Sprachen der Dokumentation stehen nur in `app/languages.py`. Texte der Oberfläche immer als `T("ganzer Satz mit {n}", { n })` schreiben,
   die englische Fassung kommt in `js/en.js`, auch zu Fehlern des Servers (`tests/test_languages.py`). Deutsch bleibt, was zur Dokumentation gehört: Kapitel, Deckblatt, Beschriftungen, PDF und Export.

@@ -332,6 +332,7 @@ Tabelle: Rechte je Buch | 30,17,17,18,18
 1. Klicken Sie links im Buch auf „Aufbau“.
 2. Ziehen Sie eine Zeile am Griff an ihre neue Stelle. Für alles andere klicken Sie die Zeile an.
 3. Herausgenommenes steht unten unter „Nicht im Buch“. Mit „Wieder aufnehmen“ holen Sie es zurück.
+4. Kapitel wie „Konzepte“ und „Produktangaben“ fügen Sie ganz unten aus Vorlagen hinzu.
 
 **Zielgruppen pflegen**
 

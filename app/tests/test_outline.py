@@ -89,3 +89,20 @@ def test_everything_else_copes_with_a_short_book(client, project):
     for path in ("inbox", "references", "new-terms", "books/kern/concepts", "books/kern/export", "sheets"):
         assert client.get(f"{project}/{path}").status_code == 200, path
     release(client, project)
+
+
+def test_extra_chapters(client, project):
+    """Konzepte und Produktangaben kommen nur auf Wunsch ins Buch. Unbenutzt herausgenommen stehen sie wieder als Vorlage da."""
+    before = book(client, project)
+    chapters = {t["id"]: t for t in before["outline"]["extras"]}
+    assert set(chapters) == {"kern-konzepte", "kern-produktangaben"} and before["outline"]["out"] == []
+    now, new = tree(client, project), chapters["kern-konzepte"]
+    said = save(client, project, [*now, {k: new[k] for k in ("id", "type", "sections")}]).json()
+    assert [t["id"] for t in said["extras"]] == ["kern-produktangaben"] and said["out"] == []
+    deletion = next(s for s in book(client, project)["chapters"][-1]["sections"] if s["id"] == "kern-konzept-loeschung")
+    assert deletion["insert"]["table"]["rows"][0][2] == {"t": "Frist"}
+    write(client, project, "kern-konzept-loeschung", "Nach 30 Tagen.")
+    said = save(client, project, now).json()
+    assert [t["id"] for t in said["out"]] == ["kern-konzept-loeschung"] and len(said["extras"]) == 2
+    # Gehört in kein anderes Buch
+    assert save(client, project, [*tree(client, project, "auditor"), {"id": "kern-konzepte", "type": "concept"}], "auditor").status_code == 404

@@ -33,7 +33,7 @@ const Outline = {
   const { $, esc, books, bookIcon } = Book, box = $("outline-body");
   const TYPES = { concept: T("Erklärung"), task: T("Anleitung"), reference: T("Zum Nachschlagen"), troubleshooting: T("Fehlerbehebung"), glossentry: T("Begriffserklärung") };
   const GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>';
-  let list = [], rev = 0, out = [], names = {}, chosen = null, undo = null, busy = 0, line = Promise.resolve(), html = "";
+  let list = [], rev = 0, out = [], extras = [], names = {}, chosen = null, undo = null, busy = 0, line = Promise.resolve(), html = "";
 
   const say = (text, bad) => { $("outline-state").textContent = text; $("outline-state").classList.toggle("bad", !!bad); };
   const book = () => Store.books.find(b => b.id === Outline.current);
@@ -44,8 +44,8 @@ const Outline = {
     const b = book();
     if (!b || busy) return;
     if (b.outline.rev !== rev) undo = null;   // jemand anderes hat umgeordnet, das soll niemand versehentlich zurücknehmen
-    list = Outline.flat(b.chapters); rev = b.outline.rev; out = b.outline.out;
-    names = Object.fromEntries([...b.chapters.flatMap(c => [c, ...(c.sections || [])]), ...out].map(t => [t.id, t.title]));
+    list = Outline.flat(b.chapters); rev = b.outline.rev; out = b.outline.out; extras = b.outline.extras;
+    names = Object.fromEntries([...b.chapters.flatMap(c => [c, ...(c.sections || [])]), ...extras.flatMap(t => [t, ...t.sections]), ...out].map(t => [t.id, t.title]));
   }
 
   const act = (what, label, off) => `<button type="button" class="link" data-act="${what}"${off ? " disabled" : ""}>${label}</button>`;
@@ -66,7 +66,9 @@ const Outline = {
       <p class="intro">${T("Kapitel und Abschnitte dieses Buchs. Ziehen Sie eine Zeile am Griff an ihre neue Stelle oder klicken Sie sie an, um sie zu ändern.")}</p>
       <ul class="outline" id="outline-list">${rows}</ul><p class="acts"><button type="button" class="add" data-act="chapter">${T("Kapitel hinzufügen")}</button>${undo ? act("undo", T("Rückgängig")) : ""}</p>
       ${out.length ? `<section class="oout"><h2>${T("Nicht im Buch")}</h2><p>${T("Text und Kommentare bleiben erhalten. In ein Release kommt davon nichts.")}</p>
-        <ul>${out.map(t => `<li><span><b${T.doc}>${esc(title(t.id))}</b>${lost(t) ? ` <span class="meta">${lost(t)}</span>` : ""}</span><button type="button" class="link" data-back="${t.id}" aria-label="${T("Wieder aufnehmen: {a}", { a: esc(title(t.id)) })}">${T("Wieder aufnehmen")}</button></li>`).join("")}</ul></section>` : ""}`;
+        <ul>${out.map(t => `<li><span><b${T.doc}>${esc(title(t.id))}</b>${lost(t) ? ` <span class="meta">${lost(t)}</span>` : ""}</span><button type="button" class="link" data-back="${t.id}" aria-label="${T("Wieder aufnehmen: {a}", { a: esc(title(t.id)) })}">${T("Wieder aufnehmen")}</button></li>`).join("")}</ul></section>` : ""}
+      ${extras.length ? `<section class="oout"><h2>${T("Weitere Kapitel aus Vorlagen")}</h2><p>${T("Mit Leitfragen je Abschnitt. Was Sie nicht brauchen, nehmen Sie danach wieder heraus.")}</p>
+        <ul>${extras.map(t => `<li><span${T.doc}><b>${esc(names[t.id])}</b><span class="meta">${t.sections.map(s => esc(names[s.id])).join(", ")}</span></span><button type="button" class="link" data-extra="${t.id}" aria-label="${T("Hinzufügen: {a}", { a: esc(names[t.id]) })}">${T("Hinzufügen")}</button></li>`).join("")}</ul></section>` : ""}`;
     const at = document.activeElement, held = box.contains(at) && at.id, typed = held === "outline-name" ? [at.value, at.selectionStart, at.selectionEnd] : null;
     if (next !== html || !box.firstChild) box.innerHTML = html = next;
     if (focus || held && document.activeElement !== at) $(focus || held)?.focus();
@@ -103,12 +105,17 @@ const Outline = {
   }
 
   box.addEventListener("click", e => {
-    const back = e.target.closest("[data-back]")?.dataset.back, what = e.target.closest("[data-act]")?.dataset.act, name = e.target.closest(".oname"), id = chosen;
+    const back = e.target.closest("[data-back]")?.dataset.back, more = e.target.closest("[data-extra]")?.dataset.extra, what = e.target.closest("[data-act]")?.dataset.act, name = e.target.closest(".oname"), id = chosen;
     if (name) { const pick = name.closest("li").dataset.id; chosen = chosen === pick ? null : pick; return draw(name.id); }
     if (back) {
       const t = out.find(t => t.id === back), home = t.parent && list.some(x => x.id === t.parent && x.level === 1) ? Outline.block(list, t.parent)[1] : 0;
       chosen = back;
       return go(back, home ? [...list.slice(0, home), { id: back, type: t.type, level: 2 }, ...list.slice(home)] : [...list, { id: back, type: t.type, level: 1 }], `oname-${back}`);
+    }
+    if (more) {
+      const t = extras.find(t => t.id === more), next = [...list, { id: t.id, type: t.type, level: 1 }, ...t.sections.map(s => ({ id: s.id, type: s.type, level: 2 }))];
+      extras = extras.filter(x => x !== t); chosen = null;
+      return go(more, next, `oname-${more}`);
     }
     if (what === "chapter") return create(1);
     if (what === "section") { const [from] = Outline.block(list, id); return create(2, list[from].id); }

@@ -28,6 +28,6 @@ class Outline(BaseModel):
 
 @router.put("/api/projects/{project_id}/books/{book}/outline")
 def save_outline(project_id: Id, book: Key, body: Outline, account: Account):
-    """Liefert {rev, out}. Herausgenommenes bleibt mit Text und Kommentaren gespeichert."""
+    """Liefert {rev, out, extras}. Herausgenommenes bleibt mit Text und Kommentaren gespeichert."""
     with db.write() as c:
         return outline.save(c, account, project_id, book, body.model_dump()["tree"], body.rev)

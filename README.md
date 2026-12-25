@@ -50,6 +50,7 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 
 Wer ein Buch bearbeiten darf, ändert seinen Aufbau auf der Seite **Aufbau** links im Buch: Kapitel und Abschnitte hinzufügen, umbenennen, verschieben und herausnehmen.
 Mit der Maus am Griff ziehen, mit der Tastatur die Pfeiltasten auf dem Griff benutzen. Herausgenommenes behält Text und Kommentare und steht unten unter „Nicht im Buch“.
+Weitere Kapitel aus Vorlagen wie „Konzepte“ und „Produktangaben“ lassen sich dort hinzufügen (`EXTRA_CHAPTERS`).
 Die Vorlage aus `app/book_template.py` ist nur der Anfang, vorgeschrieben ist nichts.
 
 ## Website aus einem Release

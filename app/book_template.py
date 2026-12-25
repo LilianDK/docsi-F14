@@ -69,6 +69,60 @@ USER_CHAPTERS = [
     ("faq", "concept", "Häufige Fragen", "Kurze Antworten auf Fragen, die diese Zielgruppe oft stellt."),
     ("glossar", "glossentry", "Glossar", "Erklärung der Begriffe, die diese Zielgruppe nicht kennt."),
 ]
+
+
+def _sheet(label: str, caption: str, columns: tuple[str, ...]) -> dict:
+    """Leere Tabelle mit Spaltenköpfen zum Einfügen."""
+    return {"label": label, "table": {"caption": caption, "head": 1, "widths": [], "wide": len(columns) > 5,
+                                      "rows": [[{"t": t} for t in columns], [{"t": ""} for _ in columns]]}}
+
+
+# Kapitel, die es nicht von selbst gibt. Auf der Seite „Aufbau“ lassen sie sich in jedes Buch holen, die ids beginnen mit dem Buch.
+# Die Hinweise sind Leitfragen. Wer etwas noch nicht weiß, schreibt es als offen hin.
+EXTRA_CHAPTERS = [
+    ("konzepte", "concept", "Konzepte", "Übergreifende Konzepte für Sicherheit, Datenschutz und Betrieb.", [
+        ("konzept-sicherheit", "concept", "Sicherheitskonzept", "Was geschützt werden muss, welche Bedrohungen es gibt, welche Maßnahmen dagegen wirken und welches Risiko bleibt.",
+         _sheet("Tabelle für Maßnahmen einfügen", "Bedrohungen und Maßnahmen", ("Schutzobjekt", "Bedrohung", "Maßnahme", "Restrisiko", "Verantwortlich"))),
+        ("konzept-berechtigung", "reference", "Berechtigungskonzept", "Welche Rollen es gibt, was jede darf, wer Rechte vergibt und entzieht und wie oft jemand sie prüft.",
+         _sheet("Tabelle für Rollen einfügen", "Rollen und Rechte", ("Rolle", "Darf", "Darf nicht", "Vergeben durch", "Prüfung"))),
+        ("konzept-datenschutz", "concept", "Datenschutzkonzept", "Welche personenbezogenen Daten das System verarbeitet, zu welchem Zweck, auf welcher Rechtsgrundlage und wer sie empfängt.",
+         _sheet("Tabelle für personenbezogene Daten einfügen", "Personenbezogene Daten", ("Datenart", "Zweck", "Rechtsgrundlage", "Empfänger", "Speicherort"))),
+        ("konzept-loeschung", "reference", "Löschkonzept", "Welche Daten wann und wie gelöscht werden, was die Löschung auslöst und wer dafür verantwortlich ist, auch in Sicherungen und Protokollen.",
+         _sheet("Löschtabelle einfügen", "Löschfristen je Datenart", ("Datenart", "Zweck", "Frist", "Auslöser", "Löschweg", "Verantwortlich"))),
+        ("konzept-backup", "concept", "Backupkonzept", "Was wie oft und wohin gesichert wird, wie viel Datenverlust und Ausfallzeit vertretbar sind und wann das Zurückspielen geübt wird.",
+         _sheet("Tabelle für Sicherungen einfügen", "Sicherungen", ("Was", "Wie oft", "Wohin", "Aufbewahrung", "Letzte Übung"))),
+        ("konzept-notfall", "task", "Notfallkonzept", "Welche Ausfälle vorbereitet sind, wer benachrichtigt wird, wie der Notbetrieb läuft und in welcher Reihenfolge das System wieder startet.",
+         _sheet("Tabelle für Kontakte einfügen", "Kontakte im Notfall", ("Ausfall", "Zuerst benachrichtigen", "Vertretung", "Weg"))),
+        ("konzept-protokollierung", "concept", "Protokollierungskonzept", "Welche Ereignisse protokolliert werden, wer die Protokolle liest, wie sie vor Änderung geschützt sind und wann sie gelöscht werden.",
+         _sheet("Tabelle für Ereignisse einfügen", "Protokollierte Ereignisse", ("Ereignis", "Inhalt", "Aufbewahrung", "Zugriff"))),
+    ]),
+    # Themen abgeglichen mit Anhang II der Verordnung (EU) 2024/2847 (Cyber Resilience Act), eigene Worte. Ersetzt keine rechtliche Prüfung
+    ("produktangaben", "reference", "Produktangaben", "Angaben zu einem Produkt, das Sie an andere weitergeben. Die Themen orientieren sich an Anhang II der Verordnung (EU) 2024/2847. Ob sie für Ihr Produkt gelten, prüfen Sie rechtlich.", [
+        ("produkt-hersteller", "reference", "Hersteller und Produkt", "Name, Marke, Postadresse, digitaler Kontakt und Website des Herstellers, dazu Produktname, Typ und Version."),
+        ("produkt-meldestelle", "reference", "Meldestelle für Sicherheitslücken", "An welche eine Stelle Sicherheitslücken gemeldet werden und wo steht, wie der Hersteller damit umgeht."),
+        ("produkt-zweck", "concept", "Zweck und Einsatzumgebung", "Wofür das Produkt gedacht ist, in welcher Umgebung es sicher läuft, welche Hauptfunktionen und Sicherheitseigenschaften es hat."),
+        ("produkt-risiken", "concept", "Risiken und Fehlnutzung", "Welche bekannten oder vorhersehbaren Umstände, auch falsche Nutzung, zu erheblichen Sicherheitsrisiken führen können."),
+        ("produkt-support", "reference", "Support und Sicherheitsupdates", "Welche Unterstützung es bei Sicherheitsproblemen gibt, an welchem Datum sie endet, wie Updates installiert werden und wie sich automatische Updates abschalten lassen."),
+        ("produkt-inbetriebnahme", "task", "Sichere Inbetriebnahme und Nutzung", "Welche Maßnahmen beim ersten Start und danach nötig sind und wie sich Änderungen am Produkt auf die Sicherheit der Daten auswirken."),
+        ("produkt-ausserbetriebnahme", "task", "Sichere Außerbetriebnahme", "Wie das Produkt sicher stillgelegt wird und wie Nutzer ihre Daten vollständig entfernen."),
+        ("produkt-voraussetzungen", "reference", "Voraussetzungen und unterstützte Versionen", "Welche Systeme, Browser und Versionen unterstützt werden, und was für den Einbau in andere Produkte wichtig ist."),
+        ("produkt-einschraenkungen", "reference", "Bekannte Einschränkungen", "Was das Produkt nicht kann oder nur unter Bedingungen, und welche Umgehung es gibt."),
+        ("produkt-lizenzen", "reference", "Lizenzen und Softwarebestandteile", "Unter welchen Lizenzen das Produkt und seine fremden Bestandteile stehen und wo die Stückliste der Software (SBOM) zu finden ist."),
+        ("produkt-barrierefreiheit", "reference", "Barrierefreiheit", "Was geprüft wurde, nach welcher Vorgabe, was noch nicht zugänglich ist und wohin man Barrieren meldet."),
+        ("produkt-ki", "concept", "Einsatz von KI", "Wofür das Produkt KI verwendet, wo ihre Grenzen liegen und wie Menschen Ergebnisse prüfen und eingreifen."),
+        ("produkt-konformitaet", "reference", "EU-Konformitätserklärung", "Unter welcher Internetadresse die Erklärung zu finden ist, falls es eine gibt."),
+    ]),
+]
+
+
+def extras(book: dict) -> list[dict]:
+    """Kapitel aus EXTRA_CHAPTERS für dieses Buch."""
+    audience = "Nur, was diese Zielgruppe wissen muss. " if book["audience"] else ""
+    return [_topic(f"{book['id']}-{key}", kind, title, hint, [
+        _topic(f"{book['id']}-{k}", form, name, audience + what, insert=more[0] if more else None) for k, form, name, what, *more in sections])
+        for key, kind, title, hint, sections in EXTRA_CHAPTERS]
+
+
 COLORS = 5   # so viele Buchfarben gibt es in static/design/theme.css (--book-1 bis --book-5)
 
 # Zielgruppen, die es von Anfang an gibt. Die Beschreibungen sind Vorschläge und in der Oberfläche änderbar.
