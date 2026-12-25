@@ -9,6 +9,8 @@ image:
 llm:
   baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
   model: gemma4
+# Ohne Anmeldung, die Adresse darf deshalb nur intern erreichbar sein. "false" schaltet die Anmeldung wieder ein
+openAccess: "true"
 imagePullSecrets:
   - name: dockerhub
 langfuse:

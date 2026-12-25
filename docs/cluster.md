@@ -59,14 +59,16 @@ sehen, setzen Sie `langfuse.logContent: "true"`. Dann stehen Inhalte der Bücher
 2. Legen Sie die Anwendung an: `kubectl apply -n argocd -f argocd/application.yaml`, oder mit denselben Angaben in der Oberfläche.
 3. Warten Sie, bis der Pod läuft. Der Speicher der Sicherung kann bis zur ersten Sicherung „Pending“ zeigen, das ist normal.
 
-## 5. Erstes Konto
+## 5. App öffnen
 
-1. Lesen Sie den Einrichtungscode: `kubectl -n docsif14 logs deployment/docsif14-app | grep Einrichtungscode`
-2. Öffnen Sie die App über die Route Ihrer Plattform. Sie zeigt auf den Service `docsif14`, Port 80. Oder zum Testen:
-   `kubectl -n docsif14 port-forward service/docsif14 8080:80`
-3. Legen Sie das erste Konto an.
+Öffnen Sie die App über die Route Ihrer Plattform. Sie zeigt auf den Service der App, Port 80. Oder zum Testen:
+`kubectl -n docsif14 port-forward service/docsif14 8080:80`
 
-Im Cluster ist die Anmeldung immer Pflicht. Veröffentlichen Sie die Route nur mit HTTPS.
+In `values-prod.yaml` steht `openAccess: "true"`: Die App fragt nicht nach einer Anmeldung. Wer die Adresse erreicht, darf alles lesen,
+ändern und löschen. Die Route darf deshalb nur intern erreichbar sein.
+
+Für den Betrieb mit Anmeldung setzen Sie `openAccess: "false"`. Gibt es noch kein Konto, steht der Einrichtungscode dafür im Protokoll:
+`kubectl -n docsif14 logs deployment/docsif14-app | grep Einrichtungscode`
 
 ## Sicherung und Zurückspielen
 

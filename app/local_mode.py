@@ -1,7 +1,8 @@
 """Ausprobieren auf dem eigenen Rechner: ohne Anmeldung, aber nur über localhost.
 
 Eingeschaltet wird das mit LOCAL_ACCOUNT. Die Rechte prüft der Server wie sonst auch, es entfällt nur das Passwort.
-Im Netz darf das nie gelten. Deshalb startet die App so nicht auf einer anderen Adresse, und jeder Aufruf wird geprüft.
+Im Netz gilt das nicht. Deshalb startet die App so nicht auf einer anderen Adresse, und jeder Aufruf wird geprüft.
+Nur OPEN_ACCESS hebt beides auf, für ein abgeschottetes Netz: Dann darf jeder, der die Adresse erreicht, alles.
 """
 import os
 import sys
@@ -15,7 +16,7 @@ LOOPBACK = ("127.0.0.1", "::1", "localhost")
 
 def refuse_network(args: list[str] | None = None) -> None:
     """Beim Start: Abbruch, wenn die App auf einer Adresse lauschen soll, die andere erreichen."""
-    if not config.LOCAL_ACCOUNT:
+    if not config.LOCAL_ACCOUNT or config.OPEN_ACCESS:
         return
     args = sys.argv if args is None else args
     hosts = [os.environ["UVICORN_HOST"]] if os.getenv("UVICORN_HOST") else []
@@ -26,6 +27,8 @@ def refuse_network(args: list[str] | None = None) -> None:
 
 def allowed(request: Request) -> bool:
     """Kommt der Aufruf von diesem Rechner, unter dem Namen localhost, ohne Umweg und nicht von einer fremden Webseite?"""
+    if config.OPEN_ACCESS:
+        return True
     host = request.headers.get("host", "")
     name = host.rsplit(":", 1)[0].strip("[]") if not host.endswith("]") else host.strip("[]")
     origin = request.headers.get("origin")

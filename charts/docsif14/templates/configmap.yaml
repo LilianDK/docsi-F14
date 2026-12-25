@@ -7,6 +7,7 @@ metadata:
 data:
   DATA_DIR: /data
   APP_BUILD: {{ .Values.image.tag | quote }}
+  OPEN_ACCESS: {{ .Values.openAccess | quote }}
   MAX_UPLOAD_MB: {{ .Values.maxUploadMb | quote }}
   LLM_BASE_URL: {{ .Values.llm.baseUrl | quote }}
   LLM_MODEL: {{ .Values.llm.model | quote }}

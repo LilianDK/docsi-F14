@@ -28,7 +28,8 @@ cd app && pip install -r requirements.txt
 LOCAL_ACCOUNT="Mein Name" DATA_DIR=../data uvicorn main:app --host 127.0.0.1 --port 8770
 ```
 
-`LOCAL_ACCOUNT` schaltet die Anmeldung ab. Die App startet so nur auf 127.0.0.1 und antwortet nur über localhost. Im Netz bleibt die Anmeldung Pflicht.
+`LOCAL_ACCOUNT` schaltet die Anmeldung ab. Die App startet so nur auf 127.0.0.1 und antwortet nur über localhost.
+`OPEN_ACCESS=true` schaltet sie auch im Netz ab. Dann darf jeder, der die Adresse erreicht, alles lesen, ändern und löschen.
 
 Eine Beispiel-Dokumentation über die App selbst legt danach `python tools/beispiel.py http://localhost:8770` als eigenes Projekt an.
 

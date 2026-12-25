@@ -42,7 +42,7 @@ spec:
                 optional: true
             {{- end }}
           env:
-            # Ohne Anmeldung nur auf dem eigenen Rechner, im Cluster nie. Steht hier fest und geht vor ConfigMap und Secret
+            # Gilt nur für den eigenen Rechner und bleibt hier leer. Ohne Anmeldung im Cluster: Wert openAccess
             - name: LOCAL_ACCOUNT
               value: ""
           startupProbe:

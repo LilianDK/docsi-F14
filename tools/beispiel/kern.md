@@ -279,6 +279,7 @@ Tabelle: Einstellungen | 28,24,48
 | `REPO_VERIFY_TLS` | true | Zertifikat des Git-Servers prüfen |
 | `REPO_CA_FILE` | leer | Zertifikat der eigenen Zertifizierungsstelle für den Git-Server |
 | `LOCAL_ACCOUNT` | leer | Betrieb ohne Anmeldung, nur auf dem eigenen Rechner |
+| `OPEN_ACCESS` | `false` | Betrieb ohne Anmeldung auch im Netz. Wer die Adresse erreicht, darf alles |
 
 Zugangsdaten gehören nicht in das Repository. Im Cluster stehen sie in einem Secret.
 

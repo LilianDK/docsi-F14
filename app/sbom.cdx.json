@@ -8,7 +8,7 @@
       "type": "application",
       "bom-ref": "docsi-f14",
       "name": "docsi-f14",
-      "version": "0.22.0",
+      "version": "0.22.1",
       "licenses": [
         {
           "license": {
@@ -20,7 +20,7 @@
     "properties": [
       {
         "name": "docsi:version",
-        "value": "0.22.0"
+        "value": "0.22.1"
       },
       {
         "name": "docsi:basis",
@@ -1506,5 +1506,5 @@
       "dependsOn": []
     }
   ],
-  "serialNumber": "urn:uuid:5e4227e1-3b2f-5ba1-8e3e-27b96f12b025"
+  "serialNumber": "urn:uuid:4f1866fc-0ed2-577d-b46a-1e81b10be09b"
 }

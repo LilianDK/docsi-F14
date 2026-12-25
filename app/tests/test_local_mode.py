@@ -60,3 +60,16 @@ def test_refuses_to_start_on_the_network(monkeypatch):
 def test_normal_mode_still_asks(client):
     assert browser().get("/api/session").json()["account"] is None
     assert client.post("/api/local/switch", json={"account": "0" * 32}).status_code == 404
+
+
+def test_open_access_lets_everyone_in_only_when_switched_on(local, monkeypatch):
+    far = {"host": "docsi.example", "ip": "10.1.2.3", "x-forwarded-for": "10.0.0.1"}
+    assert local(**far).get("/api/session").status_code == 403
+    monkeypatch.setattr(config, "OPEN_ACCESS", True)
+    local_mode.refuse_network(["uvicorn", "--host", "0.0.0.0"])
+    guest = local(**far)
+    me = guest.get("/api/session").json()
+    assert me["account"]["admin"] and not me["setup"]
+    # Schreiben geht weiter nur aus der eigenen Oberfläche, nicht von einer fremden Seite
+    guest.headers.pop("x-docsi")
+    assert guest.post("/api/accounts", json={"name": "Gast", "password": PASSWORD}).status_code == 403

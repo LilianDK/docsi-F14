@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.22.1
+
+- Mit `OPEN_ACCESS=true` läuft die App auch im Netz ohne Anmeldung und ohne Einrichtungscode. Wer die Adresse erreicht, darf dann alles. Voreingestellt bleibt die Anmeldung an.
+
 ### 0.22.0
 
 - Vor jedem Release prüft docsi das ganze Buch: ähnliche und doppelte Absätze, defekte Links, uneinheitliche Begriffe, „Offen:“-Stellen, offene Kommentare und Delta-Sheets, fehlende Produktangaben und ein abgelaufenes Supportdatum.

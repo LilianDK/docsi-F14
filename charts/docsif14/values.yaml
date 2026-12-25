@@ -42,6 +42,8 @@ langfuse:
 # Wird von Hand angelegt (README). Fehlt es, läuft die App ohne diese Werte.
 existingSecret: docsif14-secrets
 maxUploadMb: "50"
+# "true" schaltet die Anmeldung ab: Wer die Adresse erreicht, darf alles lesen, ändern und löschen. Nur für ein abgeschottetes Netz
+openAccess: "false"
 # Projekte und Texte werden dauerhaft gespeichert.
 persistence:
   enabled: true
