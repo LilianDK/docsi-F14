@@ -200,9 +200,17 @@ def _suggestion(spot: dict, kind: str, text: str, old: str, new: str) -> str:
         return ""
     if not text or spot["kind"] == "code":
         return swap(spot["text"], old, new) if old else ""
+    if _shortened(spot["text"], text):   # sonst löscht das Einsetzen, was gar nicht gemeint war
+        return swap(spot["text"], old, new) if old else ""
     allowed = {m[2] for m in links.LINK.finditer(spot["text"])}
     text = links.LINK.sub(lambda m: m[0] if m[2] in allowed else m[1], re.sub(r"\n{2,}", "\n", text))
     return "" if text == spot["text"] else text[:5000]
+
+
+def _shortened(before: str, after: str) -> bool:
+    """Hat das Modell Zeilen oder mehr als ein Drittel der Wörter weggelassen?"""
+    lines = lambda t: sum(1 for line in t.splitlines() if line.strip())   # noqa: E731
+    return lines(after) < lines(before) or len(after.split()) * 3 < len(before.split()) * 2
 
 
 def _word(value: str) -> str:
