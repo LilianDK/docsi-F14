@@ -5,7 +5,7 @@
 image:
   app:
     repository: docker.io/schiggyldk/docsi-f14-app
-  tag: sha-3133927
+  tag: sha-c1468be
 llm:
   baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
   model: gemma4
