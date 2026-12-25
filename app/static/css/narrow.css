@@ -29,6 +29,7 @@
   .chat { inset: 0; width: 100%; z-index: 8; padding-inline: 20px; }
   .term { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; margin-bottom: 32px; }
   .term label { width: 100%; }
+  .term .term-note { grid-column: 1; }
   .releases li, .delta li { grid-template-columns: minmax(0, 1fr); }
   .releases li > p { grid-column: 1; }
   .split { grid-template-columns: minmax(0, 1fr); }

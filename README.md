@@ -51,7 +51,7 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
 docsi sucht dazu die betroffenen Stellen in allen Büchern, auch in Tabellen und Code, und ordnet sie ein: widerspricht, steht schon da, betrifft, neu.
 Ändern, verweisen oder ablehnen entscheidet immer eine Person.
 
-- **Verbinden**: Eingang (über die Seite Projekte), Schlüssel erstellen, in bloodhound als `DOCSI_KEY` eintragen, dazu `DOCSI_URL`. Der Schlüssel darf nur einliefern.
+- **Verbinden**: Eingang (über die Seite Projekte), Schlüssel erstellen, in bloodhound als `DOCSI_API_KEY` eintragen, dazu `DOCSI_URL`. Der Schlüssel darf nur einliefern.
 - **Rechte**: Den Eingang sieht, wer die vollständige Dokumentation bearbeitet, und nur Stellen aus Büchern, die das Konto lesen darf.
 - **Releases**: Verweise auf Besprechungen gibt es nur in der Working Version, nie in Release, PDF, Export, Vergleich oder Chat. `app/tests/test_inbox.py` prüft das.
 - **KI**: Das Embedding-Modell und der Vergleich der Wörter wählen wenige Stellen aus, `LLM_MODEL` beurteilt sie, je Buch ein Aufruf. Ohne KI zeigt

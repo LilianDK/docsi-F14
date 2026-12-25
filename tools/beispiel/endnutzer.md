@@ -52,7 +52,7 @@ Tabelle: Schreibweisen | 40,60
 | `- Punkt` | Aufzählung |
 | `1. Schritt` | nummerierte Liste |
 | `## Titel` | Zwischenüberschrift |
-| `[Tabelle 1]` | die erste Tabelle des Abschnitts an dieser Stelle |
+| `[Tabelle 1]` | die erste Tabelle des Abschnitts an dieser Stelle. Die Nummer im Buch vergibt docsi selbst |
 
 Links setzen Sie einfacher über „Verlinken“ als von Hand.
 

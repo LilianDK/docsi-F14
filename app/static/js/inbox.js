@@ -74,7 +74,7 @@ const Inbox = { goal: null };
   // Verbindung zu bloodhound, nur für Administratoren
   function drawKeys() {
     const html = !data.keys ? "" : `<section><h2>Verbindung zu bloodhound</h2>
-      <p>bloodhound braucht einen Schlüssel. Er darf nur Ergebnisse in diesen Eingang legen und nichts lesen. Tragen Sie ihn dort als <code>DOCSI_KEY</code> ein und als <code>DOCSI_URL</code> die Adresse dieser App.</p>
+      <p>bloodhound braucht einen Schlüssel. Er darf nur Ergebnisse in diesen Eingang legen und nichts lesen. Tragen Sie ihn dort als <code>DOCSI_API_KEY</code> ein und als <code>DOCSI_URL</code> die Adresse dieser App.</p>
       ${fresh ? `<div class="caution" role="status"><p><b>Der neue Schlüssel.</b> Er wird nur jetzt gezeigt.</p><p><code class="secret">${esc(fresh)}</code></p><p class="acts">${act("copy", "Kopieren")}${act("hide", "Ausblenden")}</p></div>` : ""}
       ${data.keys.length ? `<ul class="plist">${data.keys.map(k => `<li data-key="${k.id}"><span>${esc(k.name)} <span class="meta">${k.here ? "darf in dieses Projekt senden" : "darf hier nichts senden"}</span></span><span class="acts">${act(k.here ? "off" : "on", k.here ? "Für dieses Projekt sperren" : "Für dieses Projekt erlauben")}${act("delete", "Löschen", ` aria-label="Schlüssel ${esc(k.name)} löschen"`)}</span></li>`).join("")}</ul>` : ""}
       <form id="key-new" class="user" autocomplete="off"><label>Name des Schlüssels<input id="key-name" maxlength="60" required value="bloodhound"></label><button class="add" type="submit">Schlüssel erstellen</button></form></section>`;

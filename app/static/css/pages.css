@@ -8,7 +8,24 @@
 .user textarea { min-height: 80px; field-sizing: content; }
 .user .type { position: absolute; right: 0; top: 0; margin: 0; }
 .user button:not(.add) { justify-self: start; margin-left: -12px; color: var(--muted); }
-.term { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 24px; align-items: end; max-width: 860px; margin-bottom: 20px; }
+.term { display: grid; grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px 24px; align-items: end; max-width: 980px; margin-bottom: 24px; }
+.term .term-note { grid-column: 2 / 4; }
+.term .term-note[hidden] { display: none; }
+#term-found { max-width: 860px; margin-top: 40px; }
+#term-found summary { min-height: 32px; font-weight: 500; color: var(--heading); cursor: pointer; }
+#term-found ul { margin: 0; padding: 0; list-style: none; }
+#term-found li { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 0 24px; align-items: center; min-height: 40px; border-top: 1px solid var(--line); }
+#term-found b { color: var(--heading); overflow-wrap: anywhere; }
+
+/* Verzeichnisse, als Seite und im Release */
+.lists { max-width: 860px; margin: 0 0 40px; padding: 0; list-style: none; }
+.lists :is(li, div) { border-top: 1px solid var(--line); }
+.lists a { display: block; padding: 8px 0; text-decoration: none; overflow-wrap: anywhere; }
+.lists a:hover { text-decoration: underline; }
+.lists div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 24px; padding: 8px 0; }
+.lists dt { font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.lists dd { margin: 0; }
+.lists dd p { margin: 2px 0 0; font-size: var(--size-small); color: var(--muted); }
 .term label { display: grid; font-size: var(--size-small); color: var(--muted); }
 .undo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 16px; }
 .undo button { color: var(--primary); }

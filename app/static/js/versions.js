@@ -16,7 +16,7 @@ const Versions = {
   book(id) {
     const meta = Store.data.releases[id], f = this.loaded[id];
     if (!meta || !f?.content) return null;
-    return { id: meta.book, key: `${meta.book}@${id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover,
+    return { id: meta.book, key: `${meta.book}@${id}`, color: this.color(meta), icon: meta.icon, title: f.content.title, cover: f.content.cover, abbr: f.content.abbr || [],
       chapters: f.content.chapters.map(c => ({ ...this.topic(c), ...(c.sections && { sections: c.sections.map(s => this.topic(s)) }) })),
       release: { ...meta, look: f.look, changes: f.changes } };
   },

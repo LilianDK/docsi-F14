@@ -156,16 +156,30 @@ const Tables = {
     return out;
   },
 
-  // text(Zelle) liefert fertiges HTML
-  html(t, esc, text) {
+  // Nummer im ganzen Buch, in Lesereihenfolge. n ist die Stelle der Tabelle in ihrem Abschnitt. 0 = steht (noch) nicht im Buch
+  orders: new WeakMap(),
+  number(b, topic, n) {
+    if (!b?.chapters) return 0;
+    let order = this.orders.get(b.chapters);
+    if (!order) {
+      order = new Map(); let k = 0;
+      for (const t of b.chapters.flatMap(c => [c, ...(c.sections || [])])) for (const x of this.flow(t)) if (x.table) order.set(`${t.id}/${x.n}`, ++k);
+      this.orders.set(b.chapters, order);
+    }
+    return order.get(`${topic}/${n}`) || 0;
+  },
+  label: (t, nr) => nr ? `Tabelle ${nr}${t.caption ? `: ${t.caption}` : ""}` : t.caption,
+
+  // text(Zelle) liefert fertiges HTML, title steht über der Tabelle
+  html(t, esc, text, title = t.caption) {
     const n = t.rows[0].length, plain = t.head === 1 && t.rows.every(r => r.every(c => c && !c.c && !c.r));
     const row = (r, i) => `<tr>${r.map((c, j) => {
       if (!c) return "";
       const tag = i < t.head ? "th" : "td", cls = [c.a && "a-" + c.a, c.b && "b", c.m && "m", c.f && "f-" + c.f].filter(Boolean).join(" ");
       return `<${tag}${i < t.head ? ` scope="${c.c ? "colgroup" : "col"}"` : ""}${c.c ? ` colspan="${c.c}"` : ""}${c.r ? ` rowspan="${c.r}"` : ""}${cls && ` class="${cls}"`}${plain && i ? ` data-l="${esc(t.rows[0][j].t)}"` : ""}>${text(c.t)}</${tag}>`;
     }).join("")}</tr>`;
-    return `<div class="scroll" role="region" tabindex="0" aria-label="${esc(t.caption || "Tabelle")}"><table class="${plain ? "plain" : ""}${n > 4 ? " many" : ""}">
-      ${t.caption ? `<caption>${esc(t.caption)}</caption>` : ""}${t.widths.length ? `<colgroup>${t.widths.map(w => `<col width="${w}%">`).join("")}</colgroup>` : ""}
+    return `<div class="scroll" role="region" tabindex="0" aria-label="${esc(title || "Tabelle")}"><table class="${plain ? "plain" : ""}${n > 4 ? " many" : ""}">
+      ${title ? `<caption>${esc(title)}</caption>` : ""}${t.widths.length ? `<colgroup>${t.widths.map(w => `<col width="${w}%">`).join("")}</colgroup>` : ""}
       ${t.head ? `<thead>${t.rows.slice(0, t.head).map(row).join("")}</thead>` : ""}<tbody>${t.rows.slice(t.head).map((r, i) => row(r, i + t.head)).join("")}</tbody></table></div>`;
   },
 

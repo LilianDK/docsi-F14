@@ -4,6 +4,7 @@ Läuft über die normalen Endpunkte einer App ohne Anmeldung (LOCAL_ACCOUNT), br
     python tools/beispiel.py http://localhost:8770
 Gibt es das Projekt schon, bricht das Skript ab. Mit --sbom trägt es dort nur die Bestandteile aus app/sbom.cdx.json als Tabelle ein
 oder erneuert sie. Mit --diagramme hängt es die Beispiel-Diagramme und -Bilder aus beispiel/diagramme.md an die Texte an, die sie noch nicht haben.
+Mit --abkuerzungen kommen die Beispiel-Abkürzungen in die Wortliste, vorhandene bleiben, wie sie sind.
 Alles andere bleibt stehen.
 """
 import http.cookiejar
@@ -93,6 +94,11 @@ def parts_table() -> dict:
             "rows": [[{"t": t} for t in row] for row in [["Name", "Version", "Lizenz", "Kennung (purl)"], *rows]]}
 
 
+# Abkürzungen, die in den Beispieltexten vorkommen: Kurzform, ausgeschrieben, Erklärung
+SHORT = [("HTML", "Hypertext Markup Language", "Format von Webseiten"), ("HTTP", "Hypertext Transfer Protocol", "Damit spricht der Browser mit dem Server"),
+         ("JSON", "JavaScript Object Notation", "Textformat für strukturierte Daten"), ("KI", "Künstliche Intelligenz", ""),
+         ("PDF", "Portable Document Format", ""), ("TLS", "Transport Layer Security", "Verschlüsselt die Verbindung"),
+         ("UTC", "Koordinierte Weltzeit", "Zeit ohne Zeitzone und Sommerzeit"), ("ZIP", "Gepacktes Archiv", "Mehrere Dateien in einer")]
 EMPTY = {"title": "", "text": "", "tables": [], "rev": 0}
 
 
@@ -133,6 +139,15 @@ def add_parts(base: str) -> None:
     tables = [t for t in now["tables"] if t["caption"] != PARTS] + [parts_table()]
     app.send("PUT", f"/projects/{found['id']}/topics/{PARTS_TOPIC}", {"title": now["title"], "text": now["text"], "tables": tables, "rev": now["rev"]})
     print(f"„{PARTS}“ steht in {PARTS_TOPIC}, mit {len(tables[-1]['rows']) - 1} Zeilen.")
+
+
+def add_abbreviations(base: str) -> None:
+    app, found = existing(base)
+    there = {t["short"] for t in (app.send("GET", f"/projects/{found['id']}")["terms"] or {}).values()}
+    new = [t for t in SHORT if t[0] not in there]
+    for short, word, note in new:
+        app.send("PUT", f"/projects/{found['id']}/terms/{secrets.token_hex(16)}", {"short": short, "word": word, "note": note, "avoid": []})
+    print(f"{len(new)} Abkürzungen eingetragen, {len(SHORT) - len(new)} waren schon da.")
 
 
 def main(base: str) -> None:
@@ -192,8 +207,9 @@ def main(base: str) -> None:
         app.send("PUT", f"{project}/topics/{topic}", {**body, "rev": 1})
     print(f"Projekt „{NAME}“ angelegt: {len(saved)} Abschnitte, je Buch ein Release, danach {len(LATER)} Änderungen.")
     add_figures(base)
+    add_abbreviations(base)
 
 
 if __name__ == "__main__":
     address = next((a for a in sys.argv[1:] if not a.startswith("--")), "http://localhost:8770")
-    (add_parts if "--sbom" in sys.argv else add_figures if "--diagramme" in sys.argv else main)(address)
+    (add_parts if "--sbom" in sys.argv else add_figures if "--diagramme" in sys.argv else add_abbreviations if "--abkuerzungen" in sys.argv else main)(address)

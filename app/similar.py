@@ -187,7 +187,7 @@ VERDICTS = {"doppelt": "double", "verwandt": "related", "widerspruch": "conflict
 def _verdict(answer: str, own: str, other: str, target: dict) -> dict:
     """Antwort des Modells prüfen. Links gibt es nur auf Ziele, die schon da waren oder die wir vorgegeben haben."""
     try:
-        found = json.loads(answer[answer.index("{"):answer.rindex("}") + 1])
+        found = json.JSONDecoder().raw_decode(answer, answer.index("{"))[0]   # manche Modelle schreiben danach noch etwas
         kind, reason, text = VERDICTS[found["urteil"].strip().lower()], str(found.get("grund") or "").strip(), str(found.get("vorschlag") or "").strip()
     except (ValueError, KeyError, TypeError, AttributeError):
         raise llm.LLMAnswerError("Die Antwort war nicht verständlich. Bitte noch einmal versuchen.") from None

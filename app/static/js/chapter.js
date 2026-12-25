@@ -9,7 +9,10 @@ const Chapter = {};
   const type = t => S.editing ? `<p class="type">DITA ${t.type}</p>` : "";
   const about = t => { const e = Store.data.edits[t.id]; return S.editing ? "" : ` title="${esc(`DITA ${t.type}${e ? `, zuletzt geändert von ${Team.name(e.who)}, ${when(e.at)}` : ""}`)}"`; };
 
-  const sheet = (t, b) => Tables.html(t, esc, s => Links.html(s, b));
+  // nr: Nummer im Buch, fehlt bei allem, was noch nicht darin steht
+  const sheet = (t, b, nr) => Tables.html(t, esc, s => Links.html(s, b), Tables.label(t, nr));
+  // Text und Tabellen eines Abschnitts zum Lesen, in Working Version und Release
+  const reading = (t, b) => { const own = Abbr.once(b); return Tables.flow(t).map(x => x.table ? sheet(x.table, b, Tables.number(b, t.id, x.n)) : Markdown.html(x.p, own)).join(""); };
 
   // Überschrift, beim Bearbeiten als Eingabefeld. Die Nummer kommt immer aus der Reihenfolge; leer = ursprüngliche Überschrift
   const heading = (t, nr) => S.editing
@@ -27,7 +30,7 @@ const Chapter = {};
     ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
       <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">Formatieren</button><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button><button type="button" class="link" data-do="picture-new">Bild hinzufügen</button><button type="button" class="link" data-do="figure-new">Diagramm hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div><div class="tables" id="figures-${t.id}">${figures(t, b)}</div>`
-    : Tables.flow(t).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
+    : reading(t, b) || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
 
   // Zwei haben dieselbe Stelle geändert: beide Fassungen zeigen, einer entscheidet
   const clash = (t, b) => {
@@ -58,19 +61,20 @@ const Chapter = {};
       return show();
     }
     delete ideas[id];
-    if (what === "ai-take") { ideas[id] = { before: { text: Store.data.edits[id]?.text || "", tables: Tables.of(t) } }; return save({ text: i.text, tables: [...Tables.of(t), ...i.tables] }); }
+    if (what === "ai-take") { ideas[id] = { before: { text: Store.data.edits[id]?.text || "", tables: Tables.of(t) } }; return save({ text: i.text, tables: [...Tables.of(t), ...i.tables.map(x => x.caption.trim() ? x : { ...x, caption: t.title })] }); }
     if (what === "ai-undo") return save(i.before);
     show(); Editor.focus($("edit-" + id));
   }
   // Beim Bearbeiten stehen die Tabellen nummeriert unter dem Textfeld
-  const tables = (t, b) => Tables.of(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>Tabelle ${n + 1}</b><button type="button" class="link" data-do="table-edit">Bearbeiten</button><button type="button" class="link" data-do="table-drop">Entfernen</button></p>${sheet(x, b)}</div>`).join("")
-    + (Tables.of(t).length ? '<p class="edited">Tabellen stehen am Ende des Abschnitts. Schreiben Sie [Tabelle 1] in einen eigenen Absatz, um die erste an diese Stelle zu setzen.</p>' : "");
+  const tables = (t, b) => Tables.of(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>Tabelle ${Tables.number(b, t.id, n)}</b><span>Platzhalter im Text: [Tabelle ${n + 1}]</span><button type="button" class="link" data-do="table-edit">Bearbeiten</button><button type="button" class="link" data-do="table-drop">Entfernen</button></p>${sheet(x, b, Tables.number(b, t.id, n))}</div>`).join("")
+    + (Tables.of(t).length ? '<p class="edited">Tabellen stehen am Ende des Abschnitts. Schreiben Sie den Platzhalter in einen eigenen Absatz, dann steht die Tabelle dort. Die Nummern im Buch zählen von selbst weiter.</p>' : "");
   function changeTable(id, n, what) {
     const now = () => find(id), topic = f => f.sec ? f.c.sections.find(s => s.id === f.sec) : f.c, list = () => Tables.of(topic(now()));
+    const named = t => t.caption.trim() ? t : { ...t, caption: topic(now()).title };   // neue Tabellen haben sofort eine Beschriftung
     const save = all => {
       Store.put("edits", id, { ...Store.data.edits[id], tables: all, who: Team.who, at: new Date().toISOString() });
       const at = $("tables-" + id);
-      if (at) at.innerHTML = at.dataset.html = tables({ tables: all }, now().b);
+      if (at) at.innerHTML = at.dataset.html = tables(topic(now()), now().b);
       drawVersion(); Notes.draw();
     };
     if (what === "drop") return save(list().filter((_, i) => i !== n));
@@ -78,7 +82,7 @@ const Chapter = {};
     Tables.edit(what === "insert" ? Tables.norm(topic(now()).insert.table) : n === undefined ? Tables.empty() : list()[n], t => {
       const all = list();
       // Hat inzwischen jemand anderes diese Tabelle geändert, bleiben beide erhalten
-      if (n === undefined || JSON.stringify(all[n]) !== before) save([...all, t]); else save(all.with(n, t));
+      if (n === undefined || JSON.stringify(all[n]) !== before) save([...all, n === undefined ? named(t) : t]); else save(all.with(n, t));
       document.querySelector(`#tables-${CSS.escape(id)} [data-n="${n ?? all.length}"] button`)?.focus();
     });
   }
@@ -124,7 +128,7 @@ const Chapter = {};
   }
 
   // Was man vom Kapitel sieht. rev und Zeitpunkt gehören nicht dazu, sonst würde nach jedem Speichern neu gezeichnet
-  const look = (b, c) => b.title + JSON.stringify(c, (k, v) => k === "edit" ? undefined : v);
+  const look = (b, c) => b.title + JSON.stringify(b.abbr) + JSON.stringify(c, (k, v) => k === "edit" ? undefined : v);
   function draw() {
     const { b, i, c } = find(S.current);
     seen = look(b, c);
@@ -202,5 +206,5 @@ const Chapter = {};
     }
     drawVersion();
   };
-  Object.assign(Chapter, { draw, drawVersion, sheet });
+  Object.assign(Chapter, { draw, drawVersion, sheet, reading });
 }

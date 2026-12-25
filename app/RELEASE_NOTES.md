@@ -9,6 +9,15 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.10.0
+
+- Tabellen sind jetzt im ganzen Buch nummeriert, genau wie Abbildungen. Eine neue Tabelle bekommt sofort eine Beschriftung aus der Überschrift des Abschnitts, die sich ändern lässt.
+- Jedes Buch hat die Seite „Verzeichnisse“ mit allen Abbildungen, Tabellen und Abkürzungen. Sie steht auch im Release, im PDF mit Seitenzahlen und im Export nach Sphinx.
+- Abkürzungen pflegen Sie in der Wortliste: Kurzform, ausgeschriebenes Wort und eine Erklärung. Die Wortliste nennt auch Abkürzungen aus dem Text, die noch keinen Eintrag haben.
+- Beim Lesen ist eine Abkürzung an der ersten Stelle in jedem Abschnitt gepunktet unterstrichen. Zeigen, Antippen oder die Tabulatortaste blendet die Erklärung ein, Escape blendet sie aus.
+- Ein Release hält die Abkürzungen fest, wie sie damals galten.
+- Eingang: Eine unlesbare Antwort der KI zu einem Buch verwirft nicht mehr die Ergebnisse der anderen Bücher.
+
 ### 0.9.1
 
 - Die KI antwortet schneller und bricht nicht mehr mitten im Text ab. Sie denkt vor der Antwort nicht mehr lange nach. Wie viel sie nachdenkt, legt `LLM_REASONING_EFFORT` fest.
