@@ -54,6 +54,13 @@ def test_unreadable_answers_are_an_error(bad):
         conflicts.read(bad, SAYS, [ROW])
 
 
+def test_a_suggestion_never_drops_lines():
+    spot = {**TEXT, "text": "- Python 3.12\n- Port 8770 ist frei\n- Ein KI-Server"}
+    short = {"nr": 1, "urteil": "widerspruch", "vorschlag": "- Port 8780 ist frei"}
+    assert conflicts.read(answer({**short, "alt": "8770", "neu": "8780"}), SAYS, [spot])[0]["suggestion"] == spot["text"].replace("8770", "8780")
+    assert conflicts.read(answer(short), SAYS, [spot])[0]["suggestion"] == ""
+
+
 def test_text_after_the_answer_does_not_matter():
     extra = answer({"nr": 1, "urteil": "widerspruch"}) + '\nKorrektur: {"stellen": []} trifft es besser.'
     assert [f["verdict"] for f in conflicts.read(extra, SAYS, [ROW])] == ["conflict"]
