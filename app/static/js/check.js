@@ -11,7 +11,7 @@ const Check = {};
   const url = more => Store.url(`/books/${bookId}/check${more || ""}`);
   const NAME = {
     conflict: () => T("Widerspruch"), double: () => T("Doppelt"), similar: () => T("Ähnlich"), link: () => T("Defekter Link"), missing: () => T("Produktangabe fehlt"),
-    expired: () => T("Datum abgelaufen"), open: () => T("Als offen markiert"), word: () => T("Uneinheitlicher Begriff"), comments: () => T("Offene Kommentare"), sheet: () => T("Offenes Delta-Sheet")
+    expired: () => T("Datum abgelaufen"), open: () => T("Als offen markiert"), word: () => T("Uneinheitlicher Begriff"), comments: () => T("Offene Kommentare"), sheet: () => T("Offenes Delta-Sheet"), draft: () => T("Entwurf der KI, nicht geprüft"), task: () => T("Offene Aufgaben")
   };
   Check.open = () => (data?.points || []).filter(p => !p.reason);
   Check.ready = () => !!data;
@@ -40,7 +40,7 @@ const Check = {};
         ${p.verdict?.text ? `<p>${T("Vorschlag für {a} {b}:", { a: esc(p.b.nr), b: esc(p.b.title) })}</p>${quote(p.verdict.text)}${lost(p.verdict.lost)}` : ""}`;
     }
     const fix = fixes.get(p.key);
-    return (p.kind === "sheet" ? `<p><a href="#abgleich-${esc(p.sheet)}">${T("Delta-Sheet {a}", { a: esc(p.n) })}</a>: ${p.count === 1 ? T("1 offene Zeile") : T("{a} offene Zeilen", { a: p.count })}</p>`
+    return (p.kind === "task" ? `<p><a href="#eingang">${p.count === 1 ? T("1 Aufgabe im Eingang") : T("{a} Aufgaben im Eingang", { a: p.count })}</a></p>` : p.kind === "sheet" ? `<p><a href="#abgleich-${esc(p.sheet)}">${T("Delta-Sheet {a}", { a: esc(p.n) })}</a>: ${p.count === 1 ? T("1 offene Zeile") : T("{a} offene Zeilen", { a: p.count })}</p>`
       : `<p>${go(p)}${p.kind === "comments" ? `: ${p.count === 1 ? T("1 offener Kommentar") : T("{a} offene Kommentare", { a: p.count })}` : p.kind === "link" ? `: ${T("Das Ziel von „{a}“ gibt es in diesem Buch nicht.", { a: esc(p.label) })}`
         : p.kind === "word" ? `: ${T("Statt „{wrong}“ heißt es hier „{right}“.", { wrong: esc(p.what), right: esc(p.right) })}` : p.kind === "expired" ? `: ${T("Der Support endete am {a}.", { a: esc(p.day) })}`
         : p.kind === "missing" ? `: ${T("Der Abschnitt ist noch leer.")}` : ""}</p>`) + (p.text ? quote(p.text) : "") + (fix ? `<p>${T("Vorschlag der KI:")}</p>${quote(fix.text)}${lost(fix.lost)}` : "");
@@ -72,7 +72,7 @@ const Check = {};
         : canEdit() && pairs.length > 1 ? `<p><button type="button" id="k-all" data-do="all">${T("Alle {a} ähnlichen Paare von der KI beurteilen lassen", { a: pairs.length })}</button></p>` : ""}
       ${open.length ? `<ul class="clist">${(all ? open : open.slice(0, FIRST)).map(point).join("")}</ul>` : ""}
       ${!all && open.length > FIRST ? `<p><button type="button" id="k-more" data-do="more">${T("Alle {a} Punkte zeigen", { a: open.length })}</button></p>` : ""}
-      ${settled.length ? fold("c-settled", T("Bleibt so, mit Begründung ({a})", { a: settled.length }), "", settled.map(p => `<li>${NAME[p.kind]()}: ${p.kind === "sheet" ? T("Delta-Sheet {a}", { a: esc(p.n) }) : go(p.b || p)}. ${esc(p.reason)} ${canEdit() ? button(p, "reopen", T("Wieder öffnen")) : ""}</li>`).join("")) : ""}
+      ${settled.length ? fold("c-settled", T("Bleibt so, mit Begründung ({a})", { a: settled.length }), "", settled.map(p => `<li>${NAME[p.kind]()}: ${p.kind === "sheet" ? T("Delta-Sheet {a}", { a: esc(p.n) }) : p.kind === "task" ? T("{a} Aufgaben im Eingang", { a: p.count }) : go(p.b || p)}. ${esc(p.reason)} ${canEdit() ? button(p, "reopen", T("Wieder öffnen")) : ""}</li>`).join("")) : ""}
       ${empty.length ? fold("c-empty", T("Leere Abschnitte ({a})", { a: empty.length }), T("Nur ein Hinweis, keine Begründung nötig."), places(empty)) : ""}
       ${style.length ? fold("c-style", T("Klarer schreiben ({a})", { a: style.length }), T("Nur ein Hinweis. Beim Bearbeiten des Abschnitts zeigt die Schreibhilfe, was auffällt."), places(style)) : ""}
       ${short ? `<p class="was">${short === 1 ? T("1 Abkürzung ist nicht erklärt.") : T("{a} Abkürzungen sind nicht erklärt.", { a: short })} ${T("Die Liste steht auf der Seite „Wortliste“.")}</p>` : ""}

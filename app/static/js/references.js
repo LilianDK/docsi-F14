@@ -41,9 +41,9 @@ const References = { list: [], inbox: null };
     watch.observe($("chapter"), { childList: true });
   }
   function nav() {
-    const { inbox } = References, a = $("nav-inbox");
-    a.hidden = !inbox?.use;
-    a.innerHTML = `${T("Eingang")}${inbox?.open ? ` <span class="badge" title="${T("Offene Ergebnisse")}" aria-label="${T("{a} offen", { a: inbox.open })}">${inbox.open}</span>` : ""}`;
+    const { inbox } = References, a = $("nav-inbox"), tasks = Tasks.count(), open = tasks + (inbox?.open || 0);
+    a.hidden = !inbox?.use && !tasks && S.view !== "inbox";
+    a.innerHTML = `${T("Eingang")}${open ? ` <span class="badge" title="${T("Offene Aufgaben und Ergebnisse")}" aria-label="${T("{a} offen", { a: open })}">${open}</span>` : ""}`;
   }
   References.load = async () => {
     if (!Store.project || !Store.books.length) return;
@@ -57,7 +57,7 @@ const References = { list: [], inbox: null };
     nav(); draw();
   };
   const maybe = () => { if (!document.hidden && Store.me && (Store.project?.id !== project || Date.now() - asked > WAIT)) References.load(); };
-  Store.listeners.push(maybe); setInterval(maybe, WAIT);
+  Store.listeners.push(maybe, nav); setInterval(maybe, WAIT);
   $("chapter").addEventListener("click", async e => {
     const { ref, entry } = e.target.dataset;
     if (entry) Inbox.goal = entry;

@@ -22,7 +22,7 @@
     $("books").innerHTML = rows.map(({ b, list }) => {
       const isOpen = !!query || open === b.id;
             return `<li><button class="book" type="button" id="book-${b.id}" data-id="${b.id}" title="${T("{a}, {b} Kapitel", { a: esc(b.title), b: b.chapters.length })}" aria-expanded="${isOpen}">${bookIcon(b)}<span><b${T.doc}>${esc(b.title)}</b>${query ? `<small>${T("{a} Treffer", { a: list.length })}</small>` : ""}</span></button>
-        ${isOpen ? `<ul class="chapters" >${query ? "" : `<li><div class="row"><a href="#deckblatt-${b.id}"${S.view === "cover" && Covers.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Deckblatt")}</span></a></div></li>`}${list.map(c => chapterRow(b, c)).join("")}${!query && Lists.any(b) ? `<li><div class="row"><a href="#verzeichnisse-${b.id}"${S.view === "lists" && Lists.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Verzeichnisse")}</span></a></div></li>` : ""}${query ? "" : `<li><div class="row"><a href="#begriffe-${b.id}"${S.view === "concepts" && Concepts.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Begriffsmodell")}</span></a></div></li>${b.level > 2 ? `<li><div class="row"><a href="#aufbau-${b.id}"${S.view === "outline" && Outline.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Aufbau")}</span></a></div></li>` : ""}`}</ul>` : ""}</li>`;
+        ${isOpen ? `<ul class="chapters" >${query ? "" : `<li><div class="row"><a href="#deckblatt-${b.id}"${S.view === "cover" && Covers.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Deckblatt")}</span></a></div></li>`}${list.map(c => chapterRow(b, c)).join("")}${!query && Lists.any(b) ? `<li><div class="row"><a href="#verzeichnisse-${b.id}"${S.view === "lists" && Lists.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Verzeichnisse")}</span></a></div></li>` : ""}${query ? "" : `<li><div class="row"><a href="#begriffe-${b.id}"${S.view === "concepts" && Concepts.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Begriffsmodell")}</span></a></div></li>${b.level > 2 ? `<li><div class="row"><a href="#aufbau-${b.id}"${S.view === "outline" && Outline.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Aufbau")}</span></a></div></li>` : ""}${Fill.offer(b) || S.view === "fill" && Fill.current === b.id ? `<li><div class="row"><a href="#befuellen-${b.id}"${S.view === "fill" && Fill.current === b.id ? ' aria-current="page"' : ""}><span class="num"></span> <span>${T("Initial befüllen")}</span></a></div></li>` : ""}`}</ul>` : ""}</li>`;
     }).join("");
     $("none").textContent = !Store.project ? "" : Store.books.length ? T("Kein Kapitel gefunden.") : T("Für Ihr Konto gibt es hier fertige Releases.");
     $("none").hidden = rows.length > 0;
@@ -36,13 +36,14 @@
     Lists.current = books().find(b => b.id === Lists.parse(id))?.id || null;
     Concepts.current = books().find(b => b.id === Concepts.parse(id))?.id || null;
     Outline.current = books().find(b => b.id === Outline.parse(id) && Store.level(b.id) > 2)?.id || null;
+    Fill.current = books().find(b => b.id === Fill.parse(id) && b.id !== "kern" && Store.level(b.id) > 2 && Store.level("kern") > 1)?.id || null;
     Review.current = books().find(b => b.id === Review.parse(id) && Store.level(b.id) > 2)?.id || null;
     Sheets.current = Store.level("kern") > 2 ? Sheets.parse(id) : null;
-    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(Store.level("kern") > 2 && { eingang: "inbox", abgleich: "sheets" }), ...(admin && { zugriff: "access", suche: "rag", zielgruppen: "users" }) };
-    S.view = Covers.current ? "cover" : Lists.current ? "lists" : Concepts.current ? "concepts" : Outline.current ? "outline" : Review.current ? "review" : Sheets.current ? "sheets" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
-    for (const v of ["docs", "cover", "lists", "concepts", "outline", "review", "users", "releases", "release", "projects", "access", "account", "terms", "inbox", "sheets", "rag"]) $(v).hidden = v !== S.view;
+    const { admin } = Store.me, pages = { projekte: "projects", konto: "account", ...(Store.books.some(b => b.level > 2) && { woerter: "terms" }), ...(Store.books.some(b => b.level > 2) && { eingang: "inbox" }), ...(Store.level("kern") > 2 && { abgleich: "sheets" }), ...(admin && { zugriff: "access", suche: "rag", zielgruppen: "users" }) };
+    S.view = Covers.current ? "cover" : Lists.current ? "lists" : Concepts.current ? "concepts" : Outline.current ? "outline" : Fill.current ? "fill" : Review.current ? "review" : Sheets.current ? "sheets" : pages[id] || (id === "releases" ? "releases" : release ? "release" : Store.books.length ? "docs" : Store.project ? "releases" : "projects");
+    for (const v of ["docs", "cover", "lists", "concepts", "outline", "fill", "review", "users", "releases", "release", "projects", "access", "account", "terms", "inbox", "sheets", "rag"]) $(v).hidden = v !== S.view;
     $("nav-docs").hidden = $("search").hidden = !Store.books.length; $("nav-releases").hidden = !Store.project; $("nav-user").hidden = !admin || !Store.project; $("nav-sheets").hidden = !Store.project?.source?.sheets;
-    for (const [nav, on] of [["nav-project", ["projects", "access", "terms", "rag"].includes(S.view)], ["nav-docs", ["docs", "cover", "lists", "concepts", "outline", "review"].includes(S.view)], ["nav-releases", S.view.startsWith("release")], ["nav-user", S.view === "users"], ["nav-inbox", S.view === "inbox"], ["nav-sheets", S.view === "sheets"]]) $(nav).toggleAttribute("aria-current", on);
+    for (const [nav, on] of [["nav-project", ["projects", "access", "terms", "rag"].includes(S.view)], ["nav-docs", ["docs", "cover", "lists", "concepts", "outline", "fill", "review"].includes(S.view)], ["nav-releases", S.view.startsWith("release")], ["nav-user", S.view === "users"], ["nav-inbox", S.view === "inbox"], ["nav-sheets", S.view === "sheets"]]) $(nav).toggleAttribute("aria-current", on);
     $("mark-btn").hidden = true;
     if (S.view !== "docs") {
       $("since").hidden = $("freeze").hidden = true;
@@ -55,6 +56,7 @@
       if (S.view === "lists") { open = Lists.current; Lists.draw(); if (jump) $("lists-title").focus({ preventScroll: true }); }
       if (S.view === "concepts") { open = Concepts.current; Concepts.show(); if (jump) $("concepts-title").focus({ preventScroll: true }); }
       if (S.view === "outline") { open = Outline.current; Outline.show(); if (jump) $("outline-title").focus({ preventScroll: true }); }
+      if (S.view === "fill") { open = Fill.current; Fill.show(); if (jump) $("fill-title").focus({ preventScroll: true }); }
       if (S.view === "review") { open = Review.current; Review.show(); }
       drawBooks(); Docs.onShow?.();
       const goal = release?.topic && $("r-" + release.topic);

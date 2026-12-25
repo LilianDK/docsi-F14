@@ -9,6 +9,14 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.23.0
+
+- **Initial befüllen**: Die KI schreibt die leeren Abschnitte eines Buchs einmal aus der vollständigen Dokumentation, passend zur Zielgruppe. Sie wählen vorher aus, was sie schreiben soll. Vorhandener Text bleibt immer.
+- Was die KI schreibt, ist als Entwurf gekennzeichnet und nennt seine Quellen, bis es jemand als geprüft markiert.
+- **Aufgaben**: Ändert sich die vollständige Dokumentation, entstehen im Eingang Aufgaben für die anderen Bücher, einige Minuten nach der letzten Änderung. Sie übernehmen die Änderung, passen sie an oder begründen, warum sie das Buch nicht betrifft.
+- Nur Format, Satzzeichen und Tippfehler lösen keine Aufgabe aus. Nehmen Sie eine Änderung zurück, verschwindet die Aufgabe wieder.
+- Die Prüfung vor dem Release nennt ungeprüfte Entwürfe und offene Aufgaben. In ein Release kommen sie nie.
+
 ### 0.22.1
 
 - Mit `OPEN_ACCESS=true` läuft die App auch im Netz ohne Anmeldung und ohne Einrichtungscode. Wer die Adresse erreicht, darf dann alles. Voreingestellt bleibt die Anmeldung an.

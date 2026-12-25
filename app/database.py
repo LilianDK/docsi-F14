@@ -58,6 +58,17 @@ CREATE TABLE IF NOT EXISTS checks (
 CREATE TABLE IF NOT EXISTS check_notes (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, key TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'null',
   reason TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '', at TEXT NOT NULL DEFAULT '', PRIMARY KEY (project, book, key));
+-- Initial befüllen: ein Auftrag je Abschnitt. sources: Abschnitte der vollständigen Dokumentation, aus denen der Text stammt. checked: wann ihn jemand geprüft hat
+CREATE TABLE IF NOT EXISTS fills (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL, topic TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+  sources TEXT NOT NULL DEFAULT '[]', checked TEXT, who TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (project, topic));
+-- Aufgaben, siehe tasks.py. marks: bis zu welchem Stand (base) die Änderungen eines Abschnitts erledigt und bis zu welchem (seen) sie verglichen sind
+CREATE TABLE IF NOT EXISTS marks (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, topic TEXT NOT NULL, base TEXT NOT NULL, since TEXT NOT NULL, seen TEXT NOT NULL, at TEXT NOT NULL,
+  PRIMARY KEY (project, topic));
+CREATE TABLE IF NOT EXISTS tasks (
+  id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, source TEXT NOT NULL, book TEXT NOT NULL, topic TEXT NOT NULL,
+  changes TEXT NOT NULL, spot TEXT NOT NULL, note TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', reason TEXT NOT NULL DEFAULT '', who TEXT, made TEXT NOT NULL, at TEXT);
 CREATE TABLE IF NOT EXISTS hidden_hints (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   topic TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (project, account, topic, key));
@@ -131,9 +142,9 @@ def new_id() -> str:
     return secrets.token_hex(16)
 
 
-def now(days: int = 0) -> str:
-    """Zeitpunkt jetzt, oder so viele Tage davor oder danach."""
-    return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat(timespec="milliseconds")
+def now(days: int = 0, seconds: int = 0) -> str:
+    """Zeitpunkt jetzt, oder so viele Tage und Sekunden davor oder danach."""
+    return (datetime.now(timezone.utc) + timedelta(days=days, seconds=seconds)).isoformat(timespec="milliseconds")
 
 
 def _open() -> sqlite3.Connection:

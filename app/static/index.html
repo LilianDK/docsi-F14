@@ -107,6 +107,7 @@
 </main>
 <main class="users" id="lists" hidden><div id="lists-body"></div></main>
 <main class="users" id="outline" hidden><div id="outline-body"></div><p id="outline-keys" hidden>Mit Pfeil nach oben und unten verschieben, mit Pfeil nach rechts zum Abschnitt, mit Pfeil nach links zum Kapitel machen.</p><p id="outline-state" class="state" role="status"></p></main>
+<main class="users pages" id="fill" hidden><div id="fill-body"></div><p id="fill-state" class="state" role="status"></p></main>
 <main class="users" id="concepts" hidden><div class="ccols"><div id="concepts-body"></div><aside id="concept-detail" aria-label="Ausgewählter Begriff" hidden></aside></div><p id="concept-state" class="state" role="status"></p></main>
 <main class="users" id="terms" hidden>
   <p class="from"><a href="#projekte">Projekte</a></p><h1>Wortliste</h1>
@@ -120,8 +121,9 @@
 </main>
 <main class="users pages" id="inbox" hidden>
   <h1>Eingang</h1>
-  <p class="intro">Neue Begriffe aus der Dokumentation und Ergebnisse aus Besprechungen, geschickt von bloodhound. Zu jedem Ergebnis stehen hier die Stellen, die es betrifft. Was stimmt und was sich ändert, entscheiden Sie. Verweise auf Besprechungen gibt es nur in der Working Version, nie in einem Release.</p>
+  <p class="intro">Aufgaben aus der vollständigen Dokumentation, neue Begriffe und Ergebnisse aus Besprechungen, geschickt von bloodhound. Zu jedem Ergebnis stehen hier die Stellen, die es betrifft. Was stimmt und was sich ändert, entscheiden Sie. Verweise auf Besprechungen gibt es nur in der Working Version, nie in einem Release.</p>
   <p id="inbox-state" class="state" role="status"></p>
+  <div id="tasks-body"></div>
   <div id="new-terms"></div>
   <div id="inbox-body"></div>
   <div id="inbox-keys"></div>
@@ -255,6 +257,8 @@
 <script src="js/chapter.js"></script>
 <script src="js/lists.js"></script>
 <script src="js/outline.js"></script>
+<script src="js/fill.js"></script>
+<script src="js/tasks.js"></script>
 <script src="js/concept-graph.js"></script>
 <script src="js/concepts.js"></script>
 <script src="js/books.js"></script>

@@ -82,13 +82,18 @@ const Inbox = { goal: null };
   }
   async function load() {
     clearTimeout(timer);
-    if (S.view !== "inbox") return;
+    if (S.view !== "inbox" || Store.level("kern") < 3) return;
     try { data = await Api.json("GET", Store.url("/inbox")); draw(); } catch (e) { say(e.text, true); }
     NewTerms.refresh();
     timer = setTimeout(load, data?.entries.some(e => e.search === "waiting" && e.status === "open") ? 3000 : 30000);
   }
   Inbox.show = async () => {
-    NewTerms.show(); say(""); if (!data) $("inbox-body").innerHTML = shown = `<p>${T("Wird geladen …")}</p>`;
+    say(""); Tasks.show();
+    // Besprechungen und neue Begriffe gehören zur vollständigen Dokumentation
+    const all = Store.level("kern") > 2;
+    for (const id of ["new-terms", "inbox-body", "inbox-keys"]) $(id).hidden = !all;
+    if (!all) return;
+    NewTerms.show(); if (!data) $("inbox-body").innerHTML = shown = `<p>${T("Wird geladen …")}</p>`;
     const goal = Inbox.goal; Inbox.goal = null;
     await load();
     const e = goal && data?.entries.find(e => e.id === goal);

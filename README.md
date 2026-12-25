@@ -44,8 +44,10 @@ Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Bui
    Ein gelöschtes Projekt liegt 30 Tage im Papierkorb auf der Seite Projekte, danach ist es endgültig weg.
 2. **Zielgruppen beschreiben**: für wen dokumentiert wird. Zu jeder Zielgruppe entsteht ein Buch.
 3. **Zugriff vergeben**: je Konto und Buch nur Releases lesen, kommentieren oder bearbeiten.
-4. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
-5. **Release erstellen**: prüft zuerst das ganze Buch auf Doppeltes, Widersprüche, defekte Links und offene Punkte, zeigt dann den Vergleich mit dem letzten Release und friert das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
+4. **Initial befüllen**: Die KI schreibt die leeren Abschnitte eines Buchs einmal aus der vollständigen Dokumentation, als Entwurf mit Quellen.
+   Ändert sich die vollständige Dokumentation später, stehen im Eingang Aufgaben für die anderen Bücher.
+5. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
+6. **Release erstellen**: prüft zuerst das ganze Buch auf Doppeltes, Widersprüche, defekte Links und offene Punkte, zeigt dann den Vergleich mit dem letzten Release und friert das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
 
 ## Aufbau eines Buchs
 

@@ -27,10 +27,10 @@ const Chapter = {};
 
   // Text eines Topics, beim Bearbeiten als Eingabefeld
   const body = (t, b) => S.editing
-    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit"${T.doc} id="edit-${t.id}" data-topic="${t.id}" aria-label="${T("Text: {a}", { a: esc(t.title) })}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
+    ? `${Drafts.html(t)}<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit"${T.doc} id="edit-${t.id}" data-topic="${t.id}" aria-label="${T("Text: {a}", { a: esc(t.title) })}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
       <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">${T("Formatieren")}</button><button type="button" class="link" data-do="link">${T("Verlinken")}</button><button type="button" class="link" data-do="table-new">${T("Tabelle hinzufügen")}</button><button type="button" class="link" data-do="picture-new">${T("Bild hinzufügen")}</button><button type="button" class="link" data-do="figure-new">${T("Diagramm hinzufügen")}</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(T(t.insert.label))}</button>` : ""}${Store.level("kern") > 1 ? `<button type="button" class="link" data-do="ai">${T("Mit KI schreiben")}</button>` : ""}<button type="button" class="link" data-do="terms">${T("Wortliste")}</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div><div class="tables" id="figures-${t.id}">${figures(t, b)}</div>`
-    : reading(t, b) || `<p class="text empty">${T("Noch kein Text. {a}", { a: esc(t.hint) })}</p>`;
+    : Drafts.html(t) + reading(t, b) || `<p class="text empty">${T("Noch kein Text. {a}", { a: esc(t.hint) })}</p>`;
 
   // Zwei haben dieselbe Stelle geändert: beide Fassungen zeigen, einer entscheidet
   const clash = (t, b) => {
@@ -129,7 +129,7 @@ const Chapter = {};
   }
 
   // Was man vom Kapitel sieht. rev und Zeitpunkt gehören nicht dazu, sonst würde nach jedem Speichern neu gezeichnet
-  const look = (b, c) => b.title + JSON.stringify(b.abbr) + JSON.stringify(c, (k, v) => k === "edit" ? undefined : v);
+  const look = (b, c) => b.title + JSON.stringify(b.abbr) + JSON.stringify([c, ...(c.sections || [])].map(t => Drafts.of(t.id))) + JSON.stringify(c, (k, v) => k === "edit" ? undefined : v);
   function draw() {
     const { b, i, c } = find(S.current);
     seen = look(b, c);

@@ -10,6 +10,9 @@ Aufbau:
   conflicts.py      Zu einer Aussage betroffene Stellen finden und einordnen
   changes.py        Änderungen zwischen zwei Releases
   sbom.py           Softwarebestandteile aus CycloneDX, SPDX oder Lock-Dateien
+  fill.py           Bücher der Zielgruppen initial aus der vollständigen Dokumentation befüllen
+  tasks.py          Aufgaben für andere Bücher, wenn sich die vollständige Dokumentation ändert
+  work.py           Arbeit im Hintergrund dafür
   outline.py        Eigener Aufbau eines Buchs, die Vorlage ist nur der Anfang
   links.py          Links im Text und Nummerierung
   database.py       SQLite im Datenordner
@@ -46,7 +49,8 @@ import local_mode
 import tables
 import tracing
 import vectors
-from api import accounts, chat, check, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sbom, sheets, writing
+import work
+from api import accounts, chat, check, comments, concepts, covers, inbox, limit, new_terms, outline, projects, releases, sbom, sheets, tasks, writing
 from api.common import Account
 from config import HERE, LOCAL_ACCOUNT, VERSION
 from sbom import SbomError
@@ -70,9 +74,10 @@ async def lifespan(_app: FastAPI):
     local_mode.refuse_network()
     auth.announce_setup()
     books.first_audiences()
-    trash = asyncio.create_task(empty_trash())
+    jobs = [asyncio.create_task(empty_trash()), asyncio.create_task(work.loop())]
     yield
-    trash.cancel()
+    for job in jobs:
+        job.cancel()
     tracing.flush()  # offene Langfuse-Traces beim Beenden senden
 
 
@@ -109,7 +114,7 @@ async def table_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for part in (accounts, projects, writing, comments, covers, releases, chat, check, limit, inbox, concepts, sheets, new_terms, outline, sbom):
+for part in (accounts, projects, writing, comments, covers, releases, chat, check, limit, inbox, concepts, sheets, new_terms, outline, sbom, tasks):
     app.include_router(part.router)
 
 

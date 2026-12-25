@@ -15,11 +15,14 @@ import changes
 import concepts
 import database as db
 import figures
+import fill
 import inventory
 import languages
+import links
 import outline
 import sbom
 import tables
+import tasks
 
 RELEASES, COMMENT, EDIT = 1, 2, 3
 PICTURES = Path(__file__).parent / "static" / "design" / "bilder"   # Standardbild und Logo
@@ -207,6 +210,8 @@ def save_topic(c, account: dict, project: str, topic: str, title: str, text: str
     row = c.execute("SELECT * FROM topics WHERE project = ? AND id = ?", (project, topic)).fetchone()
     if (row["rev"] if row else 0) != rev:
         raise Conflict("Jemand anderes hat diesen Abschnitt inzwischen geändert.", _edit(row) if row else None)
+    if topic.startswith(f"{book_template.CORE_ID}-") or book_of_topic(c, project, topic) == book_template.CORE_ID:
+        tasks.remember(c, project, topic, row)
     c.execute("INSERT OR REPLACE INTO topics (project, id, title, text, tables, who, at, rev) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
               (project, topic, title.strip(), text, db.dumps(tables.norm_all(own)), account["id"], db.now(), rev + 1))
     return _edit(c.execute("SELECT * FROM topics WHERE project = ? AND id = ?", (project, topic)).fetchone())
@@ -410,7 +415,8 @@ def state(c, account: dict, project_id: str) -> dict:
                 for r in c.execute("SELECT * FROM comments WHERE project = ?", (project_id,)) if r["topic"] in topics}
     seen = {e["who"] for e in [*edits.values(), *comments.values()]} | {r["who"] for r in releases} | {account["id"]}
     people = {r["id"]: {"name": r["name"], "animal": r["animal"]} for r in c.execute("SELECT id, name, animal FROM accounts") if r["id"] in seen}
-    result = {"id": project_id, "name": project["name"], "books": books, "edits": edits, "comments": comments,
+    core = {t["id"]: {"nr": t["nr"], "title": edits[t["id"]]["title"] or t["title"] if t["id"] in edits else t["title"]} for t in links.flat(known[book_template.CORE_ID])}
+    result = {"id": project_id, "name": project["name"], "drafts": fill.drafts(c, project_id, allowed, core), "tasks": tasks.counts(c, project_id, allowed), "books": books, "edits": edits, "comments": comments,
               "releases": [_release_meta(r, known.get(r["book"])) for r in releases], "people": people, "source": None,
               "terms": terms(c, project_id) if EDIT in allowed.values() else None}
     if allowed.get(book_template.CORE_ID, 0) >= COMMENT:   # Der Code gehört zur vollständigen Dokumentation

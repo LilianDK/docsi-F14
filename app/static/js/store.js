@@ -129,7 +129,7 @@ const Store = {
         if (!same(list, snaps.audiences)) { snaps.audiences = list; apply("audiences"); fresh = true; }
         if (state) {
           etag = r.headers.get("ETag") || "";
-          Store.project = { id, name: state.name, source: state.source };
+          Store.project = { id, name: state.name, source: state.source, drafts: state.drafts, tasks: state.tasks };
           Store.books = state.books; Store.people = state.people;
           Object.assign(snaps, { edits: state.edits, comments: state.comments, covers: Object.fromEntries(state.books.map(b => [b.id, { ...b.cover.settings, rev: b.cover.rev }])), releases: Object.fromEntries(state.releases.map(r => [r.id, r])), terms: state.terms || {} });
           for (const c of ["edits", "comments", "covers", "releases", "terms"]) apply(c);

@@ -56,3 +56,17 @@
 .newterms h3 { margin: 0; }
 .newterms p { margin: 4px 0; }
 .take input { width: 100%; min-height: 40px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: var(--page); color: var(--text); font: 400 var(--size-field)/1.5 var(--font); }
+
+/* Aufgaben (js/tasks.js) und Initial befüllen (js/fill.js) */
+.tchanges { margin: 0 0 12px; padding: 0; list-style: none; font-size: var(--size-ui); }
+.pages details .tchanges { max-height: none; padding: 0; overflow: visible; }
+.tchanges li { margin: 0 0 8px; }
+.tchanges p { margin: 0; overflow-wrap: anywhere; }
+.tfilter select { min-height: 40px; border: 0; border-bottom: 1px solid var(--field); border-radius: 0; background: var(--page); color: var(--text); }
+#fill > div { max-width: 860px; }
+.flist { margin: 0 0 20px; padding: 0; border: 0; }
+.flist legend { padding: 0 0 8px; font: 400 var(--size-lead) var(--serif); color: var(--heading); }
+.flist > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 44px; border-top: 1px solid var(--line); }
+.flist .level2 { padding-left: 28px; }
+.flist label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.flist input { flex: none; width: 18px; height: 18px; accent-color: var(--action); }
