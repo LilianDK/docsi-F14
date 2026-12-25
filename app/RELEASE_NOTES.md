@@ -9,6 +9,11 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.20.0
+
+- Der Dackel besteht jetzt aus feinen Punkten in einer Farbe. Beim Laufen lösen sich Rute und Rücken in Punkte auf, beim Liegen sammeln sie sich wieder.
+- Form, Farbe und Größe stehen im Ordner `static/design`. „Dackel: Sitz!“ hält ihn wie bisher an, und wer im System weniger Bewegung eingestellt hat, sieht ihn liegen.
+
 ### 0.19.0
 
 - Auf der Seite „Aufbau“ lassen sich weitere Kapitel aus Vorlagen hinzufügen, in jedem Buch einzeln.

@@ -1,4 +1,4 @@
-/* Pixel-Zeichnungen: Tiere und Dackel, am Ende die Form der Bücher. Jede Zeile ist eine Reihe Pixel, jeder Buchstabe eine Farbe aus der Liste davor, ein Punkt ist leer.
+/* Zeichnungen: Tiere aus Pixeln, der Dackel aus Punkten, am Ende die Form der Bücher. Bei den Tieren ist jede Zeile eine Reihe Pixel, jeder Buchstabe eine Farbe aus der Liste davor, ein Punkt ist leer.
    Farbe ändern: nur den Farbwert hinter dem Buchstaben tauschen. Name ändern: name. Die id muss gleich bleiben. */
 const TEAM = [
   { id: "pinguin", name: "Pinguin", pal: { k: "#0a0f1c", a: "#46587a", w: "#ffffff", e: "#0a0f1c", o: "#ff9d2e" }, px: [
@@ -13,18 +13,21 @@ const TEAM = [
     "...s..s.......", "....ss........", "....s.......kk", "..kkkkkk..kkak", ".kbbaaaakkkaak", "kbbaaaaaakkak.", "kbaaaaaaaakak.", "kaeaaaaaaaaak.", "kaeaaaaaaaaak.", "kaaaaaaaaaaak.", "kwwwwaaaaaak..", ".kwwwwwwwkk...", "..kkkkkkk.....", ".............."] }
 ];
 
-/* Dackel: Kopf, zwei Schwanzhaltungen, Rumpf, zwei Schritte, liegend.
-   k Umriss, b Fell, d Ohr und Schatten, t Bauch und Schnauze, y Halsband, w Auge, n Nase */
+/* Dackel aus feinen Punkten, blickt nach rechts, Zeichenfläche 100 × 46. Farbe und Größe stehen in theme.css bei --dackel.
+   Jeder Teil ist ein SVG-Pfad: dunkel sagt, wie dicht die Punkte stehen (0 leer, 1 voll), RUTE_BREIT ist die Stärke der Linie, rand eine leere Linie um den Teil.
+   Reihenfolge = von hinten nach vorn. BEIN hat eigene Koordinaten, 0 0 ist die Hüfte. */
 const DACKEL = {
-  PAL: { k: "#3b1d0c", b: "#b5632b", d: "#7a3d17", t: "#e9ad72", y: "#ffc83d", w: "#ffffff", n: "#140a05" },
-  HEAD: ["......................kkkkkk....", ".....................kbbbbbbk...", "....................kdbbbbwnbkk.", "....................kddbbbnnbbnn", "....................kddbbbbbtttk", "....................kddbbttttkk."],
-  TAIL: [["", "", ".k", "kbk", "kbk", ".kbk"], ["", "", "", "kk", "kbbk", ".kbbk"]],
-  BODY: [".kbbkkkkkkkkkkkkkkkkkddkkyyk....", "..kbbbbbbbbbbbbbbbbbbkkyyybk....", "..kbbbbbbbbbbbbbbbbbbbbbbbbk....", "..kbbbbbbbbbbbbbbbbbbbbbttbk....", "..kbbbbbtttttttttttttbbbttk....."],
-  LEGS: [
-    ["..kbbkkbbkkkkkkkkkkkkbbkkbbk....", ".kbbk..kbbk........kbbk..kbbk...", ".kttk...kttk.......kttk...kttk.."],
-    ["..kkbbbkkkkkkkkkkkkkkkbbbkk.....", "....kbbk..............kbbk......", "....kttk..............kttk......"]
+  RUMPF: { d: "M16 21 C18 15.5 25 14.5 34 15 L60 15 C66 14.5 70 13 73 10 L83 17 C81 23 80 31 73 33 C66 35.5 60 32.5 52 32.5 L30 32.5 C22 33 15 30 16 21 Z", dunkel: .5 },
+  RUTE: ["M18 19.5 C11 18 6 13 4 4", "M18 19.5 C11 19.5 5 17 1 10"], RUTE_BREIT: 3,
+  KOPF: [
+    { d: "M70 13 C70 6 76 2.5 82 3 C87 3.5 89 7 91 9 C94 10 98 10.5 99 12.5 C99.5 15 97 16.5 93 16.5 C88 17 85 19 80 18.5 C74 18 70 17 70 13 Z", dunkel: .5 },
+    { d: "M95.5 9.5 h4.5 v4 h-4.5 Z", dunkel: 1 },
+    { d: "M85.5 6 h2.8 v2.8 h-2.8 Z", dunkel: 0 },
+    { d: "M75.5 6 C70 7 67 13 67.5 20 C68 25 73 26 75.5 22 C78 17 79.5 11 78.5 7.5 Z", dunkel: .95, rand: 3 }
   ],
-  LIE: ["..kkbbkkkkkkkkkkkkkkkkbbbkk.....", "...kttttk...........kttttk......"]
+  BEINE: [[24, 27, .8], [70, 28, .8], [30, 27, .55], [64, 28, .55]],   // Hüfte x, y und Dichte, erst die hinteren Beine
+  BEIN: "M-3.5 -2 L3.5 -2 L2.6 13 L5.5 14.5 L5.5 17 L-2.6 17 Z",
+  PFOTEN: ["M16 35 C20 31 30 31 38 34 L38 37 L16 37 Z", "M62 34 C70 30 78 33 88 34 L88 37 L62 37 Z"]   // liegend
 };
 
 /* Buch: Rücken und Deckel als einfache Fläche. Andere Form: Pfad und viewBox aus einer SVG-Datei hier einsetzen. Die Farben stehen in theme.css bei --book-… */

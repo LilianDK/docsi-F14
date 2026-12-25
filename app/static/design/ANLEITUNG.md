@@ -9,7 +9,7 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Schriftgrößen | `theme.css`, Teil 2 |
 | Rundung aller Ecken | `theme.css`, Teil 4 (`--radius`) |
 | Textbreite, breit und schmal | `theme.css`, Teil 4 (`--column`, `--column-narrow`) |
-| Größe des Dackels | `theme.css`, Teil 4 (`--dackel`) |
+| Größe und Farbe des Dackels | `theme.css`, Teil 4 (`--dackel`, `--dackel-ink`) |
 | Farbe und Breite der Leiste | `theme.css`, Teil 3 (`--glass`) und Teil 4 (`--sidebar`) |
 | Bild beim Öffnen | `bilder/einstieg.jpg` ersetzen |
 | Symbol im Browser-Tab | `bilder/symbol.svg` ersetzen, dazu `bilder/symbol.png` (64 × 64) für ältere Browser |
@@ -20,7 +20,7 @@ Im Cluster gehört der Ordner zum Image: ändern, committen, neu ausrollen.
 | Schrift für Menüs und Knöpfe | `schriften/bedienung.woff2` ersetzen |
 | Name, Untertitel, Logo | `marke.js` |
 | Bildlaufleisten | `theme.css`, Teil 3 (`--scroll`) |
-| Pixel-Tiere und Dackel | `zeichnungen.js` |
+| Tiere und Form des Dackels | `zeichnungen.js` |
 | Buch-Symbol | Form: `zeichnungen.js` (`BUCH`), Farben: `theme.css`, Teil 3 (`--book-…`) |
 
 ## Name und Logo
