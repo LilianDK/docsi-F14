@@ -65,7 +65,7 @@ const Diff = {
   // Links lesbar, mit Nummer und Titel aus dem jeweiligen Stand
   const say = (t, b) => esc(Links.plain(t, b, g => !g ? "Link defekt" : `Link zu ${g.web ? g.href : `${g.nr} ${g.title}`}`));
   const side = (pieces, op, b) => pieces.filter(s => !s.op || s.op === op).map(s => s.op ? `<${op}>${say(s.t, b)}</${op}>` : say(s.t, b)).join("");
-  const lined = t => [...t.text.filter(p => !Tables.spot(p)).flatMap(p => p.split("\n")).filter(l => l.trim()), ...(t.steps || [])];
+  const lined = t => [...t.text.filter(p => !Tables.spot(p)).flatMap(p => Markdown.bare(p).split("\n")).filter(l => l.trim()), ...(t.steps || [])];
 
   // Unverändertes bis auf eine Zeile Umgebung einklappen. rows = [{ op }], draw(Zeilen) liefert HTML
   const fold = (rows, draw, what) => {
@@ -81,7 +81,7 @@ const Diff = {
   const text = (o, t, before, now) => {
     const a = o ? lined(o) : [], b = t ? lined(t) : [], mixed = new Map();
     const rows = Diff.pair(a, b, (i, j) => { const w = Diff.words(a[i], b[j]); if (w) mixed.set(`${i}/${j}`, w); return !!w; });
-    if (!rows.some(r => r.op)) return "";
+    if (!rows.some(r => r.op)) return o && t && o.text.join("\n\n") !== t.text.join("\n\n") ? '<p class="was">Nur die Formatierung wurde geändert.</p>' : "";
     const cell = (op, html) => `<div class="dline${op ? " " + op : ""}">${sign(op)}<div class="text">${html}</div></div>`, none = '<div class="dline none"></div>';
     const draw = list => list.map(r => {
       const w = mixed.get(`${r.i}/${r.j}`), left = r.i === undefined ? null : r.op === "mix" ? side(w, "del", before) : say(a[r.i], before), right = r.j === undefined ? null : r.op === "mix" ? side(w, "ins", now) : say(b[r.j], now);

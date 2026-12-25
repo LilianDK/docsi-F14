@@ -8,7 +8,7 @@
     const n = openNotes(c);
     return n ? `<span class="badge" title="Offene Kommentare" aria-label="${n} offene Kommentare">${n}</span>` : "";
   };
-  const hit = (b, c) => [b.title, c.title, ...c.text.map(p => Links.plain(p)), ...Tables.of(c).flatMap(x => Tables.lines(x)), ...(c.sections || []).flatMap(s => [s.title, ...s.text.map(p => Links.plain(p)), ...Tables.of(s).flatMap(x => Tables.lines(x))])].join(" ").toLowerCase().includes(query);
+  const hit = (b, c) => [b.title, c.title, ...c.text.map(p => Links.plain(Markdown.bare(p))), ...Tables.of(c).flatMap(x => Tables.lines(x)), ...(c.sections || []).flatMap(s => [s.title, ...s.text.map(p => Links.plain(Markdown.bare(p))), ...Tables.of(s).flatMap(x => Tables.lines(x))])].join(" ").toLowerCase().includes(query);
 
   // Auf- und zugeklappte Kapitel. Ohne eigene Wahl ist nur das aktuelle offen
   const folds = new Map();

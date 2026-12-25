@@ -4,20 +4,20 @@
   const $ = id => document.getElementById(id), { esc } = Docs;
   const WAIT = 1200;          // Pause beim Tippen, bevor gefragt wird
   const states = new Map();   // Abschnitt -> { asked, hints, hidden, open, ai, timer }
-  let active = null, shape = null;
+  let active = null;
 
   const area = id => $("edit-" + id);
-  const alive = id => states.get(id).hints.filter(h => area(id).value.includes(h.own));
+  const alive = id => states.get(id).hints.filter(h => Editor.has(area(id), h.own));
   const say = (h, id) => h.kind === "style" ? h.notes.map(esc).join("<br>") : h.kind === "link" ? `„${esc(h.word)}“ wird in <b>${esc(h.nr)} ${esc(h.title)}</b> erklärt.`
     : h.id === id ? "Das steht fast genauso <b>weiter oben in diesem Abschnitt</b>." : `Das steht fast genauso in <b>${esc(h.nr)} ${esc(h.title)}</b>.`;
   // Der andere Absatz. Markiert ist, was hier nicht vorkommt
   const other = h => {
     const mine = new Set(h.own.toLowerCase().match(/[\p{L}\p{N}]+/gu));
-    return h.other.split(/([\p{L}\p{N}]+)/u).map((s, i) => i % 2 && !mine.has(s.toLowerCase()) ? `<ins>${esc(s)}</ins>` : esc(s)).join("");
+    return Markdown.bare(h.other).split(/([\p{L}\p{N}]+)/u).map((s, i) => i % 2 && !mine.has(s.toLowerCase()) ? `<ins>${esc(s)}</ins>` : esc(s)).join("");
   };
   // Urteil des großen Modells, mit Vorher und Nachher
   const VERDICT = { double: "Wirklich doppelt.", related: "Verwandt, beide haben ihren Platz.", conflict: "Das widerspricht sich." };
-  const change = (a, b) => (Diff.words(a, b) || [{ op: "del", t: a }, { op: "ins", t: b }]).map(s => s.op ? `<${s.op}>${esc(Links.plain(s.t))}</${s.op}>` : esc(Links.plain(s.t))).join("").replace(/<\/del><ins>/g, "</del> <ins>");
+  const change = (a, b) => (Diff.words(Markdown.bare(a), Markdown.bare(b)) || [{ op: "del", t: Markdown.bare(a) }, { op: "ins", t: Markdown.bare(b) }]).map(s => s.op ? `<${s.op}>${esc(Links.plain(s.t))}</${s.op}>` : esc(Links.plain(s.t))).join("").replace(/<\/del><ins>/g, "</del> <ins>");
   const verdict = (h, a) => !a ? "" : `<div class="hint-ai" role="status">${a.busy ? `<p>${h.kind === "style" ? "Die KI schreibt …" : "Die KI prüft …"}</p>` : a.error ? `<p>${esc(a.error)}</p>`
     : `${a.verdict ? `<p><b>${VERDICT[a.verdict]}</b> ${esc(a.reason)}</p>` : a.text ? "" : "<p>Die KI hat keinen besseren Vorschlag.</p>"}${a.text ? `<p class="edited">Vorschlag für diesen Absatz</p><p class="hint-other">${change(h.own, a.text)}</p>${a.lost.length ? `<p class="bad">Fehlt danach: ${esc(a.lost.join(", "))}</p>` : ""}<p><button type="button" class="link" data-hint="take">Übernehmen</button><button type="button" class="link" data-hint="drop">Verwerfen</button></p>` : ""}`}</div>`;
   const card = (h, id, open, ai) => `<li class="hint" data-key="${esc(h.key)}" tabindex="-1"><p>${say(h, id)}</p>
@@ -26,24 +26,10 @@
     <p>${h.kind === "style" ? `<button type="button" class="link" data-hint="check"${ai?.busy ? " disabled" : ""}>Umformulieren</button>` : h.kind === "link" ? '<button type="button" class="link" data-hint="link">Verlinken</button>'
       : `<button type="button" class="link" data-hint="compare" aria-expanded="${open}">${open ? "Zuklappen" : "Vergleichen"}</button><button type="button" class="link" data-hint="check"${ai?.busy ? " disabled" : ""}>KI fragen</button>${h.id === id ? "" : '<button type="button" class="link" data-hint="replace">Durch Link ersetzen</button>'}`}<button type="button" class="link" data-hint="hide">Ausblenden</button></p></li>`;
 
-  // Wo ein Absatz im Eingabefeld steht. Dafür liegt derselbe Text unsichtbar in einem gleich breiten Element
-  function spots(el, list) {
-    const css = getComputedStyle(el), m = shape ||= document.body.appendChild(Object.assign(document.createElement("div"), { className: "hint-shape", ariaHidden: "true" }));
-    for (const p of ["font", "letterSpacing", "padding", "borderWidth", "borderStyle", "lineHeight", "tabSize"]) m.style[p] = css[p];
-    m.style.width = el.offsetWidth + "px";
-    return list.map(h => {
-      const at = el.value.indexOf(h.own), part = document.createElement("span");
-      part.textContent = h.own;
-      m.replaceChildren(el.value.slice(0, at), part, el.value.slice(at + h.own.length));
-      const box = part.getBoundingClientRect(), top = box.top - m.getBoundingClientRect().top - el.scrollTop;
-      return { top, height: box.height };
-    });
-  }
-
   function draw(id) {
     const st = states.get(id), el = area(id), side = document.querySelector(`.thread[data-topic="${CSS.escape(id)}"] .hints`), bars = $("bars-" + id);
     if (!st || !el || !side || !bars) return;
-    const list = alive(id), places = spots(el, list);
+    const list = alive(id), places = list.map(h => Editor.box(el, h.own));
     const html = (list.length ? `<ul>${list.map(h => card(h, id, st.open.has(h.key), st.ai[h.key + h.own])).join("")}</ul>` : "")
       + (st.hidden ? `<p class="edited">${st.hidden} ${st.hidden === 1 ? "Hinweis" : "Hinweise"} ausgeblendet. <button type="button" class="link" data-hint="all">Wieder zeigen</button></p>` : "");
     if (side.dataset.html !== html) {
@@ -88,12 +74,6 @@
       draw(id);
     }
   }
-  // Text im Eingabefeld ersetzen. So bleibt „Rückgängig“ mit Strg+Z möglich
-  function write(el, from, to, text) {
-    el.focus(); el.setSelectionRange(from, to);
-    if (!document.execCommand("insertText", false, text)) { el.setRangeText(text, from, to, "end"); el.dispatchEvent(new Event("input", { bubbles: true })); }
-  }
-
   $("chapter").addEventListener("click", async e => {
     const bar = e.target.closest(".bar"), what = e.target.dataset.hint;
     if (bar) {
@@ -105,13 +85,13 @@
     const li = e.target.closest(".hint"), id = e.target.closest(".topic")?.dataset.topic, st = states.get(id);
     if (li) { active = li.dataset.key; mark(); }
     if (!what || !st) return;
-    const el = area(id), h = st.hints.find(h => h.key === li?.dataset.key), at = h ? el.value.indexOf(h.own) : -1;
+    const el = area(id), h = st.hints.find(h => h.key === li?.dataset.key), there = !!h && Editor.has(el, h.own);
     if (what === "all") { try { await HintSource.showAll(id); } catch { return; } return ask(id); }
-    if (at < 0) return;
+    if (!there) return;
     if (what === "compare") { if (!st.open.delete(h.key)) st.open.add(h.key); draw(id); }
-    if (what === "replace") write(el, at, at + h.own.length, `Siehe [${h.title.replace(/[[\]]/g, "")}](#${h.id}).`);
-    if (what === "link") { const from = at + h.own.indexOf(h.before + h.word) + h.before.length; write(el, from, from + h.word.length, `[${h.word}](#${h.id})`); }
-    if (what === "take") write(el, at, at + h.own.length, st.ai[h.key + h.own].text);
+    if (what === "replace") Editor.swap(el, h.own, `Siehe [${h.title.replace(/[[\]]/g, "")}](#${h.id}).`);
+    if (what === "link") { const at = h.own.indexOf(h.before + h.word) + h.before.length; Editor.swap(el, h.own, `${h.own.slice(0, at)}[${h.word}](#${h.id})${h.own.slice(at + h.word.length)}`); }
+    if (what === "take") Editor.swap(el, h.own, st.ai[h.key + h.own].text);
     if (what === "drop") { delete st.ai[h.key + h.own]; draw(id); }
     if (what === "check") {
       const key = h.key + h.own;

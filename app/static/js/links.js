@@ -41,13 +41,8 @@ const Links = {
 
 // Fenster zum Verlinken: ein Feld für beides, Abschnitt suchen oder Webadresse einfügen
 Links.open = (area, b) => {
-  const $ = id => document.getElementById(id), box = $("link-box"), input = $("link-target"), value = area.value;
-  let from = area.selectionStart, to = area.selectionEnd, text = value.slice(from, to).split("\n")[0];
-  to = from + text.length;
-  // Steht die Markierung in einem vorhandenen Link, wird dieser geändert
-  let at = 0, old = null;
-  for (const p of Links.parse(value)) { const end = at + (p.raw || p.t).length; if (p.to && from < end && (to > at || from > at)) { old = p; from = at; to = end; text = p.t; break; } at = end; }
-  if (!old) { while (from < to && value[from] === " ") from++; while (to > from && value[to - 1] === " ") to--; text = value.slice(from, to).replace(/[[\]]/g, ""); }
+  const $ = id => document.getElementById(id), box = $("link-box"), input = $("link-target"), spot = Editor.link(area);
+  const text = spot.text, old = spot.to && { to: spot.to };   // steht die Markierung in einem Link, wird dieser geändert
 
   const list = Links.topics(b), now = old && Links.target(b, old.to);
   let choices = [];
@@ -63,19 +58,15 @@ Links.open = (area, b) => {
     $("link-list").innerHTML = choices.map((c, i) => `<li><button type="button" data-i="${i}"${old?.to === c.to ? ' aria-current="true"' : ""}>${Links.esc(c.label)}</button></li>`).join("");
     $("link-none").hidden = choices.length > 0;
   };
-  const write = s => {
-    box.close(); area.focus(); area.setSelectionRange(from, to);
-    // execCommand hält „Rückgängig“ im Textfeld am Leben und löst das input-Ereignis aus
-    if (!(s ? document.execCommand("insertText", false, s) : document.execCommand("delete"))) { area.setRangeText(s, from, to, "end"); area.dispatchEvent(new Event("input", { bubbles: true })); }
-  };
-  const pick = c => c && write(`[${text || c.t.replace(/[[\]]/g, "")}](${c.to})`);
+  const write = (t, to) => { box.close(); spot.set(t, to); };
+  const pick = c => c && write((text || c.t).replace(/[[\]]/g, ""), c.to);
   $("link-what").textContent = text ? `„${text}“ verlinken` : "Link einfügen";
   $("link-remove").hidden = !old;
   input.value = now?.web ? now.href : ""; draw();
   input.oninput = draw;
   $("link-list").onclick = e => pick(choices[e.target.closest("button")?.dataset.i]);
-  $("link-remove").onclick = () => write(text);
-  $("link-cancel").onclick = () => { box.close(); area.focus(); area.setSelectionRange(from, to); };
+  $("link-remove").onclick = () => write(text, "");
+  $("link-cancel").onclick = () => { box.close(); spot.back(); };
   $("link-form").onsubmit = e => { e.preventDefault(); if (input.value.trim()) pick(choices[0]); };
   box.showModal(); input.focus(); input.select();
 };

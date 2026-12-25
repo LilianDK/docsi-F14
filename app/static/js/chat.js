@@ -18,7 +18,7 @@ const Chat = {};
   // Alle Abschnitte dieses einen Buchs mit Nummer
   const topics = b => b.chapters.flatMap((c, i) => [c, ...(c.sections || [])].map((t, j) => ({
     id: t.id, nr: j ? `${i + 1}.${j}` : `${i + 1}`, title: t.title,
-    text: [...t.text.filter(p => !Tables.spot(p)).map(p => Links.plain(p, b, g => !g ? "Link defekt" : g.web ? g.href : `siehe [${g.nr}]`)), ...Tables.of(t).flatMap(x => Tables.lines(x)).map(p => Links.plain(p, b, g => !g ? "Link defekt" : g.web ? g.href : `siehe [${g.nr}]`))].join("\n")
+    text: [...t.text.filter(p => !Tables.spot(p)).map(p => Links.plain(Markdown.bare(p), b, g => !g ? "Link defekt" : g.web ? g.href : `siehe [${g.nr}]`)), ...Tables.of(t).flatMap(x => Tables.lines(x)).map(p => Links.plain(p, b, g => !g ? "Link defekt" : g.web ? g.href : `siehe [${g.nr}]`))].join("\n")
   })));
   const STOP = new Set("aber alle auch auf aus bei das dass dem den der des die ein eine einem einen einer für gibt hat ich ihr ist kann man mit nach nicht oder sich sie sind steht über und uns unter von was welche welcher welches wann warum wer werden wie wir wird worum zum zur".split(" "));
   const words = q => [...new Set(q.toLowerCase().match(/[\p{L}\p{N}_-]{3,}/gu) || [])].filter(w => !STOP.has(w));

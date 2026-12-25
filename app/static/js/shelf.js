@@ -1,4 +1,4 @@
-/* Linke Leiste ein- und ausklappen, mit dem Knopf oben oder Strg+B. Eingeklappt bleiben die Bücher als Symbole.
+/* Linke Leiste ein- und ausklappen, mit dem Knopf oben oder Strg+M. Strg+B gehört dem fetten Text. Eingeklappt bleiben die Bücher als Symbole.
    Am Handy steht nur eine Zeile oben, ausgeklappt legt sich die Leiste über die Seite. */
 {
   const root = document.documentElement, btn = document.getElementById("shelf-fold"), phone = matchMedia("(max-width: 640px)");
@@ -8,7 +8,7 @@
     root.classList.toggle("shelf-off", closed);
     btn.setAttribute("aria-expanded", !closed);
     btn.setAttribute("aria-label", closed ? "Menü ausklappen" : "Menü einklappen");
-    btn.title = `Menü ${closed ? "ausklappen" : "einklappen"} (Strg+B)`;
+    btn.title = `Menü ${closed ? "ausklappen" : "einklappen"} (Strg+M)`;
     btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${phone.matches ? closed ? "M4 7h16M4 12h16M4 17h16" : "m6 6 12 12M18 6 6 18" : closed ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"}"/></svg>`;
     if (keep && !phone.matches) { off = closed; try { localStorage.setItem("docsi-shelf", closed ? "zu" : "auf"); } catch {} }
     dispatchEvent(new Event("resize"));   // Kommentare und Hinweise neu ausrichten
@@ -18,7 +18,7 @@
   phone.addEventListener("change", start);
   addEventListener("keydown", e => {
     if (e.key === "Escape" && phone.matches && !closed()) { set(true); btn.focus(); }
-    if (e.key.toLowerCase() !== "b" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.target.closest?.("input, textarea, [contenteditable], dialog")) return;
+    if (e.key.toLowerCase() !== "m" || !e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest?.("dialog")) return;
     e.preventDefault(); set(!closed(), true);
   });
   addEventListener("hashchange", () => { if (phone.matches) set(true); });

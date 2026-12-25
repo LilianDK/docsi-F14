@@ -19,12 +19,12 @@ const Chapter = {};
   const linked = (text, b) => Links.parse(text).filter(p => p.to).map(p => {
     const g = Links.target(b, p.to);
     return `<span class="${g ? "" : "broken"}">${esc(p.t)}${g ? ` führt zu ${esc(g.web ? g.href : `${g.nr} ${g.title}`)}` : ""}</span>`;
-  }).join("") || "Verlinken: Text markieren, dann Strg+K. Listen beginnen mit -, **fett** steht in Sternchen";
+  }).join("") || "";
 
   // Text eines Topics, beim Bearbeiten als Eingabefeld
   const body = (t, b) => S.editing
-    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><textarea class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" rows="3">${esc(t.text.join("\n\n"))}</textarea><div class="bars" id="bars-${t.id}"></div></div>
-      <div class="linking"><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
+    ? `<p class="edited">${esc(t.hint)}</p><div id="clash-${t.id}">${clash(t, b)}</div><div class="writing"><div class="edit" id="edit-${t.id}" data-topic="${t.id}" aria-label="Text: ${esc(t.title)}" aria-describedby="edit-keys"></div><div class="bars" id="bars-${t.id}"></div></div>
+      <div class="linking"><button type="button" class="link" data-do="format" aria-haspopup="true">Formatieren</button><button type="button" class="link" data-do="link">Verlinken</button><button type="button" class="link" data-do="table-new">Tabelle hinzufügen</button>${t.insert ? `<button type="button" class="link" data-do="table-insert">${esc(t.insert.label)}</button>` : ""}${Store.level("kern") > 1 ? '<button type="button" class="link" data-do="ai">Mit KI schreiben</button>' : ""}<button type="button" class="link" data-do="terms">Wortliste</button><span id="links-${t.id}">${linked(t.text.join("\n\n"), b)}</span></div>
       <div id="ai-${t.id}">${proposal(t, b)}</div><div class="tables" id="tables-${t.id}">${tables(t, b)}</div>`
     : Tables.flow(t).map(x => x.table ? sheet(x.table, b) : Markdown.html(x.p, b)).join("") || `<p class="text empty">Noch kein Text. ${esc(t.hint)}</p>`;
 
@@ -59,7 +59,7 @@ const Chapter = {};
     delete ideas[id];
     if (what === "ai-take") { ideas[id] = { before: { text: Store.data.edits[id]?.text || "", tables: Tables.of(t) } }; return save({ text: i.text, tables: [...Tables.of(t), ...i.tables] }); }
     if (what === "ai-undo") return save(i.before);
-    show(); $("edit-" + id)?.focus({ preventScroll: true });
+    show(); Editor.focus($("edit-" + id));
   }
   // Beim Bearbeiten stehen die Tabellen nummeriert unter dem Textfeld
   const tables = (t, b) => Tables.of(t).map((x, n) => `<div data-n="${n}"><p class="linking"><b>Tabelle ${n + 1}</b><button type="button" class="link" data-do="table-edit">Bearbeiten</button><button type="button" class="link" data-do="table-drop">Entfernen</button></p>${sheet(x, b)}</div>`).join("")
@@ -108,6 +108,7 @@ const Chapter = {};
       <nav class="pager" aria-label="Blättern">
         ${prev ? `<a href="#${prev.id}"><small>Voriges Kapitel</small>${num(b, prev)} ${esc(prev.title)}</a>` : ""}
         ${next ? `<a class="next" href="#${next.id}"><small>Nächstes Kapitel</small>${num(b, next)} ${esc(next.title)}</a>` : ""}</nav>`;
+    for (const el of $("chapter").querySelectorAll(".edit")) Editor.mount(el, [c, ...(c.sections || [])].find(t => t.id === el.dataset.topic).text.join("\n\n"));
     Notes.draw();
   }
 
@@ -129,16 +130,18 @@ const Chapter = {};
     Notes.draw();
   });
   $("chapter").addEventListener("click", e => {
+    if (e.target.closest(".edit")) return;
     const what = e.target.dataset.do, id = e.target.closest(".topic")?.dataset.topic;
     if (!what || !id) return;
     if (what === "terms") location.hash = "woerter";
+    if (what === "format") Toolbar.open($("edit-" + id));
     if (what === "link") Links.open($("edit-" + id), find(S.current).b);
     if (what.startsWith("ai")) think(id, what);
     if (what === "mine" || what === "theirs") { Store.decide(id, what === "mine"); draw(); drawVersion(); $("edit-" + id).focus({ preventScroll: true }); }
     if (what.startsWith("table-")) { const n = e.target.closest("[data-n]")?.dataset.n; changeTable(id, n === undefined ? undefined : +n, what.slice(6)); }
   });
   $("chapter").addEventListener("keydown", e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && e.target.matches("textarea.edit")) { e.preventDefault(); Links.open(e.target, find(S.current).b); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && e.target.matches(".edit")) { e.preventDefault(); Links.open(e.target, find(S.current).b); }
   });
 
   // Neues von anderen oder vom Speicher: nur das austauschen, woran hier gerade niemand schreibt
