@@ -64,6 +64,7 @@ Tabelle: Bausteine des Servers | 26,74
 | `inventory.py` | Liest Python-Code ein, ohne ihn auszuführen |
 | `code_facts.py` | Findet Einstellungen, Endpunkte und mehr im Code und vergleicht zwei Stände |
 | `sheets.py` | Delta-Sheets: Änderung im Code, Auswirkung, Vorschlag, Archiv |
+| `documents.py` | Liest bestehende Dokumentation aus Word und HTML |
 | `repos.py` | Holt den Stand eines Branches von GitLab oder GitHub |
 | `changes.py` | Vergleicht zwei Fassungen eines Buchs |
 | `similar.py`, `style.py` | Schreibhilfe: Doppeltes, passende Links, klare Sprache |
@@ -195,6 +196,7 @@ Tabelle: Datenschnittstellen | 24,20,20,36
 | Schnittstelle | Quelle | Ziel | Format und Häufigkeit |
 | Code einlesen | ZIP oder `.py`-Dateien | Projekt | Hochladen, beim Anlegen oder bei neuem Stand |
 | Code abgleichen | GitLab oder GitHub | Delta-Sheet | ZIP-Archiv eines Branches, auf Klick |
+| Dokument übernehmen | Word oder HTML | Delta-Sheet | Hochladen, auf Klick |
 | Sphinx-Export | Buch | ZIP-Datei | Markdown für Sphinx, auf Klick |
 | Frage an das Sprachmodell | Buch | Sprachmodell | JSON, bei jeder Frage |
 
@@ -294,9 +296,16 @@ Diese Aufgaben kann nur ein Administrator-Konto ausführen.
 **Mit GitLab verbinden**
 
 1. Erstellen Sie in GitLab ein Projekt-Zugriffstoken mit der Rolle Reporter und dem Recht `read_api`.
-2. Öffnen Sie auf der Seite „Projekte“ den Punkt „Code-Abgleich“.
+2. Öffnen Sie auf der Seite „Projekte“ den Punkt „Abgleich mit Code und Dokumenten“.
 3. Tragen Sie Adresse, Branch und Zugriffsschlüssel ein.
 4. Klicken Sie auf „Neuen Stand holen“.
+
+**Bestehende Dokumentation übernehmen**
+
+1. Öffnen Sie auf der Seite „Projekte“ den Punkt „Abgleich mit Code und Dokumenten“.
+2. Laden Sie die Word- oder HTML-Datei hoch.
+3. Prüfen Sie im Delta-Sheet je Abschnitt das vorgeschlagene Kapitel.
+4. Übernehmen Sie die Abschnitte einzeln oder alle mit Vorschlag.
 
 **Zugriff vergeben**
 

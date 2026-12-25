@@ -26,3 +26,6 @@
 .hunk .ins { background: var(--ins); }
 .hunk .del { background: var(--del); }
 .hunk .at { color: var(--muted); }
+.spread { max-height: 460px; margin: 8px 0; padding: 4px 16px; overflow: auto; border-left: 1px solid var(--line); }
+.spread .scroll table { min-width: 0; }
+.sheet-table .why { margin: 2px 0; }

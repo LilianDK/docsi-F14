@@ -9,6 +9,13 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.13.0
+
+- Bestehende Dokumentation lässt sich aus Word, HTML oder einem ZIP mit HTML-Seiten und Bildern hochladen. Daraus entsteht ein Delta-Sheet mit einer Zeile je Abschnitt.
+- docsi schlägt je Abschnitt das passende Kapitel vor. Übernehmen lässt sich einzeln, geändert oder gesammelt. Wortlaut, Tabellen und Bilder bleiben, wie sie sind.
+- Was sich nicht übernehmen ließ, nennt das Blatt unter „Hinweise zur Datei“.
+- Die Seite „Code-Abgleich“ heißt jetzt „Abgleich“.
+
 ### 0.12.0
 
 - Ein Projekt lässt sich mit einem Repository verbinden: GitLab, auch auf dem eigenen Server, oder GitHub. „Neuen Stand holen“ liest den Branch ein, ausgeführt wird nichts.

@@ -1,8 +1,8 @@
-"""Code-Abgleich: Verbindung zum Repository, Abruf und Delta-Sheets."""
+"""Abgleich mit Code und bestehender Dokumentation: Verbindung zum Repository, Abruf, Hochladen und Delta-Sheets."""
 import re
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -10,6 +10,7 @@ import books
 import code_facts
 import config
 import database as db
+import documents
 import inventory
 import llm
 import repos
@@ -83,6 +84,46 @@ async def fetch(project_id: Id, account: Account):
     done = await run_in_threadpool(store)
     sheets.explain_later(project_id)
     return {"sheet": done["sheet"], "same": False}
+
+
+# ---------- Bestehende Dokumentation ----------
+@router.post("/api/projects/{project_id}/document")
+async def add_document(project_id: Id, account: Account, file: UploadFile = File(...)):
+    """Word- oder HTML-Datei einlesen: {sheet}. In die Dokumentation kommt noch nichts."""
+    def store():
+        with db.read() as c:
+            sheets.require(c, account, project_id)
+        most = config.MAX_UPLOAD_MB * 1024 * 1024
+        data = file.file.read(most + 1)
+        if len(data) > most:
+            raise HTTPException(413, f"Upload größer als {config.MAX_UPLOAD_MB} MB.")
+        try:
+            found, notes = documents.read(file.filename or "", data, most * 4)
+        except documents.DocumentError as exc:
+            raise HTTPException(400, str(exc)) from None
+        return sheets.take_document(account, project_id, file.filename or "Dokument", found, notes)
+    sheet = await run_in_threadpool(store)
+    sheets.explain_later(project_id)
+    return {"sheet": sheet}
+
+
+class Taken(BaseModel):
+    rows: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]] = Field(max_length=sheets.MAX_ROWS)
+    topic: Topic | None = None                       # leer: der vorgeschlagene Abschnitt
+    text: str | None = Field(None, max_length=200_000)   # nur für eine Zeile: der geänderte Text
+
+
+@router.post("/api/projects/{project_id}/sheets/{sheet}/take")
+async def take(project_id: Id, sheet: Id, body: Taken, account: Account):
+    if body.text is not None and len(body.rows) != 1:
+        raise HTTPException(400, "Geänderter Text gilt nur für eine Zeile.")
+
+    def save():
+        with db.write() as c:
+            return sheets.take(c, account, project_id, sheet, body.rows, body.topic or "", body.text)
+    count = await run_in_threadpool(save)
+    vectors.index_later(project_id)
+    return {"count": count}
 
 
 # ---------- Blätter ----------

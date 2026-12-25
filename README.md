@@ -52,9 +52,9 @@ Jedes Buch hat die Seite **Begriffsmodell** mit Begriffen, Arten und Beziehungen
 Dokumentation bearbeitet. Eine JSON-Datei lässt sich dort einlesen, `tools/beispiel/begriffe.json` zeigt das Format. Eingelesenes ist ein Vorschlag, bis es jemand bestätigt.
 In das Projekt „docsi-F14“ kommt das Beispiel mit `python tools/beispiel.py --begriffe`. Weitere Sprachen stehen in `app/languages.py`.
 
-## Code-Abgleich mit GitLab oder GitHub
+## Abgleich mit GitLab oder GitHub
 
-Auf der Seite **Code-Abgleich** (über die Seite Projekte) holt docsi den Stand eines Branches und legt dazu ein **Delta-Sheet** an: links die Änderung im Code,
+Auf der Seite **Abgleich** (über die Seite Projekte) holt docsi den Stand eines Branches und legt dazu ein **Delta-Sheet** an: links die Änderung im Code,
 daneben die Auswirkung auf die Dokumentation und ein Vorschlag. Was zu keinem Kapitel passt, steht auch da.
 
 - **Verbinden**: Adresse, Branch und Zugriffsschlüssel eintragen, das dürfen nur Administratoren. GitLab: Projekt-Zugriffstoken mit der Rolle Reporter und dem Recht `read_api`.
@@ -68,6 +68,16 @@ daneben die Auswirkung auf die Dokumentation und ein Vorschlag. Was zu keinem Ka
 - **Sicherheit**: Der Code wird nur gelesen, nie ausgeführt. Dateien mit Zugangsdaten wie `.env` oder Schlüssel liest docsi nicht ein. Den Zugriffsschlüssel zeigt die App nie
   wieder an. Er steht mit dem zuletzt gelesenen Code in `data/docsi.db`, auch in jeder Sicherung. `REPO_HOSTS` begrenzt, von welchen Servern docsi holen darf.
 - **Eigene Zertifizierungsstelle**: PEM-Datei in den Container einbinden und in `REPO_CA_FILE` angeben.
+
+## Bestehende Dokumentation übernehmen
+
+Auf der Seite **Abgleich** lässt sich eine Word-Datei (`.docx`), eine HTML-Seite oder ein ZIP mit HTML-Seiten und Bildern hochladen. Auch dazu entsteht ein Delta-Sheet, mit einer
+Zeile je Abschnitt der Datei. docsi schlägt das passende Kapitel vor, bei gleichem Titel direkt, sonst mit `LLM_MODEL`. Einzeln oder gesammelt übernehmen Sie, was passt.
+
+- **Wortlaut**: Text, Listen, Tabellen und Bilder bleiben, wie sie sind. Steht im Kapitel schon Text, kommt der neue dahinter.
+- **Was fehlt**: Formeln werden einfacher Text, Fußnoten stehen am Ende des Abschnitts. Word-Kommentare, Kopf- und Fußzeilen, Word-Diagramme und Bilder im Format EMF, WMF oder GIF kommen
+  nicht mit. Das Blatt nennt, was in Ihrer Datei betroffen ist.
+- **Sicherheit**: Die Datei wird nur gelesen. Makros und Skripte laufen nicht, Bilder aus dem Internet lädt docsi nicht nach.
 
 ## Ergebnisse aus Besprechungen (bloodhound)
 

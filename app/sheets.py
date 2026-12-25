@@ -3,6 +3,9 @@
 Was sich geändert hat, stellt code_facts.py ohne KI fest. Die KI erklärt nur Änderungen, die sich nicht auf eine Einstellung, einen Endpunkt oder
 Ähnliches bringen lassen, und formuliert auf Wunsch. Ändern tut die Dokumentation immer eine Person.
 
+Bestehende Dokumentation aus Word oder HTML (documents.py) wird genauso ein Blatt, mit einer Zeile je Abschnitt der Datei (kind "section").
+Text, Tabellen und Bilder stehen in data und kommen unverändert in den Abschnitt, den die KI vorschlägt und eine Person bestätigt.
+
 Ob eine Zeile dokumentiert ist, wird bei jedem Öffnen am Text geprüft: Die nötigen Wörter müssen in einer Stelle zusammen dastehen. Offenes bleibt offen,
 auch über weitere Abrufe. Ein Blatt lässt sich abschließen, wenn nichts mehr offen ist, danach ist es unveränderlich.
 """
@@ -17,6 +20,8 @@ import books
 import code_facts
 import conflicts
 import database as db
+import documents
+import figures
 import inventory
 import links
 import llm
@@ -30,7 +35,7 @@ CORE = book_template.CORE_ID
 MAX_ROWS = 3000
 STATES = {"done": "Dokumentiert", "open": "Offen", "ignored": "Nicht relevant", "later": "Im neueren Blatt"}
 CHANGES = {"new": "Neu", "changed": "Geändert", "gone": "Entfallen", "stale": "Nur in der Dokumentation"}
-SOURCES = {"gitlab": "GitLab", "github": "GitHub", "zip": "Hochgeladen"}
+SOURCES = {"gitlab": "GitLab", "github": "GitHub", "zip": "Hochgeladen", "document": "Dokument"}
 _running: dict[str, asyncio.Task] = {}   # Projekt -> laufende Prüfung durch die KI
 _log = logging.getLogger("docsi.sheets")
 
@@ -58,6 +63,9 @@ class Docs:
         self.spots = places.in_books(c, project)
         self.core = [(s, _plain(s["text"])) for s in self.spots if s["book"] == CORE]
         self.known = {(s["topic"], s["text"]) for s in self.spots}
+        self.at = {}   # Wortlaut -> Abschnitt, für schon übernommene Teile einer Datei
+        for s in self.spots:
+            self.at.setdefault(s["text"], s["topic"])
         self.topics: dict[str, str] = {}
         for spot, text in self.core:
             self.topics[spot["topic"]] = self.topics.get(spot["topic"], "") + "\n" + text
@@ -84,6 +92,9 @@ def _state(row: dict, docs: Docs) -> tuple[str, str]:
         there = [s["text"] for s in docs.spots if s["topic"] == row["topic"]]
         if there if not row["written"] else row["written"] in there:   # ohne written: Eine Person sagt, wo es steht
             return "done", row["topic"]
+    if row["kind"] == "section":
+        found = [docs.at.get(p) for p in _parts(json.loads(row["data"]))]
+        return ("done", found[0]) if found and all(found) else ("open", "")
     if row["kind"] == "code":
         return "open", ""
     if row["change"] == "changed" and any(s["verdict"] == "conflict" and (s["topic"], s["text"]) in docs.known for s in json.loads(row["spots"])):
@@ -224,6 +235,92 @@ def take_in(account: dict, project: str, files: dict[str, bytes], label: dict, r
         return {"sheet": create(c, account, project, new, found, {**label, "notes": notes, "first": old is None}), "files": len(new)}
 
 
+# ---------- Bestehende Dokumentation ----------
+def _parts(data: dict) -> list[str]:
+    """Was von einem Abschnitt der Datei in der Dokumentation stehen muss, so geschrieben wie bei conflicts.passages()."""
+    return [s["text"] for s in conflicts.passages({"chapters": [{"id": "x", "title": "", "text": data["text"], "tables": data["tables"]}]})]
+
+
+def take_document(account: dict, project: str, name: str, found: list[dict], notes: list[str]) -> dict:
+    """Blatt zu einer Datei anlegen: eine Zeile je Abschnitt. Die Bilder liegen danach beim Projekt."""
+    with db.write() as c:
+        require(c, account, project)
+        n = c.execute("SELECT COALESCE(MAX(n), 0) + 1 FROM sheets WHERE project = ?", (project,)).fetchone()[0]
+        sheet, seen = db.new_id(), {}
+        c.execute("INSERT INTO sheets (id, project, n, source, name, before, after, commits, notes, first, skipped, who, at) VALUES (?, ?, ?, 'document', ?, '', '', '[]', ?, 0, 0, ?, ?)",
+                  (sheet, project, n, name[:200], db.dumps(notes[:50]), account["id"], db.now()))
+        for i, part in enumerate(found, 1):
+            text = part["text"]
+            for key, data in part["images"].items():
+                text = text.replace(f"datei: {key}\n", f"datei: {books.add_image(c, project, CORE, data)}\n")
+            title = " › ".join([*part["path"], part["title"]])
+            seen[title] = seen.get(title, 0) + 1
+            key = f"section:{title}" + (f" ({seen[title]})" if seen[title] > 1 else "")
+            c.execute("UPDATE sheet_rows SET status = 'later', reason = ? WHERE status = 'open' AND key = ? AND sheet IN (SELECT id FROM sheets WHERE project = ? AND closed IS NULL AND id != ?)", (f"Blatt {n}", key, project, sheet))
+            c.execute("INSERT INTO sheet_rows (id, sheet, n, key, kind, change, title, says, detail, path, line, needs, topic, suggestion, spots, search, data) VALUES (?, ?, ?, ?, 'section', 'new', ?, '', '', '', 0, '[]', '', '', '[]', 'waiting', ?)",
+                      (db.new_id(), sheet, i, key, title[:500], db.dumps({"title": "" if part["title"] == documents.BEFORE else part["title"], "text": text, "tables": part["tables"]})))
+    return {"id": sheet, "n": n}
+
+
+async def _find_topic(row: dict, topics: list[dict], broken: str) -> tuple[str, str, str]:
+    """(Abschnitt, Begründung, warum die KI ausfällt). Ohne KI zählen gleiche Wörter in Titel und Beschreibung."""
+    data = json.loads(row["data"])
+    same = next((t["id"] for t in topics if t["title"].casefold() == data["title"].casefold()), "")
+    if same:
+        return same, "", broken
+    if not broken:
+        try:
+            answer = await llm.ask("llm-place-section", llm.place_messages(row["title"], data["text"], topics), llm.settings())
+            found = read_place(answer["text"], {t["id"] for t in topics})
+            return found["topic"], found["reason"], broken
+        except LLM_ERRORS as exc:
+            broken = llm.error_text(exc, llm.settings()) if not isinstance(exc, llm.LLMAnswerError) else broken
+    near = await conflicts.candidates({"text": f"{row['title']}. {data['text'][:600]}", "quote": data["title"]}, [{"topic": t["id"], "title": t["title"], "text": t["hint"], "about": t["over"], "kind": "text"} for t in topics], 1)
+    return (near[0]["topic"], "Nur nach gleichen Wörtern zugeordnet, bitte prüfen.", broken) if near and near[0]["clear"] else ("", broken, broken)
+
+
+def read_place(text: str, known: set[str]) -> dict:
+    """Antwort der KI: {topic, reason}. topic ist leer, wenn nichts passt."""
+    found = _json(text)
+    topic = found.get("abschnitt")
+    if topic and topic not in known:
+        raise llm.LLMAnswerError("Die KI nennt einen Abschnitt, den es nicht gibt.")
+    return {"topic": topic or "", "reason": " ".join(str(found.get("grund") or "").split())[:300]}
+
+
+def section_text(data: dict, topic: dict) -> str:
+    """Text aus der Datei für diesen Abschnitt. Heißt er dort anders oder steht hier schon etwas, kommt der alte Titel als Zwischenüberschrift davor."""
+    return data["text"] if not data["title"] or data["title"].casefold() == topic["title"].casefold() and not topic["text"].strip() else f"## {data['title']}\n\n{data['text']}"
+
+
+def take(c, account: dict, project: str, sheet: str, rows: list[str], topic: str, text: str | None) -> int:
+    """Abschnitte einer Datei in die Dokumentation übernehmen, in der Reihenfolge der Datei. topic leer: der vorgeschlagene. Liefert, wie viele."""
+    _open(c, account, project, sheet)
+    count = 0
+    chosen = set(rows)
+    for row in c.execute("SELECT * FROM sheet_rows WHERE sheet = ? AND kind = 'section' AND status = 'open' ORDER BY n", (sheet,)).fetchall():
+        goal = topic or row["topic"]
+        if row["id"] not in chosen or not goal:
+            continue
+        book, data = books.book_of_topic(c, goal), json.loads(row["data"])
+        books.require(c, account, project, book, books.EDIT)
+        here = next(t for t in links.flat(books.working(c, project, book)) if t["id"] == goal)
+        mine = text if text is not None else section_text(data, here)
+        if not mine.strip():
+            raise books.Conflict("Es gibt keinen Text zum Übernehmen.")
+        if book != CORE:
+            for image in figures.files({"chapters": [{"id": "x", "title": "", "text": mine}]}):
+                books.add_image(c, project, book, books.image(c, account, project, CORE, image)[0])
+
+        def change(now: str, own: list[dict]) -> tuple[str, list[dict]]:
+            moved = re.sub(r"^\[Tabelle (\d+)\]$", lambda m: f"[Tabelle {int(m[1]) + len(own)}]", mine, flags=re.M)
+            return "\n\n".join(p for p in (now.rstrip(), moved.strip()) if p), [*own, *data["tables"]]
+        places.save(c, account, project, goal, change)
+        _done(c, account, row["id"], goal, next(iter(_parts({"text": mine, "tables": data["tables"]})), ""))
+        count += 1
+    return count
+
+
 # ---------- Prüfung durch die KI, im Hintergrund ----------
 def explain_later(project: str) -> None:
     if project not in _running:
@@ -235,15 +332,24 @@ def _next(project: str) -> tuple | None:
     with db.read() as c:
         row = c.execute("SELECT r.*, s.commits FROM sheet_rows r JOIN sheets s ON s.id = r.sheet WHERE s.project = ? AND s.closed IS NULL AND r.search = 'waiting' AND r.status = 'open' ORDER BY s.n DESC, r.n LIMIT 1",
                         (project,)).fetchone()
-        return row and (dict(row), places.in_books(c, project))
+        if not row:
+            return None
+        core = books.working(c, project, CORE)
+        hints = {t["id"]: t["hint"] for t in links.flat(books.templates(c)[CORE])}
+        topics = [{"id": t["id"], "nr": f"{i}{f'.{j}' if j else ''}", "title": t["title"], "hint": hints[t["id"]], "over": ch["title"] if j else ""} for i, ch in enumerate(core["chapters"], 1) for j, t in enumerate([ch, *ch.get("sections", [])])]
+        return dict(row), [] if row["kind"] == "section" else places.in_books(c, project), topics
 
 
 async def _explain(project: str) -> None:
     broken = ""
     while todo := await asyncio.to_thread(_next, project):
-        row, everything = todo
+        row, everything, topics = todo
         says, spots, note, state, topic = row["says"], [], "", "done", ""
         try:
+            if row["kind"] == "section":
+                topic, note, broken = await _find_topic(row, topics, broken)
+                await asyncio.to_thread(_store, row, says, spots, note, state, topic)
+                continue
             if broken:
                 raise llm.LLMAnswerError(broken)
             answer = await llm.ask("llm-code-change", llm.code_change_messages(row["path"], row["detail"], [c["title"] for c in json.loads(row["commits"])]), llm.settings())
@@ -271,15 +377,20 @@ def _store(row: dict, says: str, spots: list[dict], note: str, state: str, topic
                   (says, db.dumps(keep), note, state, topic, says if says != row["says"] and "keine Auswirkung" not in note else "", row["id"]))
 
 
+def _json(text: str) -> dict:
+    try:
+        found = json.JSONDecoder().raw_decode(text[text.index("{"):])[0]
+    except ValueError:
+        found = None
+    if not isinstance(found, dict):
+        raise llm.LLMAnswerError("Die KI hat nicht im erwarteten Format geantwortet.")
+    return found
+
+
 def read_change(text: str) -> dict:
     """Antwort der KI: {says, matters}."""
-    found = None
-    if (at := text.find("{")) >= 0:
-        try:
-            found = json.JSONDecoder().raw_decode(text[at:])[0]
-        except ValueError:
-            pass
-    if not isinstance(found, dict) or not isinstance(found.get("aussage"), str):
+    found = _json(text)
+    if not isinstance(found.get("aussage"), str):
         raise llm.LLMAnswerError("Die KI hat nicht im erwarteten Format geantwortet.")
     return {"says": " ".join(found["aussage"].split())[:600], "matters": found.get("dokumentation") is not False}
 
@@ -319,7 +430,7 @@ def _rows(c, sheet: dict, docs: Docs, people: dict[str, str], levels: dict[str, 
         spots = [{**s, "index": i, "gone": (s["topic"], s["text"]) not in docs.known, "can": levels.get(s["book"], 0) >= books.EDIT, "where": nr.get(s["topic"], {"nr": "", "title": s["topic"], "book": s["book"]})}
                  for i, s in enumerate(json.loads(r["spots"])) if levels.get(s["book"], 0) >= books.COMMENT]
         rows.append({**{k: r[k] for k in ("id", "n", "kind", "change", "title", "says", "detail", "path", "line", "suggestion", "search", "note", "reason", "at")}, "state": state, "spots": spots,
-                     "slot": json.loads(r["slot"]) if r["slot"] else None, "who": people.get(r["who"], ""), "topic": r["topic"], "where": nr.get(r["topic"]), "found": {"id": topic, **nr[topic]} if topic in nr else None})
+                     "slot": json.loads(r["slot"]) if r["slot"] else None, "data": json.loads(r["data"]) if r["data"] else None, "filled": r["kind"] == "section" and bool(docs.topics.get(r["topic"], "").strip()), "who": people.get(r["who"], ""), "topic": r["topic"], "where": nr.get(r["topic"]), "found": {"id": topic, **nr[topic]} if topic in nr else None})
     return rows
 
 
@@ -455,10 +566,14 @@ def place(row: dict) -> str:
         return f"Steht in {name(row['found'])}"
     if row["spots"]:
         return "\n".join(dict.fromkeys(name(s["where"]) + (f": {s['reason']}" if s["reason"] else "") for s in row["spots"]))
+    if row["data"] and row["where"]:
+        return f"Passt in {name(row['where'])}" + (f"\n{row['note']}" if row["note"] else "")
     return f"Fehlt in {name(row['where'])}" if row["where"] else row["note"] if row["note"] or row["state"] != "open" else "Passt zu keinem Kapitel"
 
 
 def _proposal(row: dict) -> str:
+    if row["data"]:
+        return "\n\n".join(tables.words(row["data"]))
     if row["slot"]:
         return "Neue Zeile: " + " | ".join(row["slot"]["cells"])
     return "\n".join(s["suggestion"] for s in row["spots"] if s["suggestion"]) or row["suggestion"]
@@ -466,8 +581,8 @@ def _proposal(row: dict) -> str:
 
 def excel(sheet: dict, project: str) -> bytes:
     n = sheet["counts"]
-    about = [f"Delta-Sheet {sheet['n']}, {project}", f"{SOURCES[sheet['source']]}: {sheet['name']}", f"Stand {sheet['before'] or 'leer'} → {sheet['after']}, eingelesen {sheet['at'][:16].replace('T', ' ')} UTC von {sheet['who']}",
-             f"{n['total']} Änderungen: {n['done']} dokumentiert, {n['open']} offen, {n['ignored']} nicht relevant" + (f", {n['later']} im neueren Blatt" if n["later"] else ""),
+    about = [f"Delta-Sheet {sheet['n']}, {project}", f"{SOURCES[sheet['source']]}: {sheet['name']}", (f"Stand {sheet['before'] or 'leer'} → {sheet['after']}, " if sheet["after"] else "") + f"eingelesen {sheet['at'][:16].replace('T', ' ')} UTC von {sheet['who']}",
+             f"{n['total']} Zeilen: {n['done']} dokumentiert, {n['open']} offen, {n['ignored']} nicht relevant" + (f", {n['later']} im neueren Blatt" if n["later"] else ""),
              f"Abgeschlossen {sheet['closed'][:16].replace('T', ' ')} UTC von {sheet['closer']}" + (f", Release {sheet['release']}" if sheet["release"] else "") if sheet["closed"] else "Noch nicht abgeschlossen"]
     rows = [[str(r["n"]), CHANGES[r["change"]], r["title"], f"{r['path']}:{r['line']}" if r["path"] else "", r["says"], place(r), _proposal(r), STATES[r["state"]], r["who"], (r["at"] or "")[:16].replace("T", " "), r["reason"]]
             for r in sheet["rows"]]

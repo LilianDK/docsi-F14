@@ -40,6 +40,9 @@ async def chat(req: Request):
         return {"choices": [{"message": {"content": json.dumps({"stellen": rows}, ensure_ascii=False)}, "finish_reason": "stop"}]}
     if prompt.startswith("<ergebnis>"):   # Eingang: Ergebnis als Absatz formulieren
         return {"choices": [{"message": {"content": "Die App nutzt ab der nächsten Version den Port 8780."}, "finish_reason": "stop"}]}
+    if "<handbuch>" in prompt:   # Abschnitt aus einer alten Datei einordnen
+        answer = {"abschnitt": "" if "Vertrieb" in prompt else "kern-administration", "grund": "Beschreibt eine Aufgabe der Verwaltung."}
+        return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}]}
     if "<diff>" in prompt:   # Code-Abgleich: eine Änderung erklären
         answer = {"aussage": "Im Eingang bleiben beim Ändern alle Zeilen erhalten.", "dokumentation": "inbox" in prompt.split("</datei>")[0]}
         return {"choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}]}

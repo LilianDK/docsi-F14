@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS sheet_rows (
   id TEXT PRIMARY KEY, sheet TEXT NOT NULL REFERENCES sheets(id) ON DELETE CASCADE, n INTEGER NOT NULL, key TEXT NOT NULL, kind TEXT NOT NULL,
   change TEXT NOT NULL, title TEXT NOT NULL, says TEXT NOT NULL, detail TEXT NOT NULL, path TEXT NOT NULL, line INTEGER NOT NULL, needs TEXT NOT NULL,
   topic TEXT NOT NULL, slot TEXT, suggestion TEXT NOT NULL, spots TEXT NOT NULL, search TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'open', written TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', who TEXT, at TEXT);
+  data TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', written TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', who TEXT, at TEXT);
 CREATE TRIGGER IF NOT EXISTS sheets_frozen BEFORE UPDATE ON sheets WHEN OLD.closed IS NOT NULL BEGIN SELECT RAISE(ABORT, 'Abgeschlossene Blätter sind unveränderlich'); END;
 CREATE TRIGGER IF NOT EXISTS sheet_rows_frozen BEFORE UPDATE ON sheet_rows WHEN (SELECT closed FROM sheets WHERE id = OLD.sheet) IS NOT NULL
   BEGIN SELECT RAISE(ABORT, 'Abgeschlossene Blätter sind unveränderlich'); END;
@@ -98,7 +98,7 @@ CREATE TRIGGER IF NOT EXISTS releases_frozen BEFORE UPDATE ON releases BEGIN SEL
 
 # Spalten, die nach der ersten Version dazukamen: CREATE TABLE IF NOT EXISTS ergänzt sie in einer vorhandenen Datenbank nicht
 ADDED = (("terms", "short", "TEXT NOT NULL DEFAULT ''"), ("terms", "note", "TEXT NOT NULL DEFAULT ''"),
-         ("projects", "removed", "TEXT"), ("projects", "remover", "TEXT"))
+         ("sheet_rows", "data", "TEXT NOT NULL DEFAULT ''"), ("projects", "removed", "TEXT"), ("projects", "remover", "TEXT"))
 
 _ready: set[Path] = set()
 

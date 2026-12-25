@@ -28,7 +28,7 @@ const Projects = { list: [] };
       ${now && (src || admin) ? `<section><h2>Code von ${esc(now.name)}</h2>
         ${src?.modules ? `<p>${src.modules} ${src.modules === 1 ? "Modul" : "Module"} eingelesen.</p>${coverage(src.coverage)}${src.notes.length ? `<details><summary>Hinweise beim Einlesen: ${src.notes.length}</summary><ul>${src.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}` : "<p>Noch kein Code eingelesen.</p>"}
         <p class="acts">${admin ? `<label class="link">${src?.modules ? "Neuen Stand einlesen" : "Code einlesen"}<input id="project-source" type="file" multiple accept=".zip,.py,.pyi"></label>` : ""}
-        ${Store.level("kern") > 2 ? '<a class="link" href="#abgleich">Code-Abgleich</a>' : ""}
+        ${Store.level("kern") > 2 ? '<a class="link" href="#abgleich">Abgleich mit Code und Dokumenten</a>' : ""}
         ${src?.modules ? '<button type="button" class="link" data-export>Vollständige Dokumentation mit Code-Referenz als Sphinx-Projekt</button>' : ""}
         ${admin ? `<a class="link" href="#zugriff">Zugriff verwalten</a><button type="button" class="link" data-ask="${now.id}">Projekt löschen</button>` : ""}</p>${asked === now.id ? confirm(now) : ""}</section>` : ""}
       ${now && Store.books.some(b => b.level > 2) ? `<section><h2>Wortliste</h2><p>Welche Wörter in ${esc(now.name)} gelten. Die Schreibhilfe und die KI richten sich danach.</p><p class="acts"><a class="link" href="#woerter">Wortliste öffnen</a></p></section>` : ""}
