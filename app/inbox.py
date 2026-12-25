@@ -22,15 +22,13 @@ import conflicts
 import database as db
 import links
 import llm
+import spots as places
 import style
 import tables
-from api.common import LLM_ERRORS
 
 KINDS = {"decision": "Entscheidung", "requirement": "Anforderung", "risk": "Risiko", "assumption": "Annahme", "issue": "Problem"}
 # Vorschlag, wohin ein Ergebnis gehört. Ein Risiko hat in der Gliederung keinen festen Platz
 TARGETS = {"decision": "kern-entscheidungen", "requirement": "kern-stakeholder", "assumption": "kern-arch-ueberblick", "issue": "kern-problemloesung"}
-MAX_TEXT = 200_000        # Zeichen je Abschnitt, wie in api/writing.py
-MAX_WITHOUT_AI = 4        # so viele Stellen zeigt die App höchstens, wenn kein Modell sie geprüft hat
 MAX_ENTRIES = 5000        # je Projekt
 _running: dict[str, asyncio.Task] = {}   # Projekt -> laufende Suche
 _log = logging.getLogger(__name__)
@@ -147,9 +145,9 @@ def _next(project: str) -> tuple[dict, list[dict], set] | None:
         row = c.execute(f"SELECT * FROM inbox WHERE project = ? AND search = 'waiting' AND status = 'open' ORDER BY CASE term {order} END, at LIMIT 1", (project,)).fetchone()
         if not row:
             return None
-        spots = [{**s, "book": b} for b in books.templates(c) for s in conflicts.passages(books.working(c, project, b))]
+        found = places.in_books(c, project)
         decided = {(r["topic"], r["text"]) for r in c.execute("SELECT topic, text FROM inbox_spots WHERE entry = ?", (row["id"],))}
-    return dict(row), spots, decided
+    return dict(row), found, decided
 
 
 async def _search(project: str) -> None:
@@ -165,32 +163,8 @@ async def _search(project: str) -> None:
         await asyncio.to_thread(_store, entry, [s for s in found if (s["topic"], s["text"]) not in decided], state, note)
 
 
-PARTLY = "Einen Teil der Stellen hat die KI nicht geprüft. Mit „Neu suchen“ versucht sie es noch einmal."
-
-
 async def _look(entry: dict, spots: list[dict], broken: str) -> tuple[list[dict], str, str, str]:
-    """(Stellen, Stand der Suche, Hinweis, warum die KI ausfällt). Ohne KI gibt es nur Stellen mit denselben Worten und kein Urteil."""
-    says = {"kind": KINDS[entry["term"]], "text": entry["text"], "quote": entry["quote"]}
-    near = await conflicts.candidates(says, spots)
-    note = broken   # Hat die KI eben nicht geantwortet, wartet nicht jedes weitere Ergebnis noch einmal auf sie
-    if near and not broken:
-        found, missed = [], near
-        for book in dict.fromkeys(s["book"] for s in near):   # ein Aufruf je Buch, das Buch ist die Rollengrenze
-            try:
-                found += await conflicts.judge(says, [s for s in near if s["book"] == book])
-                missed = [s for s in missed if s["book"] != book]
-            except LLM_ERRORS as exc:
-                note = llm.error_text(exc, llm.settings())
-                if not isinstance(exc, llm.LLMAnswerError):   # eine unverständliche Antwort sagt nichts über die nächste
-                    broken = note
-                    break
-        if len(missed) < len(near):
-            return found + conflicts.also(found, spots) + _unjudged(missed), "judged", PARTLY if missed else "", broken
-    return _unjudged(near), "words" if near else "judged", note if near else "", broken
-
-
-def _unjudged(spots: list[dict]) -> list[dict]:
-    return [{**s, "verdict": "related", "sure": False, "reason": "", "suggestion": "", "old": "", "new": ""} for s in spots if s["clear"]][:MAX_WITHOUT_AI]
+    return await places.look({"kind": KINDS[entry["term"]], "text": entry["text"], "quote": entry["quote"]}, spots, broken)
 
 
 def _store(entry: dict, found: list[dict], state: str, note: str) -> None:
@@ -221,31 +195,10 @@ def _open(c, account: dict, project: str) -> None:
     books.project_row(c, project)
 
 
-class _Texts:
-    """Die Stellen der Bücher, die ein Konto lesen darf. Damit zeigt der Eingang nur, was noch genau so dasteht."""
-
-    def __init__(self, c, account: dict, project: str):
-        self.levels = {b: n for b, n in books.levels(c, account, project).items() if n >= books.COMMENT}
-        self.spots, self.topics = {}, {}
-        for book_id, template in books.templates(c).items():
-            if book_id in self.levels:
-                book = books.working(c, project, book_id)
-                self.topics |= {t["id"]: {"nr": t["nr"], "title": t["title"], "book": template["title"]} for t in links.flat(book)}
-                self.spots |= {(s["topic"], s["text"]): s for s in conflicts.passages(book)}
-
-    def show(self, row) -> dict | None:
-        """None: Das Konto darf das Buch nicht lesen, oder den Abschnitt gibt es nicht mehr."""
-        if row["book"] not in self.levels or row["topic"] not in self.topics:
-            return None
-        now = self.spots.get((row["topic"], row["text"]))
-        return {**{k: row[k] for k in ("id", "topic", "kind", "text", "verdict", "reason", "suggestion", "status")}, "sure": bool(row["sure"]), "gone": now is None,
-                "about": now["about"] if now else "", "can": self.levels[row["book"]] >= books.EDIT, "lost": conflicts.lost(dict(row)), **self.topics[row["topic"]]}
-
-
 def read(c, account: dict, project: str) -> dict:
     """Alles für die Seite „Eingang“."""
     _open(c, account, project)
-    texts, spots = _Texts(c, account, project), {}
+    texts, spots = places.Texts(c, account, project), {}
     for row in c.execute("SELECT s.* FROM inbox_spots s JOIN inbox i ON i.id = s.entry WHERE i.project = ? AND s.status != 'dropped' ORDER BY s.at, s.rowid", (project,)):
         shown = texts.show(row)
         if shown and not (shown["gone"] and row["status"] == "found"):   # geänderte Stellen stimmen nicht mehr, „Neu suchen“ findet sie wieder
@@ -301,22 +254,12 @@ def news(c, account: dict, project: str, entry: str, use: bool) -> None:
         c.execute(f"UPDATE inbox SET {', '.join(f'{k} = ?' for k in value)}, news = NULL WHERE id = ?", (*value.values(), entry))
 
 
-def _save(c, account: dict, project: str, topic: str, change) -> None:
-    """Einen Abschnitt lesen, ändern und speichern, in einem Schritt. change(text, tables) liefert beides neu."""
-    row = c.execute("SELECT title, text, tables, rev FROM topics WHERE project = ? AND id = ?", (project, topic)).fetchone()
-    now = dict(row) if row else {"title": "", "text": "", "tables": "[]", "rev": 0}
-    text, own = change(now["text"], json.loads(now["tables"]))
-    if len(text) > MAX_TEXT:
-        raise books.Conflict("Der Abschnitt wäre damit zu lang.")
-    books.save_topic(c, account, project, topic, now["title"], text, own, now["rev"])
-
-
 def take(c, account: dict, project: str, entry: str, topic: str, text: str) -> None:
     """Als neuen Absatz ans Ende eines Abschnitts. Der Verweis auf die Besprechung steht daneben, nicht im Text."""
     _entry(c, account, project, entry)
     book = books.book_of_topic(c, topic)
     parts = tables.paragraphs(text)
-    _save(c, account, project, topic, lambda now, own: ("\n\n".join([now.rstrip(), *parts]).strip(), own))
+    places.save(c, account, project, topic, lambda now, own: ("\n\n".join([now.rstrip(), *parts]).strip(), own))
     code = parts[0].lstrip().startswith(("```", "~~~"))
     _spot(c, entry, {"book": book, "topic": topic, "kind": "code" if code else "text", "text": parts[0], "verdict": "source", "sure": True, "reason": "", "suggestion": "", "old": "", "new": ""},
           "confirmed", account["id"])
@@ -342,24 +285,7 @@ def mark(c, account: dict, project: str, spot: str, status: str) -> None:
 def apply(c, account: dict, project: str, spot: str, text: str) -> None:
     """Den Änderungsvorschlag einsetzen. Nur, wenn die Stelle noch genau einmal so dasteht."""
     row = _found(c, account, project, spot, books.EDIT)
-    gone = books.Conflict("Diese Stelle hat sich inzwischen geändert oder steht mehrfach da. Bitte dort von Hand ändern.")
-
-    def change(now: str, own: list[dict]) -> tuple[str, list[dict]]:
-        nonlocal text
-        if row["kind"] == "table":
-            hits = [r for t in own for r in t["rows"][t["head"]:] if conflicts.line(r) == row["text"]]
-            if len(hits) != 1 or not row["old"]:
-                raise gone
-            for cell in filter(None, hits[0]):
-                cell["t"] = conflicts.swap(cell["t"], row["old"], row["new"])
-            text = conflicts.line(hits[0])
-            return now, own
-        parts = tables.paragraphs(now)
-        if parts.count(row["text"]) != 1:
-            raise gone
-        text = "\n".join(line for line in text.strip().split("\n") if line.strip() or row["kind"] == "code")   # bleibt ein Absatz
-        return "\n\n".join(text if p == row["text"] else p for p in parts), own
-    _save(c, account, project, row["topic"], change)
+    text = places.replace(c, account, project, row, text)
     c.execute("UPDATE inbox_spots SET text = ?, status = 'confirmed', verdict = 'changed', reason = '', suggestion = '', old = '', new = '', who = ?, at = ? WHERE id = ?", (text, account["id"], db.now(), spot))
 
 

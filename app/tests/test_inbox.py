@@ -147,7 +147,7 @@ def test_one_unreadable_answer_does_not_lose_the_other_books(monkeypatch):
     entry = {"term": "decision", "text": "Port 8780", "quote": ""}
     found, state, note, broken = asyncio.run(inbox._look(entry, [spot("a"), spot("b"), spot("c")], ""))
     assert [(f["book"], f["verdict"]) for f in found] == [("a", "conflict"), ("c", "conflict"), ("b", "related")]
-    assert (state, note, broken) == ("judged", inbox.PARTLY, "")
+    assert (state, note, broken) == ("judged", inbox.places.PARTLY, "")
 
 
 def test_table_cell_is_changed_only_when_it_is_still_there(client, project, key, fake_llm):
