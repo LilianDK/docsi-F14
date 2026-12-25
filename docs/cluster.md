@@ -53,7 +53,8 @@ sehen, setzen Sie `langfuse.logContent: "true"`. Dann stehen Inhalte der Bücher
 
 ## 4. Argo CD
 
-1. Verbinden Sie das private GitHub-Repository in Argo CD unter **Settings > Repositories**, mit Leserecht.
+1. Das GitHub-Repository ist öffentlich, Argo CD liest es ohne Zugang. Stellen Sie es später auf privat, tragen Sie es unter
+   **Settings > Repositories** mit Leserecht ein.
 2. Legen Sie die Anwendung an: `kubectl apply -n argocd -f argocd/application.yaml`, oder mit denselben Angaben in der Oberfläche.
 3. Warten Sie, bis der Pod läuft. Der Speicher der Sicherung kann bis zur ersten Sicherung „Pending“ zeigen, das ist normal.
 
