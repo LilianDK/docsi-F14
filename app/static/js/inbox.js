@@ -27,7 +27,7 @@ const Inbox = { goal: null };
   };
   const search = e => e.search === "waiting" ? e.status === "open" ? '<p class="meta" role="status">Betroffene Stellen werden gesucht …</p>' : ""
     : e.search === "words" ? `<p class="edited">Nur nach gleichen Wörtern gesucht. Ob etwas widerspricht, hat die KI nicht geprüft. ${esc(e.note)}</p>`
-    : e.search === "failed" ? `<p class="bad">${esc(e.note)}</p>` : "";
+    : e.search === "failed" ? `<p class="bad">${esc(e.note)}</p>` : e.note ? `<p class="edited">${esc(e.note)}</p>` : "";
   const form = e => {
     const f = forms[e.id], books = [...new Set(data.topics.map(t => t.book))];
     return `<form class="take" data-form="${e.id}"><label>Abschnitt<select id="topic-${e.id}"><option value="">Bitte wählen</option>${books.map(b => `<optgroup label="${esc(b)}">${data.topics.filter(t => t.book === b).map(t => `<option value="${t.id}"${t.id === f.topic ? " selected" : ""}>${esc(t.nr)} ${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}</select></label>

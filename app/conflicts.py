@@ -144,6 +144,7 @@ Antworte nur mit einem JSON-Objekt:
 
 Regeln:
 - Lass Stellen mit "nichts" weg. Passt keine, antworte {"stellen": []}.
+- Können beide Angaben zugleich stimmen, ist es kein Widerspruch. Etwas prüfen ist nicht dasselbe wie es tun, und eine andere Person, Aufgabe oder Einstellung ist eine andere Sache.
 - "sicher" ist nur dann true, wenn beide Texte eindeutig dieselbe Sache meinen. Im Zweifel false.
 - Welche Angabe stimmt, weißt du nicht. Bei einem Widerspruch nennt grund beide Angaben.
 - "vorschlag" nur bei "widerspruch" und "betrifft": die ganze Stelle, so geändert, dass sie zum Ergebnis passt. Behalte Sprache, Auszeichnung, Links und alles andere wörtlich bei. Erwähne die Besprechung nicht. Erfinde nichts.
@@ -172,7 +173,7 @@ async def judge(says: dict, spots: list[dict]) -> list[dict]:
 def read(answer: str, says: dict, spots: list[dict]) -> list[dict]:
     """Antwort des Modells prüfen. Unbekannte Urteile und Nummern fallen weg, Links gibt es nur, wo schon welche waren."""
     try:
-        rows = json.loads(answer[answer.index("{"):answer.rindex("}") + 1])["stellen"]
+        rows = json.JSONDecoder().raw_decode(answer, answer.index("{"))[0]["stellen"]   # manche Modelle schreiben danach noch etwas
         assert isinstance(rows, list)
     except (ValueError, KeyError, TypeError, AssertionError):
         raise llm.LLMAnswerError("Die Antwort war nicht verständlich. Bitte noch einmal versuchen.") from None

@@ -54,6 +54,11 @@ def test_unreadable_answers_are_an_error(bad):
         conflicts.read(bad, SAYS, [ROW])
 
 
+def test_text_after_the_answer_does_not_matter():
+    extra = answer({"nr": 1, "urteil": "widerspruch"}) + '\nKorrektur: {"stellen": []} trifft es besser.'
+    assert [f["verdict"] for f in conflicts.read(extra, SAYS, [ROW])] == ["conflict"]
+
+
 def test_other_places_with_the_same_old_value():
     found = conflicts.read(answer({"nr": 1, "urteil": "widerspruch", "alt": "8770", "neu": "8780"}), SAYS, [ROW, TEXT])
     more = conflicts.also(found, [ROW, TEXT, {**TEXT, "text": "Version 18770"}])
