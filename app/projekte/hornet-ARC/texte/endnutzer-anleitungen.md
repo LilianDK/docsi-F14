@@ -45,3 +45,9 @@ beschreibung: Rechts stehen alle Angaben zur gewählten Referenz und die Knöpfe
 1. Klicken Sie auf „Datenpflege“.
 2. Tragen Sie das neue Kürzel ein.
 3. Klicken Sie auf „Umbenennen“.
+
+```bild
+datei: 22e2a3537a945dafbb0fbded8d23742e
+titel: Datenpflege
+beschreibung: Liste der Abteilungskürzel mit Zahl der Referenzen und einem Feld für das neue Kürzel.
+```

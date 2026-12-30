@@ -207,7 +207,7 @@
         "t": "Python"
        },
        {
-        "t": "siehe Repository"
+        "t": "3.12 im Image"
        },
        {
         "t": "Laufzeit"
@@ -296,6 +296,9 @@
         "t": "Paket"
        },
        {
+        "t": "Version"
+       },
+       {
         "t": "Wofür"
        }
       ],
@@ -303,6 +306,9 @@
        {
         "m": 1,
         "t": "fastapi"
+       },
+       {
+        "t": "ab 0.110"
        },
        {
         "t": "API"
@@ -314,6 +320,9 @@
         "t": "uvicorn"
        },
        {
+        "t": "ab 0.29"
+       },
+       {
         "t": "Webserver"
        }
       ],
@@ -321,6 +330,9 @@
        {
         "m": 1,
         "t": "pypdf"
+       },
+       {
+        "t": "ab 4.0"
        },
        {
         "t": "PDF lesen"
@@ -332,14 +344,18 @@
         "t": "python-dotenv"
        },
        {
+        "t": "ab 1.0"
+       },
+       {
         "t": "Einstellungen aus der .env"
        }
       ]
      ],
      "wide": false,
      "widths": [
-      44,
-      56
+      34,
+      22,
+      44
      ]
     }
    ]

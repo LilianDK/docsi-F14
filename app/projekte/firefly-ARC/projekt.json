@@ -88,6 +88,10 @@
        {
         "id": "ae600000000000003",
         "type": "task"
+       },
+       {
+        "id": "ae600000000000004",
+        "type": "task"
        }
       ],
       "type": "concept"
@@ -151,6 +155,11 @@
      "ae600000000000003": {
       "parent": "ae600000000000001",
       "title": "Projektreferenzen pflegen",
+      "type": "task"
+     },
+     "ae600000000000004": {
+      "parent": "ae600000000000001",
+      "title": "Alle Profile ansehen",
       "type": "task"
      }
     }
@@ -236,6 +245,10 @@
    "title": "",
    "tables": []
   },
+  "ae600000000000004": {
+   "title": "",
+   "tables": []
+  },
   "kern-abhaengigkeiten": {
    "title": "",
    "tables": [
@@ -270,7 +283,7 @@
         "t": "Python"
        },
        {
-        "t": "siehe Repository"
+        "t": "3.13 im Image, sonst ab 3.11"
        },
        {
         "t": "Laufzeit der Dienste"
@@ -281,7 +294,7 @@
         "t": "MongoDB Community"
        },
        {
-        "t": "siehe Repository"
+        "t": "nicht angegeben"
        },
        {
         "t": "Pflicht, Datenbank"
@@ -292,7 +305,7 @@
         "t": "Ollama"
        },
        {
-        "t": "siehe Repository"
+        "t": "nicht angegeben"
        },
        {
         "t": "Mitgeliefertes Sprachmodell"
@@ -336,7 +349,7 @@
         "t": "Langfuse"
        },
        {
-        "t": "siehe Repository"
+        "t": "4"
        },
        {
         "t": "Optional: Aufzeichnung, 2 bis 3 GB Arbeitsspeicher"
@@ -359,6 +372,9 @@
         "t": "Name"
        },
        {
+        "t": "Version"
+       },
+       {
         "t": "Lizenz"
        },
        {
@@ -368,6 +384,9 @@
       [
        {
         "t": "annotated-doc"
+       },
+       {
+        "t": "0.0.7"
        },
        {
         "t": "MIT"
@@ -381,6 +400,9 @@
         "t": "annotated-types"
        },
        {
+        "t": "0.8.0"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -390,6 +412,9 @@
       [
        {
         "t": "anyio"
+       },
+       {
+        "t": "4.16.0"
        },
        {
         "t": "MIT"
@@ -403,6 +428,9 @@
         "t": "backoff"
        },
        {
+        "t": "2.2.1"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -412,6 +440,9 @@
       [
        {
         "t": "certifi"
+       },
+       {
+        "t": "2026.11.20"
        },
        {
         "t": "MPL-2.0"
@@ -425,6 +456,9 @@
         "t": "charset-normalizer"
        },
        {
+        "t": "3.5.3"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -434,6 +468,9 @@
       [
        {
         "t": "click"
+       },
+       {
+        "t": "8.5.1"
        },
        {
         "t": "BSD-3-Clause"
@@ -447,6 +484,9 @@
         "t": "dnspython"
        },
        {
+        "t": "2.9.2"
+       },
+       {
         "t": "ISC"
        },
        {
@@ -456,6 +496,9 @@
       [
        {
         "t": "fastapi"
+       },
+       {
+        "t": "0.165.0"
        },
        {
         "t": "MIT"
@@ -469,6 +512,9 @@
         "t": "googleapis-common-protos"
        },
        {
+        "t": "1.76.0"
+       },
+       {
         "t": "Apache-2.0"
        },
        {
@@ -478,6 +524,9 @@
       [
        {
         "t": "h11"
+       },
+       {
+        "t": "0.16.0"
        },
        {
         "t": "MIT"
@@ -491,6 +540,9 @@
         "t": "httpcore"
        },
        {
+        "t": "1.0.9"
+       },
+       {
         "t": "BSD-3-Clause"
        },
        {
@@ -500,6 +552,9 @@
       [
        {
         "t": "httptools"
+       },
+       {
+        "t": "0.9.0"
        },
        {
         "t": "MIT"
@@ -513,6 +568,9 @@
         "t": "httpx"
        },
        {
+        "t": "0.28.1"
+       },
+       {
         "t": "BSD-3-Clause"
        },
        {
@@ -522,6 +580,9 @@
       [
        {
         "t": "idna"
+       },
+       {
+        "t": "3.22"
        },
        {
         "t": "BSD-3-Clause"
@@ -535,6 +596,9 @@
         "t": "langfuse"
        },
        {
+        "t": "5.3.0"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -544,6 +608,9 @@
       [
        {
         "t": "lxml"
+       },
+       {
+        "t": "6.2.1"
        },
        {
         "t": "BSD-3-Clause"
@@ -557,6 +624,9 @@
         "t": "opentelemetry-api"
        },
        {
+        "t": "1.46.2"
+       },
+       {
         "t": "Apache-2.0"
        },
        {
@@ -566,6 +636,9 @@
       [
        {
         "t": "opentelemetry-exporter-http-transport"
+       },
+       {
+        "t": "0.67b2"
        },
        {
         "t": "Apache-2.0"
@@ -579,6 +652,9 @@
         "t": "opentelemetry-exporter-otlp-common"
        },
        {
+        "t": "0.67b2"
+       },
+       {
         "t": "Apache-2.0"
        },
        {
@@ -588,6 +664,9 @@
       [
        {
         "t": "opentelemetry-exporter-otlp-proto-common"
+       },
+       {
+        "t": "1.46.2"
        },
        {
         "t": "Apache-2.0"
@@ -601,6 +680,9 @@
         "t": "opentelemetry-exporter-otlp-proto-http"
        },
        {
+        "t": "1.46.2"
+       },
+       {
         "t": "Apache-2.0"
        },
        {
@@ -610,6 +692,9 @@
       [
        {
         "t": "opentelemetry-proto"
+       },
+       {
+        "t": "1.46.2"
        },
        {
         "t": "Apache-2.0"
@@ -623,6 +708,9 @@
         "t": "opentelemetry-sdk"
        },
        {
+        "t": "1.46.2"
+       },
+       {
         "t": "Apache-2.0"
        },
        {
@@ -632,6 +720,9 @@
       [
        {
         "t": "opentelemetry-semantic-conventions"
+       },
+       {
+        "t": "0.67b2"
        },
        {
         "t": "Apache-2.0"
@@ -645,6 +736,9 @@
         "t": "packaging"
        },
        {
+        "t": "26.4"
+       },
+       {
         "t": "Apache-2.0 OR BSD-2-Clause"
        },
        {
@@ -654,6 +748,9 @@
       [
        {
         "t": "pip"
+       },
+       {
+        "t": "26.2.2"
        },
        {
         "t": "MIT"
@@ -667,6 +764,9 @@
         "t": "protobuf"
        },
        {
+        "t": "7.37.1"
+       },
+       {
         "t": "BSD-3-Clause"
        },
        {
@@ -676,6 +776,9 @@
       [
        {
         "t": "pydantic"
+       },
+       {
+        "t": "2.14.4"
        },
        {
         "t": "MIT"
@@ -689,6 +792,9 @@
         "t": "pydantic-core"
        },
        {
+        "t": "2.50.5"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -698,6 +804,9 @@
       [
        {
         "t": "pymongo"
+       },
+       {
+        "t": "4.20.1"
        },
        {
         "t": "Apache-2.0"
@@ -711,6 +820,9 @@
         "t": "pypdf"
        },
        {
+        "t": "7.1.1"
+       },
+       {
         "t": "BSD-3-Clause"
        },
        {
@@ -720,6 +832,9 @@
       [
        {
         "t": "python-docx"
+       },
+       {
+        "t": "1.2.0"
        },
        {
         "t": "MIT"
@@ -733,6 +848,9 @@
         "t": "python-dotenv"
        },
        {
+        "t": "1.2.4"
+       },
+       {
         "t": "BSD-3-Clause"
        },
        {
@@ -742,6 +860,9 @@
       [
        {
         "t": "python-multipart"
+       },
+       {
+        "t": "0.0.34"
        },
        {
         "t": "Apache-2.0"
@@ -755,6 +876,9 @@
         "t": "pyyaml"
        },
        {
+        "t": "6.0.5"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -764,6 +888,9 @@
       [
        {
         "t": "requests"
+       },
+       {
+        "t": "2.34.2"
        },
        {
         "t": "Apache-2.0"
@@ -777,6 +904,9 @@
         "t": "starlette"
        },
        {
+        "t": "1.11.2"
+       },
+       {
         "t": "BSD-3-Clause"
        },
        {
@@ -786,6 +916,9 @@
       [
        {
         "t": "typing-extensions"
+       },
+       {
+        "t": "4.16.0"
        },
        {
         "t": "PSF-2.0"
@@ -799,6 +932,9 @@
         "t": "typing-inspection"
        },
        {
+        "t": "0.4.5"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -808,6 +944,9 @@
       [
        {
         "t": "urllib3"
+       },
+       {
+        "t": "2.8.1"
        },
        {
         "t": "MIT"
@@ -821,6 +960,9 @@
         "t": "uvicorn"
        },
        {
+        "t": "0.54.0"
+       },
+       {
         "t": "BSD-3-Clause"
        },
        {
@@ -830,6 +972,9 @@
       [
        {
         "t": "uvloop"
+       },
+       {
+        "t": "0.24.0"
        },
        {
         "t": "MIT License"
@@ -843,6 +988,9 @@
         "t": "watchfiles"
        },
        {
+        "t": "1.3.0"
+       },
+       {
         "t": "MIT"
        },
        {
@@ -852,6 +1000,9 @@
       [
        {
         "t": "websockets"
+       },
+       {
+        "t": "17.4"
        },
        {
         "t": "BSD-3-Clause"
@@ -865,6 +1016,9 @@
         "t": "wrapt"
        },
        {
+        "t": "2.5.2"
+       },
+       {
         "t": "BSD-2-Clause"
        },
        {
@@ -874,9 +1028,10 @@
      ],
      "wide": false,
      "widths": [
-      42,
-      28,
-      30
+      36,
+      14,
+      24,
+      26
      ]
     }
    ]
@@ -3184,7 +3339,7 @@
         "t": "Passende Referenzen und aktuelle Profile finden"
        },
        {
-        "t": "Projektreferenzen pflegen"
+        "t": "Projektreferenzen pflegen, Alle Profile ansehen"
        }
       ],
       [
@@ -3906,6 +4061,14 @@
        },
        {
         "t": "Aufbau der gespeicherten Daten, für technisch Interessierte"
+       }
+      ],
+      [
+       {
+        "t": "Alle Profile"
+       },
+       {
+        "t": "Nur für Admins sichtbar"
        }
       ]
      ],

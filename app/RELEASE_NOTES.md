@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.1
+
+- Mitgelieferte Dokumentationen ergänzt: Versionen der Pakete in allen sieben, dazu die Ansicht „Alle Profile“ in firefly-ARC und das Bild „Datenpflege“ in hornet-ARC. Bereits angelegte Projekte bleiben unverändert. Wer die ergänzte Fassung möchte, liest sie auf der Seite „Projekte“ als Projektdatei ein.
+
 ### 0.27.0
 
 - **Sieben Dokumentationen sind dabei**: bloodhound-F14, emunutes-F14, firefly-ARC, hornet-ARC, leaper-ARC, probe-ARC und quackflow-F14. docsi legt sie beim ersten Start mit Release 1 an. Es sind öffentliche Fassungen ohne Angaben zu Sicherheit und internem Betrieb. Gibt es ein Projekt mit dem Namen schon, bleibt es unverändert.

@@ -395,7 +395,7 @@
         "t": "Python"
        },
        {
-        "t": "siehe Repository"
+        "t": "3.12 im Image"
        },
        {
         "t": "Laufzeit"
@@ -428,7 +428,7 @@
         "t": "Langfuse"
        },
        {
-        "t": "siehe Repository"
+        "t": "ab 3"
        },
        {
         "t": "Optional: Aufzeichnung"
@@ -451,6 +451,9 @@
         "t": "Paket"
        },
        {
+        "t": "Version"
+       },
+       {
         "t": "Wofür"
        }
       ],
@@ -458,6 +461,9 @@
        {
         "m": 1,
         "t": "fastapi"
+       },
+       {
+        "t": "0.168.4"
        },
        {
         "t": "API"
@@ -469,6 +475,9 @@
         "t": "uvicorn"
        },
        {
+        "t": "0.34.0"
+       },
+       {
         "t": "Webserver"
        }
       ],
@@ -476,6 +485,9 @@
        {
         "m": 1,
         "t": "httpx"
+       },
+       {
+        "t": "0.28.1"
        },
        {
         "t": "Anfrage an das App-Portal"
@@ -487,6 +499,9 @@
         "t": "openpyxl"
        },
        {
+        "t": "3.1.5"
+       },
+       {
         "t": "Excel"
        }
       ],
@@ -494,6 +509,9 @@
        {
         "m": 1,
         "t": "PyYAML"
+       },
+       {
+        "t": "6.0.5"
        },
        {
         "t": "YAML"
@@ -505,6 +523,9 @@
         "t": "langfuse"
        },
        {
+        "t": "5.3.0"
+       },
+       {
         "t": "Aufzeichnung"
        }
       ],
@@ -514,14 +535,18 @@
         "t": "numpy"
        },
        {
+        "t": "2.3.5"
+       },
+       {
         "t": "Wortvektoren"
        }
       ]
      ],
      "wide": false,
      "widths": [
-      44,
-      56
+      34,
+      22,
+      44
      ]
     }
    ]
