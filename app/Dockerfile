@@ -10,7 +10,7 @@ COPY requirements.txt constraints.txt ./
 RUN uv venv --python /usr/bin/python3.12 .venv && uv pip install -r requirements.txt -c constraints.txt
 RUN mkdir -p /dirs/data
 
-# Laufen: ohne Shell, ohne Paketverwaltung, als Benutzer nonroot (65532)
+# Laufen: ohne Shell, ohne apt, als Benutzer nonroot (65532)
 FROM dhi.io/python:3.12-debian13
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DATA_DIR=/data PATH=/srv/.venv/bin:$PATH
 WORKDIR /srv

@@ -22,7 +22,7 @@ docker compose logs app     # zeigt beim ersten Start den Einrichtungscode
 
 Dann http://localhost:8770/#einrichten-CODE öffnen und das erste Konto anlegen. Es verwaltet Projekte, Zielgruppen und Zugriff.
 
-Das Image baut auf [Docker Hardened Images](https://docs.docker.com/dhi/) auf. Es enthält keine Shell und keine Paketverwaltung und läuft als
+Das Image baut auf [Docker Hardened Images](https://docs.docker.com/dhi/) auf. Es enthält keine Shell und kein apt und läuft als
 Benutzer `nonroot` (65532) mit schreibgeschütztem Dateisystem. Unter Linux muss der Ordner `data` diesem Benutzer gehören
 (`sudo chown -R 65532:65532 data`), oder Sie setzen in der `.env` `APP_USER` auf Ihre eigene Kennung, zum Beispiel `1000:1000`.
 `bash tools/image_pruefen.sh <Image>` prüft ein fertiges Image, im Ablauf auf GitHub geschieht das vor jedem Hochladen.

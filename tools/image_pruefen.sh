@@ -8,7 +8,8 @@ fehler() { echo "FEHLER: $1"; docker logs "$name" 2>&1 | tail -40 || true; exit 
 
 nutzer=$(docker image inspect -f '{{.Config.User}}' "$image")
 case "$nutzer" in ""|0|0:*|root*) fehler "Das Image läuft als root." ;; esac
-for programm in "sh -c :" "bash -c :" "apt-get --version" "pip --version"; do
+# pip bringt die gehärtete Grundlage selbst mit
+for programm in "sh -c :" "bash -c :" "apt-get --version"; do
   read -r befehl argumente <<<"$programm"
   if docker run --rm --entrypoint "$befehl" "$image" $argumente >/dev/null 2>&1; then fehler "$befehl ist im Image."; fi
 done
