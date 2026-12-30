@@ -1,6 +1,6 @@
 quackflow-F14 liest Werte aus PDF-Dokumenten und stellt sie als Tabelle dar. Welche Werte gesucht werden, legen die Nutzenden als Variablen fest. Ein Sprachmodell (LLM) im eigenen Netz oder einfache Suchmuster lesen die Werte aus. Das Ergebnis lässt sich als Excel-Datei ausgeben.
 
-Beschrieben ist die Version 1.16.0.
+Beschrieben ist die Version 1.16.2.
 
 **Zum System gehören**
 
