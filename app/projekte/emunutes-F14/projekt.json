@@ -1,0 +1,4703 @@
+{
+ "format": 1,
+ "name": "emunutes-F14",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae300000000000001",
+      "sections": [
+       {
+        "id": "ae300000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae300000000000003",
+        "type": "task"
+       },
+       {
+        "id": "ae300000000000004",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-administration",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae300000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae300000000000002": {
+      "parent": "ae300000000000001",
+      "title": "Aufnehmen und hochladen",
+      "type": "task"
+     },
+     "ae300000000000003": {
+      "parent": "ae300000000000001",
+      "title": "Protokoll prüfen und exportieren",
+      "type": "task"
+     },
+     "ae300000000000004": {
+      "parent": "ae300000000000001",
+      "title": "Kodierprofile",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "ae300000000000001": {
+   "title": "",
+   "tables": []
+  },
+  "ae300000000000002": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schaltflächen und Anzeigen während der Aufnahme",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Element"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Meeting beenden"
+       },
+       {
+        "t": "Beendet die Aufnahme und startet zweite Iteration und Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Pause, Fortsetzen"
+       },
+       {
+        "t": "Unterbricht die Aufnahme und setzt sie fort"
+       }
+      ],
+      [
+       {
+        "t": "Verkleinern"
+       },
+       {
+        "t": "Macht die übrige App während der Aufnahme bedienbar"
+       }
+      ],
+      [
+       {
+        "t": "Verwerfen"
+       },
+       {
+        "t": "Löscht die Aufnahme nach einem zweiten Klick"
+       }
+      ],
+      [
+       {
+        "t": "Pegel"
+       },
+       {
+        "t": "Zeigt, ob Ton ankommt"
+       }
+      ],
+      [
+       {
+        "t": "Erkennung"
+       },
+       {
+        "t": "Wie sicher Whisper zuletzt war: gut, mittel oder schwach"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      74
+     ]
+    }
+   ]
+  },
+  "ae300000000000003": {
+   "title": "",
+   "tables": []
+  },
+  "ae300000000000004": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Vorlagen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Profil"
+       },
+       {
+        "t": "Kategorien"
+       }
+      ],
+      [
+       {
+        "t": "Besprechung"
+       },
+       {
+        "t": "Beschluss, Aufgabe, Offene Frage, Information"
+       }
+      ],
+      [
+       {
+        "t": "Auditgespräch"
+       },
+       {
+        "t": "Abweichung, Nachweis, Maßnahme, Risiko, Offene Frage, Umsetzung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      78
+     ]
+    },
+    {
+     "caption": "Angaben je Kategorie",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Angabe"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Pflicht, im Profil eindeutig"
+       }
+      ],
+      [
+       {
+        "t": "Definition"
+       },
+       {
+        "t": "Pflicht: Welche Aussagen gehören dazu?"
+       }
+      ],
+      [
+       {
+        "t": "Ankerbeispiel"
+       },
+       {
+        "t": "Typische Textstelle"
+       }
+      ],
+      [
+       {
+        "t": "Kodierregel"
+       },
+       {
+        "t": "Wann zählt eine Stelle dazu, wann nicht?"
+       }
+      ],
+      [
+       {
+        "t": "Im Protokoll"
+       },
+       {
+        "t": "Darstellung der Einträge"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      78
+     ]
+    },
+    {
+     "caption": "Darstellung im Protokoll",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Ein Stichpunkt je Eintrag"
+       }
+      ],
+      [
+       {
+        "t": "Tabelle mit Zuständigkeit und Frist"
+       },
+       {
+        "t": "Spalten Was, Wer und Bis wann"
+       }
+      ],
+      [
+       {
+        "t": "Nach Themen gebündelt"
+       },
+       {
+        "t": "Das LLM bildet Themen und ordnet die Punkte zu"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      40,
+      60
+     ]
+    }
+   ]
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was emunutes-F14 voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Start auf einem Rechner"
+       }
+      ],
+      [
+       {
+        "t": "Python"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Laufzeit beider Dienste, im Container enthalten"
+       }
+      ],
+      [
+       {
+        "t": "ffmpeg"
+       },
+       {
+        "t": "aus dem Basis-Image"
+       },
+       {
+        "t": "Umwandlung hochgeladener Dateien im Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "Whisper-Server"
+       },
+       {
+        "t": "/v1/audio/transcriptions"
+       },
+       {
+        "t": "Pflicht. Am besten mit dem Antwortformat verbose_json"
+       }
+      ],
+      [
+       {
+        "t": "LLM-Server"
+       },
+       {
+        "t": "/v1/chat/completions"
+       },
+       {
+        "t": "Pflicht. Zum Beispiel Ollama, vLLM oder LM Studio"
+       }
+      ],
+      [
+       {
+        "t": "speaches"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Optional: Whisper als Container in diesem Projekt"
+       }
+      ],
+      [
+       {
+        "t": "Ollama"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Optional: LLM als Container in diesem Projekt"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "mit MediaRecorder und AudioWorklet"
+       },
+       {
+        "t": "Aufnahme über das Mikrofon, nur über HTTPS oder localhost"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Betrieb im Cluster"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      24,
+      50
+     ]
+    },
+    {
+     "caption": "Python-Pakete und Lizenzen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Lizenz"
+       },
+       {
+        "t": "Dienst"
+       }
+      ],
+      [
+       {
+        "t": "annotated-types"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "anyio"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "backoff"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "certifi"
+       },
+       {
+        "t": "MPL-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "charset-normalizer"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "click"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "fastapi"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "googleapis-common-protos"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "h11"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "httpcore"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "httptools"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "httpx"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "idna"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "langfuse"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-api"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-http-transport"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-http"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-proto"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-sdk"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-semantic-conventions"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "packaging"
+       },
+       {
+        "t": "Apache-2.0 OR BSD-2-Clause"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "pip"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "protobuf"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "pydantic"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "pydantic_core"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "python-dotenv"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "python-multipart"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "PyYAML"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "requests"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "starlette"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "typing-inspection"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "typing_extensions"
+       },
+       {
+        "t": "PSF-2.0"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "urllib3"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ],
+      [
+       {
+        "t": "uvicorn"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "uvloop"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "watchfiles"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "websockets"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Haupt-API und Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "t": "wrapt"
+       },
+       {
+        "t": "BSD-2-Clause"
+       },
+       {
+        "t": "Haupt-API"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      28,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-administration": {
+   "title": "",
+   "tables": []
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Whisper und LLM",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "WHISPER_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse des Whisper-Servers, mit /v1 am Ende"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "WHISPER_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "openai/whisper-large-v3"
+       },
+       {
+        "t": "Name des Modells auf dem Server"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "WHISPER_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "API-Schlüssel, falls der Server einen verlangt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "WHISPER_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "600"
+       },
+       {
+        "t": "Sekunden je Abschnitt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "WHISPER_CHUNK_SECONDS"
+       },
+       {
+        "m": 1,
+        "t": "300"
+       },
+       {
+        "t": "Länge der Abschnitte bei hochgeladenen Dateien, 60 bis 1800"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse des LLM-Servers, mit /v1 am Ende"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "gemma4"
+       },
+       {
+        "t": "Name des Modells auf dem Server"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "API-Schlüssel, falls der Server einen verlangt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TEMPERATURE"
+       },
+       {
+        "m": 1,
+        "t": "0"
+       },
+       {
+        "t": "Je höher, desto freier antwortet das Modell"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "600"
+       },
+       {
+        "t": "Sekunden je Anfrage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MAX_CHARS"
+       },
+       {
+        "m": 1,
+        "t": "12000"
+       },
+       {
+        "t": "Größe der Abschnitte für die Kodierung, passend zum Kontextfenster"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_JSON_MODE"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "false fragt immer ohne response_format"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      32,
+      40
+     ]
+    },
+    {
+     "caption": "App und Images",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "APP_PORT"
+       },
+       {
+        "m": 1,
+        "t": "8766"
+       },
+       {
+        "t": "Port auf dem Rechner, nur Docker Compose"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "MAX_UPLOAD_MB"
+       },
+       {
+        "m": 1,
+        "t": "1000"
+       },
+       {
+        "t": "Größte erlaubte Datei"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DATA_DIR"
+       },
+       {
+        "m": 1,
+        "t": "/data"
+       },
+       {
+        "t": "Datenordner. Docker Compose bindet dafür ./data ein"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DOCKERHUB_USER"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Benutzer, unter dem die Images liegen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "TAG"
+       },
+       {
+        "m": 1,
+        "t": "latest"
+       },
+       {
+        "t": "Stand der Images"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      32,
+      40
+     ]
+    },
+    {
+     "caption": "Langfuse, optional",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_PUBLIC_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Aufgezeichnet wird nur, wenn beide Schlüssel gesetzt sind"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_SECRET_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Zweiter Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse von Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_ENVIRONMENT"
+       },
+       {
+        "m": 1,
+        "t": "default"
+       },
+       {
+        "t": "Name der Umgebung in Langfuse"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      32,
+      40
+     ]
+    },
+    {
+     "caption": "Weitere Helm-Werte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "image.tag"
+       },
+       {
+        "t": "setzt der Workflow"
+       },
+       {
+        "t": "Stand beider Images"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.enabled"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "false: Daten gehen mit dem Pod verloren"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.size"
+       },
+       {
+        "m": 1,
+        "t": "5Gi"
+       },
+       {
+        "t": "Größe des Datenspeichers"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.storageClass"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Leer: Standard des Clusters"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "resources"
+       },
+       {
+        "t": "Speicher höchstens 1Gi je Dienst"
+       },
+       {
+        "t": "Anforderungen und Grenzen der Pods"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      32,
+      40
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Besprechung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "created, updated"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "Angelegt und zuletzt geändert"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "title"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Höchstens 200 Zeichen. Leer: Das LLM schlägt einen Titel vor"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "date"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "JJJJ-MM-TT. Leer: der heutige Tag"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "participants"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Teilnehmende, höchstens 1000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "terms"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Namen und Fachbegriffe, höchstens 1000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "language"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "de, en oder leer für automatische Erkennung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "filename"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name der hochgeladenen Datei, sonst leer"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "profile"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kennung des Kodierprofils"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "status, progress"
+       },
+       {
+        "t": "Text, Liste"
+       },
+       {
+        "t": "Stand der Verarbeitung und Fortschritt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "error"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Grund eines Abbruchs"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "live_error, coding_error"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Störung von Whisper oder LLM während der Aufnahme"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "notes"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Hinweise, zum Beispiel auf ein zu kleines Kontextfenster"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "parts, parts_done"
+       },
+       {
+        "t": "Liste, Zahl"
+       },
+       {
+        "t": "Abschnitte der Aufnahme und wie viele davon fertig sind"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "complete"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Alle Abschnitte sind angekommen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "coded"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "So viele Absätze hat die erste Iteration bearbeitet"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "empty"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Im zuletzt kodierten Abschnitt gab es keine inhaltliche Aussage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "whisper_model"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Modell, mit dem transkribiert wurde"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "transcript"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Absätze der Rohfassung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "iterations"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Erste und zweite Iteration"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "minutes"
+       },
+       {
+        "t": "Objekt"
+       },
+       {
+        "t": "Protokoll, leer bis es fertig ist"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      18,
+      62
+     ]
+    },
+    {
+     "caption": "Absatz der Rohfassung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "start, end"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Beginn und Ende in Sekunden"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Gesprochener Text"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "quality"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "gut, mittel, schwach oder leer, wenn der Server keinen Wert liefert"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      18,
+      62
+     ]
+    },
+    {
+     "caption": "Iteration",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "number"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "1 oder 2"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "created"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "Beginn der Iteration"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm_model"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Modell, das kodiert hat"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "profile"
+       },
+       {
+        "t": "Objekt"
+       },
+       {
+        "t": "Kopie des Kodierprofils zu diesem Zeitpunkt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "codings"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Kodierungen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "themes"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Nur erste Iteration: Themen mit key, name, text und merged"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "summaries"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Nur zweite Iteration: Zusammenfassung je Kategorie"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      18,
+      62
+     ]
+    },
+    {
+     "caption": "Kodierung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kategorie"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Schlüssel der Kategorie oder des Themas"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "zitat"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Wörtliche Textstelle"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "paraphrase"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Inhalt in einem kurzen Satz"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "generalisierung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kernaussage, nur zweite Iteration"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "verantwortlich, frist"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Nur wenn sie genannt wurden, nur zweite Iteration"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "zeit"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Beginn des Absatzes in Sekunden, leer ohne Textstelle"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "belegt"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Das Zitat steht wörtlich in der Rohfassung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      18,
+      62
+     ]
+    },
+    {
+     "caption": "Protokoll",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "titel"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Vorschlag des LLM"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "zusammenfassung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Anlass, Inhalte und Ergebnis"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "listen"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Je Kategorie ihre Einträge, zum Beispiel Beschlüsse und Aufgaben"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "themen"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Themen mit Titel und Punkten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "belege"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Je Eintrag die Nummern der Kodierungen, auf die er sich stützt"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      18,
+      62
+     ]
+    },
+    {
+     "caption": "Kodierprofil und Kategorie",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "standard, audit oder eine zufällige Kennung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Pflicht, höchstens 60 Zeichen, je Browser eindeutig"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "description"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Höchstens 200 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "system_prompt"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Höchstens 20000 Zeichen. Leer: Text der Vorlage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "categories"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "1 bis 20 Kategorien"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "key"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Schlüssel der Kategorie, bleibt beim Umbenennen gleich"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "form"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "liste, aufgaben oder themen: Darstellung im Protokoll"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "definition"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Pflicht, höchstens 500 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "example, rule"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Ankerbeispiel und Kodierregel, je höchstens 500 Zeichen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      18,
+      62
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Aufnahme"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "WAV, 16 kHz, mono, 16 Bit, alle 8 bis 28 Sekunden"
+       }
+      ],
+      [
+       {
+        "t": "Datei hochladen"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Audio oder Video, einmal je Datei, höchstens MAX_UPLOAD_MB"
+       }
+      ],
+      [
+       {
+        "t": "Datei teilen"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Audio-Dienst"
+       },
+       {
+        "t": "Datei hin, ZIP mit WAV-Abschnitten und manifest.json zurück"
+       }
+      ],
+      [
+       {
+        "t": "Transkription"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Whisper"
+       },
+       {
+        "t": "WAV hin, JSON zurück, je Abschnitt mit Ton"
+       }
+      ],
+      [
+       {
+        "t": "Kodierung und Protokoll"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "LLM"
+       },
+       {
+        "t": "JSON hin und zurück, mehrere Anfragen je Besprechung"
+       }
+      ],
+      [
+       {
+        "t": "Export"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "HTML oder JSON, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Messwerte"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "Je KI-Aufruf, nur mit eingetragenen Schlüsseln"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      18,
+      18,
+      42
+     ]
+    }
+   ]
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenobjekte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entität"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Gehört zu"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "Trennt die Daten je Browser"
+       },
+       {
+        "t": "steht für sich"
+       }
+      ],
+      [
+       {
+        "t": "Besprechung"
+       },
+       {
+        "t": "Ein Gespräch mit Angaben, Stand und Ergebnis"
+       },
+       {
+        "t": "Browser"
+       }
+      ],
+      [
+       {
+        "t": "Abschnitt der Aufnahme"
+       },
+       {
+        "t": "Stück Ton als WAV, bis es transkribiert ist"
+       },
+       {
+        "t": "Besprechung"
+       }
+      ],
+      [
+       {
+        "t": "Absatz"
+       },
+       {
+        "t": "Stück der Rohfassung mit Zeitmarken und Erkennungsqualität"
+       },
+       {
+        "t": "Besprechung"
+       }
+      ],
+      [
+       {
+        "t": "Iteration"
+       },
+       {
+        "t": "Ein Durchgang der Kodierung samt dem Profil, das dabei galt"
+       },
+       {
+        "t": "Besprechung"
+       }
+      ],
+      [
+       {
+        "t": "Kodierung"
+       },
+       {
+        "t": "Textstelle mit Zitat, Paraphrase und Kategorie oder Thema"
+       },
+       {
+        "t": "Iteration"
+       }
+      ],
+      [
+       {
+        "t": "Thema"
+       },
+       {
+        "t": "In der ersten Iteration aus dem Gespräch gebildet, mit Zusammenfassung"
+       },
+       {
+        "t": "Iteration"
+       }
+      ],
+      [
+       {
+        "t": "Protokoll"
+       },
+       {
+        "t": "Zusammenfassung, Listen und Themen mit Verweisen auf Kodierungen"
+       },
+       {
+        "t": "Besprechung"
+       }
+      ],
+      [
+       {
+        "t": "Kodierprofil"
+       },
+       {
+        "t": "Kategorien und System-Prompt"
+       },
+       {
+        "t": "Browser"
+       }
+      ],
+      [
+       {
+        "t": "Kategorie"
+       },
+       {
+        "t": "Definition, Ankerbeispiel, Kodierregel und Form im Protokoll"
+       },
+       {
+        "t": "Kodierprofil"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      50,
+      30
+     ]
+    },
+    {
+     "caption": "Werte im Feld status",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "aufnahme"
+       },
+       {
+        "t": "Die Aufnahme läuft. Ohne neuen Abschnitt seit 90 Sekunden gilt sie als unterbrochen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "wartet"
+       },
+       {
+        "t": "Die Verarbeitung beginnt gleich"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "audio"
+       },
+       {
+        "t": "Der Audio-Dienst teilt die hochgeladene Datei"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "transkription"
+       },
+       {
+        "t": "Whisper wandelt die Abschnitte um"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kodierung1"
+       },
+       {
+        "t": "Die erste Iteration holt Fehlendes nach"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kodierung2"
+       },
+       {
+        "t": "Die zweite Iteration läuft"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "reduktion"
+       },
+       {
+        "t": "Zusammenfassungen und Protokoll entstehen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "fertig"
+       },
+       {
+        "t": "Das Protokoll ist da"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "fehler"
+       },
+       {
+        "t": "Die Verarbeitung ist abgebrochen, der Grund steht im Feld error"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       },
+       {
+        "t": "Fundstelle"
+       }
+      ],
+      [
+       {
+        "t": "Whisper und LLM über OpenAI-kompatible Schnittstellen"
+       },
+       {
+        "t": "Beide Modelle bleiben austauschbar und laufen auf eigenen Servern"
+       },
+       {
+        "t": "README"
+       }
+      ],
+      [
+       {
+        "t": "Eigener Audio-Dienst"
+       },
+       {
+        "t": "Er wandelt Dateien um und speichert nichts dauerhaft"
+       },
+       {
+        "m": 1,
+        "t": "audio/main.py"
+       }
+      ],
+      [
+       {
+        "t": "Aufnahme in kurzen Abschnitten"
+       },
+       {
+        "t": "Der Mitschnitt läuft mit, und bei Ausfall der Verbindung geht wenig verloren"
+       },
+       {
+        "m": 1,
+        "t": "sender.js"
+       }
+      ],
+      [
+       {
+        "t": "Zwei Iterationen"
+       },
+       {
+        "t": "Themen entstehen frei aus dem Gespräch, das Profil gilt danach für das ganze Material"
+       },
+       {
+        "m": 1,
+        "t": "llm/prompts.py"
+       }
+      ],
+      [
+       {
+        "t": "Zitate prüft die App, nicht das LLM"
+       },
+       {
+        "t": "Erfundene Zitate werden erkannt und gekennzeichnet"
+       },
+       {
+        "m": 1,
+        "t": "llm/answer.py"
+       }
+      ],
+      [
+       {
+        "t": "Vergessene Einträge werden ergänzt"
+       },
+       {
+        "t": "Beschlüsse, Aufgaben und offene Fragen sollen bei der Reduktion nicht verloren gehen"
+       },
+       {
+        "m": 1,
+        "t": "llm/answer.py"
+       }
+      ],
+      [
+       {
+        "t": "Eine Anfrage je Dienst zur Zeit"
+       },
+       {
+        "t": "Ein Mitschnitt kommt auch neben einer langen Datei voran"
+       },
+       {
+        "m": 1,
+        "t": "gate.py"
+       }
+      ],
+      [
+       {
+        "t": "Dateien statt Datenbank, ein Pod"
+       },
+       {
+        "t": "Der Datenspeicher lässt nur einen schreibenden Pod zu"
+       },
+       {
+        "t": "Helm-Chart"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      46,
+      22
+     ]
+    }
+   ]
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen zu Whisper, LLM und Verarbeitung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„… nicht erreichbar: keine Verbindung innerhalb von 10 Sekunden.“"
+       },
+       {
+        "t": "Adresse falsch oder Server aus"
+       }
+      ],
+      [
+       {
+        "t": "„… hat nicht rechtzeitig geantwortet“"
+       },
+       {
+        "t": "Zeitgrenze WHISPER_TIMEOUT oder LLM_TIMEOUT überschritten"
+       }
+      ],
+      [
+       {
+        "t": "„… lehnt den Zugriff ab (401)“"
+       },
+       {
+        "t": "API-Schlüssel fehlt, ist falsch oder abgelaufen. Der Text nennt Hinweise zur Form"
+       }
+      ],
+      [
+       {
+        "t": "„Das Modell … fehlt auf dem Server …“"
+       },
+       {
+        "t": "Der Name des Modells ist dort nicht bekannt"
+       }
+      ],
+      [
+       {
+        "t": "„Whisper-Fehler 413: Der Abschnitt ist dem Server zu groß.“"
+       },
+       {
+        "t": "WHISPER_CHUNK_SECONDS ist zu groß"
+       }
+      ],
+      [
+       {
+        "t": "„abgeschnitten, das Kontextfenster des Modells ist zu klein“"
+       },
+       {
+        "t": "LLM_MAX_CHARS passt nicht zum Kontext des Servers"
+       }
+      ],
+      [
+       {
+        "t": "„Das LLM hat vermutlich nur einen Teil des Transkripts gelesen“"
+       },
+       {
+        "t": "Der Server hat den Prompt vermutlich gekürzt"
+       }
+      ],
+      [
+       {
+        "t": "„In der Aufnahme wurde keine Sprache erkannt.“"
+       },
+       {
+        "t": "Stille, falsches Mikrofon oder falsche Sprache"
+       }
+      ],
+      [
+       {
+        "t": "„Die App wurde während des Hochladens neu gestartet.“"
+       },
+       {
+        "t": "Die Datei war noch nicht geteilt und muss erneut hochgeladen werden"
+       }
+      ],
+      [
+       {
+        "t": "„Unerwarteter Fehler, Einzelheiten stehen im Log der App.“"
+       },
+       {
+        "t": "Fehler im Programm"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      48,
+      52
+     ]
+    },
+    {
+     "caption": "Antworten der Schnittstelle",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Code"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Besprechung nicht gefunden.“"
+       },
+       {
+        "t": "404"
+       },
+       {
+        "t": "Gelöscht oder in einem anderen Browser angelegt"
+       }
+      ],
+      [
+       {
+        "t": "„Die Besprechung wird gerade verarbeitet.“"
+       },
+       {
+        "t": "409"
+       },
+       {
+        "t": "Neu auswerten geht erst danach"
+       }
+      ],
+      [
+       {
+        "t": "„Zu dieser Besprechung gibt es keine Aufnahme mehr.“"
+       },
+       {
+        "t": "409"
+       },
+       {
+        "t": "Es sind nicht alle Abschnitte angekommen"
+       }
+      ],
+      [
+       {
+        "t": "„Diese Aufnahme ist bereits beendet.“"
+       },
+       {
+        "t": "409"
+       },
+       {
+        "t": "Abschnitt kam nach dem Ende"
+       }
+      ],
+      [
+       {
+        "t": "„Die Aufnahme ist leer.“"
+       },
+       {
+        "t": "409, 422"
+       },
+       {
+        "t": "Kein Abschnitt vorhanden oder Datei ohne Ton"
+       }
+      ],
+      [
+       {
+        "t": "„Zu dieser Besprechung gibt es noch kein Protokoll.“"
+       },
+       {
+        "t": "409"
+       },
+       {
+        "t": "HTML-Export vor dem Ende der Verarbeitung"
+       }
+      ],
+      [
+       {
+        "t": "„Datei größer als … MB.“"
+       },
+       {
+        "t": "413"
+       },
+       {
+        "t": "MAX_UPLOAD_MB überschritten"
+       }
+      ],
+      [
+       {
+        "t": "„Die Datei enthält keine Tonspur.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Zum Beispiel ein Video ohne Ton"
+       }
+      ],
+      [
+       {
+        "t": "„Die Datei ist keine lesbare Audio- oder Videodatei.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Beschädigt oder falsches Format"
+       }
+      ],
+      [
+       {
+        "t": "„Ein Profil mit diesem Namen gibt es schon.“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Der Name ist je Browser eindeutig"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      56,
+      12,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bausteine",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/main.py"
+       },
+       {
+        "t": "Endpunkte der Haupt-API, liefert auch die Oberfläche aus"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/pipeline.py"
+       },
+       {
+        "t": "Ablauf: Transkription, beide Iterationen, Protokoll"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/audio_client.py"
+       },
+       {
+        "t": "Aufrufe an den Audio-Dienst"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/whisper.py"
+       },
+       {
+        "t": "Aufrufe an Whisper, Filter für erfundene Sätze, Erkennungsqualität"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/transcript.py"
+       },
+       {
+        "t": "Verbindet Segmente zu Absätzen und teilt den Text für das LLM"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/llm/"
+       },
+       {
+        "t": "Prompts, Antwortformate, Prüfung der Antworten, Aufrufe an das LLM"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/categories.py"
+       },
+       {
+        "t": "Standardkategorien und ihre Prüfung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/profiles.py"
+       },
+       {
+        "t": "Kodierprofile und Vorlagen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/storage.py"
+       },
+       {
+        "t": "Ablage im Datenordner, getrennt je Browser"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/export.py"
+       },
+       {
+        "t": "Export als HTML und JSON"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/connection.py"
+       },
+       {
+        "t": "Verbindungen zu Whisper und LLM, Prüfung und Fehlertexte"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/api_key.py"
+       },
+       {
+        "t": "Bereinigt API-Schlüssel und hält sie aus Meldungen heraus"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/gate.py"
+       },
+       {
+        "t": "Warteschlangen: je Dienst eine Anfrage zur Zeit"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/tracing.py"
+       },
+       {
+        "t": "Optionale Aufzeichnung mit Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/static/js/"
+       },
+       {
+        "t": "Oberfläche, je Bereich ein Modul"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "audio/"
+       },
+       {
+        "t": "Audio-Dienst: Dateien umwandeln und an leisen Stellen teilen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "tools/mock_ai.py"
+       },
+       {
+        "t": "Ersatz für Whisper und LLM beim Entwickeln"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    },
+    {
+     "caption": "Schritte der Verarbeitung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schritt"
+       },
+       {
+        "t": "Wann"
+       },
+       {
+        "t": "Was geschieht"
+       }
+      ],
+      [
+       {
+        "t": "Transkription"
+       },
+       {
+        "t": "laufend"
+       },
+       {
+        "t": "Whisper wandelt jeden Abschnitt in Text mit Zeitmarken um"
+       }
+      ],
+      [
+       {
+        "t": "Erste Iteration"
+       },
+       {
+        "t": "während der Aufnahme"
+       },
+       {
+        "t": "Das LLM bildet Themen aus dem Gesagten und legt ähnliche zusammen"
+       }
+      ],
+      [
+       {
+        "t": "Zweite Iteration"
+       },
+       {
+        "t": "nach dem Ende"
+       },
+       {
+        "t": "Das LLM kodiert das ganze Material nach dem Kodierprofil"
+       }
+      ],
+      [
+       {
+        "t": "Je Kategorie"
+       },
+       {
+        "t": "danach"
+       },
+       {
+        "t": "Das LLM fasst jede Kategorie kurz zusammen"
+       }
+      ],
+      [
+       {
+        "t": "Reduktion"
+       },
+       {
+        "t": "danach"
+       },
+       {
+        "t": "Bedeutungsgleiches wird gebündelt, daraus entsteht das Protokoll"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      26,
+      50
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "pipeline.py"
+       },
+       {
+        "t": "Besprechung, Iteration"
+       },
+       {
+        "t": "LLM_MAX_CHARS"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "whisper.py"
+       },
+       {
+        "t": "Rohfassung"
+       },
+       {
+        "t": "WHISPER_…"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm/"
+       },
+       {
+        "t": "Kodierung, Thema, Protokoll"
+       },
+       {
+        "t": "LLM_…"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "profiles.py"
+       },
+       {
+        "t": "Kodierprofil, Kategorie"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "storage.py"
+       },
+       {
+        "t": "Dateien je Browser"
+       },
+       {
+        "t": "DATA_DIR"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "export.py"
+       },
+       {
+        "t": "Exportierte Dateien"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "audio/"
+       },
+       {
+        "t": "Abschnitte der Aufnahme"
+       },
+       {
+        "t": "WHISPER_CHUNK_SECONDS"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "tracing.py"
+       },
+       {
+        "t": "Messwerte"
+       },
+       {
+        "t": "LANGFUSE_…"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      31,
+      35,
+      34
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle Transkription, Quelle Whisper, Ziel Absatz",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "segments.start"
+       },
+       {
+        "m": 1,
+        "t": "start"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Plus Beginn des Abschnitts, auf 2 Stellen gerundet"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Fehlt es, gilt 0"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "segments.end"
+       },
+       {
+        "m": 1,
+        "t": "end"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Plus Beginn des Abschnitts, auf 2 Stellen gerundet"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "segments.text"
+       },
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Leerraum am Rand entfernt. Leere, bekannt erfundene und mehr als zweimal wiederholte Segmente entfallen"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "segments.avg_logprob"
+       },
+       {
+        "m": 1,
+        "t": "quality"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Mittelwert über den Abschnitt: über -0,4 gut, über -0,8 mittel, sonst schwach"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Fehlt es, bleibt das Feld leer"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "segments.no_speech_prob"
+       },
+       {
+        "t": "entfällt"
+       },
+       {
+        "t": ""
+       },
+       {
+        "t": "Über 0,6 und avg_logprob unter -1: Das Segment gilt als Stille und entfällt"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Nur ohne segments: ein Segment über den ganzen Abschnitt"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Zeitmarken sind dann ungenau"
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      18,
+      12,
+      12,
+      32,
+      10,
+      16
+     ]
+    },
+    {
+     "caption": "Schnittstelle Kodierung, Quelle LLM, Ziel Kodierung der zweiten Iteration",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kategorie"
+       },
+       {
+        "m": 1,
+        "t": "kategorie"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Abgleich mit Schlüssel und Name. Unbekanntes kommt in die erste Kategorie der Form themen"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Ohne solche Kategorie gilt die erste"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "zitat"
+       },
+       {
+        "m": 1,
+        "t": "zitat"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert bis auf Leerraum"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "zitat"
+       },
+       {
+        "m": 1,
+        "t": "belegt"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Ja, wenn die Wörter so in der Rohfassung stehen"
+       },
+       {
+        "t": ""
+       },
+       {
+        "t": "Von der App berechnet"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "zitat, zeit"
+       },
+       {
+        "m": 1,
+        "t": "zeit"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Beginn des Absatzes mit dem Zitat, sonst des Absatzes mit der Zeitmarke"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Erfundene Marken bleiben leer"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "paraphrase"
+       },
+       {
+        "m": 1,
+        "t": "paraphrase"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Fehlt sie, gilt das Zitat"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Oder ein Zitat"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "generalisierung"
+       },
+       {
+        "m": 1,
+        "t": "generalisierung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert bis auf Leerraum"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "verantwortlich"
+       },
+       {
+        "m": 1,
+        "t": "verantwortlich"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Angaben wie null oder unbekannt werden leer"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "frist"
+       },
+       {
+        "m": 1,
+        "t": "frist"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Angaben wie null oder unbekannt werden leer"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Wie genannt, kein Datum"
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      18,
+      16,
+      12,
+      30,
+      10,
+      14
+     ]
+    }
+   ]
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /healthz"
+       },
+       {
+        "t": "Die Haupt-API antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /health (Audio-Dienst)"
+       },
+       {
+        "t": "Der Audio-Dienst antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /api/health"
+       },
+       {
+        "t": "Stand von Audio-Dienst, Whisper und LLM, dazu Version und Image-Tag"
+       },
+       {
+        "t": "ein Wert nicht ok ist"
+       }
+      ],
+      [
+       {
+        "t": "Größe des Datenordners"
+       },
+       {
+        "t": "Texte bleiben, Ton liegt nur vorübergehend dort"
+       },
+       {
+        "t": "der Platz knapp wird"
+       }
+      ],
+      [
+       {
+        "t": "Statuszeile der Oberfläche"
+       },
+       {
+        "t": "Dieselben Angaben wie /api/health"
+       },
+       {
+        "t": "sie nicht mit „Bereit“ beginnt"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      38,
+      34
+     ]
+    }
+   ]
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von emunutes-F14",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Oberfläche und alle Aktionen"
+       },
+       {
+        "t": "HTTP mit JSON"
+       }
+      ],
+      [
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Audio-Dienst"
+       },
+       {
+        "t": "Hochgeladene Dateien umwandeln und teilen"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Whisper"
+       },
+       {
+        "t": "Ton in Text umwandeln"
+       },
+       {
+        "t": "HTTP, OpenAI-kompatibel"
+       }
+      ],
+      [
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "LLM"
+       },
+       {
+        "t": "Kodierung und Protokoll"
+       },
+       {
+        "t": "HTTP, OpenAI-kompatibel"
+       }
+      ],
+      [
+       {
+        "t": "Haupt-API"
+       },
+       {
+        "t": "Langfuse, nur mit Schlüsseln"
+       },
+       {
+        "t": "Dauer, Tokens und Status der KI-Aufrufe"
+       },
+       {
+        "t": "HTTP"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      18,
+      20,
+      34,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an emunutes-F14 hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Protokollführung"
+       },
+       {
+        "t": "Gespräche aufnehmen, das Protokoll prüfen und weitergeben"
+       },
+       {
+        "t": "Bedienung"
+       }
+      ],
+      [
+       {
+        "t": "Teilnehmende"
+       },
+       {
+        "t": "Wissen, was mit Aufnahme und Text geschieht"
+       },
+       {
+        "t": "Datenmodell, Überblick und Abgrenzung"
+       }
+      ],
+      [
+       {
+        "t": "Auditierende"
+       },
+       {
+        "t": "Nachweise und Abweichungen mit Textstelle belegen"
+       },
+       {
+        "t": "Kodierprofile"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Installieren, sichern, aktualisieren, Störungen beheben"
+       },
+       {
+        "t": "Installation, Operations & Maintenance"
+       }
+      ],
+      [
+       {
+        "t": "Entwicklung"
+       },
+       {
+        "t": "Aufbau verstehen und die App erweitern"
+       },
+       {
+        "t": "Architecture & Interfaces, Datenmodell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      42,
+      36
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Abhängigkeiten"
+       },
+       {
+        "t": "Was muss vorhanden sein?"
+       },
+       {
+        "t": "Tabellen mit Versionen"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Welche Daten werden gespeichert, und wie lange?"
+       },
+       {
+        "t": "Entitäten, Felder, Mapping Sheets"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      40,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Datenordner sichern und das Zurückspielen testen"
+       },
+       {
+        "t": "nach Bedarf"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Besprechungen löschen, die niemand mehr braucht"
+       },
+       {
+        "t": "nach eigener Löschregel"
+       },
+       {
+        "t": "wer sie angelegt hat"
+       }
+      ],
+      [
+       {
+        "t": "Freien Speicherplatz prüfen"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Pakete in requirements.txt aktualisieren und Tests ausführen"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ],
+      [
+       {
+        "t": "Danach tools/sbom.sh ausführen und den Ordner sbom mit einchecken"
+       },
+       {
+        "t": "nach jeder Änderung der Pakete"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ],
+      [
+       {
+        "t": "Images von speaches und Ollama aktualisieren, falls genutzt"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Während der Aufnahme",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "„Meeting beenden“"
+       },
+       {
+        "t": "Beendet die Aufnahme und erstellt das Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "„Pause“"
+       },
+       {
+        "t": "Unterbricht die Aufnahme"
+       }
+      ],
+      [
+       {
+        "t": "„Verkleinern“"
+       },
+       {
+        "t": "Zeigt die übrige App, die Aufnahme läuft weiter"
+       }
+      ],
+      [
+       {
+        "t": "„Verwerfen“"
+       },
+       {
+        "t": "Löscht die Aufnahme. Dafür klicken Sie zweimal"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    },
+    {
+     "caption": "Bei einer Besprechung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "„HTML exportieren“"
+       },
+       {
+        "t": "Speichert das Protokoll zum Lesen und Drucken"
+       }
+      ],
+      [
+       {
+        "t": "„JSON exportieren“"
+       },
+       {
+        "t": "Speichert alle Daten für andere Programme"
+       }
+      ],
+      [
+       {
+        "t": "„Neu auswerten“"
+       },
+       {
+        "t": "Erstellt das Protokoll mit dem gewählten Profil neu"
+       }
+      ],
+      [
+       {
+        "t": "„Erneut versuchen“"
+       },
+       {
+        "t": "Setzt nach einem Fehler fort"
+       }
+      ],
+      [
+       {
+        "t": "„Protokoll erstellen“"
+       },
+       {
+        "t": "Wertet eine unterbrochene Aufnahme aus"
+       }
+      ],
+      [
+       {
+        "t": "„Audio speichern“"
+       },
+       {
+        "t": "Speichert den Ton, solange der Tab offen ist"
+       }
+      ],
+      [
+       {
+        "t": "„Löschen“"
+       },
+       {
+        "t": "Löscht die Besprechung nach einer Rückfrage"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    }
+   ]
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Der Zugriff auf das Mikrofon wurde nicht erlaubt.“"
+       },
+       {
+        "t": "Erlauben Sie das Mikrofon in den Einstellungen des Browsers"
+       }
+      ],
+      [
+       {
+        "t": "„Es wurde kein Mikrofon gefunden.“"
+       },
+       {
+        "t": "Schließen Sie ein Mikrofon an"
+       }
+      ],
+      [
+       {
+        "t": "„Es kommt kein Ton an. Bitte das Mikrofon prüfen.“"
+       },
+       {
+        "t": "Prüfen Sie Stummschaltung und Auswahl des Mikrofons"
+       }
+      ],
+      [
+       {
+        "t": "„Der Ton ist übersteuert.“"
+       },
+       {
+        "t": "Stellen Sie das Mikrofon weiter weg oder leiser"
+       }
+      ],
+      [
+       {
+        "t": "„Verbindung zum Server unterbrochen. Die Aufnahme läuft weiter und wird nachgereicht.“"
+       },
+       {
+        "t": "Lassen Sie den Tab offen"
+       }
+      ],
+      [
+       {
+        "t": "„In der Aufnahme wurde keine Sprache erkannt.“"
+       },
+       {
+        "t": "Prüfen Sie die Datei oder das Mikrofon und die gewählte Sprache"
+       }
+      ],
+      [
+       {
+        "t": "„Die Datei enthält keine Tonspur.“"
+       },
+       {
+        "t": "Wählen Sie eine Datei mit Ton"
+       }
+      ],
+      [
+       {
+        "t": "„Datei größer als … MB.“"
+       },
+       {
+        "t": "Verwenden Sie eine kleinere Datei, zum Beispiel nur den Ton"
+       }
+      ],
+      [
+       {
+        "t": "„Ein Profil mit diesem Namen gibt es schon.“"
+       },
+       {
+        "t": "Geben Sie einen anderen Namen ein"
+       }
+      ],
+      [
+       {
+        "t": "„Backend nicht erreichbar.“"
+       },
+       {
+        "t": "Laden Sie die Seite neu. Bleibt die Meldung, fragen Sie die Administration"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      48
+     ]
+    }
+   ]
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "Ankerbeispiel"
+       },
+       {
+        "t": "Typischer Satz, der zeigt, was in eine Kategorie gehört"
+       }
+      ],
+      [
+       {
+        "t": "Export"
+       },
+       {
+        "t": "Speichern des Protokolls als Datei"
+       }
+      ],
+      [
+       {
+        "t": "Kategorie"
+       },
+       {
+        "t": "Art einer Aussage, zum Beispiel Beschluss oder Aufgabe"
+       }
+      ],
+      [
+       {
+        "t": "Kodieren"
+       },
+       {
+        "t": "Aussagen eines Gesprächs einer Kategorie oder einem Thema zuordnen"
+       }
+      ],
+      [
+       {
+        "t": "Kodierprofil"
+       },
+       {
+        "t": "Satz von Kategorien für eine Art von Gespräch"
+       }
+      ],
+      [
+       {
+        "t": "Iteration"
+       },
+       {
+        "t": "Ein Durchgang der Auswertung. Es gibt zwei"
+       }
+      ],
+      [
+       {
+        "t": "LLM"
+       },
+       {
+        "t": "Sprachmodell, das Texte versteht und schreibt, kurz KI"
+       }
+      ],
+      [
+       {
+        "t": "Mayring"
+       },
+       {
+        "t": "Philipp Mayring, nach ihm heißt die Methode der Auswertung"
+       }
+      ],
+      [
+       {
+        "t": "Mitschnitt"
+       },
+       {
+        "t": "Text und Themen, die schon während der Aufnahme erscheinen"
+       }
+      ],
+      [
+       {
+        "t": "Rohfassung"
+       },
+       {
+        "t": "Der vollständige Text des Gesprächs"
+       }
+      ],
+      [
+       {
+        "t": "Whisper"
+       },
+       {
+        "t": "Programm, das Sprache in Text umwandelt"
+       }
+      ],
+      [
+       {
+        "t": "Zeitmarke"
+       },
+       {
+        "t": "Uhrzeit innerhalb der Aufnahme, führt zur Textstelle"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Angaben",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Titel"
+       },
+       {
+        "t": "Freiwillig. Ohne Titel schlägt die App einen vor"
+       }
+      ],
+      [
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Tag des Gesprächs"
+       }
+      ],
+      [
+       {
+        "t": "Sprache"
+       },
+       {
+        "t": "Deutsch, Englisch oder automatisch erkennen"
+       }
+      ],
+      [
+       {
+        "t": "Kodierprofil"
+       },
+       {
+        "t": "Legt fest, wonach die App das Gespräch auswertet"
+       }
+      ],
+      [
+       {
+        "t": "Teilnehmende"
+       },
+       {
+        "t": "Freiwillig, hilft bei der Schreibweise der Namen"
+       }
+      ],
+      [
+       {
+        "t": "Namen und Fachbegriffe"
+       },
+       {
+        "t": "Freiwillig, hilft bei Abkürzungen und Eigennamen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    },
+    {
+     "caption": "Was die Profile liefern",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Profil"
+       },
+       {
+        "t": "Das steht im Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Besprechung"
+       },
+       {
+        "t": "Beschlüsse, Aufgaben mit Zuständigen und Frist, offene Fragen, Themen"
+       }
+      ],
+      [
+       {
+        "t": "Auditgespräch"
+       },
+       {
+        "t": "Abweichungen, Nachweise, Maßnahmen, Risiken, offene Fragen, Umsetzung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    },
+    {
+     "caption": "Felder einer Kategorie",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Überschrift im Protokoll, Pflicht"
+       }
+      ],
+      [
+       {
+        "t": "Definition"
+       },
+       {
+        "t": "Welche Aussagen dazugehören, Pflicht"
+       }
+      ],
+      [
+       {
+        "t": "Ankerbeispiel"
+       },
+       {
+        "t": "Ein typischer Satz"
+       }
+      ],
+      [
+       {
+        "t": "Kodierregel"
+       },
+       {
+        "t": "Wann ein Satz zählt und wann nicht"
+       }
+      ],
+      [
+       {
+        "t": "Im Protokoll"
+       },
+       {
+        "t": "Liste, Tabelle mit Zuständigkeit und Frist oder nach Themen gebündelt"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

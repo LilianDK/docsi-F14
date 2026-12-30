@@ -8,7 +8,7 @@
       "type": "application",
       "bom-ref": "docsi-f14",
       "name": "docsi-f14",
-      "version": "0.26.0",
+      "version": "0.27.0",
       "licenses": [
         {
           "license": {
@@ -20,11 +20,11 @@
     "properties": [
       {
         "name": "docsi:version",
-        "value": "0.26.0"
+        "value": "0.27.0"
       },
       {
         "name": "docsi:basis",
-        "value": "python:3.12-slim"
+        "value": "dhi.io/python:3.12-debian13"
       },
       {
         "name": "docsi:requirements",
@@ -1350,9 +1350,9 @@
     },
     {
       "type": "container",
-      "bom-ref": "pkg:docker/python@3.12-slim",
-      "name": "python",
-      "version": "3.12-slim",
+      "bom-ref": "pkg:docker/dhi.io/python@3.12-debian13",
+      "name": "dhi.io/python",
+      "version": "3.12-debian13",
       "description": "Basis des Container-Images. Seine Debian-Pakete stehen in der SBOM, die docker-hub.yml am fertigen Image erzeugt",
       "licenses": [
         {
@@ -1361,11 +1361,11 @@
           }
         }
       ],
-      "purl": "pkg:docker/python@3.12-slim",
+      "purl": "pkg:docker/dhi.io/python@3.12-debian13",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://hub.docker.com/_/python"
+          "url": "https://hub.docker.com/hardened-images/catalog/dhi/python"
         }
       ]
     }
@@ -1381,7 +1381,7 @@
         "Literata@3.103",
         "Literata@3.103",
         "Roboto@3.011",
-        "pkg:docker/python@3.12-slim",
+        "pkg:docker/dhi.io/python@3.12-debian13",
         "pkg:github/jgraph/drawio@v33.0.9",
         "pkg:npm/mermaid@13.0.0",
         "pkg:npm/pdfmake@0.2.20",
@@ -1630,5 +1630,5 @@
       "dependsOn": []
     }
   ],
-  "serialNumber": "urn:uuid:fc33efde-7dce-5283-87b0-0b6592f0e8a4"
+  "serialNumber": "urn:uuid:92d458ce-a569-5833-985d-f95b5f6dd426"
 }

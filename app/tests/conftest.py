@@ -43,7 +43,9 @@ def data_dir(tmp_path, monkeypatch):
     """Jeder Test bekommt einen eigenen, leeren Datenordner."""
     import auth
     import config
+    import packages
     from llm import limit
+    monkeypatch.setattr(packages, "FOLDER", tmp_path / "ohne-projekte")   # mitgelieferte Projekte prüft test_supplied.py
     monkeypatch.setattr(config, "DATA_DIR", str(tmp_path))
     monkeypatch.setattr(auth, "_scrypt", lambda password, salt: password.encode() + salt)   # Rechenzeit sparen
     auth._fails.clear()

@@ -1,0 +1,1 @@
+Im Alltag laufen Oberfläche, Profil-Service, Text-Extraktor, Datenbank und Sprachmodell. Fällt das Sprachmodell aus, bleiben Pflege und Druck nutzbar. Nur Import, Übersetzung und Vorschläge fallen weg.

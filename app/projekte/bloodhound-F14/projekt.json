@@ -1,0 +1,4245 @@
+{
+ "format": 1,
+ "name": "bloodhound-F14",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae500000000000001",
+      "sections": [
+       {
+        "id": "ae500000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae500000000000003",
+        "type": "task"
+       },
+       {
+        "id": "ae500000000000004",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-administration",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae500000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae500000000000002": {
+      "parent": "ae500000000000001",
+      "title": "Protokolle auswerten",
+      "type": "task"
+     },
+     "ae500000000000003": {
+      "parent": "ae500000000000001",
+      "title": "Ergebnisse an docsi senden",
+      "type": "task"
+     },
+     "ae500000000000004": {
+      "parent": "ae500000000000001",
+      "title": "Prompts und Definitionen anpassen",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "ae500000000000001": {
+   "title": "",
+   "tables": []
+  },
+  "ae500000000000002": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Kurven auf der Zeitachse",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Kurve"
+       },
+       {
+        "t": "Beschriftung"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "gestrichelt"
+       },
+       {
+        "t": "conflict"
+       },
+       {
+        "t": "Zwei Ergebnisse widersprechen sich"
+       }
+      ],
+      [
+       {
+        "t": "gepunktet"
+       },
+       {
+        "t": "repeat"
+       },
+       {
+        "t": "Dasselbe wurde erneut besprochen"
+       }
+      ],
+      [
+       {
+        "t": "Strich und Punkt"
+       },
+       {
+        "t": "relation"
+       },
+       {
+        "t": "Ergebnisse verschiedener Themen hängen zusammen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      26,
+      48
+     ]
+    }
+   ]
+  },
+  "ae500000000000003": {
+   "title": "",
+   "tables": []
+  },
+  "ae500000000000004": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Platzhalter",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Platzhalter"
+       },
+       {
+        "t": "Ersetzt durch"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "{{definition:risk}}"
+       },
+       {
+        "t": "Eine Definition"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "{{definitions}}"
+       },
+       {
+        "t": "Alle sechs Definitionen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "{{input}}"
+       },
+       {
+        "t": "Text des Dokuments"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "{{topics}}"
+       },
+       {
+        "t": "Themen des Dokuments"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      36,
+      64
+     ]
+    }
+   ]
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was bloodhound voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Start auf einem Rechner"
+       }
+      ],
+      [
+       {
+        "t": "Python"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Laufzeit"
+       }
+      ],
+      [
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "llama3.1 als Standard"
+       },
+       {
+        "t": "Pflicht für jede Auswertung, etwa 5 GB"
+       }
+      ],
+      [
+       {
+        "t": "Ollama"
+       },
+       {
+        "t": "latest"
+       },
+       {
+        "t": "Liegt bei Docker Compose bei"
+       }
+      ],
+      [
+       {
+        "t": "Prozessor"
+       },
+       {
+        "t": "amd64"
+       },
+       {
+        "t": "Das fertige Image gibt es nur dafür"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Betrieb im Cluster"
+       }
+      ],
+      [
+       {
+        "t": "docsi"
+       },
+       {
+        "t": "mit Eingang für Ergebnisse"
+       },
+       {
+        "t": "Optional: Ziel für Ergebnisse"
+       }
+      ],
+      [
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Aufzeichnung der Aufrufe"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      26,
+      46
+     ]
+    },
+    {
+     "caption": "Pakete und Lizenzen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Lizenz"
+       },
+       {
+        "t": "Dienst"
+       }
+      ],
+      [
+       {
+        "t": "altair"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "annotated-doc"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "annotated-types"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "anyio"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "attrs"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "backoff"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "beautifulsoup4"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "certifi"
+       },
+       {
+        "t": "MPL-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "charset-normalizer"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "click"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "fastapi"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "googleapis-common-protos"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "h11"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "httpcore"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "httpcore2"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "httpx"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "httpx2"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "idna"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "itsdangerous"
+       },
+       {
+        "t": "BSD License"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "Jinja2"
+       },
+       {
+        "t": "BSD License"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "jiter"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "jsonschema"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "jsonschema-specifications"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "langfuse"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "MarkupSafe"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "narwhals"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "numpy"
+       },
+       {
+        "t": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "ollama"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "openai"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-api"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-http-transport"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-http"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-proto"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-sdk"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-semantic-conventions"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "packaging"
+       },
+       {
+        "t": "Apache Software License, BSD License"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "pandas"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "pillow"
+       },
+       {
+        "t": "MIT-CMU"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "protobuf"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "pyarrow"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "pydantic"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "pydantic_core"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "pydeck"
+       },
+       {
+        "t": "nicht angegeben"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "python-dateutil"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "python-multipart"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "referencing"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "requests"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "rpds-py"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "sniffio"
+       },
+       {
+        "t": "MIT OR Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "soupsieve"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "starlette"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "streamlit"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "truststore"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "typing-inspection"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "typing_extensions"
+       },
+       {
+        "t": "PSF-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "tzdata"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "urllib3"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "uvicorn"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "watchdog"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "websockets"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "API und UI"
+       }
+      ],
+      [
+       {
+        "t": "wrapt"
+       },
+       {
+        "t": "BSD License"
+       },
+       {
+        "t": "API und UI"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      28,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-administration": {
+   "title": "",
+   "tables": []
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sprachmodell",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_PROVIDER"
+       },
+       {
+        "m": 1,
+        "t": "ollama"
+       },
+       {
+        "t": "ollama oder openai für kompatible Server"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse des Servers"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "llama3.1"
+       },
+       {
+        "t": "Modell für alle Schritte"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Nur wenn der Server einen Schlüssel verlangt"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      32,
+      40
+     ]
+    },
+    {
+     "caption": "App und Verbindungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "BLOODHOUND_API_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "So erreicht die Oberfläche die API"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "BLOODHOUND_API_PUBLIC_URL"
+       },
+       {
+        "t": "wie BLOODHOUND_API_URL"
+       },
+       {
+        "t": "So erreicht der Browser die API"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "BLOODHOUND_EXTRACTOR_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Eigener Extraktor. Leer: eingebaut"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "BLOODHOUND_ROOT"
+       },
+       {
+        "t": "aktueller Ordner"
+       },
+       {
+        "t": "Projektordner"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DOCSI_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse von docsi. Leer: aus"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DOCSI_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel aus docsi"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "SEED_DEMO"
+       },
+       {
+        "m": 1,
+        "t": "1"
+       },
+       {
+        "t": "Beispieldaten beim ersten Start, nur Docker"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_BASE_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Aufzeichnung nur, wenn alle drei Werte gesetzt sind"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_PUBLIC_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_SECRET_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      28,
+      40
+     ]
+    },
+    {
+     "caption": "Helm-Werte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "image"
+       },
+       {
+        "t": "siehe values.yaml"
+       },
+       {
+        "t": "Image der App"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.provider"
+       },
+       {
+        "m": 1,
+        "t": "ollama"
+       },
+       {
+        "t": "ollama oder openai"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.baseUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Leer: mitgeliefertes Ollama"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.model"
+       },
+       {
+        "m": 1,
+        "t": "llama3.1"
+       },
+       {
+        "t": "Modell"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "docsi.baseUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse von docsi"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "langfuse.baseUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse von Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "publicApiUrl"
+       },
+       {
+        "t": "siehe values.yaml"
+       },
+       {
+        "t": "API für den Browser"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.size"
+       },
+       {
+        "m": 1,
+        "t": "5Gi"
+       },
+       {
+        "t": "Größe des Datenspeichers"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.existingClaim"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Vorhandenen Datenspeicher nutzen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      30,
+      40
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Ergebnis (items.json)",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "term"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Art, eine der sechs Kennungen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Ergebnis in den Worten des Sprachmodells"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "date"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Datum des Ergebnisses, sonst der Besprechung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "source"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name des Dokuments"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "topic"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Thema"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "quote"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Zitat aus dem Protokoll, kann leer sein"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Besprechung (meetings.json)",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "source"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name des Dokuments, verbindet mit den Ergebnissen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "title"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Titel der Seite"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "date"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Datum aus dem Protokoll, sonst Änderungsdatum der Datei"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "topics"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Themen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Befund (findings.json)",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kind"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "inconsistency, duplicate oder relation"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "topic"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Ein Thema oder mehrere, verbunden mit ↔"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "item_ids"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Kennungen der verbundenen Ergebnisse, mindestens zwei"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "explanation"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Erklärung des Sprachmodells"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Dokument (processed.json)",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Dateiname, eindeutig"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "date"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "Zeit der Verarbeitung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "type"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "meeting, other oder confluence"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "topics"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Themen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "situation, complication, solution"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Zusammenfassung mit je höchstens vier Punkten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Übertragung (transfers.json)",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "item_id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kennung des Ergebnisses, acht Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "source"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name des Dokuments"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "project"
+       },
+       {
+        "t": "Objekt"
+       },
+       {
+        "t": "Kennung und Name des docsi-Projekts"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "sent"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "nein: noch nicht angekommen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "at"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "Letzter Versuch"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "error"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Grund, falls es nicht geklappt hat"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Hochladen"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "HTML-Dateien, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Ordner verarbeiten"
+       },
+       {
+        "m": 1,
+        "t": "input/confluence/"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "HTML-Dateien, auf Aufruf von POST /confluence/process"
+       }
+      ],
+      [
+       {
+        "t": "Neues Protokoll"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "Text, von der App in HTML umgewandelt, beim Speichern"
+       }
+      ],
+      [
+       {
+        "t": "Auswertung"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Prompt hin, JSON zurück, bis zu vier Anfragen je Dokument"
+       }
+      ],
+      [
+       {
+        "t": "Vergleich"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Eine Anfrage je Thema mit mindestens zwei Besprechungen, eine über alle"
+       }
+      ],
+      [
+       {
+        "t": "Senden"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "docsi"
+       },
+       {
+        "t": "JSON, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Aufzeichnung"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "Je Aufruf, nur mit drei gesetzten Werten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      18,
+      18,
+      42
+     ]
+    }
+   ]
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenobjekte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entität"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Datei"
+       }
+      ],
+      [
+       {
+        "t": "Dokument"
+       },
+       {
+        "t": "Verarbeitete Datei mit Themen und Zusammenfassung"
+       },
+       {
+        "m": 1,
+        "t": "processed.json"
+       }
+      ],
+      [
+       {
+        "t": "Besprechung"
+       },
+       {
+        "t": "Dokument, das ein Protokoll ist"
+       },
+       {
+        "m": 1,
+        "t": "meetings.json"
+       }
+      ],
+      [
+       {
+        "t": "Ergebnis"
+       },
+       {
+        "t": "Entscheidung, Annahme, Risiko, Anforderung, Aufgabe oder Problem"
+       },
+       {
+        "m": 1,
+        "t": "items.json"
+       }
+      ],
+      [
+       {
+        "t": "Befund"
+       },
+       {
+        "t": "Widerspruch, Wiederholung oder Beziehung"
+       },
+       {
+        "m": 1,
+        "t": "findings.json"
+       }
+      ],
+      [
+       {
+        "t": "Übertragung"
+       },
+       {
+        "t": "An docsi gesendet oder noch offen"
+       },
+       {
+        "m": 1,
+        "t": "transfers.json"
+       }
+      ],
+      [
+       {
+        "t": "docsi-Projekt"
+       },
+       {
+        "t": "Zuletzt gemeldete Projekte"
+       },
+       {
+        "m": 1,
+        "t": "docsi_projects.json"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      46,
+      30
+     ]
+    },
+    {
+     "caption": "Arten nach den Definitionen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Kennung"
+       },
+       {
+        "t": "Anzeige"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "decision"
+       },
+       {
+        "t": "Decision"
+       },
+       {
+        "t": "Verbindliche Wahl einer Möglichkeit"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "assumption"
+       },
+       {
+        "t": "Assumption"
+       },
+       {
+        "t": "Als wahr angenommen, aber nicht belegt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "risk"
+       },
+       {
+        "t": "Risk"
+       },
+       {
+        "t": "Mögliches Ereignis mit negativen Folgen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "requirement"
+       },
+       {
+        "t": "Requirement"
+       },
+       {
+        "t": "Eigenschaft, die ein Ergebnis haben muss"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "action_item"
+       },
+       {
+        "t": "Action item"
+       },
+       {
+        "t": "Konkrete Aufgabe für eine Person"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "issue"
+       },
+       {
+        "t": "Issue"
+       },
+       {
+        "t": "Problem, das schon eingetreten ist"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      24,
+      54
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       },
+       {
+        "t": "Fundstelle"
+       }
+      ],
+      [
+       {
+        "t": "Nur die API ändert Daten, eine Änderung nach der anderen"
+       },
+       {
+        "t": "So geht keine Änderung verloren"
+       },
+       {
+        "m": 1,
+        "t": "jsonstore.py"
+       }
+      ],
+      [
+       {
+        "t": "Antworten als JSON nach Schema, Temperatur 0"
+       },
+       {
+        "t": "Antworten sind zuverlässig lesbar und möglichst gleichbleibend"
+       },
+       {
+        "m": 1,
+        "t": "classify.py"
+       }
+      ],
+      [
+       {
+        "t": "Kennung aus Quelle, Art und Text"
+       },
+       {
+        "t": "Eine erneute Verarbeitung ersetzt Ergebnisse, statt sie zu verdoppeln"
+       },
+       {
+        "m": 1,
+        "t": "items.py"
+       }
+      ],
+      [
+       {
+        "t": "Extraktor austauschbar über eine Einstellung"
+       },
+       {
+        "t": "Andere Dienste können auch PDF oder Word lesen"
+       },
+       {
+        "m": 1,
+        "t": "docs/extractor-service.md"
+       }
+      ],
+      [
+       {
+        "t": "An docsi geht nichts von allein"
+       },
+       {
+        "t": "Dort entscheidet eine Person über jeden Eintrag"
+       },
+       {
+        "m": 1,
+        "t": "docsi.py"
+       }
+      ],
+      [
+       {
+        "t": "Genau ein Pod"
+       },
+       {
+        "t": "Der Stand liegt in lokalen Dateien"
+       },
+       {
+        "m": 1,
+        "t": "charts/bloodhound/README.md"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      46,
+      22
+     ]
+    }
+   ]
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen der Oberfläche",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„The API at … did not answer“"
+       },
+       {
+        "t": "API aus oder BLOODHOUND_API_URL falsch"
+       }
+      ],
+      [
+       {
+        "t": "„docsi is not connected. Set DOCSI_URL and DOCSI_API_KEY for the API.“"
+       },
+       {
+        "t": "Verbindung zu docsi fehlt"
+       }
+      ],
+      [
+       {
+        "t": "„docsi is not reachable“"
+       },
+       {
+        "t": "Adresse falsch oder docsi aus"
+       }
+      ],
+      [
+       {
+        "t": "„No original stored for this document.“"
+       },
+       {
+        "t": "Das Original fehlt in der Ablage"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      48
+     ]
+    },
+    {
+     "caption": "Antworten der API",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Code"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Only .html/.htm files are supported“"
+       },
+       {
+        "t": "415"
+       },
+       {
+        "t": "Anderer Dateityp"
+       }
+      ],
+      [
+       {
+        "t": "„No original stored for …“"
+       },
+       {
+        "t": "404"
+       },
+       {
+        "t": "Kein Original vorhanden"
+       }
+      ],
+      [
+       {
+        "t": "„Unknown LLM_PROVIDER“"
+       },
+       {
+        "t": "500"
+       },
+       {
+        "t": "Nur ollama und openai sind erlaubt"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      56,
+      14,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bausteine in src/bloodhound_f14",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "api.py"
+       },
+       {
+        "t": "Schnittstellen, dünne Schicht über den übrigen Modulen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "pipeline.py"
+       },
+       {
+        "t": "Führt die Schritte für einen Stapel Dokumente aus"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "extract.py"
+       },
+       {
+        "t": "Liest den Text, eingebaut oder über einen fremden Dienst"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "classify.py"
+       },
+       {
+        "t": "Schritte mit dem Sprachmodell"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.py"
+       },
+       {
+        "t": "Verbindung zum Sprachmodell und Status"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "schemas.py"
+       },
+       {
+        "t": "JSON-Schemas der Antworten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "prompts.py"
+       },
+       {
+        "t": "Setzt Definitionen und Werte in die Prompts ein"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "items.py"
+       },
+       {
+        "t": "Ergebnisse, Besprechungen und Befunde mit ihren Dateien"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "documents.py"
+       },
+       {
+        "t": "Liste der verarbeiteten Dokumente"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "store.py"
+       },
+       {
+        "t": "Ablage der Originale, Löschen mit allen abgeleiteten Daten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "docsi.py, transfers.py"
+       },
+       {
+        "t": "Senden an docsi und Stand der Übertragung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "protocol.py"
+       },
+       {
+        "t": "Vorlage und HTML für Protokolle aus der Oberfläche"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "timeline_svg.py"
+       },
+       {
+        "t": "Zeichnet die Zeitachse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "tracing.py"
+       },
+       {
+        "t": "Optionale Aufzeichnung mit Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "config.py"
+       },
+       {
+        "t": "Alle Einstellungen aus der Umgebung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "ui/"
+       },
+       {
+        "t": "Seiten der Oberfläche"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "demo.py"
+       },
+       {
+        "t": "Schreibt die Beispieldaten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    },
+    {
+     "caption": "Schritte und Prompts",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schritt"
+       },
+       {
+        "t": "Prompt"
+       },
+       {
+        "t": "Ergebnis"
+       }
+      ],
+      [
+       {
+        "t": "Original ablegen"
+       },
+       {
+        "t": "keiner"
+       },
+       {
+        "m": 1,
+        "t": "data/store/"
+       }
+      ],
+      [
+       {
+        "t": "Text auslesen"
+       },
+       {
+        "t": "keiner"
+       },
+       {
+        "m": 1,
+        "t": "output/confluence/"
+       }
+      ],
+      [
+       {
+        "t": "Themen finden, höchstens fünf"
+       },
+       {
+        "m": 1,
+        "t": "classify_topics.md"
+       },
+       {
+        "t": "Themen, bekannte Namen werden wiederverwendet"
+       }
+      ],
+      [
+       {
+        "t": "Protokoll einer Besprechung?"
+       },
+       {
+        "m": 1,
+        "t": "classify_meeting.md"
+       },
+       {
+        "t": "ja oder nein mit Begründung"
+       }
+      ],
+      [
+       {
+        "t": "Ergebnisse suchen"
+       },
+       {
+        "m": 1,
+        "t": "extract_items.md"
+       },
+       {
+        "m": 1,
+        "t": "items.json, meetings.json"
+       }
+      ],
+      [
+       {
+        "t": "Zusammenfassen"
+       },
+       {
+        "m": 1,
+        "t": "summarize_scs.md"
+       },
+       {
+        "m": 1,
+        "t": "processed.json"
+       }
+      ],
+      [
+       {
+        "t": "Je Thema vergleichen"
+       },
+       {
+        "m": 1,
+        "t": "analyze_topic.md"
+       },
+       {
+        "t": "Widersprüche und Wiederholungen"
+       }
+      ],
+      [
+       {
+        "t": "Über Themen hinweg vergleichen"
+       },
+       {
+        "m": 1,
+        "t": "analyze_relations.md"
+       },
+       {
+        "t": "Beziehungen, Widersprüche, Wiederholungen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      34,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.py"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "LLM_…"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "extract.py"
+       },
+       {
+        "t": "Extraktor"
+       },
+       {
+        "m": 1,
+        "t": "output/confluence/"
+       },
+       {
+        "t": "BLOODHOUND_EXTRACTOR_URL"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "docsi.py"
+       },
+       {
+        "t": "docsi"
+       },
+       {
+        "m": 1,
+        "t": "transfers.json"
+       },
+       {
+        "t": "DOCSI_URL, DOCSI_API_KEY"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "items.py"
+       },
+       {
+        "t": "/findings"
+       },
+       {
+        "m": 1,
+        "t": "items.json"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "store.py"
+       },
+       {
+        "t": "/documents"
+       },
+       {
+        "m": 1,
+        "t": "data/store/"
+       },
+       {
+        "t": "BLOODHOUND_ROOT"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "tracing.py"
+       },
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "keine Inhalte"
+       },
+       {
+        "t": "LANGFUSE_…"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      28,
+      28,
+      22
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle Senden, Quelle Ergebnis, Ziel Eingang in docsi",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "source"
+       },
+       {
+        "m": 1,
+        "t": "meeting.source"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Dateiname"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "title"
+       },
+       {
+        "m": 1,
+        "t": "meeting.title"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "date"
+       },
+       {
+        "m": 1,
+        "t": "meeting.date"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "JJJJ-MM-TT"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Datum der Besprechung"
+       }
+      ],
+      [
+       {
+        "t": "berechnet"
+       },
+       {
+        "m": 1,
+        "t": "results.id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Prüfsumme aus Quelle, Art und Text, acht Zeichen"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Nicht dauerhaft gleich"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "term"
+       },
+       {
+        "m": 1,
+        "t": "results.type"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Nie action_item"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "m": 1,
+        "t": "results.text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "topic"
+       },
+       {
+        "m": 1,
+        "t": "results.topic"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "quote"
+       },
+       {
+        "m": 1,
+        "t": "results.quote"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Sprache des Protokolls"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "explanation"
+       },
+       {
+        "m": 1,
+        "t": "results.warnings"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Nur Widersprüche zu diesem Ergebnis"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Meist leer"
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      18,
+      18,
+      12,
+      26,
+      10,
+      16
+     ]
+    },
+    {
+     "caption": "Schnittstelle Neues Protokoll, Quelle Formular, Ziel HTML-Datei",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "t": "Title und Date"
+       },
+       {
+        "t": "Dateiname"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Datum und Titel in Kleinbuchstaben, bei Dopplung mit Nummer"
+       },
+       {
+        "t": "Endung .html"
+       }
+      ],
+      [
+       {
+        "t": "Title"
+       },
+       {
+        "t": "Überschrift"
+       },
+       {
+        "t": "HTML"
+       },
+       {
+        "t": "Titel und Datum"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Participants"
+       },
+       {
+        "t": "Absatz"
+       },
+       {
+        "t": "HTML"
+       },
+       {
+        "t": "Nur wenn ausgefüllt"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Protocol"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "HTML"
+       },
+       {
+        "t": "## wird Überschrift, - wird Aufzählung"
+       },
+       {
+        "t": "Leere Abschnitte entfallen"
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      20,
+      20,
+      14,
+      32,
+      14
+     ]
+    }
+   ]
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /health"
+       },
+       {
+        "t": "Die API antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /llm"
+       },
+       {
+        "t": "Sprachmodell erreichbar und Modell vorhanden"
+       },
+       {
+        "t": "`reachable` oder `model_available` auf false steht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "/_stcore/health"
+       },
+       {
+        "t": "Die Oberfläche antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "t": "Größe des Datenspeichers"
+       },
+       {
+        "t": "Originale und Texte bleiben liegen"
+       },
+       {
+        "t": "der Platz knapp wird"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      38,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von bloodhound",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "UI"
+       },
+       {
+        "t": "Bedienung"
+       },
+       {
+        "t": "HTTP und WebSocket"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "Original öffnen"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "UI"
+       },
+       {
+        "t": "API"
+       },
+       {
+        "t": "Hochladen, löschen, an docsi senden"
+       },
+       {
+        "t": "HTTP mit JSON"
+       }
+      ],
+      [
+       {
+        "t": "API"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Auswertung"
+       },
+       {
+        "t": "Ollama oder OpenAI-kompatibel"
+       }
+      ],
+      [
+       {
+        "t": "API"
+       },
+       {
+        "t": "Extraktor, optional"
+       },
+       {
+        "t": "Text auslesen"
+       },
+       {
+        "t": "HTTP, multipart"
+       }
+      ],
+      [
+       {
+        "t": "API"
+       },
+       {
+        "t": "docsi, optional"
+       },
+       {
+        "t": "Projekte lesen, Ergebnisse senden"
+       },
+       {
+        "t": "HTTP mit JSON und Schlüssel"
+       }
+      ],
+      [
+       {
+        "t": "API"
+       },
+       {
+        "t": "Langfuse, optional"
+       },
+       {
+        "t": "Schritt, Modell, Dauer, Fehlerstatus"
+       },
+       {
+        "t": "HTTP, ohne Inhalte"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      16,
+      22,
+      34,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an bloodhound hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Projektleitung"
+       },
+       {
+        "t": "Entscheidungen und Widersprüche im Blick behalten"
+       },
+       {
+        "t": "Bedienung"
+       }
+      ],
+      [
+       {
+        "t": "Protokollführung"
+       },
+       {
+        "t": "Protokolle schreiben und sofort prüfen lassen"
+       },
+       {
+        "t": "Protokolle auswerten"
+       }
+      ],
+      [
+       {
+        "t": "Dokumentation"
+       },
+       {
+        "t": "Ergebnisse in docsi übernehmen"
+       },
+       {
+        "t": "Ergebnisse an docsi senden"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Installieren, sichern, aktualisieren, Störungen beheben"
+       },
+       {
+        "t": "Installation, Operations & Maintenance"
+       }
+      ],
+      [
+       {
+        "t": "Entwicklung"
+       },
+       {
+        "t": "Aufbau verstehen und die App erweitern"
+       },
+       {
+        "t": "Architecture & Interfaces, Datenmodell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      42,
+      34
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Abhängigkeiten"
+       },
+       {
+        "t": "Was muss vorhanden sein?"
+       },
+       {
+        "t": "Tabellen mit Versionen"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Welche Daten werden gespeichert, und wo?"
+       },
+       {
+        "t": "Entitäten, Felder, Mapping Sheets"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      40,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Ordner sichern und das Zurückspielen testen"
+       },
+       {
+        "t": "jede Woche"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Dokumente löschen, die niemand mehr braucht"
+       },
+       {
+        "t": "nach eigener Löschregel"
+       },
+       {
+        "t": "Projektleitung"
+       }
+      ],
+      [
+       {
+        "t": "Pakete prüfen, neues Image bauen"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ],
+      [
+       {
+        "t": "SBOM mit `scripts/sbom.sh` erneuern"
+       },
+       {
+        "t": "bei jeder Version"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ],
+      [
+       {
+        "t": "Prompts und Definitionen durchsehen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Projektleitung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schaltflächen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "„Expand all“"
+       },
+       {
+        "t": "Öffnet alle Monate"
+       }
+      ],
+      [
+       {
+        "t": "„Collapse all“"
+       },
+       {
+        "t": "Schließt alle Monate"
+       }
+      ],
+      [
+       {
+        "t": "„Save and analyze“"
+       },
+       {
+        "t": "Speichert das Protokoll und wertet es aus"
+       }
+      ],
+      [
+       {
+        "t": "„Upload and process“"
+       },
+       {
+        "t": "Lädt Dateien hoch und wertet sie aus"
+       }
+      ],
+      [
+       {
+        "t": "„Open“"
+       },
+       {
+        "t": "Zeigt das Original"
+       }
+      ],
+      [
+       {
+        "t": "„Download“"
+       },
+       {
+        "t": "Speichert das Original auf Ihrem Gerät"
+       }
+      ],
+      [
+       {
+        "t": "„Delete“"
+       },
+       {
+        "t": "Löscht ein Dokument nach einer Rückfrage"
+       }
+      ],
+      [
+       {
+        "t": "„Cancel“"
+       },
+       {
+        "t": "Bricht das Löschen ab"
+       }
+      ],
+      [
+       {
+        "t": "„Send to docsi“"
+       },
+       {
+        "t": "Schickt die gewählten Ergebnisse ab"
+       }
+      ],
+      [
+       {
+        "t": "„Retry“"
+       },
+       {
+        "t": "Sendet noch einmal, was nicht angekommen ist"
+       }
+      ],
+      [
+       {
+        "t": "„Dark mode“"
+       },
+       {
+        "t": "Wechselt zwischen dunkel und hell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      40,
+      60
+     ]
+    }
+   ]
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Please enter a title.“"
+       },
+       {
+        "t": "Tragen Sie einen Titel ein"
+       }
+      ],
+      [
+       {
+        "t": "„The API at … did not answer“"
+       },
+       {
+        "t": "Versuchen Sie es später. Bleibt die Meldung, fragen Sie die Administration"
+       }
+      ],
+      [
+       {
+        "t": "„No meetings to show.“"
+       },
+       {
+        "t": "Laden Sie ein Protokoll hoch oder schreiben Sie eines"
+       }
+      ],
+      [
+       {
+        "t": "„Select at least one topic.“"
+       },
+       {
+        "t": "Wählen Sie ein Thema aus"
+       }
+      ],
+      [
+       {
+        "t": "„No results of the selected types.“"
+       },
+       {
+        "t": "Wählen Sie weitere Arten aus"
+       }
+      ],
+      [
+       {
+        "t": "„docsi is not connected.“"
+       },
+       {
+        "t": "Fragen Sie die Administration nach der Verbindung zu docsi"
+       }
+      ],
+      [
+       {
+        "t": "„Not transferred yet“"
+       },
+       {
+        "t": "Klicken Sie auf „Retry“"
+       }
+      ],
+      [
+       {
+        "t": "„This meeting has no results that can be sent.“"
+       },
+       {
+        "t": "Wählen Sie eine andere Besprechung. Aufgaben lassen sich nicht senden"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      48
+     ]
+    }
+   ]
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "Confluence"
+       },
+       {
+        "t": "Programm für gemeinsame Seiten, aus dem Sie Protokolle als HTML speichern"
+       }
+      ],
+      [
+       {
+        "t": "docsi"
+       },
+       {
+        "t": "App für Dokumentation. Sie kann Ergebnisse empfangen"
+       }
+      ],
+      [
+       {
+        "t": "Ergebnis"
+       },
+       {
+        "t": "Punkt aus einem Protokoll, zum Beispiel eine Entscheidung"
+       }
+      ],
+      [
+       {
+        "t": "HTML"
+       },
+       {
+        "t": "Dateiformat von Webseiten"
+       }
+      ],
+      [
+       {
+        "t": "KI"
+       },
+       {
+        "t": "Sprachmodell, das die Protokolle liest"
+       }
+      ],
+      [
+       {
+        "t": "Protokoll"
+       },
+       {
+        "t": "Mitschrift einer Besprechung"
+       }
+      ],
+      [
+       {
+        "t": "Thema"
+       },
+       {
+        "t": "Stichwort, unter dem die App Ergebnisse sammelt"
+       }
+      ],
+      [
+       {
+        "t": "Timeline"
+       },
+       {
+        "t": "Zeitachse mit allen Themen"
+       }
+      ],
+      [
+       {
+        "t": "Widerspruch"
+       },
+       {
+        "t": "Zwei Ergebnisse, die nicht zusammenpassen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Ergebnisse",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Auf dem Bildschirm"
+       },
+       {
+        "t": "Deutsch"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Decision"
+       },
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Etwas wurde verbindlich beschlossen"
+       }
+      ],
+      [
+       {
+        "t": "Assumption"
+       },
+       {
+        "t": "Annahme"
+       },
+       {
+        "t": "Etwas gilt als wahr, ist aber nicht belegt"
+       }
+      ],
+      [
+       {
+        "t": "Risk"
+       },
+       {
+        "t": "Risiko"
+       },
+       {
+        "t": "Etwas könnte schiefgehen"
+       }
+      ],
+      [
+       {
+        "t": "Requirement"
+       },
+       {
+        "t": "Anforderung"
+       },
+       {
+        "t": "Etwas muss erfüllt sein"
+       }
+      ],
+      [
+       {
+        "t": "Action item"
+       },
+       {
+        "t": "Aufgabe"
+       },
+       {
+        "t": "Jemand soll etwas tun"
+       }
+      ],
+      [
+       {
+        "t": "Issue"
+       },
+       {
+        "t": "Problem"
+       },
+       {
+        "t": "Etwas funktioniert gerade nicht"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      24,
+      52
+     ]
+    },
+    {
+     "caption": "Linien",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Linie"
+       },
+       {
+        "t": "Beschriftung"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "gestrichelt"
+       },
+       {
+        "t": "conflict"
+       },
+       {
+        "t": "Zwei Ergebnisse widersprechen sich"
+       }
+      ],
+      [
+       {
+        "t": "gepunktet"
+       },
+       {
+        "t": "repeat"
+       },
+       {
+        "t": "Das Thema wurde noch einmal besprochen"
+       }
+      ],
+      [
+       {
+        "t": "Strich und Punkt"
+       },
+       {
+        "t": "relation"
+       },
+       {
+        "t": "Zwei Themen hängen zusammen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      24,
+      48
+     ]
+    },
+    {
+     "caption": "Spalten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Spalte"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Document name"
+       },
+       {
+        "t": "Name der Datei. Ein Klick öffnet das Original"
+       }
+      ],
+      [
+       {
+        "t": "Type"
+       },
+       {
+        "t": "meeting: Besprechung, other: anderes Dokument"
+       }
+      ],
+      [
+       {
+        "t": "Topics"
+       },
+       {
+        "t": "Themen, von der KI vergeben"
+       }
+      ],
+      [
+       {
+        "t": "Situation"
+       },
+       {
+        "t": "Ausgangslage"
+       }
+      ],
+      [
+       {
+        "t": "Complication"
+       },
+       {
+        "t": "Was schwierig ist"
+       }
+      ],
+      [
+       {
+        "t": "Solution"
+       },
+       {
+        "t": "Was beschlossen oder geplant ist"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

@@ -5,6 +5,7 @@ Dockerfile
 **/*.pyc
 .pytest_cache/
 .env*
+.venv/
 **/*.db
 **/*.db-*
 data/

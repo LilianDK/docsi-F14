@@ -114,7 +114,8 @@ def project_row(c, project: str) -> dict:
 
 def list_projects(c, account: dict) -> list[dict]:
     where = "" if account["admin"] else "AND id IN (SELECT project FROM access WHERE account = ? AND level > 0)"
-    rows = c.execute(f"SELECT id, name, created FROM projects WHERE removed IS NULL {where} ORDER BY created DESC", () if account["admin"] else (account["id"],))
+    rows = c.execute(f"SELECT id, name, created, name IN (SELECT name FROM packages) AS supplied FROM projects WHERE removed IS NULL {where} "
+                     "ORDER BY supplied, CASE WHEN supplied THEN name END, created DESC", () if account["admin"] else (account["id"],))
     return [dict(r) for r in rows]
 
 

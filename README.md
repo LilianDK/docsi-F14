@@ -14,12 +14,21 @@ Browser ──► app (FastAPI, :8770) ──► SQLite im Ordner data   Konten,
 ## Start
 
 ```bash
+docker login dhi.io          # einmalig, mit dem Docker-Hub-Konto (kostenlos)
 cp .env.example .env        # optional: LLM_BASE_URL und LLM_MODEL vorbelegen
 docker compose up -d --build
 docker compose logs app     # zeigt beim ersten Start den Einrichtungscode
 ```
 
 Dann http://localhost:8770/#einrichten-CODE öffnen und das erste Konto anlegen. Es verwaltet Projekte, Zielgruppen und Zugriff.
+
+Das Image baut auf [Docker Hardened Images](https://docs.docker.com/dhi/) auf. Es enthält keine Shell und keine Paketverwaltung und läuft als
+Benutzer `nonroot` (65532) mit schreibgeschütztem Dateisystem. Unter Linux muss der Ordner `data` diesem Benutzer gehören
+(`sudo chown -R 65532:65532 data`), oder Sie setzen in der `.env` `APP_USER` auf Ihre eigene Kennung, zum Beispiel `1000:1000`.
+`bash tools/image_pruefen.sh <Image>` prüft ein fertiges Image, im Ablauf auf GitHub geschieht das vor jedem Hochladen.
+
+Beim ersten Start legt docsi die Projekte aus [`app/projekte`](app/projekte) an, jedes genau einmal. Vorhandene Projekte bleiben unverändert.
+Die mitgelieferten Dokumentationen sind öffentliche Fassungen ohne Angaben zu Sicherheit und internem Betrieb.
 
 Zum Ausprobieren auf dem eigenen Rechner geht es auch ohne Docker und ohne Anmeldung (Python ab 3.12):
 

@@ -1,0 +1,2928 @@
+{
+ "format": 1,
+ "name": "leaper-ARC",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae800000000000001",
+      "sections": [
+       {
+        "id": "ae800000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae800000000000003",
+        "type": "task"
+       },
+       {
+        "id": "ae800000000000004",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-administration",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae800000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae800000000000002": {
+      "parent": "ae800000000000001",
+      "title": "Geschäftspartner pflegen",
+      "type": "task"
+     },
+     "ae800000000000003": {
+      "parent": "ae800000000000001",
+      "title": "Dokumente, Radar und Personen prüfen",
+      "type": "task"
+     },
+     "ae800000000000004": {
+      "parent": "ae800000000000001",
+      "title": "Attribute und Themen verwalten",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "ae800000000000001": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer was darf",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Aktion"
+       },
+       {
+        "t": "Angemeldete"
+       },
+       {
+        "t": "Admins"
+       }
+      ],
+      [
+       {
+        "t": "Partner anlegen und ändern"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Beteiligungen und Dokumente pflegen"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Notizen schreiben"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Fremde Notizen ändern"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Radar korrigieren"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Attribute und Themen verwalten"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Release Notes pflegen"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "ja"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "ae800000000000002": {
+   "title": "",
+   "tables": []
+  },
+  "ae800000000000003": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Stufen der Geschäftspartner",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stufe"
+       },
+       {
+        "t": "Bedingung"
+       }
+      ],
+      [
+       {
+        "t": "Platin"
+       },
+       {
+        "t": "Mindestens ein gültiger Kooperationsvertrag"
+       }
+      ],
+      [
+       {
+        "t": "Gold"
+       },
+       {
+        "t": "Mindestens drei gültige NDAs"
+       }
+      ],
+      [
+       {
+        "t": "Silber"
+       },
+       {
+        "t": "Ein oder zwei gültige NDAs"
+       }
+      ],
+      [
+       {
+        "t": "Stein"
+       },
+       {
+        "t": "Alles andere"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    }
+   ]
+  },
+  "ae800000000000004": {
+   "title": "",
+   "tables": []
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was leaper-ARC voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "App-Portal"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Pflicht, Anmeldung und Rollen"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Start auf einem Rechner"
+       }
+      ],
+      [
+       {
+        "t": "Python"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Laufzeit"
+       }
+      ],
+      [
+       {
+        "t": "SQLite"
+       },
+       {
+        "t": "Teil von Python"
+       },
+       {
+        "t": "Datenbank"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Betrieb im Cluster"
+       }
+      ],
+      [
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Optional: Aufzeichnung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      24,
+      46
+     ]
+    },
+    {
+     "caption": "Direkte Python-Pakete aus app/requirements.txt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Paket"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "fastapi"
+       },
+       {
+        "t": "API"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "uvicorn"
+       },
+       {
+        "t": "Webserver"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "httpx"
+       },
+       {
+        "t": "Anfrage an das App-Portal"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "openpyxl"
+       },
+       {
+        "t": "Excel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PyYAML"
+       },
+       {
+        "t": "YAML"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "langfuse"
+       },
+       {
+        "t": "Aufzeichnung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "numpy"
+       },
+       {
+        "t": "Wortvektoren"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      44,
+      56
+     ]
+    }
+   ]
+  },
+  "kern-administration": {
+   "title": "",
+   "tables": []
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Umgebungsvariablen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "APP_PORT"
+       },
+       {
+        "m": 1,
+        "t": "8766"
+       },
+       {
+        "t": "Port in Docker Compose"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DATA_DIR"
+       },
+       {
+        "m": 1,
+        "t": "./data"
+       },
+       {
+        "t": "Datenordner"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PORTAL_PUBLIC_URL"
+       },
+       {
+        "m": 1,
+        "t": "/"
+       },
+       {
+        "t": "Portal, wie der Browser es erreicht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PORTAL_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "5"
+       },
+       {
+        "t": "Sekunden je Anfrage an das Portal"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_PUBLIC_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Aufzeichnung an, sobald beide Schlüssel gesetzt sind"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_SECRET_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Zweiter Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse von Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_ENVIRONMENT"
+       },
+       {
+        "m": 1,
+        "t": "default"
+       },
+       {
+        "t": "Name der Umgebung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      30,
+      40
+     ]
+    },
+    {
+     "caption": "Wichtige Helm-Werte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "portal.url"
+       },
+       {
+        "t": "Service im Cluster"
+       },
+       {
+        "t": "Adresse des App-Portals"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "portal.publicUrl"
+       },
+       {
+        "m": 1,
+        "t": "/"
+       },
+       {
+        "t": "Adresse im Browser"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.enabled"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Daten dauerhaft speichern"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.size"
+       },
+       {
+        "m": 1,
+        "t": "1Gi"
+       },
+       {
+        "t": "Platz für die Daten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      30,
+      36
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "partners",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "id"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Fortlaufend, in der App als leaper-001"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "data"
+       },
+       {
+        "t": "JSON"
+       },
+       {
+        "t": "Werte je Attribut"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "version"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Stand, zum Erkennen gleichzeitiger Änderungen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "updated_at"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "Letzte Änderung, UTC"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "updated_by"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Wer zuletzt geändert hat"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "attributes",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name der Spalte, höchstens 100 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "type"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Siehe nächste Tabelle"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "required"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Pflichtfeld"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "options"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Werte bei Auswahl und Mehrfachauswahl"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "position"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Reihenfolge"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "active"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "nein bedeutet entfernt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "depends_on"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Ja/Nein-Attribut, das auf Ja stehen muss"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Typen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Name in der App"
+       },
+       {
+        "t": "Grenzen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Höchstens 2000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "number"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Deutsche Schreibweise erlaubt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "date"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "TT.MM.JJJJ"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "boolean"
+       },
+       {
+        "t": "Ja/Nein"
+       },
+       {
+        "t": "Ja oder Nein"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "select"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Ein Wert aus der Liste"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "multi"
+       },
+       {
+        "t": "Mehrfachauswahl"
+       },
+       {
+        "t": "Mehrere Werte aus der Liste"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "links"
+       },
+       {
+        "t": "Links"
+       },
+       {
+        "t": "Höchstens 50 Einträge mit Bezeichnung und Adresse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "contacts"
+       },
+       {
+        "t": "Personen"
+       },
+       {
+        "t": "Höchstens 50 Einträge mit Name und E-Mail"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      26,
+      52
+     ]
+    },
+    {
+     "caption": "documents",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "partner_id"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Geschäftspartner"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kind"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "nda, cooperation oder other"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "filename"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Anzeigename"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "url"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Link oder Pfad, höchstens 2000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "valid_until"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Leer bedeutet unbefristet"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "uploaded_at, uploaded_by"
+       },
+       {
+        "t": "Zeitpunkt, Text"
+       },
+       {
+        "t": "Wann und von wem hinzugefügt"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "notes",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "partner_id"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Geschäftspartner"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Höchstens 5000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "author"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name aus dem App-Portal"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "created_at"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "Leer bei übernommenen Notizen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "updated_at, updated_by"
+       },
+       {
+        "t": "Zeitpunkt, Text"
+       },
+       {
+        "t": "Letzte Änderung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "revision"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Stand der Notiz"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Excel-Export"
+       },
+       {
+        "t": "Alle Partner"
+       },
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "xlsx, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "YAML-Export"
+       },
+       {
+        "t": "Alle Partner"
+       },
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "YAML, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Kontakte als Excel"
+       },
+       {
+        "t": "Partner mit gewählten OPIDs"
+       },
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "xlsx, auf Klick"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      22,
+      22,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Tabellen der Datenbank",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Tabelle"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "attributes"
+       },
+       {
+        "t": "Spalten der Oberfläche"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "partners"
+       },
+       {
+        "t": "Geschäftspartner mit ihren Werten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "shares"
+       },
+       {
+        "t": "Beteiligungen zwischen Mutter und Tochter"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "documents"
+       },
+       {
+        "t": "Links und Pfade zu Verträgen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "notes"
+       },
+       {
+        "t": "Notizen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "releases"
+       },
+       {
+        "t": "Release Notes"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "radar_topics"
+       },
+       {
+        "t": "Themen mit Stichwörtern"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "radar_corrections"
+       },
+       {
+        "t": "Korrekturen am Radar"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "radar_since, radar_past"
+       },
+       {
+        "t": "Verlauf der Sätze, ohne Text"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "documents_past"
+       },
+       {
+        "t": "Art und Zeitraum gelöschter Dokumente"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "meta"
+       },
+       {
+        "t": "Stände und Einstellungen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       }
+      ],
+      [
+       {
+        "t": "Attribute ausblenden statt löschen"
+       },
+       {
+        "t": "Die Werte lassen sich wiederherstellen"
+       }
+      ],
+      [
+       {
+        "t": "Stufe immer berechnen, nie speichern"
+       },
+       {
+        "t": "Läuft ein Vertrag ab, ändert sie sich von selbst"
+       }
+      ],
+      [
+       {
+        "t": "Radar ohne Sprachmodell"
+       },
+       {
+        "t": "Die Auswertung braucht keinen Zugriff nach außen"
+       }
+      ],
+      [
+       {
+        "t": "Gleichzeitige Änderungen abweisen"
+       },
+       {
+        "t": "Niemand überschreibt unbemerkt die Arbeit anderer"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      44,
+      56
+     ]
+    }
+   ]
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen der App",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Code"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte zuerst im Portal anmelden.“"
+       },
+       {
+        "t": "401"
+       },
+       {
+        "t": "Cookie des Portals fehlt"
+       }
+      ],
+      [
+       {
+        "t": "„Die Anmeldung ist abgelaufen. Bitte im Portal neu anmelden.“"
+       },
+       {
+        "t": "401"
+       },
+       {
+        "t": "Sitzung abgelaufen"
+       }
+      ],
+      [
+       {
+        "t": "„Das Portal ist nicht erreichbar, die Anmeldung kann nicht geprüft werden.“"
+       },
+       {
+        "t": "503"
+       },
+       {
+        "t": "Portal aus oder PORTAL_URL falsch"
+       }
+      ],
+      [
+       {
+        "t": "„Das darf nur ein Admin ändern.“"
+       },
+       {
+        "t": "403"
+       },
+       {
+        "t": "Rolle admin fehlt"
+       }
+      ],
+      [
+       {
+        "t": "„Attributnamen müssen eindeutig sein.“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Name doppelt vergeben"
+       }
+      ],
+      [
+       {
+        "t": "„Die Attribute wurden inzwischen geändert. Bitte die Seite neu laden.“"
+       },
+       {
+        "t": "409"
+       },
+       {
+        "t": "Ein Admin hat Attribute geändert"
+       }
+      ],
+      [
+       {
+        "t": "„Das ergäbe einen Kreis: Die Tochter ist bereits direkt oder indirekt Mutter.“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Beteiligung in falscher Richtung"
+       }
+      ],
+      [
+       {
+        "t": "„Zu diesem Geschäftspartner sind Dokumente hinterlegt.“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Dokumente vorher löschen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      54,
+      10,
+      36
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bausteine",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/main.py"
+       },
+       {
+        "t": "Start, Fehler, Status"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/portal.py"
+       },
+       {
+        "t": "Anmeldung und Rollen aus dem App-Portal"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/routes/"
+       },
+       {
+        "t": "Endpunkte der API, je Bereich ein Modul"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/storage/"
+       },
+       {
+        "t": "Lesen und Schreiben in SQLite, Umstellung älterer Stände"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/value_types.py"
+       },
+       {
+        "t": "Prüft Werte je Typ"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/tiers.py"
+       },
+       {
+        "t": "Berechnet die Stufe eines Partners"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/topics.py"
+       },
+       {
+        "t": "Ordnet Sätze den Themen des Radars zu"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/excel.py"
+       },
+       {
+        "t": "Baut die Excel-Dateien"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/yaml_export.py"
+       },
+       {
+        "t": "Baut die YAML-Datei"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/tracing.py"
+       },
+       {
+        "t": "Optionale Aufzeichnung mit Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/static/"
+       },
+       {
+        "t": "Oberfläche"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "t": "Tabelle"
+       },
+       {
+        "m": 1,
+        "t": "partners, attributes"
+       },
+       {
+        "t": "DATA_DIR"
+       }
+      ],
+      [
+       {
+        "t": "Konzern"
+       },
+       {
+        "m": 1,
+        "t": "shares"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "t": "Dokumente"
+       },
+       {
+        "m": 1,
+        "t": "documents"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "t": "Notizen"
+       },
+       {
+        "m": 1,
+        "t": "notes"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "t": "Radar"
+       },
+       {
+        "m": 1,
+        "t": "radar_topics, radar_corrections"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "t": "Anmeldung"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "PORTAL_…"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      33,
+      39,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle Excel-Export, Quelle SQLite, Ziel Arbeitsmappe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "partners.id"
+       },
+       {
+        "t": "ID"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Als leaper-001 geschrieben"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "berechnet"
+       },
+       {
+        "t": "Stufe"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Aus gültigen Dokumenten"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Platin, Gold, Silber, Stein"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "partners.data"
+       },
+       {
+        "t": "je Attribut eine Spalte"
+       },
+       {
+        "t": "je nach Typ"
+       },
+       {
+        "t": "Listen mit Semikolon verbunden"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "shares"
+       },
+       {
+        "t": "Blatt Beteiligungen"
+       },
+       {
+        "t": "Tabelle"
+       },
+       {
+        "t": "Eine Zeile je Verknüpfung"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "documents"
+       },
+       {
+        "t": "Blatt Dokumente"
+       },
+       {
+        "t": "Tabelle"
+       },
+       {
+        "t": "Art, Link oder Pfad, Ablaufdatum"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "notes"
+       },
+       {
+        "t": "Blatt Notizen"
+       },
+       {
+        "t": "Tabelle"
+       },
+       {
+        "t": "Text mit Autor und Datum"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      20,
+      18,
+      12,
+      28,
+      10,
+      12
+     ]
+    }
+   ]
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /healthz"
+       },
+       {
+        "t": "Der Dienst antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "t": "Antworten mit Code 503"
+       },
+       {
+        "t": "Portal nicht erreichbar"
+       },
+       {
+        "t": "sie gehäuft auftreten"
+       }
+      ],
+      [
+       {
+        "t": "Platz im Datenordner"
+       },
+       {
+        "t": "Datenbank und ältere Dateien"
+       },
+       {
+        "t": "der Platz knapp wird"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      38,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von leaper-ARC",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Seite und Daten"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "App-Portal"
+       },
+       {
+        "t": "Name und Rolle je Anfrage"
+       },
+       {
+        "t": "HTTP, 5 Sekunden"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "SQLite-Datei"
+       },
+       {
+        "t": "Speichern und Lesen"
+       },
+       {
+        "t": "Dateizugriff"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Langfuse, optional"
+       },
+       {
+        "t": "Aufzeichnung von Änderungen"
+       },
+       {
+        "t": "HTTP"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      18,
+      20,
+      34,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an leaper-ARC hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Partnerbetreuung"
+       },
+       {
+        "t": "Partner, Kontakte und Verträge aktuell halten"
+       },
+       {
+        "t": "Geschäftspartner pflegen"
+       }
+      ],
+      [
+       {
+        "t": "Admins"
+       },
+       {
+        "t": "Attribute und Themen festlegen"
+       },
+       {
+        "t": "Attribute und Themen verwalten"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Installieren, sichern, aktualisieren, Störungen beheben"
+       },
+       {
+        "t": "Installation, Operations & Maintenance"
+       }
+      ],
+      [
+       {
+        "t": "Entwicklung"
+       },
+       {
+        "t": "Aufbau verstehen und die App erweitern"
+       },
+       {
+        "t": "Architecture & Interfaces, Datenmodell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      42,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Abhängigkeiten"
+       },
+       {
+        "t": "Was muss vorhanden sein?"
+       },
+       {
+        "t": "Tabellen mit Versionen"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Welche Daten werden gespeichert, und wo?"
+       },
+       {
+        "t": "Entitäten, Felder, Mapping Sheets"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      40,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Datenordner sichern"
+       },
+       {
+        "t": "jeden Tag"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Zurückspielen testen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Fällige Dokumente bearbeiten"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Partnerbetreuung"
+       }
+      ],
+      [
+       {
+        "t": "Personen im Reiter „Prüfen“ bestätigen"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Partnerbetreuung"
+       }
+      ],
+      [
+       {
+        "t": "Stichwörter des Radars nachschärfen"
+       },
+       {
+        "t": "alle sechs Monate"
+       },
+       {
+        "t": "Admins"
+       }
+      ],
+      [
+       {
+        "t": "Pakete prüfen"
+       },
+       {
+        "t": "bei jeder Version"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Tasten und Schaltflächen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Taste oder Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "Enter"
+       },
+       {
+        "t": "Speichert die Zeile"
+       }
+      ],
+      [
+       {
+        "t": "Umschalt und Enter"
+       },
+       {
+        "t": "Neue Zeile innerhalb eines Feldes"
+       }
+      ],
+      [
+       {
+        "t": "Pfeil vor der ID"
+       },
+       {
+        "t": "Klappt den Eintrag auf"
+       }
+      ],
+      [
+       {
+        "t": "„+ Geschäftspartner“"
+       },
+       {
+        "t": "Legt einen Partner an"
+       }
+      ],
+      [
+       {
+        "t": "„Excel exportieren“"
+       },
+       {
+        "t": "Lädt alle Partner als Excel herunter"
+       }
+      ],
+      [
+       {
+        "t": "„YAML exportieren“"
+       },
+       {
+        "t": "Lädt alle Partner für andere Programme herunter"
+       }
+      ],
+      [
+       {
+        "t": "„Kontakte als Excel“"
+       },
+       {
+        "t": "Lädt Personen zu gewählten OPIDs herunter"
+       }
+      ],
+      [
+       {
+        "t": "„Einpassen“"
+       },
+       {
+        "t": "Zeigt den ganzen Graphen"
+       }
+      ],
+      [
+       {
+        "t": "„Pfad kopieren“"
+       },
+       {
+        "t": "Kopiert den Pfad eines Dokuments"
+       }
+      ],
+      [
+       {
+        "t": "„Abspielen“"
+       },
+       {
+        "t": "Zeigt den Radar im Lauf der Zeit"
+       }
+      ],
+      [
+       {
+        "t": "„Noch aktuell“"
+       },
+       {
+        "t": "Bestätigt eine Person"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      58
+     ]
+    }
+   ]
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte zuerst im Portal anmelden.“"
+       },
+       {
+        "t": "Melden Sie sich im App-Portal an"
+       }
+      ],
+      [
+       {
+        "t": "„Die Anmeldung ist abgelaufen. Bitte im Portal neu anmelden.“"
+       },
+       {
+        "t": "Melden Sie sich erneut an"
+       }
+      ],
+      [
+       {
+        "t": "„Das Portal ist nicht erreichbar, die Anmeldung kann nicht geprüft werden.“"
+       },
+       {
+        "t": "Versuchen Sie es später oder fragen Sie die Administration"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte mindestens ein Feld ausfüllen.“"
+       },
+       {
+        "t": "Tragen Sie wenigstens eine Angabe ein"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte zuerst die offene Zeile in der Tabelle speichern oder abbrechen.“"
+       },
+       {
+        "t": "Schließen Sie die offene Zeile ab"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte einen Anteil über 0 und bis 100 % angeben.“"
+       },
+       {
+        "t": "Prüfen Sie die Prozentzahl"
+       }
+      ],
+      [
+       {
+        "t": "„Diese Verknüpfung gibt es schon. Der Anteil lässt sich oben ändern.“"
+       },
+       {
+        "t": "Ändern Sie den vorhandenen Anteil"
+       }
+      ],
+      [
+       {
+        "t": "„Diese Notiz kann nur ändern, wer sie geschrieben hat, oder ein Admin.“"
+       },
+       {
+        "t": "Schreiben Sie eine eigene Notiz"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      54,
+      46
+     ]
+    }
+   ]
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "Admin"
+       },
+       {
+        "t": "Person, die Spalten und Themen verwaltet"
+       }
+      ],
+      [
+       {
+        "t": "App-Portal"
+       },
+       {
+        "t": "Startseite, an der Sie sich für mehrere Apps anmelden"
+       }
+      ],
+      [
+       {
+        "t": "Attribut"
+       },
+       {
+        "t": "Eine Spalte der Tabelle"
+       }
+      ],
+      [
+       {
+        "t": "Beteiligung"
+       },
+       {
+        "t": "Anteil, den ein Unternehmen an einem anderen hält"
+       }
+      ],
+      [
+       {
+        "t": "Konzern"
+       },
+       {
+        "t": "Mehrere verbundene Unternehmen"
+       }
+      ],
+      [
+       {
+        "t": "KRITIS"
+       },
+       {
+        "t": "Kritische Infrastruktur, zum Beispiel Energie und Wasser"
+       }
+      ],
+      [
+       {
+        "t": "Mutter und Tochter"
+       },
+       {
+        "t": "Die Mutter hält Anteile an der Tochter"
+       }
+      ],
+      [
+       {
+        "t": "NDA"
+       },
+       {
+        "t": "Vereinbarung zur Geheimhaltung"
+       }
+      ],
+      [
+       {
+        "t": "OPID"
+       },
+       {
+        "t": "Kennung mit Link, über die Partner zusammenhängen"
+       }
+      ],
+      [
+       {
+        "t": "Radar"
+       },
+       {
+        "t": "Ansicht der Kompetenzen nach Themen"
+       }
+      ],
+      [
+       {
+        "t": "Stufe"
+       },
+       {
+        "t": "Einordnung nach gültigen Verträgen"
+       }
+      ],
+      [
+       {
+        "t": "Vorbehalt"
+       },
+       {
+        "t": "Ein Satz schränkt eine Kompetenz ein"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Stufen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stufe"
+       },
+       {
+        "t": "Bedingung"
+       }
+      ],
+      [
+       {
+        "t": "Platin"
+       },
+       {
+        "t": "Ein gültiger Kooperationsvertrag"
+       }
+      ],
+      [
+       {
+        "t": "Gold"
+       },
+       {
+        "t": "Drei oder mehr gültige NDAs"
+       }
+      ],
+      [
+       {
+        "t": "Silber"
+       },
+       {
+        "t": "Ein oder zwei gültige NDAs"
+       }
+      ],
+      [
+       {
+        "t": "Stein"
+       },
+       {
+        "t": "Kein gültiger Vertrag dieser Art"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    },
+    {
+     "caption": "Punkte im Radar",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Zeichen"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Gefüllter Punkt"
+       },
+       {
+        "t": "Eine Notiz belegt die Kompetenz"
+       }
+      ],
+      [
+       {
+        "t": "Leerer Punkt"
+       },
+       {
+        "t": "Sie steht nur in der Beschreibung"
+       }
+      ],
+      [
+       {
+        "t": "Gestrichelter Punkt"
+       },
+       {
+        "t": "Ein Satz nennt einen Vorbehalt"
+       }
+      ],
+      [
+       {
+        "t": "Weiter innen"
+       },
+       {
+        "t": "Höhere Stufe, ganz innen steht Platin"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    },
+    {
+     "caption": "Status",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Anzeige"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "gültig"
+       },
+       {
+        "t": "Der Vertrag läuft noch länger als 90 Tage"
+       }
+      ],
+      [
+       {
+        "t": "noch 45 Tage"
+       },
+       {
+        "t": "Der Vertrag läuft bald ab, die Zahl zählt herunter"
+       }
+      ],
+      [
+       {
+        "t": "abgelaufen"
+       },
+       {
+        "t": "Der Vertrag gilt nicht mehr"
+       }
+      ],
+      [
+       {
+        "t": "unbefristet"
+       },
+       {
+        "t": "Es ist kein Ende eingetragen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

@@ -1,0 +1,2794 @@
+{
+ "format": 1,
+ "name": "hornet-ARC",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae900000000000001",
+      "sections": [
+       {
+        "id": "ae900000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000003",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-administration",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae900000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae900000000000002": {
+      "parent": "ae900000000000001",
+      "title": "Referenzen erfassen und pflegen",
+      "type": "task"
+     },
+     "ae900000000000003": {
+      "parent": "ae900000000000001",
+      "title": "Referenzen finden und weitergeben",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "ae900000000000001": {
+   "title": "",
+   "tables": []
+  },
+  "ae900000000000002": {
+   "title": "",
+   "tables": []
+  },
+  "ae900000000000003": {
+   "title": "",
+   "tables": []
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was hornet-ARC voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "Python"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Laufzeit"
+       }
+      ],
+      [
+       {
+        "t": "SQLite"
+       },
+       {
+        "t": "Teil von Python"
+       },
+       {
+        "t": "Datenbank"
+       }
+      ],
+      [
+       {
+        "t": "OpenAI-kompatibler Server"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Dokumente auslesen und korrigieren"
+       }
+      ],
+      [
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "gemma4 als Standard"
+       },
+       {
+        "t": "Kontext von mindestens 16.000 Token empfohlen"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Start als Container"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Betrieb im Cluster"
+       }
+      ],
+      [
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Aufzeichnung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      24,
+      46
+     ]
+    },
+    {
+     "caption": "Direkte Python-Pakete aus requirements.txt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Paket"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "fastapi"
+       },
+       {
+        "t": "API"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "uvicorn"
+       },
+       {
+        "t": "Webserver"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "pypdf"
+       },
+       {
+        "t": "PDF lesen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "python-dotenv"
+       },
+       {
+        "t": "Einstellungen aus der .env"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      44,
+      56
+     ]
+    }
+   ]
+  },
+  "kern-administration": {
+   "title": "",
+   "tables": []
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Umgebungsvariablen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_DB"
+       },
+       {
+        "m": 1,
+        "t": "data/referenzen.db"
+       },
+       {
+        "t": "Ort der Datenbank"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_DEMO"
+       },
+       {
+        "m": 1,
+        "t": "1"
+       },
+       {
+        "t": "0 startet ohne Beispieldaten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_PORT"
+       },
+       {
+        "m": 1,
+        "t": "38471"
+       },
+       {
+        "t": "Nur Docker Compose: Port auf dem Rechner"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_ROOT_PATH"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Unterpfad hinter einem Proxy"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_LLM"
+       },
+       {
+        "m": 1,
+        "t": "1"
+       },
+       {
+        "t": "0 schaltet alle LLM-Funktionen ab"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_LLM_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse des Servers, mit oder ohne /v1"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_LLM_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "gemma4"
+       },
+       {
+        "t": "Name des Modells"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_LLM_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel, falls der Server ihn verlangt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_LLM_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "120"
+       },
+       {
+        "t": "Sekunden je Anfrage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_HOST"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse des eigenen Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_PUBLIC_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel für die Aufzeichnung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_SECRET_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Zweiter Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_RELEASE"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Versionskennung in der Aufzeichnung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      30,
+      40
+     ]
+    },
+    {
+     "caption": "Wichtige Helm-Werte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.baseUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse des Sprachmodells"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.model"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Name des Modells"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "basePath"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Unterpfad"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.size"
+       },
+       {
+        "m": 1,
+        "t": "1Gi"
+       },
+       {
+        "t": "Platz für die Datenbank"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.existingClaim"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Vorhandenes Volume nutzen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "ingress.enabled"
+       },
+       {
+        "m": 1,
+        "t": "false"
+       },
+       {
+        "t": "Ingress aus dem Chart anlegen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      26,
+      40
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Projektreferenz",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Pflicht"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "refnr"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Nummer wie hornet-arc-0001, vergibt die App"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Projektname, höchstens 200 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kunde"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Auftraggeber, höchstens 200 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "abteilung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "im Formular"
+       },
+       {
+        "t": "Abteilungskürzel, höchstens 40 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "klassifizierung"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Schutzbedarf, Standard ist Intern"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "von"
+       },
+       {
+        "t": "Monat oder Jahr"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Beginn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "bis"
+       },
+       {
+        "t": "Monat oder Jahr"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Ende, entfällt bei laufenden Projekten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "laufend"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Projekt läuft noch"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "volumenPT"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "eines von beiden"
+       },
+       {
+        "t": "Personentage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "volumenEUR"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "eines von beiden"
+       },
+       {
+        "t": "Auftragswert in Euro"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "sharepoint"
+       },
+       {
+        "t": "Webadresse"
+       },
+       {
+        "t": "im Formular"
+       },
+       {
+        "t": "Link zu den Unterlagen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kritis"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "KRITIS-Sektor"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "themen"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Ein oder mehrere Themen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "beschreibung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Höchstens 1500 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "situation"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Ausgangssituation, höchstens 8000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "herausforderungen"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Höchstens 8000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "loesung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Höchstens 8000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "sonstiges"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Höchstens 8000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "createdAt, updatedAt"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Angelegt und geändert, UTC"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      12,
+      46
+     ]
+    },
+    {
+     "caption": "Werte der Listen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Werte"
+       }
+      ],
+      [
+       {
+        "t": "KRITIS-Sektor"
+       },
+       {
+        "t": "Energie, Wasser, Ernährung, IT und TK, Gesundheit, Finanz- und Versicherungswesen, Transport und Verkehr, Staat und Verwaltung, Medien und Kultur, Siedlungsabfallentsorgung, Kein KRITIS"
+       }
+      ],
+      [
+       {
+        "t": "Thema"
+       },
+       {
+        "t": "Informationssicherheit, Softwareentwicklung, Trustworthy AI, Souveräne Cloud"
+       }
+      ],
+      [
+       {
+        "t": "Klassifizierung"
+       },
+       {
+        "t": "Öffentlich, Intern, Vertraulich, Streng vertraulich"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      74
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Dokument auslesen"
+       },
+       {
+        "t": "PDF, .docx"
+       },
+       {
+        "t": "Entwurf im Formular"
+       },
+       {
+        "t": "Datei bis 20 MB, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Steckbrief"
+       },
+       {
+        "t": "Referenz"
+       },
+       {
+        "t": "Word-Datei"
+       },
+       {
+        "t": "docx, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "CSV-Export"
+       },
+       {
+        "t": "Alle Referenzen"
+       },
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "Semikolon, UTF-8 mit BOM"
+       }
+      ],
+      [
+       {
+        "t": "JSON-Export"
+       },
+       {
+        "t": "Alle Referenzen"
+       },
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "JSON"
+       }
+      ],
+      [
+       {
+        "t": "Import"
+       },
+       {
+        "t": "JSON-Export"
+       },
+       {
+        "t": "Datenbank"
+       },
+       {
+        "t": "JSON, vergibt neue Nummern"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      20,
+      20,
+      36
+     ]
+    }
+   ]
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Tabellen der Datenbank",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Tabelle"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "referenzen"
+       },
+       {
+        "t": "Alle Projektreferenzen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "meta"
+       },
+       {
+        "t": "Interne Werte, zum Beispiel der Stand der Beispieldaten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      74
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       }
+      ],
+      [
+       {
+        "t": "Eine einzige Datenbankdatei"
+       },
+       {
+        "t": "Sie lässt sich einfach sichern und verschieben"
+       }
+      ],
+      [
+       {
+        "t": "Vorschläge des LLM nicht speichern"
+       },
+       {
+        "t": "Eine Person prüft sie vorher"
+       }
+      ],
+      [
+       {
+        "t": "Nummern nie neu vergeben"
+       },
+       {
+        "t": "Eine Nummer meint immer dasselbe Projekt"
+       }
+      ],
+      [
+       {
+        "t": "Beispieldaten beim ersten Start"
+       },
+       {
+        "t": "Vorführen geht ohne echte Daten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      44,
+      56
+     ]
+    }
+   ]
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen der App",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Code"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Datei konnte nicht übertragen werden.“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Upload unvollständig"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte eine PDF- oder Word-Datei (.docx) hochladen.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Falsches Format"
+       }
+      ],
+      [
+       {
+        "t": "„Die PDF-Datei kann nicht gelesen werden.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Datei beschädigt oder geschützt"
+       }
+      ],
+      [
+       {
+        "t": "„Die Word-Datei kann nicht gelesen werden (nur .docx wird unterstützt).“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Altes Format oder beschädigt"
+       }
+      ],
+      [
+       {
+        "t": "„Im Dokument wurde kein Text gefunden“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Eingescanntes PDF ohne Texterkennung"
+       }
+      ],
+      [
+       {
+        "t": "„Das LLM hat keine verwertbare Antwort geliefert. Bitte erneut versuchen.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Modell ungeeignet oder Antwort abgeschnitten"
+       }
+      ],
+      [
+       {
+        "t": "„Das lokale LLM ist abgeschaltet, nicht erreichbar oder das Modell fehlt.“"
+       },
+       {
+        "t": "503"
+       },
+       {
+        "t": "Einstellungen mit HORNET_LLM prüfen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      54,
+      10,
+      36
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bausteine",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "run.py"
+       },
+       {
+        "t": "Start ohne Docker, sucht einen freien Port"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/main.py"
+       },
+       {
+        "t": "Aufbau der App"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/routes/"
+       },
+       {
+        "t": "Endpunkte der API"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/models.py"
+       },
+       {
+        "t": "Prüft die Eingaben"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/labels.py"
+       },
+       {
+        "t": "Auswahllisten und Feldlängen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/db.py"
+       },
+       {
+        "t": "Lesen und Schreiben in SQLite"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/schema.py"
+       },
+       {
+        "t": "Legt die Datenbank an und stellt ältere um"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/seed.py"
+       },
+       {
+        "t": "Lädt erfundene Beispielreferenzen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/export.py"
+       },
+       {
+        "t": "CSV, JSON und Word als Datei"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/steckbrief_docx.py"
+       },
+       {
+        "t": "Baut den Word-Steckbrief"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/llm.py"
+       },
+       {
+        "t": "Verbindung zum Sprachmodell"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/dokument.py"
+       },
+       {
+        "t": "Liest PDF und Word aus"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/korrektur.py"
+       },
+       {
+        "t": "Korrekturen beim Schreiben"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/tracing.py"
+       },
+       {
+        "t": "Optionale Aufzeichnung mit Langfuse"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "t": "Referenzen"
+       },
+       {
+        "m": 1,
+        "t": "referenzen"
+       },
+       {
+        "t": "HORNET_DB"
+       }
+      ],
+      [
+       {
+        "t": "Datenpflege"
+       },
+       {
+        "m": 1,
+        "t": "referenzen"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "t": "Dokument auslesen"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "HORNET_LLM_…"
+       }
+      ],
+      [
+       {
+        "t": "Korrektur"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "HORNET_LLM_…"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      34,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle CSV-Export, Quelle Tabelle referenzen, Ziel CSV-Datei",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "refnr"
+       },
+       {
+        "t": "ID"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Projektname"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kunde"
+       },
+       {
+        "t": "Auftraggeber"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "von"
+       },
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "JJJJ-MM oder JJJJ"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "bis"
+       },
+       {
+        "t": "Bis"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Leer bei laufenden"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "laufend"
+       },
+       {
+        "t": "Laufend"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "true wird ja, false wird nein"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "volumenPT"
+       },
+       {
+        "t": "Volumen PT"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Punkt wird Komma"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "volumenEUR"
+       },
+       {
+        "t": "Volumen EUR"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Punkt wird Komma"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "klassifizierung"
+       },
+       {
+        "t": "Klassifizierung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "abteilung"
+       },
+       {
+        "t": "Informationsquelle"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "sharepoint"
+       },
+       {
+        "t": "SharePoint"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kritis"
+       },
+       {
+        "t": "KRITIS-Sektor"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "themen"
+       },
+       {
+        "t": "Themen"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Mit Semikolon verbunden"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      20,
+      20,
+      10,
+      28,
+      10,
+      12
+     ]
+    }
+   ]
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /api/health"
+       },
+       {
+        "t": "Der Dienst antwortet"
+       },
+       {
+        "t": "kein Status ok kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /api/llm-status"
+       },
+       {
+        "t": "Zustand des Sprachmodells"
+       },
+       {
+        "t": "`erreichbar` auf false steht"
+       }
+      ],
+      [
+       {
+        "t": "Platz im Datenordner"
+       },
+       {
+        "t": "Größe der Datenbank"
+       },
+       {
+        "t": "der Platz knapp wird"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      38,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von hornet-ARC",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Seite und Daten"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "SQLite-Datei"
+       },
+       {
+        "t": "Speichern und Lesen"
+       },
+       {
+        "t": "Dateizugriff"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Sprachmodell, optional"
+       },
+       {
+        "t": "Dokumente auslesen, Texte korrigieren"
+       },
+       {
+        "t": "OpenAI-kompatibel"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Langfuse, optional"
+       },
+       {
+        "t": "Aufzeichnung der LLM-Aufrufe"
+       },
+       {
+        "t": "HTTP"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      18,
+      22,
+      34,
+      26
+     ]
+    }
+   ]
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an hornet-ARC hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Erfassende Person"
+       },
+       {
+        "t": "Referenzen schnell und vollständig anlegen"
+       },
+       {
+        "t": "Referenzen erfassen und pflegen"
+       }
+      ],
+      [
+       {
+        "t": "Suchende Person"
+       },
+       {
+        "t": "Passende Referenzen finden und weitergeben"
+       },
+       {
+        "t": "Referenzen finden und weitergeben"
+       }
+      ],
+      [
+       {
+        "t": "Datenverantwortliche"
+       },
+       {
+        "t": "Bestand aktuell halten, sichern und übertragen"
+       },
+       {
+        "t": "Administration, Backup"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Installieren, aktualisieren, Störungen beheben"
+       },
+       {
+        "t": "Installation, Operations & Maintenance"
+       }
+      ],
+      [
+       {
+        "t": "Entwicklung"
+       },
+       {
+        "t": "Aufbau verstehen und andere Systeme anbinden"
+       },
+       {
+        "t": "Architecture & Interfaces, Datenmodell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      42,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Abhängigkeiten"
+       },
+       {
+        "t": "Was muss vorhanden sein?"
+       },
+       {
+        "t": "Tabellen mit Versionen"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Welche Daten werden gespeichert, und wo?"
+       },
+       {
+        "t": "Entitäten, Felder, Mapping Sheets"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      40,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Datenbank sichern"
+       },
+       {
+        "t": "jeden Tag"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Zurückspielen testen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Klassifizierung und laufende Projekte prüfen"
+       },
+       {
+        "t": "alle sechs Monate"
+       },
+       {
+        "t": "Datenverantwortliche"
+       }
+      ],
+      [
+       {
+        "t": "Links zum SharePoint prüfen"
+       },
+       {
+        "t": "alle sechs Monate"
+       },
+       {
+        "t": "Datenverantwortliche"
+       }
+      ],
+      [
+       {
+        "t": "Pakete prüfen"
+       },
+       {
+        "t": "bei jeder Version"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Tasten und Schaltflächen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Taste oder Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "Enter"
+       },
+       {
+        "t": "Übernimmt einen Korrekturvorschlag"
+       }
+      ],
+      [
+       {
+        "t": "Esc"
+       },
+       {
+        "t": "Verwirft den Vorschlag oder schließt ein Fenster"
+       }
+      ],
+      [
+       {
+        "t": "„+ Neue Referenz“"
+       },
+       {
+        "t": "Öffnet das leere Formular"
+       }
+      ],
+      [
+       {
+        "t": "„Filter zurücksetzen“"
+       },
+       {
+        "t": "Zeigt wieder alle Referenzen"
+       }
+      ],
+      [
+       {
+        "t": "„Bearbeiten“"
+       },
+       {
+        "t": "Öffnet die Referenz im Formular"
+       }
+      ],
+      [
+       {
+        "t": "„Löschen“"
+       },
+       {
+        "t": "Entfernt die Referenz nach einer Rückfrage"
+       }
+      ],
+      [
+       {
+        "t": "„Als Word herunterladen“"
+       },
+       {
+        "t": "Speichert den Steckbrief als Word-Datei"
+       }
+      ],
+      [
+       {
+        "t": "„Gemerkte herunterladen“"
+       },
+       {
+        "t": "Speichert alle gemerkten Steckbriefe in einer Datei"
+       }
+      ],
+      [
+       {
+        "t": "„Merkliste leeren“"
+       },
+       {
+        "t": "Entfernt alle Häkchen"
+       }
+      ],
+      [
+       {
+        "t": "„Datenpflege“"
+       },
+       {
+        "t": "Ändert Abteilungskürzel"
+       }
+      ],
+      [
+       {
+        "t": "„Dunkel“ oder „Hell“"
+       },
+       {
+        "t": "Wechselt das Farbschema"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      58
+     ]
+    }
+   ]
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte einen Projektnamen angeben.“"
+       },
+       {
+        "t": "Tragen Sie einen Namen ein"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte das Ende angeben oder „Projekt läuft noch“ wählen.“"
+       },
+       {
+        "t": "Tragen Sie das Ende ein oder setzen Sie das Häkchen"
+       }
+      ],
+      [
+       {
+        "t": "„Das Ende liegt vor dem Start.“"
+       },
+       {
+        "t": "Prüfen Sie den Zeitraum"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte ein Volumen in PT oder EUR angeben (oder beides).“"
+       },
+       {
+        "t": "Tragen Sie mindestens einen Wert ein"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte einen vollständigen Link angeben, der mit https:// beginnt.“"
+       },
+       {
+        "t": "Kopieren Sie die ganze Adresse aus dem Browser"
+       }
+      ],
+      [
+       {
+        "t": "„Im Dokument wurde kein Text gefunden“"
+       },
+       {
+        "t": "Nehmen Sie eine digitale Fassung oder füllen Sie von Hand aus"
+       }
+      ],
+      [
+       {
+        "t": "„Speichern fehlgeschlagen. Bitte noch einmal versuchen.“"
+       },
+       {
+        "t": "Versuchen Sie es erneut. Bleibt die Meldung, fragen Sie die Administration"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      54,
+      46
+     ]
+    }
+   ]
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "Abteilungskürzel"
+       },
+       {
+        "t": "Kurzname der Abteilung, die die Referenz gemeldet hat"
+       }
+      ],
+      [
+       {
+        "t": "KI"
+       },
+       {
+        "t": "Sprachmodell, das Dokumente liest und Texte korrigiert"
+       }
+      ],
+      [
+       {
+        "t": "Klassifizierung"
+       },
+       {
+        "t": "Stufe, die sagt, wie vertraulich eine Referenz ist"
+       }
+      ],
+      [
+       {
+        "t": "KRITIS"
+       },
+       {
+        "t": "Kritische Infrastruktur, zum Beispiel Energie und Wasser"
+       }
+      ],
+      [
+       {
+        "t": "Merkliste"
+       },
+       {
+        "t": "Referenzen, die Sie mit einem Häkchen gesammelt haben"
+       }
+      ],
+      [
+       {
+        "t": "Projektreferenz"
+       },
+       {
+        "t": "Beschreibung eines Projekts, das als Nachweis dient"
+       }
+      ],
+      [
+       {
+        "t": "PT"
+       },
+       {
+        "t": "Personentage, Maß für den Aufwand"
+       }
+      ],
+      [
+       {
+        "t": "SharePoint"
+       },
+       {
+        "t": "Ablage für die Projektunterlagen"
+       }
+      ],
+      [
+       {
+        "t": "Steckbrief"
+       },
+       {
+        "t": "Übersicht aller Angaben zu einer Referenz"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Felder im Formular",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Pflicht"
+       },
+       {
+        "t": "Was hineingehört"
+       }
+      ],
+      [
+       {
+        "t": "Informationsquelle"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Kürzel Ihrer Abteilung"
+       }
+      ],
+      [
+       {
+        "t": "Informationsklassifizierung"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Öffentlich, Intern, Vertraulich oder Streng vertraulich"
+       }
+      ],
+      [
+       {
+        "t": "Projektname"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Kurzer, eindeutiger Name"
+       }
+      ],
+      [
+       {
+        "t": "Auftraggeber"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Name des Kunden"
+       }
+      ],
+      [
+       {
+        "t": "SharePoint-Link"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Adresse der Projektunterlagen"
+       }
+      ],
+      [
+       {
+        "t": "Von und Bis"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Monat wie 2026-03 oder nur das Jahr"
+       }
+      ],
+      [
+       {
+        "t": "Projekt läuft noch"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Ankreuzen, wenn es kein Ende gibt"
+       }
+      ],
+      [
+       {
+        "t": "Volumen"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Personentage, Euro oder beides"
+       }
+      ],
+      [
+       {
+        "t": "KRITIS-Sektor"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Passender Sektor oder „Kein KRITIS“"
+       }
+      ],
+      [
+       {
+        "t": "Themen"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Ein oder mehrere Themen"
+       }
+      ],
+      [
+       {
+        "t": "Kurze Projektbeschreibung"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Worum es ging, höchstens 1500 Zeichen"
+       }
+      ],
+      [
+       {
+        "t": "Ausgangssituation, Herausforderungen, Lösung, Sonstiges"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Mehr Einzelheiten für den Steckbrief"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      14,
+      52
+     ]
+    },
+    {
+     "caption": "Filter",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Filter"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "Sektor"
+       },
+       {
+        "t": "Nur ein KRITIS-Sektor"
+       }
+      ],
+      [
+       {
+        "t": "Thema"
+       },
+       {
+        "t": "Nur Referenzen zu einem Thema"
+       }
+      ],
+      [
+       {
+        "t": "Klassifizierung"
+       },
+       {
+        "t": "Nur eine Stufe"
+       }
+      ],
+      [
+       {
+        "t": "Zeitraum ab und bis"
+       },
+       {
+        "t": "Nur Projekte in diesen Jahren"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

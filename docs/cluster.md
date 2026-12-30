@@ -14,7 +14,9 @@ Ersetzen Sie in den Befehlen alles in `<…>`. Geben Sie Zugangsdaten nur in Git
    `DOCKERHUB_TOKEN` an, mit dem Token für GitHub.
 4. Starten Sie unter **Actions > Docker Hub** den Ablauf mit „Run workflow“.
 
-Der Ablauf baut das Image, lädt es hoch und trägt Name und Tag in `charts/docsif14/values-prod.yaml` ein. Danach läuft er bei jedem Push
+Mit demselben Token holt der Ablauf die gehärteten Grundlagen (Docker Hardened Images) von `dhi.io`. Das ist kostenlos.
+
+Der Ablauf baut das Image, startet und prüft es, lädt es hoch und trägt Name und Tag in `charts/docsif14/values-prod.yaml` ein. Danach läuft er bei jedem Push
 auf `main` von selbst.
 
 ## 2. Zugangsdaten im Cluster

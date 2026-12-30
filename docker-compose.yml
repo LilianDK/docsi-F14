@@ -5,6 +5,11 @@ services:
     build: ./app
     image: ${DOCKERHUB_USER:-docsi}/docsi-f14-app:${TAG:-latest}
     restart: unless-stopped
+    user: ${APP_USER:-65532:65532}   # unter Linux: Besitzer des Ordners data, siehe README
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     ports:
       - "${APP_PORT:-8770}:8000"
     environment:

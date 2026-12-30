@@ -1,0 +1,3072 @@
+{
+ "format": 1,
+ "name": "quackflow-F14",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae700000000000001",
+      "sections": [
+       {
+        "id": "ae700000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae700000000000003",
+        "type": "task"
+       },
+       {
+        "id": "ae700000000000004",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-administration",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae700000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae700000000000002": {
+      "parent": "ae700000000000001",
+      "title": "Dokumente auslesen",
+      "type": "task"
+     },
+     "ae700000000000003": {
+      "parent": "ae700000000000001",
+      "title": "Variablen und System-Prompt pflegen",
+      "type": "task"
+     },
+     "ae700000000000004": {
+      "parent": "ae700000000000001",
+      "title": "Extraction Profile verwalten",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "ae700000000000001": {
+   "title": "",
+   "tables": []
+  },
+  "ae700000000000002": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Methoden",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Methode"
+       },
+       {
+        "t": "Verhalten"
+       }
+      ],
+      [
+       {
+        "t": "Automatisch"
+       },
+       {
+        "t": "KI zuerst. Ist sie nicht erreichbar, suchen Muster nach den Werten"
+       }
+      ],
+      [
+       {
+        "t": "KI"
+       },
+       {
+        "t": "Nur das Sprachmodell"
+       }
+      ],
+      [
+       {
+        "t": "Keine KI"
+       },
+       {
+        "t": "Nur Suchmuster, der Text bleibt in der App"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    }
+   ]
+  },
+  "ae700000000000003": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Vorkommen einer Variable",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Wann sie passt"
+       }
+      ],
+      [
+       {
+        "t": "einmal"
+       },
+       {
+        "t": "Ein Wert je Dokument, zum Beispiel die Rechnungsnummer"
+       }
+      ],
+      [
+       {
+        "t": "je Position"
+       },
+       {
+        "t": "Ein eigener Wert je Tabellenzeile, zum Beispiel die Menge"
+       }
+      ],
+      [
+       {
+        "t": "mehrfach"
+       },
+       {
+        "t": "Mehrere Werte, die alle für jede Position gelten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    }
+   ]
+  },
+  "ae700000000000004": {
+   "title": "",
+   "tables": []
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was quackflow-F14 voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Start auf einem Rechner"
+       }
+      ],
+      [
+       {
+        "t": "OpenAI-kompatibler Server"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Auslesen mit KI, zum Beispiel Ollama"
+       }
+      ],
+      [
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "gemma4 als Standard"
+       },
+       {
+        "t": "Auslesen mit KI"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Betrieb im Cluster"
+       }
+      ],
+      [
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Aufzeichnung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      24,
+      46
+     ]
+    },
+    {
+     "caption": "Pakete und Lizenzen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Lizenz"
+       },
+       {
+        "t": "Dienst"
+       }
+      ],
+      [
+       {
+        "t": "annotated-types"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "anyio"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "backoff"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "certifi"
+       },
+       {
+        "t": "MPL-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "cffi"
+       },
+       {
+        "t": "MIT-0"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "charset-normalizer"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "click"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "cryptography"
+       },
+       {
+        "t": "Apache-2.0 OR BSD-3-Clause"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "et_xmlfile"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "fastapi"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "googleapis-common-protos"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "h11"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "httpcore"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "httptools"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "httpx"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "idna"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "langfuse"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "openpyxl"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-api"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-http-transport"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-http"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-proto"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-sdk"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-semantic-conventions"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "packaging"
+       },
+       {
+        "t": "Apache-2.0 OR BSD-2-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "pdfminer.six"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pdfplumber"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pillow"
+       },
+       {
+        "t": "MIT-CMU"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pip"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "protobuf"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "pycparser"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pydantic"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pydantic_core"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pypdf"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pypdfium2"
+       },
+       {
+        "t": "nicht angegeben"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "python-dotenv"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "python-multipart"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "PyYAML"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "requests"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "starlette"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "typing-inspection"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "typing_extensions"
+       },
+       {
+        "t": "PSF-2.0"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "urllib3"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "uvicorn"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "uvloop"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "watchfiles"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "websockets"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "wrapt"
+       },
+       {
+        "t": "BSD-2-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      28,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-administration": {
+   "title": "",
+   "tables": []
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "App und Sprachmodell",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "APP_PORT"
+       },
+       {
+        "m": 1,
+        "t": "8765"
+       },
+       {
+        "t": "Port der Weboberfläche"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DATA_DIR"
+       },
+       {
+        "m": 1,
+        "t": "./data"
+       },
+       {
+        "t": "Ordner für Einstellungen und Profile"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "MAX_UPLOAD_MB"
+       },
+       {
+        "m": 1,
+        "t": "50"
+       },
+       {
+        "t": "Größte Datei in MB"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse des Servers mit /v1"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "gemma4"
+       },
+       {
+        "t": "Name des Modells"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel, falls der Server ihn verlangt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TEMPERATURE"
+       },
+       {
+        "m": 1,
+        "t": "0"
+       },
+       {
+        "t": "Streuung der Antworten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "300"
+       },
+       {
+        "t": "Sekunden je Anfrage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MAX_CHARS"
+       },
+       {
+        "m": 1,
+        "t": "60000"
+       },
+       {
+        "t": "Längster Text. Was darüber liegt, wird abgeschnitten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_JSON_MODE"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Antwort als JSON erzwingen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      30,
+      42
+     ]
+    },
+    {
+     "caption": "Aufzeichnung mit Langfuse",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_PUBLIC_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Aufzeichnung an, sobald beide Schlüssel gesetzt sind"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_SECRET_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Zweiter Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_BASE_URL"
+       },
+       {
+        "t": "je nach Installation"
+       },
+       {
+        "t": "Adresse von Langfuse"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      28,
+      40
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Variable",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Eindeutiger Name, zugleich Spalte der Tabelle"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "type"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Art des Werts, siehe nächste Tabelle"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "scope"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "once, multi oder row: einmal, mehrfach oder je Position"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "regex"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Suchmuster, optional"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "description"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Hinweis für die KI, optional"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      20,
+      58
+     ]
+    },
+    {
+     "caption": "Datentypen einer Variable",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Name in der App"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Beliebiger Text"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "alnum"
+       },
+       {
+        "t": "Alphanumerisch"
+       },
+       {
+        "t": "Nummern und Kennungen, führende Nullen bleiben"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "number"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Zahl, mit der Excel rechnen kann"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "date"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Echtes Datum in Excel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "boolean"
+       },
+       {
+        "t": "Ja/Nein"
+       },
+       {
+        "t": "Ja oder Nein"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      26,
+      54
+     ]
+    },
+    {
+     "caption": "Profilversion",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kennung der Version"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "profile_id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kennung des Profils"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "version"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Fortlaufende Nummer"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "customer"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kunde"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name des Profils"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "description"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Beschreibung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "creator"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Wer die Version angelegt hat"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Modell, mit dem das Profil erprobt wurde"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "note"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Was sich geändert hat"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "archived"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Profil ist archiviert"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      20,
+      54
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Upload"
+       },
+       {
+        "t": "PDF oder ZIP"
+       },
+       {
+        "t": "Extractor"
+       },
+       {
+        "t": "Datei bis 50 MB, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Auslesen"
+       },
+       {
+        "t": "Text des PDF"
+       },
+       {
+        "t": "Tabelle"
+       },
+       {
+        "t": "JSON, je Dokument"
+       }
+      ],
+      [
+       {
+        "t": "Export"
+       },
+       {
+        "t": "Tabelle"
+       },
+       {
+        "t": "Excel-Datei"
+       },
+       {
+        "t": "xlsx, auf Klick"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      22,
+      22,
+      34
+     ]
+    }
+   ]
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Entitäten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entität"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Speicherort"
+       }
+      ],
+      [
+       {
+        "t": "Arbeitsbereich"
+       },
+       {
+        "t": "Einstellungen eines Browsers"
+       },
+       {
+        "m": 1,
+        "t": "workspaces/"
+       }
+      ],
+      [
+       {
+        "t": "Variable"
+       },
+       {
+        "t": "Ein Wert, den die App sucht"
+       },
+       {
+        "m": 1,
+        "t": "variables.json"
+       }
+      ],
+      [
+       {
+        "t": "System-Prompt"
+       },
+       {
+        "t": "Anweisung an die KI"
+       },
+       {
+        "m": 1,
+        "t": "system_prompt.txt"
+       }
+      ],
+      [
+       {
+        "t": "Profil"
+       },
+       {
+        "t": "Gespeicherte Einstellungen für eine Art von PDF"
+       },
+       {
+        "m": 1,
+        "t": "profiles.json"
+       }
+      ],
+      [
+       {
+        "t": "Profilversion"
+       },
+       {
+        "t": "Ein Stand eines Profils"
+       },
+       {
+        "m": 1,
+        "t": "profiles.json"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      44,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       }
+      ],
+      [
+       {
+        "t": "Dokumente nacheinander auswerten"
+       },
+       {
+        "t": "Die KI wird nicht überlastet"
+       }
+      ],
+      [
+       {
+        "t": "Suchmuster als Ersatz für die KI"
+       },
+       {
+        "t": "Die App bleibt nutzbar, wenn das Sprachmodell fehlt"
+       }
+      ],
+      [
+       {
+        "t": "Einstellungen je Browser"
+       },
+       {
+        "t": "Andere arbeiten mit ihren Einstellungen weiter"
+       }
+      ],
+      [
+       {
+        "t": "Versionen eines Profils nie überschreiben"
+       },
+       {
+        "t": "Ältere Stände bleiben erhalten"
+       }
+      ],
+      [
+       {
+        "t": "Archivieren statt löschen"
+       },
+       {
+        "t": "Kein Profil geht verloren"
+       }
+      ],
+      [
+       {
+        "t": "Ein einziger Pod im Cluster"
+       },
+       {
+        "t": "Die Daten liegen als Dateien auf einem Volume"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      58
+     ]
+    }
+   ]
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen von App und Extractor",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Datei größer als 50 MB.“"
+       },
+       {
+        "t": "MAX_UPLOAD_MB überschritten"
+       }
+      ],
+      [
+       {
+        "t": "„Die Datei ist kein gültiges PDF.“"
+       },
+       {
+        "t": "Datei beschädigt oder falsches Format"
+       }
+      ],
+      [
+       {
+        "t": "„Kein Text im PDF gefunden“"
+       },
+       {
+        "t": "Eingescanntes Dokument ohne Textebene"
+       }
+      ],
+      [
+       {
+        "t": "„Extractor nicht erreichbar“"
+       },
+       {
+        "t": "Dienst aus oder EXTRACTOR_URL falsch"
+       }
+      ],
+      [
+       {
+        "t": "„KI nicht erreichbar“"
+       },
+       {
+        "t": "Server aus, Adresse falsch oder Zeitlimit erreicht"
+       }
+      ],
+      [
+       {
+        "t": "„Variablennamen müssen eindeutig sein.“"
+       },
+       {
+        "t": "Zwei Variablen heißen gleich"
+       }
+      ],
+      [
+       {
+        "t": "„Dieses Profil gibt es für den Kunden schon.“"
+       },
+       {
+        "t": "Name je Kunde bereits vergeben"
+       }
+      ],
+      [
+       {
+        "t": "„Das Profil ist archiviert.“"
+       },
+       {
+        "t": "Vor der neuen Version wiederherstellen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      48
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bausteine",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Oberfläche, API, Auslesen, Excel-Export"
+       }
+      ],
+      [
+       {
+        "t": "Extractor"
+       },
+       {
+        "t": "Text aus dem PDF lesen, Fundstellen orange markieren"
+       }
+      ],
+      [
+       {
+        "t": "Datenordner"
+       },
+       {
+        "t": "Variablen, System-Prompt, Profile, Arbeitsbereiche"
+       }
+      ],
+      [
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Liest die Werte aus dem Text"
+       }
+      ],
+      [
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "Optionale Aufzeichnung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      68
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "t": "Auswertung"
+       },
+       {
+        "t": "keine, nur im Browser"
+       },
+       {
+        "t": "MAX_UPLOAD_MB"
+       }
+      ],
+      [
+       {
+        "t": "Variablen"
+       },
+       {
+        "m": 1,
+        "t": "variables.json"
+       },
+       {
+        "t": "DATA_DIR"
+       }
+      ],
+      [
+       {
+        "t": "System-Prompt"
+       },
+       {
+        "m": 1,
+        "t": "system_prompt.txt"
+       },
+       {
+        "t": "DATA_DIR"
+       }
+      ],
+      [
+       {
+        "t": "Profile"
+       },
+       {
+        "m": 1,
+        "t": "profiles.json"
+       },
+       {
+        "t": "DATA_DIR"
+       }
+      ],
+      [
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "LLM_…"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      33,
+      36,
+      31
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle Export, Quelle Auswertung, Ziel Blatt „Ergebnisse“",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "filename"
+       },
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Wert vom Typ Text"
+       },
+       {
+        "t": "Name der Variable"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Wert vom Typ Alphanumerisch"
+       },
+       {
+        "t": "Name der Variable"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Als Text formatiert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "00123 bleibt 00123"
+       }
+      ],
+      [
+       {
+        "t": "Wert vom Typ Zahl"
+       },
+       {
+        "t": "Name der Variable"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Wert vom Typ Datum"
+       },
+       {
+        "t": "Name der Variable"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "JJJJ-MM-TT wird zu einem Excel-Datum"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Anzeige TT.MM.JJJJ"
+       }
+      ],
+      [
+       {
+        "t": "Wert vom Typ Ja/Nein"
+       },
+       {
+        "t": "Name der Variable"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "true wird Ja, false wird Nein"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "method"
+       },
+       {
+        "t": "Methode"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "ki wird KI, regex wird Regex"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "error, note"
+       },
+       {
+        "t": "Status"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Fehler, sonst Hinweis, sonst OK"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      18,
+      20,
+      12,
+      28,
+      10,
+      12
+     ]
+    }
+   ]
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /healthz"
+       },
+       {
+        "t": "Die App antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /api/health"
+       },
+       {
+        "t": "Extractor und Sprachmodell"
+       },
+       {
+        "t": "`extractor` oder `llm` nicht ok ist"
+       }
+      ],
+      [
+       {
+        "t": "Spalte Methode"
+       },
+       {
+        "t": "Regex statt KI"
+       },
+       {
+        "t": "Ergebnisse unerwartet per Regex entstehen"
+       }
+      ],
+      [
+       {
+        "t": "Dauer je Dokument"
+       },
+       {
+        "t": "Belastung des Modells"
+       },
+       {
+        "t": "Anfragen das Zeitlimit erreichen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      38,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von quackflow-F14",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Seite, Dokumente, Einstellungen"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Extractor"
+       },
+       {
+        "t": "Text lesen, Fundstellen markieren"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Werte auslesen"
+       },
+       {
+        "t": "OpenAI-kompatibel, HTTP oder HTTPS"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Langfuse, optional"
+       },
+       {
+        "t": "Aufzeichnung"
+       },
+       {
+        "t": "HTTP oder HTTPS"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      18,
+      20,
+      34,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an quackflow-F14 hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Fachanwender"
+       },
+       {
+        "t": "Werte aus vielen PDFs schnell in Excel bringen"
+       },
+       {
+        "t": "Dokumente auslesen"
+       }
+      ],
+      [
+       {
+        "t": "Profilpflege"
+       },
+       {
+        "t": "Einstellungen je Kunde sammeln und versionieren"
+       },
+       {
+        "t": "Extraction Profile verwalten"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Installieren, sichern, aktualisieren, Störungen beheben"
+       },
+       {
+        "t": "Installation, Operations & Maintenance"
+       }
+      ],
+      [
+       {
+        "t": "Entwicklung"
+       },
+       {
+        "t": "Aufbau verstehen und die App erweitern"
+       },
+       {
+        "t": "Architecture & Interfaces, Datenmodell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      42,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Abhängigkeiten"
+       },
+       {
+        "t": "Was muss vorhanden sein?"
+       },
+       {
+        "t": "Tabellen mit Versionen"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Welche Daten werden gespeichert, und wo?"
+       },
+       {
+        "t": "Entitäten, Felder, Mapping Sheets"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      40,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Datenordner sichern"
+       },
+       {
+        "t": "jeden Tag"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Zurückspielen testen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Veraltete Profile archivieren"
+       },
+       {
+        "t": "alle sechs Monate"
+       },
+       {
+        "t": "Profilpflege"
+       }
+      ],
+      [
+       {
+        "t": "Profile nach einem Modellwechsel testen"
+       },
+       {
+        "t": "bei jedem Wechsel"
+       },
+       {
+        "t": "Profilpflege"
+       }
+      ],
+      [
+       {
+        "t": "Pakete prüfen und SBOM erneuern"
+       },
+       {
+        "t": "bei jeder Version"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schaltflächen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "„PDF hochladen“"
+       },
+       {
+        "t": "Nimmt PDFs und ZIP-Archive an"
+       }
+      ],
+      [
+       {
+        "t": "„Excel exportieren“"
+       },
+       {
+        "t": "Speichert die Tabelle als Excel-Datei"
+       }
+      ],
+      [
+       {
+        "t": "„Leeren“"
+       },
+       {
+        "t": "Entfernt alle Dokumente aus der Tabelle"
+       }
+      ],
+      [
+       {
+        "t": "„+ Variable hinzufügen“"
+       },
+       {
+        "t": "Legt eine neue Angabe an. Enter macht dasselbe"
+       }
+      ],
+      [
+       {
+        "t": "„+ Neues Profil“"
+       },
+       {
+        "t": "Hilft beim Anlegen eines Profils"
+       }
+      ],
+      [
+       {
+        "t": "„Als neues Profil speichern“"
+       },
+       {
+        "t": "Speichert Ihre Einstellungen für alle"
+       }
+      ],
+      [
+       {
+        "t": "„Neue Version speichern“"
+       },
+       {
+        "t": "Ergänzt ein Profil um einen neuen Stand"
+       }
+      ],
+      [
+       {
+        "t": "„Archivieren“"
+       },
+       {
+        "t": "Nimmt ein Profil aus der Liste"
+       }
+      ],
+      [
+       {
+        "t": "„Auf Standard zurücksetzen“"
+       },
+       {
+        "t": "Holt den mitgelieferten System-Prompt zurück"
+       }
+      ],
+      [
+       {
+        "t": "„Dunkel“ oder „Hell“"
+       },
+       {
+        "t": "Wechselt das Farbschema"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      58
+     ]
+    }
+   ]
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte zuerst mindestens eine Variable definieren.“"
+       },
+       {
+        "t": "Laden Sie ein Profil oder legen Sie eine Variable an"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte PDF-Dateien oder ein ZIP-Archiv mit PDFs auswählen.“"
+       },
+       {
+        "t": "Wählen Sie eine passende Datei"
+       }
+      ],
+      [
+       {
+        "t": "„Datei größer als 50 MB.“"
+       },
+       {
+        "t": "Teilen Sie die Datei auf"
+       }
+      ],
+      [
+       {
+        "t": "„Kein Text im PDF gefunden“"
+       },
+       {
+        "t": "Besorgen Sie eine digitale Fassung"
+       }
+      ],
+      [
+       {
+        "t": "„KI nicht erreichbar“"
+       },
+       {
+        "t": "Prüfen Sie die Ergebnisse besonders genau oder versuchen Sie es später"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte Name, Ersteller und LLM ausfüllen.“"
+       },
+       {
+        "t": "Füllen Sie alle drei Felder aus"
+       }
+      ],
+      [
+       {
+        "t": "„Dieses Profil gibt es für den Kunden schon.“"
+       },
+       {
+        "t": "Wählen Sie einen anderen Namen"
+       }
+      ],
+      [
+       {
+        "t": "„Backend nicht erreichbar.“"
+       },
+       {
+        "t": "Laden Sie die Seite neu. Hilft das nicht, fragen Sie die Administration"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      54,
+      46
+     ]
+    }
+   ]
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "Extraction Profile"
+       },
+       {
+        "t": "Gespeicherte Einstellungen für eine Art von Dokument"
+       }
+      ],
+      [
+       {
+        "t": "KI"
+       },
+       {
+        "t": "Sprachmodell, das die Dokumente liest"
+       }
+      ],
+      [
+       {
+        "t": "Methode"
+       },
+       {
+        "t": "Legt fest, ob die KI oder ein Suchmuster die Werte findet"
+       }
+      ],
+      [
+       {
+        "t": "Position"
+       },
+       {
+        "t": "Eine Zeile in einer Liste, zum Beispiel eine Leistung auf der Rechnung"
+       }
+      ],
+      [
+       {
+        "t": "Regex"
+       },
+       {
+        "t": "Suchmuster für Fortgeschrittene"
+       }
+      ],
+      [
+       {
+        "t": "System-Prompt"
+       },
+       {
+        "t": "Anweisung, nach der die KI arbeitet"
+       }
+      ],
+      [
+       {
+        "t": "Textebene"
+       },
+       {
+        "t": "Lesbarer Text in einem PDF. Ein Scan hat oft keine"
+       }
+      ],
+      [
+       {
+        "t": "Variable"
+       },
+       {
+        "t": "Eine Angabe, die gesucht wird"
+       }
+      ],
+      [
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Ein gespeicherter Stand eines Profils"
+       }
+      ],
+      [
+       {
+        "t": "ZIP-Archiv"
+       },
+       {
+        "t": "Eine Datei, die viele andere Dateien enthält"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Methoden",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Automatisch"
+       },
+       {
+        "t": "Die KI liest. Fehlt sie, sucht die App nach einfachen Mustern"
+       }
+      ],
+      [
+       {
+        "t": "KI"
+       },
+       {
+        "t": "Nur die KI liest"
+       }
+      ],
+      [
+       {
+        "t": "Keine KI"
+       },
+       {
+        "t": "Die App sucht nur nach Mustern"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    },
+    {
+     "caption": "Typen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Typ"
+       },
+       {
+        "t": "Wofür"
+       },
+       {
+        "t": "Beispiel"
+       }
+      ],
+      [
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Namen und Bezeichnungen"
+       },
+       {
+        "t": "Musterwerk AG"
+       }
+      ],
+      [
+       {
+        "t": "Alphanumerisch"
+       },
+       {
+        "t": "Nummern und Kennungen"
+       },
+       {
+        "t": "RE-2026-1041"
+       }
+      ],
+      [
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Mengen und Beträge"
+       },
+       {
+        "t": "1.200,00"
+       }
+      ],
+      [
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Tage"
+       },
+       {
+        "t": "12.11.2026"
+       }
+      ],
+      [
+       {
+        "t": "Ja/Nein"
+       },
+       {
+        "t": "Fragen mit zwei Antworten"
+       },
+       {
+        "t": "Ja"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      38,
+      38
+     ]
+    },
+    {
+     "caption": "Vorkommen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "einmal"
+       },
+       {
+        "t": "Die Angabe steht einmal im Dokument"
+       }
+      ],
+      [
+       {
+        "t": "je Position"
+       },
+       {
+        "t": "Jede Zeile einer Liste hat einen eigenen Wert"
+       }
+      ],
+      [
+       {
+        "t": "mehrfach"
+       },
+       {
+        "t": "Es gibt mehrere Werte, die für das ganze Dokument gelten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

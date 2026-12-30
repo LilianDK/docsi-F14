@@ -34,7 +34,7 @@ def sha(data: bytes) -> str:
 
 def stand() -> dict[str, str]:
     """Woraus die SBOM entstanden ist. Ändert sich davon etwas, ist sie veraltet."""
-    base = re.search(r"^FROM (\S+)", (APP / "Dockerfile").read_text(encoding="utf-8"), re.M)[1]
+    base = re.findall(r"^FROM (\S+)", (APP / "Dockerfile").read_text(encoding="utf-8"), re.M)[-1]   # die letzte Stufe wird ausgeliefert
     files = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for pattern in SHIPPED for p in sorted(APP.glob(pattern))}
     lines = [re.sub(r"\s*#.*", "", x).strip() for x in (APP / "requirements.txt").read_text(encoding="utf-8").splitlines()]
     return {"version": (APP / "VERSION").read_text().strip(), "basis": base, "requirements": sha("\n".join(filter(None, lines)).encode()), **files}
@@ -104,7 +104,7 @@ def build() -> None:
     extra = json.loads(EXTRA.read_text(encoding="utf-8"))
     others = [component(e["type"], e["name"], e["version"], e["license"], e.get("purl", ""), e["url"], now[e["file"]], f"{e['note']}. Datei: {e['file']}") for e in extra]
     image, tag = now["basis"].split(":")
-    others.append(component("container", image, tag, "unbekannt", f"pkg:docker/{image}@{tag}", f"https://hub.docker.com/_/{image}", "",
+    others.append(component("container", image, tag, "unbekannt", f"pkg:docker/{image}@{tag}", "https://hub.docker.com/hardened-images/catalog/dhi/" + image.removeprefix("dhi.io/"), "",
                             "Basis des Container-Images. Seine Debian-Pakete stehen in der SBOM, die docker-hub.yml am fertigen Image erzeugt"))
     root = "docsi-f14"
     bom = {"$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json", "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,

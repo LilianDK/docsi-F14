@@ -1,0 +1,4976 @@
+{
+ "format": 1,
+ "name": "probe-ARC",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae400000000000001",
+      "sections": [
+       {
+        "id": "ae400000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae400000000000003",
+        "type": "task"
+       },
+       {
+        "id": "ae400000000000004",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-administration",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae400000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae400000000000002": {
+      "parent": "ae400000000000001",
+      "title": "Ausschreibung auswerten",
+      "type": "task"
+     },
+     "ae400000000000003": {
+      "parent": "ae400000000000001",
+      "title": "Opportunity File bearbeiten",
+      "type": "task"
+     },
+     "ae400000000000004": {
+      "parent": "ae400000000000001",
+      "title": "Vorgaben in der Admin-Sicht",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "ae400000000000001": {
+   "title": "",
+   "tables": []
+  },
+  "ae400000000000002": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Reiter einer Auswertung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Reiter"
+       },
+       {
+        "t": "Inhalt"
+       }
+      ],
+      [
+       {
+        "t": "„Überblick“"
+       },
+       {
+        "t": "Zusammenfassung, Opportunity File, Management-Bericht, Eintrag in spotter-ARC"
+       }
+      ],
+      [
+       {
+        "t": "„Einstufung“"
+       },
+       {
+        "t": "RFI oder RFP mit Begründung, Belegen und Hinweisen"
+       }
+      ],
+      [
+       {
+        "t": "„Anatomie“"
+       },
+       {
+        "t": "Je Teil Zusammenfassung, Deutung, kritische Prüfung und Bieterfragen"
+       }
+      ],
+      [
+       {
+        "t": "„Dokument“"
+       },
+       {
+        "t": "Text der Unterlagen, bei PDF auch die Vorschau"
+       }
+      ],
+      [
+       {
+        "t": "„Chat“"
+       },
+       {
+        "t": "Fragen zu den Unterlagen, jede Aussage mit Quelle"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    }
+   ]
+  },
+  "ae400000000000003": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Status eines Eintrags",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "0 %"
+       },
+       {
+        "t": "identifiziert"
+       },
+       {
+        "t": "nur identifiziert, nicht angefasst"
+       }
+      ],
+      [
+       {
+        "t": "25 %"
+       },
+       {
+        "t": "in Arbeit"
+       },
+       {
+        "t": "zugeordnet und in Arbeit"
+       }
+      ],
+      [
+       {
+        "t": "50 %"
+       },
+       {
+        "t": "in QS"
+       },
+       {
+        "t": "erste Version fertig, in Qualitätssicherung"
+       }
+      ],
+      [
+       {
+        "t": "80 %"
+       },
+       {
+        "t": "in Freigabe"
+       },
+       {
+        "t": "im Freigabelauf"
+       }
+      ],
+      [
+       {
+        "t": "100 %"
+       },
+       {
+        "t": "fertig"
+       },
+       {
+        "t": "freigegeben und fertig"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      16,
+      28,
+      56
+     ]
+    }
+   ]
+  },
+  "ae400000000000004": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bereiche auf der Hauptseite",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bereich"
+       },
+       {
+        "t": "Was Sie dort festlegen"
+       }
+      ],
+      [
+       {
+        "t": "KI-Verbindung"
+       },
+       {
+        "t": "Adresse, Modell und API-Key des Sprachmodells"
+       }
+      ],
+      [
+       {
+        "t": "Kriterien für RFI und RFP"
+       },
+       {
+        "t": "Woran die KI die Einstufung festmacht"
+       }
+      ],
+      [
+       {
+        "t": "RFx-Anatomie und Prompts"
+       },
+       {
+        "t": "Teile, ihre Beschreibung und ihre Prompts"
+       }
+      ],
+      [
+       {
+        "t": "Frühere Legal-Kommentare"
+       },
+       {
+        "t": "Einwände je Organisation und Prompt für den Abgleich"
+       }
+      ],
+      [
+       {
+        "t": "Chat mit den Unterlagen"
+       },
+       {
+        "t": "System-Prompt des Chats"
+       }
+      ],
+      [
+       {
+        "t": "Management-Bericht"
+       },
+       {
+        "t": "Prompt je Bestandteil"
+       }
+      ],
+      [
+       {
+        "t": "Opportunity File: Bid-Deckblatt"
+       },
+       {
+        "t": "Felder, Frage und Platz auf dem Blatt"
+       }
+      ],
+      [
+       {
+        "t": "Opportunity File: Arbeitsliste"
+       },
+       {
+        "t": "Name der Liste und Kategorien"
+       }
+      ],
+      [
+       {
+        "t": "Fragenkatalog"
+       },
+       {
+        "t": "Fragen, Themen und Referenzdokumente, höchstens 500 Fragen"
+       }
+      ],
+      [
+       {
+        "t": "Risikokatalog: Template"
+       },
+       {
+        "t": "Felder eines Risikos, höchstens 50"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      36,
+      64
+     ]
+    }
+   ]
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was probe-ARC voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Start auf einem Rechner"
+       }
+      ],
+      [
+       {
+        "t": "Python"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Laufzeit von App und Extractor, im Container enthalten"
+       }
+      ],
+      [
+       {
+        "t": "LLM-Server"
+       },
+       {
+        "t": "OpenAI-kompatibel"
+       },
+       {
+        "t": "Pflicht. Zum Beispiel Ollama, vLLM oder LM Studio"
+       }
+      ],
+      [
+       {
+        "t": "Embedding-Modell"
+       },
+       {
+        "t": "bge-m3 als Standard"
+       },
+       {
+        "t": "Für den Chat. Ohne dieses Modell sucht er nur nach Wörtern"
+       }
+      ],
+      [
+       {
+        "t": "Reranker"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Sortiert Treffer im Chat, braucht bis zu 3 GB Speicher"
+       }
+      ],
+      [
+       {
+        "t": "Modell des Rerankers"
+       },
+       {
+        "t": "bge-reranker-v2-m3"
+       },
+       {
+        "t": "Wird beim Start von Hugging Face geladen"
+       }
+      ],
+      [
+       {
+        "t": "Ollama"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Optional: Sprachmodell als Container in diesem Projekt"
+       }
+      ],
+      [
+       {
+        "t": "spotter-ARC"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Ziel für Einträge"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Betrieb im Cluster"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      26,
+      46
+     ]
+    },
+    {
+     "caption": "Pakete und Lizenzen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Lizenz"
+       },
+       {
+        "t": "Dienst"
+       }
+      ],
+      [
+       {
+        "t": "annotated-doc"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "annotated-types"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "anyio"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "backoff"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "certifi"
+       },
+       {
+        "t": "MPL-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "cffi"
+       },
+       {
+        "t": "MIT-0"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "charset-normalizer"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "click"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "cryptography"
+       },
+       {
+        "t": "Apache-2.0 OR BSD-3-Clause"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "defusedxml"
+       },
+       {
+        "t": "PSFL"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "et-xmlfile"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "fastapi"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "googleapis-common-protos"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "h11"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "httpcore"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "httptools"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "httpx"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "idna"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "langfuse"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "lxml"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "openpyxl"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-api"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-http-transport"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-http"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-proto"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-sdk"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-semantic-conventions"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "packaging"
+       },
+       {
+        "t": "Apache-2.0 OR BSD-2-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "pdfminer-six"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pdfplumber"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pillow"
+       },
+       {
+        "t": "MIT-CMU"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pip"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "protobuf"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "pycparser"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pydantic"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pydantic-core"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pypdfium2"
+       },
+       {
+        "t": "BSD-3-Clause, Apache-2.0, dependency licenses"
+       },
+       {
+        "t": "Extractor"
+       }
+      ],
+      [
+       {
+        "t": "python-docx"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "python-dotenv"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "python-multipart"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "pyyaml"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "requests"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "starlette"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "typing-extensions"
+       },
+       {
+        "t": "PSF-2.0"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "typing-inspection"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "urllib3"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App"
+       }
+      ],
+      [
+       {
+        "t": "uvicorn"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "uvloop"
+       },
+       {
+        "t": "MIT License"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "watchfiles"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "websockets"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "App, Extractor"
+       }
+      ],
+      [
+       {
+        "t": "wrapt"
+       },
+       {
+        "t": "BSD-2-Clause"
+       },
+       {
+        "t": "App"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      28,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-administration": {
+   "title": "",
+   "tables": []
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sprachmodell und Suche",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse des Sprachmodells, mit /v1 am Ende"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "gemma4"
+       },
+       {
+        "t": "Name des Modells auf dem Server"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "API-Key, falls der Server einen verlangt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TEMPERATURE"
+       },
+       {
+        "m": 1,
+        "t": "0"
+       },
+       {
+        "t": "Je höher, desto freier antwortet das Modell"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "300"
+       },
+       {
+        "t": "Sekunden je Anfrage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_CHUNK_CHARS"
+       },
+       {
+        "m": 1,
+        "t": "12000"
+       },
+       {
+        "t": "Zeichen je Textpaket, mindestens 2000"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_JSON_MODE"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "false, falls der Server response_format nicht kennt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "EMBED_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "bge-m3"
+       },
+       {
+        "t": "Embedding-Modell. Leer: Suche nur nach Wörtern"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "EMBED_BASE_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Leer: derselbe Server wie das Sprachmodell"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "EMBED_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Nur bei einem eigenen Server nötig"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "RERANK_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "bge-reranker-v2-m3"
+       },
+       {
+        "t": "Modell des Rerankers"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "RERANK_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Leer: ohne Reranker"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "RERANK_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Nur bei einem eigenen Server nötig"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      36,
+      38
+     ]
+    },
+    {
+     "caption": "App und Adressen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "APP_PORT"
+       },
+       {
+        "m": 1,
+        "t": "8765"
+       },
+       {
+        "t": "Port auf dem Rechner, nur Docker Compose"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PUBLIC_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse der App für andere, für den Link zum Bericht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "SPOTTER_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "spotter-ARC für den Server. Leer: kein Eintrag möglich"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "SPOTTER_PUBLIC_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "spotter-ARC für den Browser"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "MAX_UPLOAD_MB"
+       },
+       {
+        "m": 1,
+        "t": "50"
+       },
+       {
+        "t": "Größte Datei. Docker Compose reicht den Wert nicht weiter"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DATA_DIR"
+       },
+       {
+        "m": 1,
+        "t": "/data"
+       },
+       {
+        "t": "Datenordner. Docker Compose bindet dafür ./data ein"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DOCKERHUB_USER"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Benutzer, unter dem die Images liegen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "TAG"
+       },
+       {
+        "m": 1,
+        "t": "latest"
+       },
+       {
+        "t": "Stand der Images"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      36,
+      38
+     ]
+    },
+    {
+     "caption": "Langfuse, optional",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_PUBLIC_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Aufgezeichnet wird nur, wenn beide Schlüssel gesetzt sind"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_SECRET_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Zweiter Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse von Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_ENVIRONMENT"
+       },
+       {
+        "m": 1,
+        "t": "default"
+       },
+       {
+        "t": "Name der Umgebung in Langfuse"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      36,
+      38
+     ]
+    },
+    {
+     "caption": "Werte in steering.toml",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "zeichen_je_token"
+       },
+       {
+        "m": 1,
+        "t": "3.5"
+       },
+       {
+        "t": "Umrechnung von Zeichen in Token"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "groesse"
+       },
+       {
+        "m": 1,
+        "t": "400"
+       },
+       {
+        "t": "Länge eines Chunks in Token"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "overlap"
+       },
+       {
+        "m": 1,
+        "t": "60"
+       },
+       {
+        "t": "Überlappung zweier Chunks in Token"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "gewicht_embeddings"
+       },
+       {
+        "m": 1,
+        "t": "0.5"
+       },
+       {
+        "t": "Anteil der Embeddings, der Rest gilt für BM25"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "top_reranker"
+       },
+       {
+        "m": 1,
+        "t": "20"
+       },
+       {
+        "t": "So viele Chunks sortiert der Reranker"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "top_llm"
+       },
+       {
+        "m": 1,
+        "t": "8"
+       },
+       {
+        "t": "So viele Chunks gehen an das Sprachmodell"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "anfang"
+       },
+       {
+        "m": 1,
+        "t": "300"
+       },
+       {
+        "t": "Token vom Anfang der Unterlagen, die immer mitgehen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "filter"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Zuerst in den passenden Teilen der Anatomie suchen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "mindestsicherheit"
+       },
+       {
+        "m": 1,
+        "t": "0.6"
+       },
+       {
+        "t": "Ab dieser Sicherheit zählt ein erkannter Teil"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "mindest_chunks"
+       },
+       {
+        "m": 1,
+        "t": "3"
+       },
+       {
+        "t": "Bleiben weniger übrig, sucht der Chat überall"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "mindestanteil"
+       },
+       {
+        "m": 1,
+        "t": "0.2"
+       },
+       {
+        "t": "Ab diesem Anteil gehört ein Chunk zu einem Teil"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kontext"
+       },
+       {
+        "m": 1,
+        "t": "3500"
+       },
+       {
+        "t": "Höchstens so viele Token Unterlagen je Frage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "laenge"
+       },
+       {
+        "m": 1,
+        "t": "0"
+       },
+       {
+        "t": "Höchstens so viele Token Antwort. 0: keine Grenze"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "fruehere_fragen"
+       },
+       {
+        "m": 1,
+        "t": "3"
+       },
+       {
+        "t": "So viele frühere Fragen kennt die KI"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      16,
+      54
+     ]
+    },
+    {
+     "caption": "Weitere Helm-Werte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "image.tag"
+       },
+       {
+        "t": "setzt der Workflow"
+       },
+       {
+        "t": "Stand der Images"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "reranker.deploy"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "false: keinen eigenen Reranker starten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.enabled"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "false: Daten gehen mit dem Pod verloren"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "persistence.size"
+       },
+       {
+        "m": 1,
+        "t": "1Gi"
+       },
+       {
+        "t": "Größe des Datenspeichers"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "publicUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Entspricht PUBLIC_URL"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "spotter.baseUrl, spotter.publicUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adressen von spotter-ARC. Leer: aus"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "maxUploadMb"
+       },
+       {
+        "m": 1,
+        "t": "50"
+       },
+       {
+        "t": "Größte Datei"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      28,
+      42
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Opportunity File (data.json)",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "title"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Titel der Ausschreibung, höchstens 1000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "client"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Auftraggeber"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "verdict"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "RFI, RFP oder unklar"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "deadline"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Abgabefrist, leer wenn nicht erkannt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "volume_eur"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Volumen in Euro, leer wenn nicht genannt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "documents"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Namen der ausgewerteten Dateien"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "passages"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Absätze mit number, document, location und text"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "summary"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Gesamtzusammenfassung mit Quellen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "content, contract"
+       },
+       {
+        "t": "Objekt"
+       },
+       {
+        "t": "Verdichtete Angaben für den Bericht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "details"
+       },
+       {
+        "t": "Objekt"
+       },
+       {
+        "t": "Alle gesammelten Angaben je Bestandteil"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "clauses"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Ungünstige Ziffern mit Risiko, Zitat und Empfehlung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "parts"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Teile der RFx-Anatomie mit Ergebnis und Bieterfragen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "warnings"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Hinweise zur Auswertung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Teil der RFx-Anatomie, Vorgabe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Pflicht, höchstens 100 Zeichen, eindeutig"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "description"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Was hineingehört. Steuert die Zuordnung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "prompt"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Auftrag für Zusammenfassung und Deutung, Pflicht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "question_prompt"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Worauf bei Bieterfragen zu achten ist"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "review_prompt"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kritische Prüfung. Leer: keine Prüfung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Bearbeitungsstand (progress.json)",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "section, text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Bereich und Text des Eintrags, zusammen der Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "status"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "0, 25, 50, 80 oder 100"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "note"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Zuständigkeit oder Notiz, höchstens 2000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "category"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Von Hand gewählte Kategorie, sonst leer"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Deckblattwert und Antwort",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Wert, höchstens 5000 Zeichen. Leer: nicht gefunden"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "sources"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Nummern der Absätze, auf die sich der Wert stützt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "edited"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Von Hand eingetragen, die KI überschreibt ihn nicht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "references"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Nur Antwort: Stellen im Referenzdokument"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "reference_key"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Nur Antwort: Stand des Referenzdokuments"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Frage im Katalog",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "topic"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Thema, gruppiert die Fragen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "question"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Pflicht, höchstens 1500 Zeichen, im Katalog eindeutig"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "needs_reference"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Zusätzlich das Referenzdokument heranziehen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "reference"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Dessen Text, höchstens 500.000 Zeichen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Feld im Template des Risikokatalogs",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Pflicht, höchstens 100 Zeichen, eindeutig"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "type"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "text, long, number, date oder choice"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "options"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Werte im Dropdown, nur bei choice"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Hochladen"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "PDF, Word, Excel, Text oder ZIP, höchstens MAX_UPLOAD_MB je Datei"
+       }
+      ],
+      [
+       {
+        "t": "Auslesen"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Extractor"
+       },
+       {
+        "t": "Datei hin, JSON mit Abschnitten zurück, einmal je Datei"
+       }
+      ],
+      [
+       {
+        "t": "Auswertung"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "JSON hin und zurück, viele Anfragen je Ausschreibung"
+       }
+      ],
+      [
+       {
+        "t": "Eintrag anlegen"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "spotter-ARC"
+       },
+       {
+        "t": "JSON, einmal nach Klick auf „OK, in spotter-ARC anlegen“"
+       }
+      ],
+      [
+       {
+        "t": "Fragenkatalog"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Excel, CSV oder Text, eine Frage je Zeile"
+       }
+      ],
+      [
+       {
+        "t": "Ausgabedokumente"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "ZIP mit einem Ordner je Teil und Word-Dateien, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Arbeitsliste"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "Excel, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Management-Bericht"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "HTML, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Aufzeichnung"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "Je KI-Aufruf, nur mit eingetragenen Schlüsseln"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      18,
+      18,
+      42
+     ]
+    }
+   ]
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenobjekte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entität"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Datei"
+       }
+      ],
+      [
+       {
+        "t": "Opportunity File"
+       },
+       {
+        "t": "Auswertung einer Ausschreibung mit Text der Unterlagen"
+       },
+       {
+        "m": 1,
+        "t": "data.json"
+       }
+      ],
+      [
+       {
+        "t": "Kurzfassung"
+       },
+       {
+        "t": "Titel, Auftraggeber, Einstufung und Frist für die Liste"
+       },
+       {
+        "m": 1,
+        "t": "summary.json"
+       }
+      ],
+      [
+       {
+        "t": "Bearbeitungsstand"
+       },
+       {
+        "t": "Status, Notiz und Kategorie je Eintrag"
+       },
+       {
+        "m": 1,
+        "t": "progress.json"
+       }
+      ],
+      [
+       {
+        "t": "Gewählte Kategorien"
+       },
+       {
+        "t": "Welche Kategorien die Arbeitsliste zeigt"
+       },
+       {
+        "m": 1,
+        "t": "categories.json"
+       }
+      ],
+      [
+       {
+        "t": "Prüfstelle"
+       },
+       {
+        "t": "Dokument oder Stelle mit Beschreibung, was zu klären ist"
+       },
+       {
+        "m": 1,
+        "t": "checks.json"
+       }
+      ],
+      [
+       {
+        "t": "Deckblattwert"
+       },
+       {
+        "t": "Wert eines Feldes auf dem Bid-Deckblatt"
+       },
+       {
+        "m": 1,
+        "t": "cover.json"
+       }
+      ],
+      [
+       {
+        "t": "Antwort"
+       },
+       {
+        "t": "Antwort auf eine Frage des Katalogs"
+       },
+       {
+        "m": 1,
+        "t": "answers.json"
+       }
+      ],
+      [
+       {
+        "t": "Risiko"
+       },
+       {
+        "t": "Eintrag im Risikokatalog"
+       },
+       {
+        "m": 1,
+        "t": "risks.json"
+       }
+      ],
+      [
+       {
+        "t": "Einwand"
+       },
+       {
+        "t": "Früherer Einwand einer Rechtsabteilung mit Zitat"
+       },
+       {
+        "m": 1,
+        "t": "legal.json"
+       }
+      ],
+      [
+       {
+        "t": "Management-Bericht"
+       },
+       {
+        "t": "Fertige HTML-Seite"
+       },
+       {
+        "t": "Ordner reports"
+       }
+      ],
+      [
+       {
+        "t": "Vorgabe"
+       },
+       {
+        "t": "Geänderte Kriterien, Prompts, Felder und Kataloge"
+       },
+       {
+        "t": "je eine Datei"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      46,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       },
+       {
+        "t": "Fundstelle"
+       }
+      ],
+      [
+       {
+        "t": "Zitate prüft die App, nicht die KI"
+       },
+       {
+        "t": "Was nicht wörtlich im Original steht, wird verworfen"
+       },
+       {
+        "m": 1,
+        "t": "app/passages.py"
+       }
+      ],
+      [
+       {
+        "t": "Der Browser ruft jeden Schritt einzeln auf"
+       },
+       {
+        "t": "Der Fortschritt ist sichtbar, und kein Aufruf dauert zu lange"
+       },
+       {
+        "m": 1,
+        "t": "app/api/processing.py"
+       }
+      ],
+      [
+       {
+        "t": "Suche mit Embeddings und Wörtern"
+       },
+       {
+        "t": "Embeddings finden Bedeutung, BM25 findet Ziffern und Eigennamen"
+       },
+       {
+        "m": 1,
+        "t": "steering.toml"
+       }
+      ],
+      [
+       {
+        "t": "Eigener Dienst für den Reranker"
+       },
+       {
+        "t": "Ollama hat keine Schnittstelle dafür"
+       },
+       {
+        "t": "README"
+       }
+      ],
+      [
+       {
+        "t": "Fällt eine Suchstufe aus, geht es ohne sie weiter"
+       },
+       {
+        "t": "Der Chat bleibt nutzbar und nennt den Ausfall"
+       },
+       {
+        "m": 1,
+        "t": "app/llm/retrieval.py"
+       }
+      ],
+      [
+       {
+        "t": "Eingaben des Teams getrennt von der Auswertung"
+       },
+       {
+        "t": "Sie überstehen jede neue Auswertung"
+       },
+       {
+        "m": 1,
+        "t": "app/storage/opportunities/"
+       }
+      ],
+      [
+       {
+        "t": "Dateien statt Datenbank, genau ein Pod"
+       },
+       {
+        "t": "Der Datenspeicher lässt nur einen schreibenden Pod zu"
+       },
+       {
+        "t": "Helm-Chart"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      46,
+      22
+     ]
+    }
+   ]
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen zu KI und Auswertung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Die KI hat nicht rechtzeitig geantwortet.“"
+       },
+       {
+        "t": "LLM_TIMEOUT überschritten"
+       }
+      ],
+      [
+       {
+        "t": "„KI nicht erreichbar“"
+       },
+       {
+        "t": "Adresse falsch oder Server aus"
+       }
+      ],
+      [
+       {
+        "t": "„KI-Antwort war unbrauchbar: …“"
+       },
+       {
+        "t": "Das Modell liefert kein gültiges JSON"
+       }
+      ],
+      [
+       {
+        "t": "„Das Modell … fehlt im LLM-Server.“"
+       },
+       {
+        "t": "Der Name des Modells ist dort nicht bekannt"
+       }
+      ],
+      [
+       {
+        "t": "„Fehler 504: Die KI hat länger gebraucht, als das Gateway vor probe-ARC wartet.“"
+       },
+       {
+        "t": "Zeitlimit der Plattform ist zu kurz"
+       }
+      ],
+      [
+       {
+        "t": "„Aus keinem Dokument konnte Text gelesen werden.“"
+       },
+       {
+        "t": "Meist eingescannte PDFs ohne Textebene"
+       }
+      ],
+      [
+       {
+        "t": "„Chat ohne Embeddings: Das Modell … fehlt auf dem Server.“"
+       },
+       {
+        "t": "bge-m3 ist nicht geladen"
+       }
+      ],
+      [
+       {
+        "t": "„Chat noch ohne Reranker: Server …“"
+       },
+       {
+        "t": "Der Reranker startet noch oder kommt nicht ins Internet"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      48
+     ]
+    },
+    {
+     "caption": "Antworten der Schnittstelle",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Code"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Dieses Opportunity File gibt es nicht mehr.“"
+       },
+       {
+        "t": "404"
+       },
+       {
+        "t": "Jemand hat es gelöscht"
+       }
+      ],
+      [
+       {
+        "t": "„Datei größer als … MB.“"
+       },
+       {
+        "t": "413"
+       },
+       {
+        "t": "MAX_UPLOAD_MB überschritten"
+       }
+      ],
+      [
+       {
+        "t": "„Die Datei ist kein gültiges ZIP-Archiv.“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Beschädigt oder falsches Format"
+       }
+      ],
+      [
+       {
+        "t": "„Kein Text gefunden (evtl. eingescanntes Dokument ohne Textebene).“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Keine Texterkennung vorhanden"
+       }
+      ],
+      [
+       {
+        "t": "„Datei konnte nicht gelesen werden“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Beschädigt oder verschlüsselt"
+       }
+      ],
+      [
+       {
+        "t": "„Ein Risikokatalog hat höchstens … Einträge.“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Grenze von 1000 erreicht"
+       }
+      ],
+      [
+       {
+        "t": "„spotter-ARC ist nicht eingerichtet (SPOTTER_URL fehlt).“"
+       },
+       {
+        "t": "502"
+       },
+       {
+        "t": "Adresse fehlt in der Konfiguration"
+       }
+      ],
+      [
+       {
+        "t": "„In spotter-ARC gibt es schon einen Eintrag mit diesem Titel.“"
+       },
+       {
+        "t": "502"
+       },
+       {
+        "t": "Titel ändern oder dort prüfen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      58,
+      12,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bausteine",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/main.py"
+       },
+       {
+        "t": "Setzt Schnittstellen und Oberfläche zusammen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/api/"
+       },
+       {
+        "t": "Schnittstellen, je Aufgabe eine Datei"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/models/"
+       },
+       {
+        "t": "Datenmodelle, damit prüft die App jede Anfrage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/llm/"
+       },
+       {
+        "t": "Aufgaben für das Sprachmodell: Anfrage, Antwortformat und Prüfung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/passages.py"
+       },
+       {
+        "t": "Teilt Text in Absätze und sucht Zitate im Original"
+       }
+      ],
+      [
+       {
+        "t": "app/chunks.py, app/search.py"
+       },
+       {
+        "t": "Schneidet Unterlagen für den Chat und sucht darin"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/steering.py"
+       },
+       {
+        "t": "Liest die Steering-Datei mit den Stellschrauben für den Chat"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/documents/"
+       },
+       {
+        "t": "Erzeugt Word, Excel, ZIP und Management-Bericht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/storage/"
+       },
+       {
+        "t": "Alles, was im Datenordner gespeichert wird"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/defaults.py"
+       },
+       {
+        "t": "Standardtexte: Kriterien, Teile der Anatomie, Prompts"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/archive.py"
+       },
+       {
+        "t": "Holt Unterlagen aus ZIP-Archiven"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/spotter_client.py"
+       },
+       {
+        "t": "Legt einen Eintrag in spotter-ARC an"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/tracing.py"
+       },
+       {
+        "t": "Optionale Aufzeichnung mit Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/static/js/"
+       },
+       {
+        "t": "Oberfläche, je Bereich ein Modul"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "extractor/main.py"
+       },
+       {
+        "t": "Liest Text aus PDF, Word, Excel und Textdateien"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "tools/mock_llm.py"
+       },
+       {
+        "t": "Ersatz für das Sprachmodell beim Entwickeln"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    },
+    {
+     "caption": "Schritte der Auswertung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schritt"
+       },
+       {
+        "t": "Was geschieht"
+       }
+      ],
+      [
+       {
+        "t": "Text auslesen"
+       },
+       {
+        "t": "Der Extractor liefert den Text mit Fundstelle. Die App teilt ihn in nummerierte Absätze"
+       }
+      ],
+      [
+       {
+        "t": "Einbetten"
+       },
+       {
+        "t": "Chunks und Embeddings für den Chat entstehen. Ab hier sind Fragen möglich"
+       }
+      ],
+      [
+       {
+        "t": "Einstufen"
+       },
+       {
+        "t": "Die KI sucht Belege für RFI oder RFP. Zitate, die nicht im Original stehen, entfallen"
+       }
+      ],
+      [
+       {
+        "t": "Zuordnen"
+       },
+       {
+        "t": "Jeder Absatz kommt zu den passenden Teilen der Anatomie"
+       }
+      ],
+      [
+       {
+        "t": "Je Teil auswerten"
+       },
+       {
+        "t": "Zusammenfassung, Deutung, kritische Prüfung und Abgleich mit früheren Einwänden"
+       }
+      ],
+      [
+       {
+        "t": "Bieterfragen"
+       },
+       {
+        "t": "Erst wenn alle Teile gelesen sind, damit nichts gefragt wird, was anderswo steht"
+       }
+      ],
+      [
+       {
+        "t": "Überblick und Bericht"
+       },
+       {
+        "t": "Gesamtzusammenfassung, Vorschlag für spotter-ARC und Management-Bericht"
+       }
+      ],
+      [
+       {
+        "t": "Ablegen"
+       },
+       {
+        "t": "Das Opportunity File wird gespeichert, danach füllt die KI Deckblatt, Fragenkatalog und Arbeitsliste"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm/"
+       },
+       {
+        "t": "Auswertung, Bericht"
+       },
+       {
+        "t": "LLM_…"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm/embeddings.py"
+       },
+       {
+        "t": "nur im Arbeitsspeicher"
+       },
+       {
+        "t": "EMBED_…"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm/reranker.py"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "RERANK_…"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "steering.py"
+       },
+       {
+        "m": 1,
+        "t": "steering.toml"
+       },
+       {
+        "t": "STEERING_FILE"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "storage/"
+       },
+       {
+        "t": "Datenordner"
+       },
+       {
+        "t": "DATA_DIR"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "spotter_client.py"
+       },
+       {
+        "t": "Eintrag"
+       },
+       {
+        "t": "SPOTTER_URL"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      31,
+      39,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle Eintrag anlegen, Quelle Überblick, Ziel spotter-ARC",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "title"
+       },
+       {
+        "m": 1,
+        "t": "title"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Vorschlag der KI, sonst der Name der Ausschreibung"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "Höchstens 300 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "client"
+       },
+       {
+        "m": 1,
+        "t": "client"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Höchstens 200 Zeichen"
+       }
+      ],
+      [
+       {
+        "t": "fester Wert"
+       },
+       {
+        "m": 1,
+        "t": "source"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Immer probe-ARC, änderbar"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Link"
+       },
+       {
+        "m": 1,
+        "t": "url"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Leer: Link zum abgelegten Management-Bericht"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Nur http oder https"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "deadline"
+       },
+       {
+        "m": 1,
+        "t": "deadline"
+       },
+       {
+        "t": "Datum"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "JJJJ-MM-TT"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "volume_eur"
+       },
+       {
+        "m": 1,
+        "t": "volume_eur"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Nicht negativ"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "verdict, summary"
+       },
+       {
+        "m": 1,
+        "t": "notes"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Einstufung, danach ein Punkt je Aussage"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Höchstens 10000 Zeichen"
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      18,
+      14,
+      12,
+      30,
+      10,
+      16
+     ]
+    },
+    {
+     "caption": "Schnittstelle Auslesen, Quelle Datei, Ziel Absatz",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "t": "PDF, Seite"
+       },
+       {
+        "m": 1,
+        "t": "location"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Seite mit Nummer"
+       },
+       {
+        "t": "Kommentare nur bei Legal"
+       }
+      ],
+      [
+       {
+        "t": "Word, Überschrift"
+       },
+       {
+        "m": 1,
+        "t": "location"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Letzte Überschrift vor dem Absatz"
+       },
+       {
+        "t": "Word kennt keine festen Seiten"
+       }
+      ],
+      [
+       {
+        "t": "Excel, Blatt"
+       },
+       {
+        "m": 1,
+        "t": "location"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Name des Blatts"
+       },
+       {
+        "t": "Nur Werte, keine Formeln"
+       }
+      ],
+      [
+       {
+        "t": "Textdatei, Zeilen"
+       },
+       {
+        "m": 1,
+        "t": "location"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Bereich von 20 Zeilen"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Text"
+       },
+       {
+        "m": 1,
+        "t": "text"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Neuer Absatz bei Leerzeile oder Überschrift, geteilt ab 900 Zeichen"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Reihenfolge"
+       },
+       {
+        "m": 1,
+        "t": "number"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Fortlaufend über alle Dokumente"
+       },
+       {
+        "t": "Quelle in eckigen Klammern"
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      22,
+      18,
+      12,
+      34,
+      14
+     ]
+    }
+   ]
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /healthz"
+       },
+       {
+        "t": "Die App antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /health (Extractor)"
+       },
+       {
+        "t": "Der Extractor antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /api/health"
+       },
+       {
+        "t": "Stand von Extractor, KI, Embeddings, Reranker und Steering-Datei"
+       },
+       {
+        "t": "ein Wert nicht ok oder off ist"
+       }
+      ],
+      [
+       {
+        "t": "Statuszeile der Oberfläche"
+       },
+       {
+        "t": "Dieselben Angaben in Worten"
+       },
+       {
+        "t": "sie mit „Eingeschränkt“ beginnt"
+       }
+      ],
+      [
+       {
+        "t": "Größe des Datenordners"
+       },
+       {
+        "t": "Texte und Berichte bleiben, bis sie jemand löscht"
+       },
+       {
+        "t": "der Platz knapp wird"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      38,
+      34
+     ]
+    }
+   ]
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von probe-ARC",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Oberfläche und alle Aktionen"
+       },
+       {
+        "t": "HTTP mit JSON"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Extractor"
+       },
+       {
+        "t": "Text auslesen"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Alle Auswertungen und der Chat"
+       },
+       {
+        "t": "HTTP, OpenAI-kompatibel, /v1/chat/completions"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Embedding-Modell"
+       },
+       {
+        "t": "Suche nach Bedeutung im Chat"
+       },
+       {
+        "t": "HTTP, /v1/embeddings"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Reranker"
+       },
+       {
+        "t": "Treffer im Chat sortieren"
+       },
+       {
+        "t": "HTTP, /rerank"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "spotter-ARC"
+       },
+       {
+        "t": "Eintrag anlegen, nur nach OK"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "Reranker"
+       },
+       {
+        "t": "huggingface.co"
+       },
+       {
+        "t": "Modell beim Start laden, rund 640 MB"
+       },
+       {
+        "t": "HTTPS"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Langfuse, nur mit Schlüsseln"
+       },
+       {
+        "t": "Aufzeichnung der KI-Aufrufe"
+       },
+       {
+        "t": "HTTP"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      16,
+      22,
+      34,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an probe-ARC hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Angebotsteam"
+       },
+       {
+        "t": "Ausschreibung verstehen und das Angebot vorbereiten"
+       },
+       {
+        "t": "Bedienung"
+       }
+      ],
+      [
+       {
+        "t": "Leitung"
+       },
+       {
+        "t": "Schnell entscheiden, ob sich ein Angebot lohnt"
+       },
+       {
+        "t": "Management-Bericht in der Bedienung"
+       }
+      ],
+      [
+       {
+        "t": "Rechtsabteilung"
+       },
+       {
+        "t": "Ungünstige Ziffern erkennen, frühere Einwände wiederfinden"
+       },
+       {
+        "t": "Bedienung"
+       }
+      ],
+      [
+       {
+        "t": "Admin der App"
+       },
+       {
+        "t": "Kriterien, Prompts und Kataloge pflegen"
+       },
+       {
+        "t": "Vorgaben in der Admin-Sicht"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Installieren, sichern, aktualisieren, Störungen beheben"
+       },
+       {
+        "t": "Installation, Operations & Maintenance"
+       }
+      ],
+      [
+       {
+        "t": "Entwicklung"
+       },
+       {
+        "t": "Aufbau verstehen und die App erweitern"
+       },
+       {
+        "t": "Architecture & Interfaces, Datenmodell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      42,
+      34
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Abhängigkeiten"
+       },
+       {
+        "t": "Was muss vorhanden sein?"
+       },
+       {
+        "t": "Tabellen mit Versionen"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Welche Daten werden gespeichert, und wo?"
+       },
+       {
+        "t": "Entitäten, Felder, Mapping Sheets"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      40,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Datenordner sichern und das Zurückspielen testen"
+       },
+       {
+        "t": "jede Woche"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Opportunity Files und Berichte löschen, die niemand mehr braucht"
+       },
+       {
+        "t": "nach eigener Löschregel"
+       },
+       {
+        "t": "Angebotsteam, Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Kriterien, Prompts und Kataloge durchsehen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Admin der App"
+       }
+      ],
+      [
+       {
+        "t": "Pakete in requirements.txt aktualisieren und Tests ausführen"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ],
+      [
+       {
+        "t": "Prüfen, ob der Commit mit der neuen SBOM angekommen ist"
+       },
+       {
+        "t": "nach jedem Bau"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ],
+      [
+       {
+        "t": "Images von llama.cpp und Ollama aktualisieren"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Hauptseite",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "„Leeren“"
+       },
+       {
+        "t": "Leert die Tabelle. Opportunity Files bleiben erhalten"
+       }
+      ],
+      [
+       {
+        "t": "„Bericht öffnen“"
+       },
+       {
+        "t": "Zeigt den Management-Bericht"
+       }
+      ],
+      [
+       {
+        "t": "„Opportunity File öffnen“"
+       },
+       {
+        "t": "Öffnet die eigene Seite der Ausschreibung"
+       }
+      ],
+      [
+       {
+        "t": "„Neu erstellen“"
+       },
+       {
+        "t": "Erstellt den Bericht oder einen Teil neu"
+       }
+      ],
+      [
+       {
+        "t": "„Dokumente herunterladen“"
+       },
+       {
+        "t": "Speichert alles als ZIP mit Word-Dateien"
+       }
+      ],
+      [
+       {
+        "t": "„Neues Gespräch“"
+       },
+       {
+        "t": "Löscht den Verlauf im Chat"
+       }
+      ],
+      [
+       {
+        "t": "„OK, in spotter-ARC anlegen“"
+       },
+       {
+        "t": "Legt den Eintrag dort an"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      40,
+      60
+     ]
+    },
+    {
+     "caption": "Opportunity File",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "„Felder ausfüllen“"
+       },
+       {
+        "t": "Die KI füllt das Deckblatt"
+       }
+      ],
+      [
+       {
+        "t": "„Unterlagen durchsuchen“"
+       },
+       {
+        "t": "Die KI sucht Stellen für die Arbeitsliste"
+       }
+      ],
+      [
+       {
+        "t": "„+ Kategorie hinzufügen“"
+       },
+       {
+        "t": "Ergänzt eine Kategorie"
+       }
+      ],
+      [
+       {
+        "t": "„Kategorie entfernen“"
+       },
+       {
+        "t": "Blendet eine Kategorie aus. Bearbeitetes bleibt erhalten"
+       }
+      ],
+      [
+       {
+        "t": "„Als Excel exportieren“"
+       },
+       {
+        "t": "Speichert die Arbeitsliste"
+       }
+      ],
+      [
+       {
+        "t": "„Offene Fragen beantworten“"
+       },
+       {
+        "t": "Die KI beantwortet, was im Fragenkatalog noch fehlt"
+       }
+      ],
+      [
+       {
+        "t": "„Alle neu beantworten“"
+       },
+       {
+        "t": "Beantwortet alles neu, außer Ihren eigenen Antworten"
+       }
+      ],
+      [
+       {
+        "t": "„Drucken“"
+       },
+       {
+        "t": "Druckt die Seite"
+       }
+      ],
+      [
+       {
+        "t": "„Löschen“"
+       },
+       {
+        "t": "Löscht im Menü „Ausschreibungen“ einen Eintrag mit allen Notizen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      40,
+      60
+     ]
+    }
+   ]
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Dateityp nicht unterstützt“"
+       },
+       {
+        "t": "Speichern Sie die Datei als PDF, Word (.docx) oder Excel (.xlsx)"
+       }
+      ],
+      [
+       {
+        "t": "„Kein Text gefunden (evtl. eingescanntes Dokument ohne Textebene).“"
+       },
+       {
+        "t": "Lassen Sie das PDF mit einer Texterkennung umwandeln"
+       }
+      ],
+      [
+       {
+        "t": "„Datei größer als … MB.“"
+       },
+       {
+        "t": "Teilen Sie die Datei auf"
+       }
+      ],
+      [
+       {
+        "t": "„Datei konnte nicht gelesen werden“"
+       },
+       {
+        "t": "Prüfen Sie, ob die Datei beschädigt ist oder ein Passwort hat"
+       }
+      ],
+      [
+       {
+        "t": "„Die KI hat nicht rechtzeitig geantwortet.“"
+       },
+       {
+        "t": "Versuchen Sie es später noch einmal"
+       }
+      ],
+      [
+       {
+        "t": "„Eingeschränkt: …“"
+       },
+       {
+        "t": "Sagen Sie der Administration Bescheid. Die Auswertung geht gerade nicht"
+       }
+      ],
+      [
+       {
+        "t": "„Dieses Opportunity File gibt es nicht mehr.“"
+       },
+       {
+        "t": "Jemand hat es gelöscht. Fragen Sie im Team"
+       }
+      ],
+      [
+       {
+        "t": "„Nicht gespeichert: …“"
+       },
+       {
+        "t": "Prüfen Sie die Verbindung und geben Sie den Wert noch einmal ein"
+       }
+      ],
+      [
+       {
+        "t": "„In spotter-ARC gibt es schon einen Eintrag mit diesem Titel.“"
+       },
+       {
+        "t": "Prüfen Sie den Eintrag dort oder ändern Sie den Titel"
+       }
+      ],
+      [
+       {
+        "t": "„Backend nicht erreichbar.“"
+       },
+       {
+        "t": "Laden Sie die Seite neu. Bleibt die Meldung, fragen Sie die Administration"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      54,
+      46
+     ]
+    }
+   ]
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "Arbeitsliste"
+       },
+       {
+        "t": "Alles, was für das Angebot zu prüfen und zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "Bieterfrage"
+       },
+       {
+        "t": "Frage an den Auftraggeber zu einer unklaren Stelle"
+       }
+      ],
+      [
+       {
+        "t": "Bid-Deckblatt"
+       },
+       {
+        "t": "Erste Seite des Opportunity Files mit den wichtigsten Angaben"
+       }
+      ],
+      [
+       {
+        "t": "Deutung"
+       },
+       {
+        "t": "Was eine Angabe für Sie als Bieter bedeutet, aus Sicht der KI"
+       }
+      ],
+      [
+       {
+        "t": "Fragenkatalog"
+       },
+       {
+        "t": "Feste Fragen, die die KI zu jeder Ausschreibung beantwortet"
+       }
+      ],
+      [
+       {
+        "t": "KI"
+       },
+       {
+        "t": "Sprachmodell, das Texte liest und zusammenfasst"
+       }
+      ],
+      [
+       {
+        "t": "Legal"
+       },
+       {
+        "t": "Rechtsabteilung"
+       }
+      ],
+      [
+       {
+        "t": "Management-Bericht"
+       },
+       {
+        "t": "Zwei Seiten für die Entscheidung, ob sich ein Angebot lohnt"
+       }
+      ],
+      [
+       {
+        "t": "Opportunity File"
+       },
+       {
+        "t": "Eigene Seite einer Ausschreibung, Arbeitsgrundlage für das Angebot"
+       }
+      ],
+      [
+       {
+        "t": "Prompt"
+       },
+       {
+        "t": "Arbeitsauftrag an die KI"
+       }
+      ],
+      [
+       {
+        "t": "RFI"
+       },
+       {
+        "t": "Informationsanfrage. Der Auftraggeber sammelt erst Informationen"
+       }
+      ],
+      [
+       {
+        "t": "RFP"
+       },
+       {
+        "t": "Angebotsaufforderung. Der Auftraggeber möchte ein verbindliches Angebot"
+       }
+      ],
+      [
+       {
+        "t": "RFx-Anatomie"
+       },
+       {
+        "t": "Die Unterlagen, nach Themen wie Leistung, Vertrag und Preise geordnet"
+       }
+      ],
+      [
+       {
+        "t": "spotter-ARC"
+       },
+       {
+        "t": "Eigene App mit einer Übersicht über Ausschreibungen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Dateien",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "Hinweis"
+       }
+      ],
+      [
+       {
+        "t": "PDF"
+       },
+       {
+        "t": "Nur mit Text. Eingescannte Seiten kann die App nicht lesen"
+       }
+      ],
+      [
+       {
+        "t": "Word (.docx)"
+       },
+       {
+        "t": "Alte Dateien mit .doc vorher neu speichern"
+       }
+      ],
+      [
+       {
+        "t": "Excel (.xlsx)"
+       },
+       {
+        "t": "Alte Dateien mit .xls vorher neu speichern"
+       }
+      ],
+      [
+       {
+        "t": "Text (.txt, .md, .csv)"
+       },
+       {
+        "t": "Ohne Besonderheiten"
+       }
+      ],
+      [
+       {
+        "t": "ZIP"
+       },
+       {
+        "t": "Gilt als eine Ausschreibung, höchstens 500 Dateien"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    },
+    {
+     "caption": "Reiter",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Reiter"
+       },
+       {
+        "t": "Das finden Sie dort"
+       }
+      ],
+      [
+       {
+        "t": "„Überblick“"
+       },
+       {
+        "t": "Worum es geht, Bericht und Opportunity File"
+       }
+      ],
+      [
+       {
+        "t": "„Einstufung“"
+       },
+       {
+        "t": "Ob es eher ein RFI oder ein RFP ist, mit Begründung"
+       }
+      ],
+      [
+       {
+        "t": "„Anatomie“"
+       },
+       {
+        "t": "Die Unterlagen nach Themen, mit Risiken und Bieterfragen"
+       }
+      ],
+      [
+       {
+        "t": "„Dokument“"
+       },
+       {
+        "t": "Der Text der Unterlagen"
+       }
+      ],
+      [
+       {
+        "t": "„Chat“"
+       },
+       {
+        "t": "Ihre Fragen und die Antworten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      76
+     ]
+    },
+    {
+     "caption": "Abschnitte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Abschnitt"
+       },
+       {
+        "t": "Das finden Sie dort"
+       }
+      ],
+      [
+       {
+        "t": "„Auftrag“"
+       },
+       {
+        "t": "Auftraggeber, Frist, Volumen und Aufgabe"
+       }
+      ],
+      [
+       {
+        "t": "„Termine“"
+       },
+       {
+        "t": "Alle gefundenen Fristen"
+       }
+      ],
+      [
+       {
+        "t": "„Bewertungskriterien“"
+       },
+       {
+        "t": "Wonach das Angebot bewertet wird"
+       }
+      ],
+      [
+       {
+        "t": "„Fragenkatalog“"
+       },
+       {
+        "t": "Feste Fragen Ihrer Organisation mit Antworten"
+       }
+      ],
+      [
+       {
+        "t": "Arbeitsliste"
+       },
+       {
+        "t": "Alles, was für das Angebot zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Risiken“"
+       },
+       {
+        "t": "Risiken, die die KI gefunden hat"
+       }
+      ],
+      [
+       {
+        "t": "„Risikokatalog“"
+       },
+       {
+        "t": "Risiken, die Ihr Team einträgt"
+       }
+      ],
+      [
+       {
+        "t": "„Vertrag“"
+       },
+       {
+        "t": "Ungünstige Ziffern und wichtige Regelungen"
+       }
+      ],
+      [
+       {
+        "t": "„RFx-Anatomie“"
+       },
+       {
+        "t": "Zusammenfassung je Thema"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    },
+    {
+     "caption": "Status",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Status"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "0 %"
+       },
+       {
+        "t": "gefunden, noch nicht angefasst"
+       }
+      ],
+      [
+       {
+        "t": "25 %"
+       },
+       {
+        "t": "in Arbeit"
+       }
+      ],
+      [
+       {
+        "t": "50 %"
+       },
+       {
+        "t": "erste Version fertig, wird geprüft"
+       }
+      ],
+      [
+       {
+        "t": "80 %"
+       },
+       {
+        "t": "wartet auf Freigabe"
+       }
+      ],
+      [
+       {
+        "t": "100 %"
+       },
+       {
+        "t": "fertig"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      20,
+      80
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

@@ -1,0 +1,3922 @@
+{
+ "format": 1,
+ "name": "firefly-ARC",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae600000000000001",
+      "sections": [
+       {
+        "id": "ae600000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae600000000000003",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae600000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae600000000000002": {
+      "parent": "ae600000000000001",
+      "title": "Profil pflegen",
+      "type": "task"
+     },
+     "ae600000000000003": {
+      "parent": "ae600000000000001",
+      "title": "Projektreferenzen pflegen",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "ae600000000000001": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer was darf",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Aktion"
+       },
+       {
+        "t": "Angemeldete"
+       },
+       {
+        "t": "Admins"
+       }
+      ],
+      [
+       {
+        "t": "Eigenes Profil pflegen"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Fremde Profile lesen"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "ja"
+       }
+      ],
+      [
+       {
+        "t": "Fremde Profile ändern"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "nein"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      40,
+      30,
+      30
+     ]
+    }
+   ]
+  },
+  "ae600000000000002": {
+   "title": "",
+   "tables": []
+  },
+  "ae600000000000003": {
+   "title": "",
+   "tables": []
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was firefly-ARC voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Start auf einem Rechner"
+       }
+      ],
+      [
+       {
+        "t": "Python"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Laufzeit der Dienste"
+       }
+      ],
+      [
+       {
+        "t": "MongoDB Community"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Pflicht, Datenbank"
+       }
+      ],
+      [
+       {
+        "t": "Ollama"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Mitgeliefertes Sprachmodell"
+       }
+      ],
+      [
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "qwen2.5:7b als Standard"
+       },
+       {
+        "t": "Import und Schreibhilfen, etwa 4,7 GB"
+       }
+      ],
+      [
+       {
+        "t": "App-Portal"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Anmeldung und Rollen"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Optional: Betrieb im Cluster"
+       }
+      ],
+      [
+       {
+        "t": "Langfuse"
+       },
+       {
+        "t": "siehe Repository"
+       },
+       {
+        "t": "Optional: Aufzeichnung, 2 bis 3 GB Arbeitsspeicher"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      26,
+      46
+     ]
+    },
+    {
+     "caption": "Pakete und Lizenzen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "t": "Lizenz"
+       },
+       {
+        "t": "Dienst"
+       }
+      ],
+      [
+       {
+        "t": "annotated-doc"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "annotated-types"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "anyio"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "backoff"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "certifi"
+       },
+       {
+        "t": "MPL-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "charset-normalizer"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "click"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "dnspython"
+       },
+       {
+        "t": "ISC"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "fastapi"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "googleapis-common-protos"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "h11"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "httpcore"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "httptools"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "httpx"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "idna"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "langfuse"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "lxml"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-api"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-http-transport"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-common"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-exporter-otlp-proto-http"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-proto"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-sdk"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "opentelemetry-semantic-conventions"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "packaging"
+       },
+       {
+        "t": "Apache-2.0 OR BSD-2-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "pip"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "protobuf"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "pydantic"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "pydantic-core"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "pymongo"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "pypdf"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "python-docx"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "python-dotenv"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "python-multipart"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "pyyaml"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "requests"
+       },
+       {
+        "t": "Apache-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "starlette"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "typing-extensions"
+       },
+       {
+        "t": "PSF-2.0"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "typing-inspection"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "urllib3"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "uvicorn"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "uvloop"
+       },
+       {
+        "t": "MIT License"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "watchfiles"
+       },
+       {
+        "t": "MIT"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "websockets"
+       },
+       {
+        "t": "BSD-3-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ],
+      [
+       {
+        "t": "wrapt"
+       },
+       {
+        "t": "BSD-2-Clause"
+       },
+       {
+        "t": "Python-Dienste"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      28,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Daten und Anmeldung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "MONGODB_DB"
+       },
+       {
+        "m": 1,
+        "t": "firefly_arc"
+       },
+       {
+        "t": "Name der Datenbank"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PORTAL_LOGIN_URL"
+       },
+       {
+        "m": 1,
+        "t": "/login"
+       },
+       {
+        "t": "Anmeldeseite für den Browser"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "MAX_UPLOAD_MB"
+       },
+       {
+        "m": 1,
+        "t": "15"
+       },
+       {
+        "t": "Größte Datei in MB"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      30,
+      42
+     ]
+    },
+    {
+     "caption": "Sprachmodell",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_PROVIDER"
+       },
+       {
+        "m": 1,
+        "t": "ollama"
+       },
+       {
+        "t": "ollama oder openai für kompatible Server"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "OLLAMA_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse von Ollama"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "OLLAMA_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "qwen2.5:7b"
+       },
+       {
+        "t": "Modell in Ollama"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "OLLAMA_NUM_CTX"
+       },
+       {
+        "m": 1,
+        "t": "16384"
+       },
+       {
+        "t": "Größe des Kontextfensters"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "OLLAMA_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "600"
+       },
+       {
+        "t": "Sekunden je Sprachdurchgang"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse mit /v1, nur bei openai"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MODEL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Modellname, bei openai Pflicht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_API_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel, falls der Server ihn verlangt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "600"
+       },
+       {
+        "t": "Sekunden je Sprachdurchgang"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MAX_TOKENS"
+       },
+       {
+        "m": 1,
+        "t": "8192"
+       },
+       {
+        "t": "Längste Antwort"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_RESPONSE_FORMAT"
+       },
+       {
+        "m": 1,
+        "t": "json_schema"
+       },
+       {
+        "t": "json_schema, json_object oder none"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PROOFREAD_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "90"
+       },
+       {
+        "t": "Sekunden je Korrektur"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      30,
+      42
+     ]
+    },
+    {
+     "caption": "Übernahme und Aufzeichnung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse des früheren hornet"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "HORNET_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "10"
+       },
+       {
+        "t": "Sekunden je Anfrage"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_PUBLIC_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Aufzeichnung an, sobald beide Schlüssel gesetzt sind"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_SECRET_KEY"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Zweiter Schlüssel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_BASE_URL"
+       },
+       {
+        "t": "siehe .env.example"
+       },
+       {
+        "t": "Adresse von Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LANGFUSE_ENVIRONMENT"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Name der Umgebung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      28,
+      40
+     ]
+    },
+    {
+     "caption": "Wichtige Helm-Werte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "auth.portalUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse des App-Portals"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.baseUrl"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Eigener Server, schaltet auf openai um"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "llm.model"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Modell auf diesem Server"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "ollama.enabled"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Mitgeliefertes Ollama"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "ollama.modelImage.enabled"
+       },
+       {
+        "m": 1,
+        "t": "false"
+       },
+       {
+        "t": "Modell aus eigenem Image"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "mongodb.enabled"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Mitgelieferte Datenbank"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "mongodb.persistence.size"
+       },
+       {
+        "m": 1,
+        "t": "5Gi"
+       },
+       {
+        "t": "Platz für die Datenbank"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "hornet.url"
+       },
+       {
+        "t": "Service im Cluster"
+       },
+       {
+        "t": "Quelle der einmaligen Übernahme"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "global.imageRegistry"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Eigene Registry für alle Images"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "httpRoute.enabled"
+       },
+       {
+        "m": 1,
+        "t": "false"
+       },
+       {
+        "t": "Route aus dem Chart anlegen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      26,
+      40
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Profil und Profilversion",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "ownerId"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kennung der Person, höchstens 200 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Nur bei Versionen: Name, höchstens 80 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "versionName"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Nur beim Standard: Name nach dem Umbenennen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "difference"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Was diese Version anders macht, höchstens 300 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "de, en"
+       },
+       {
+        "t": "Lebenslauf"
+       },
+       {
+        "t": "Deutsche und englische Fassung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "createdAt, updatedAt"
+       },
+       {
+        "t": "Zeitpunkt"
+       },
+       {
+        "t": "UTC"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      18,
+      60
+     ]
+    },
+    {
+     "caption": "Abschnitte des Lebenslaufs",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Abschnitt"
+       },
+       {
+        "t": "Inhalt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "personal"
+       },
+       {
+        "t": "Persönliche Informationen"
+       },
+       {
+        "t": "Foto, Titel, Name, Position, Staatsangehörigkeit, Über mich"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "work"
+       },
+       {
+        "t": "Berufserfahrung"
+       },
+       {
+        "t": "Funktion, Arbeitgeber, Ort, Zeitraum, Tätigkeiten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "education"
+       },
+       {
+        "t": "Schul- und Berufsbildung"
+       },
+       {
+        "t": "Qualifikation, Einrichtung, Zeitraum, Abschlussarbeit"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "languages"
+       },
+       {
+        "t": "Sprachkenntnisse"
+       },
+       {
+        "t": "Muttersprachen, weitere Sprachen von A1 bis C2"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "digitalSkills"
+       },
+       {
+        "t": "Digitale Kompetenzen"
+       },
+       {
+        "t": "Freier Text"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "projects"
+       },
+       {
+        "t": "Projekte"
+       },
+       {
+        "t": "Eigene oder verknüpfte Projekte"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "certificates"
+       },
+       {
+        "t": "Zertifikate und Weiterbildungen"
+       },
+       {
+        "t": "Bezeichnung, Stelle, Datum, Gültigkeit"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "publications"
+       },
+       {
+        "t": "Veröffentlichungen"
+       },
+       {
+        "t": "Titel, Art, Datum, Medium"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "conferences"
+       },
+       {
+        "t": "Konferenzen und Seminare"
+       },
+       {
+        "t": "Veranstaltung, Rolle, Datum"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "memberships"
+       },
+       {
+        "t": "Mitgliedschaften und Netzwerke"
+       },
+       {
+        "t": "Organisation, Funktion, Zeitraum"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "misc"
+       },
+       {
+        "t": "Sonstiges"
+       },
+       {
+        "t": "Freier Text"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      34,
+      42
+     ]
+    },
+    {
+     "caption": "Verknüpftes Projekt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "hornet.id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Kennung der Referenz"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "hornet.refnr"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Lesbare Nummer"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "hornet.confidential"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "ja bei jeder Einstufung außer Öffentlich und Intern"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "hornet.customer"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Auftraggeber, leer bei vertraulichen Projekten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "hornet.summary"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Beschreibung, leer bei vertraulichen Projekten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "star"
+       },
+       {
+        "t": "Objekt"
+       },
+       {
+        "t": "Eigenleistung: Situation, Aufgabe, Vorgehen, Ergebnis"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "cvTitle"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Eigener Titel für den Lebenslauf"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    },
+    {
+     "caption": "Projektreferenz",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "Datentyp"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "refnr"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Nummer, zum Beispiel hornet-arc-0001"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name, kunde"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Projektname und Auftraggeber, je höchstens 200 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "von, bis, laufend"
+       },
+       {
+        "t": "Monat, ja oder nein"
+       },
+       {
+        "t": "Zeitraum, bis ist leer bei laufenden Projekten"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "volumenPT, volumenEUR"
+       },
+       {
+        "t": "Zahl"
+       },
+       {
+        "t": "Mindestens eines ist Pflicht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "klassifizierung"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "Öffentlich, Intern, Vertraulich, Streng vertraulich"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "beschreibung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Höchstens 1500 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "situation, herausforderungen, loesung, sonstiges"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Je höchstens 8000 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "abteilung"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Abteilungskürzel, höchstens 40 Zeichen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "sharepoint"
+       },
+       {
+        "t": "Webadresse"
+       },
+       {
+        "t": "Link zum SharePoint"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kritis"
+       },
+       {
+        "t": "Auswahl"
+       },
+       {
+        "t": "KRITIS-Sektor oder Kein KRITIS"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "themen"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Informationssicherheit, Softwareentwicklung, Trustworthy AI, Souveräne Cloud"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      18,
+      56
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Lebenslauf-Import"
+       },
+       {
+        "t": "PDF, .docx"
+       },
+       {
+        "t": "Entwurf im Formular"
+       },
+       {
+        "t": "Datei bis 15 MB, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Referenz auslesen"
+       },
+       {
+        "t": "PDF, .docx"
+       },
+       {
+        "t": "Entwurf im Formular"
+       },
+       {
+        "t": "Datei bis 15 MB, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Verknüpfung"
+       },
+       {
+        "t": "Projektreferenz"
+       },
+       {
+        "t": "Projekt im Profil"
+       },
+       {
+        "t": "JSON, beim Laden des Profils"
+       }
+      ],
+      [
+       {
+        "t": "Steckbrief"
+       },
+       {
+        "t": "Projektreferenz"
+       },
+       {
+        "t": "Word-Datei"
+       },
+       {
+        "t": "Auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Export"
+       },
+       {
+        "t": "Alle Referenzen"
+       },
+       {
+        "t": "CSV oder JSON"
+       },
+       {
+        "t": "Auf Aufruf der API"
+       }
+      ],
+      [
+       {
+        "t": "Import"
+       },
+       {
+        "t": "JSON-Export"
+       },
+       {
+        "t": "Projektreferenz"
+       },
+       {
+        "t": "JSON, neue Nummern"
+       }
+      ],
+      [
+       {
+        "t": "Übernahme"
+       },
+       {
+        "t": "Früheres hornet"
+       },
+       {
+        "t": "Projektreferenz"
+       },
+       {
+        "t": "JSON, einmalig beim Start"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      20,
+      20,
+      36
+     ]
+    }
+   ]
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sammlungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sammlung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eindeutig über"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "profiles"
+       },
+       {
+        "t": "Standardversion, höchstens ein Dokument je Person"
+       },
+       {
+        "t": "ownerId"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "profile_versions"
+       },
+       {
+        "t": "Weitere Versionen, höchstens 49 je Person"
+       },
+       {
+        "t": "ownerId und nameKey"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "project_references"
+       },
+       {
+        "t": "Gemeinsame Projektreferenzen"
+       },
+       {
+        "t": "refnr"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "counters"
+       },
+       {
+        "t": "Intern: letzte Referenznummer, Vermerk zur Übernahme"
+       },
+       {
+        "t": "_id"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      46,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       },
+       {
+        "t": "Fundstelle"
+       }
+      ],
+      [
+       {
+        "t": "Import, Übersetzung und Korrektur speichern nichts"
+       },
+       {
+        "t": "Eine Person prüft jeden Vorschlag"
+       },
+       {
+        "m": 1,
+        "t": "README.md"
+       }
+      ],
+      [
+       {
+        "t": "Korrekturen aus dem Wortvergleich berechnet"
+       },
+       {
+        "t": "Positionen stimmen auch bei kleinen Modellen"
+       },
+       {
+        "m": 1,
+        "t": "app/proofread.py"
+       }
+      ],
+      [
+       {
+        "t": "Zahlen, die nicht in den Notizen stehen, werden markiert"
+       },
+       {
+        "t": "Erfundene Zahlen fallen im fließenden Text kaum auf"
+       },
+       {
+        "m": 1,
+        "t": "app/hornet/formulierung.py"
+       }
+      ],
+      [
+       {
+        "t": "Referenznummern werden nie wiederverwendet"
+       },
+       {
+        "t": "Eine Nummer meint immer dasselbe Projekt"
+       },
+       {
+        "m": 1,
+        "t": "app/hornet/store.py"
+       }
+      ],
+      [
+       {
+        "t": "Im Profil liegt eine Kopie der Referenz"
+       },
+       {
+        "t": "Der letzte Stand bleibt nach dem Löschen erhalten"
+       },
+       {
+        "m": 1,
+        "t": "datenmodell.yaml"
+       }
+      ],
+      [
+       {
+        "t": "Modell-Image für den Cluster"
+       },
+       {
+        "t": "Der Cluster braucht kein Internet"
+       },
+       {
+        "m": 1,
+        "t": "README.md"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      46,
+      22
+     ]
+    }
+   ]
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen des Profil-Service",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Code"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte mindestens Vor- oder Nachnamen angeben“"
+       },
+       {
+        "t": "400"
+       },
+       {
+        "t": "Profil ohne Namen"
+       }
+      ],
+      [
+       {
+        "t": "„Eine Version mit diesem Namen gibt es schon“"
+       },
+       {
+        "t": "409"
+       },
+       {
+        "t": "Name bereits vergeben"
+       }
+      ],
+      [
+       {
+        "t": "„Die Datei ist zu groß“"
+       },
+       {
+        "t": "413"
+       },
+       {
+        "t": "Größer als die erlaubte Grenze"
+       }
+      ],
+      [
+       {
+        "t": "„Alte Word-Dateien (.doc) werden nicht unterstützt.“"
+       },
+       {
+        "t": "415"
+       },
+       {
+        "t": "Als .docx oder PDF speichern"
+       }
+      ],
+      [
+       {
+        "t": "„In der Datei wurde kein Text gefunden.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Gescanntes PDF ohne Texterkennung"
+       }
+      ],
+      [
+       {
+        "t": "„Das PDF ist passwortgeschützt.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "Passwort vorher entfernen"
+       }
+      ],
+      [
+       {
+        "t": "„Der Text-Extraktor ist nicht erreichbar.“"
+       },
+       {
+        "t": "502"
+       },
+       {
+        "t": "Dienst aus oder EXTRACTOR_URL falsch"
+       }
+      ],
+      [
+       {
+        "t": "„Das lokale Modell hat zu lange gebraucht.“"
+       },
+       {
+        "t": "504"
+       },
+       {
+        "t": "Modell überlastet oder Zeitlimit zu klein"
+       }
+      ],
+      [
+       {
+        "t": "„Kein Modell konfiguriert: Bitte LLM_MODEL setzen.“"
+       },
+       {
+        "t": "503"
+       },
+       {
+        "t": "Bei openai fehlt der Modellname"
+       }
+      ],
+      [
+       {
+        "t": "„Die Antwort des Modells wurde abgeschnitten.“"
+       },
+       {
+        "t": "422"
+       },
+       {
+        "t": "LLM_MAX_TOKENS erhöhen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      12,
+      36
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Container",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Container"
+       },
+       {
+        "t": "Technik"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "frontend"
+       },
+       {
+        "t": "nginx"
+       },
+       {
+        "t": "Oberfläche, leitet /api weiter"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "profile-service"
+       },
+       {
+        "t": "Python, FastAPI"
+       },
+       {
+        "t": "Profile, Referenzen, Import, Schreibhilfen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "text-extractor"
+       },
+       {
+        "t": "Python, FastAPI"
+       },
+       {
+        "t": "Text aus PDF und .docx"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "mongo"
+       },
+       {
+        "t": "MongoDB"
+       },
+       {
+        "t": "Datenbank firefly_arc"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "ollama"
+       },
+       {
+        "t": "Ollama"
+       },
+       {
+        "t": "Sprachmodell, Standard qwen2.5:7b"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "ollama-pull"
+       },
+       {
+        "t": "Ollama"
+       },
+       {
+        "t": "Lädt das Modell beim ersten Start"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "langfuse-…"
+       },
+       {
+        "t": "Langfuse, optional"
+       },
+       {
+        "t": "Aufzeichnung der Aufrufe"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      29,
+      29,
+      42
+     ]
+    },
+    {
+     "caption": "Bausteine im Profil-Service",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/routes/"
+       },
+       {
+        "t": "Endpunkte: Profil, Versionen, Admin, Schreibhilfen, Referenzen, Status"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/auth.py"
+       },
+       {
+        "t": "Anmeldung über das App-Portal, Rollen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/profiles.py"
+       },
+       {
+        "t": "Prüfen, Ausgeben und Speichern eines Profils"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/cv_import.py"
+       },
+       {
+        "t": "Bereitet den Entwurf aus dem Import auf"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/cv_llm.py"
+       },
+       {
+        "t": "Fragt das Sprachmodell beim Import"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/translate.py"
+       },
+       {
+        "t": "Übersetzt Texte eines Abschnitts"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/proofread.py"
+       },
+       {
+        "t": "Korrekturvorschläge beim Tippen"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/hornet/"
+       },
+       {
+        "t": "Referenzen: Speichern, Word, CSV, Formulierungen, Übernahme"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/tracing.py"
+       },
+       {
+        "t": "Optionale Aufzeichnung mit Langfuse"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "app/demo.py"
+       },
+       {
+        "t": "Beispieldaten laden und entfernen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "m": 1,
+        "t": "profiles, profile_versions"
+       },
+       {
+        "t": "MONGODB_…"
+       }
+      ],
+      [
+       {
+        "t": "Referenzen"
+       },
+       {
+        "m": 1,
+        "t": "project_references, counters"
+       },
+       {
+        "t": "HORNET_…"
+       }
+      ],
+      [
+       {
+        "t": "Anmeldung"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "PORTAL_…"
+       }
+      ],
+      [
+       {
+        "t": "Text-Extraktor"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "EXTRACTOR_URL"
+       }
+      ],
+      [
+       {
+        "t": "Schreibhilfen"
+       },
+       {
+        "t": "keine"
+       },
+       {
+        "t": "LLM_…, OLLAMA_…"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      35,
+      35,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle Verknüpfung, Quelle Projektreferenz, Ziel Projekt im Lebenslauf",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "_id"
+       },
+       {
+        "m": 1,
+        "t": "hornet.id"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "refnr"
+       },
+       {
+        "m": 1,
+        "t": "hornet.refnr"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "m": 1,
+        "t": "title"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Ersetzbar durch cvTitle"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "von"
+       },
+       {
+        "m": 1,
+        "t": "from"
+       },
+       {
+        "t": "Monat"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "bis"
+       },
+       {
+        "m": 1,
+        "t": "to"
+       },
+       {
+        "t": "Monat"
+       },
+       {
+        "t": "Unverändert, leer bei laufenden Projekten"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "laufend"
+       },
+       {
+        "m": 1,
+        "t": "current"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "klassifizierung"
+       },
+       {
+        "m": 1,
+        "t": "hornet.classification"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "berechnet"
+       },
+       {
+        "m": 1,
+        "t": "hornet.confidential"
+       },
+       {
+        "t": "ja oder nein"
+       },
+       {
+        "t": "ja, wenn nicht Öffentlich oder Intern"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "kunde"
+       },
+       {
+        "m": 1,
+        "t": "hornet.customer"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Leer, wenn vertraulich"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "beschreibung"
+       },
+       {
+        "m": 1,
+        "t": "hornet.summary"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Leer, wenn vertraulich"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "Entfällt auf Englisch"
+       }
+      ]
+     ],
+     "wide": true,
+     "widths": [
+      18,
+      20,
+      12,
+      28,
+      10,
+      12
+     ]
+    }
+   ]
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /api/health"
+       },
+       {
+        "t": "Profil-Service und Datenbank antworten"
+       },
+       {
+        "t": "ein Fehler kommt"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /api/status"
+       },
+       {
+        "t": "Text-Extraktor und Sprachmodell erreichbar"
+       },
+       {
+        "t": "`ok` auf false steht"
+       }
+      ],
+      [
+       {
+        "t": "Platz der Datenbank"
+       },
+       {
+        "t": "Fotos liegen in den Dokumenten"
+       },
+       {
+        "t": "der Platz knapp wird"
+       }
+      ],
+      [
+       {
+        "t": "Dauer eines Imports"
+       },
+       {
+        "t": "Belastung des Sprachmodells"
+       },
+       {
+        "t": "Importe abbrechen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      38,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von firefly-ARC",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "Oberfläche"
+       },
+       {
+        "t": "Seite und Daten"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "Oberfläche"
+       },
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "t": "Alle Anfragen unter /api"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "t": "Text-Extraktor"
+       },
+       {
+        "t": "Text aus Dateien"
+       },
+       {
+        "t": "HTTP, multipart, 60 Sekunden"
+       }
+      ],
+      [
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "t": "MongoDB"
+       },
+       {
+        "t": "Speichern und Lesen"
+       },
+       {
+        "t": "MongoDB-Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Import, Übersetzung, Korrektur, Formulierung"
+       },
+       {
+        "t": "Ollama oder OpenAI-kompatibel"
+       }
+      ],
+      [
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "t": "App-Portal"
+       },
+       {
+        "t": "Name und Rolle zur Sitzung"
+       },
+       {
+        "t": "HTTP, 5 Sekunden"
+       }
+      ],
+      [
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "t": "Früheres hornet, einmalig"
+       },
+       {
+        "t": "Referenzen übernehmen, nur lesend"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "Profil-Service"
+       },
+       {
+        "t": "Langfuse, optional"
+       },
+       {
+        "t": "Aufzeichnung des Imports"
+       },
+       {
+        "t": "HTTP"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      18,
+      20,
+      34,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an firefly-ARC hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Mitarbeitende"
+       },
+       {
+        "t": "Eigenes Profil pflegen und als PDF ausgeben"
+       },
+       {
+        "t": "Profil pflegen"
+       }
+      ],
+      [
+       {
+        "t": "Angebotsteam"
+       },
+       {
+        "t": "Passende Referenzen und aktuelle Profile finden"
+       },
+       {
+        "t": "Projektreferenzen pflegen"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Installieren, sichern, aktualisieren, Störungen beheben"
+       },
+       {
+        "t": "Installation, Operations & Maintenance"
+       }
+      ],
+      [
+       {
+        "t": "Entwicklung"
+       },
+       {
+        "t": "Aufbau verstehen und die App erweitern"
+       },
+       {
+        "t": "Architecture & Interfaces, Datenmodell"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      42,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Abhängigkeiten"
+       },
+       {
+        "t": "Was muss vorhanden sein?"
+       },
+       {
+        "t": "Tabellen mit Versionen"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Welche Daten werden gespeichert, und wo?"
+       },
+       {
+        "t": "Entitäten, Felder, Mapping Sheets"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      40,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Datenbank sichern"
+       },
+       {
+        "t": "jeden Tag"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Zurückspielen der Sicherung testen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Pakete prüfen und SBOM erneuern"
+       },
+       {
+        "t": "bei jeder Version"
+       },
+       {
+        "t": "Entwicklung"
+       }
+      ],
+      [
+       {
+        "t": "Einstufung der Referenzen prüfen"
+       },
+       {
+        "t": "alle sechs Monate"
+       },
+       {
+        "t": "Fachabteilung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Tasten und Schaltflächen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Taste oder Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "Strg und S"
+       },
+       {
+        "t": "Speichert das Profil"
+       }
+      ],
+      [
+       {
+        "t": "Strg und Z"
+       },
+       {
+        "t": "Nimmt eine übernommene Korrektur zurück"
+       }
+      ],
+      [
+       {
+        "t": "„Speichern“"
+       },
+       {
+        "t": "Speichert Ihre Änderungen"
+       }
+      ],
+      [
+       {
+        "t": "„Lebenslauf importieren“"
+       },
+       {
+        "t": "Füllt das Formular aus einer Datei"
+       }
+      ],
+      [
+       {
+        "t": "„Neue Version“"
+       },
+       {
+        "t": "Legt eine Kopie Ihres Profils an"
+       }
+      ],
+      [
+       {
+        "t": "„Vorschlag verwerfen“"
+       },
+       {
+        "t": "Holt den Stand vor der Übersetzung zurück"
+       }
+      ],
+      [
+       {
+        "t": "„Drucken / PDF“"
+       },
+       {
+        "t": "Öffnet den Druckdialog"
+       }
+      ],
+      [
+       {
+        "t": "„Merken“"
+       },
+       {
+        "t": "Setzt eine Referenz auf die Merkliste"
+       }
+      ],
+      [
+       {
+        "t": "„Merkliste leeren“"
+       },
+       {
+        "t": "Entfernt alle Merkzeichen"
+       }
+      ],
+      [
+       {
+        "t": "„Filter zurücksetzen“"
+       },
+       {
+        "t": "Zeigt wieder alle Referenzen"
+       }
+      ],
+      [
+       {
+        "t": "„Datenpflege“"
+       },
+       {
+        "t": "Benennt ein Abteilungskürzel überall um"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      58
+     ]
+    }
+   ]
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Du bist nicht angemeldet.“"
+       },
+       {
+        "t": "Melden Sie sich im App-Portal an und laden Sie die Seite neu"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte mindestens Vor- oder Nachnamen angeben“"
+       },
+       {
+        "t": "Tragen Sie Ihren Namen ein"
+       }
+      ],
+      [
+       {
+        "t": "„Eine Version mit diesem Namen gibt es schon“"
+       },
+       {
+        "t": "Wählen Sie einen anderen Namen"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte die markierten Felder ausfüllen.“"
+       },
+       {
+        "t": "Füllen Sie die rot markierten Felder aus"
+       }
+      ],
+      [
+       {
+        "t": "„Das Ende liegt vor dem Start.“"
+       },
+       {
+        "t": "Prüfen Sie den Zeitraum"
+       }
+      ],
+      [
+       {
+        "t": "„Speichern fehlgeschlagen. Bitte noch einmal versuchen.“"
+       },
+       {
+        "t": "Versuchen Sie es erneut. Bleibt die Meldung, fragen Sie die Administration"
+       }
+      ],
+      [
+       {
+        "t": "„Zurzeit sind keine Vorschläge möglich.“"
+       },
+       {
+        "t": "Versuchen Sie es später noch einmal"
+       }
+      ],
+      [
+       {
+        "t": "„Dieses Projekt gibt es in hornet nicht mehr.“"
+       },
+       {
+        "t": "Der letzte Stand bleibt in Ihrem Profil. Sie müssen nichts tun"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      54,
+      46
+     ]
+    }
+   ]
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "App-Portal"
+       },
+       {
+        "t": "Startseite, an der Sie sich für mehrere Apps anmelden"
+       }
+      ],
+      [
+       {
+        "t": "Europass"
+       },
+       {
+        "t": "Einheitlicher Aufbau für Lebensläufe in Europa"
+       }
+      ],
+      [
+       {
+        "t": "hornet"
+       },
+       {
+        "t": "Früherer Name des Fensters Projektreferenzen"
+       }
+      ],
+      [
+       {
+        "t": "KI"
+       },
+       {
+        "t": "Sprachmodell, das liest, übersetzt und Vorschläge macht"
+       }
+      ],
+      [
+       {
+        "t": "Klassifizierung"
+       },
+       {
+        "t": "Stufe, die sagt, wie vertraulich ein Projekt ist"
+       }
+      ],
+      [
+       {
+        "t": "KRITIS"
+       },
+       {
+        "t": "Kritische Infrastruktur, zum Beispiel Energie und Wasser"
+       }
+      ],
+      [
+       {
+        "t": "Projektreferenz"
+       },
+       {
+        "t": "Beschreibung eines abgeschlossenen oder laufenden Projekts"
+       }
+      ],
+      [
+       {
+        "t": "PT"
+       },
+       {
+        "t": "Personentage, Maß für den Aufwand"
+       }
+      ],
+      [
+       {
+        "t": "STAR"
+       },
+       {
+        "t": "Aufbau für Ihre Eigenleistung: Situation, Aufgabe, Vorgehen, Ergebnis"
+       }
+      ],
+      [
+       {
+        "t": "Steckbrief"
+       },
+       {
+        "t": "Übersicht einer Projektreferenz auf einer Seite"
+       }
+      ],
+      [
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Eigene Kopie Ihres Profils für einen bestimmten Zweck"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Abschnitte im Formular",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Abschnitt"
+       },
+       {
+        "t": "Was hineingehört"
+       }
+      ],
+      [
+       {
+        "t": "Persönliche Informationen"
+       },
+       {
+        "t": "Name, Position, Foto und ein kurzer Text über Sie"
+       }
+      ],
+      [
+       {
+        "t": "Berufserfahrung"
+       },
+       {
+        "t": "Ihre Stellen mit Aufgaben"
+       }
+      ],
+      [
+       {
+        "t": "Schul- und Berufsbildung"
+       },
+       {
+        "t": "Abschlüsse und Abschlussarbeit"
+       }
+      ],
+      [
+       {
+        "t": "Sprachkenntnisse"
+       },
+       {
+        "t": "Muttersprache und weitere Sprachen von A1 bis C2"
+       }
+      ],
+      [
+       {
+        "t": "Digitale Kompetenzen"
+       },
+       {
+        "t": "Programme und Techniken, die Sie beherrschen"
+       }
+      ],
+      [
+       {
+        "t": "Projekte"
+       },
+       {
+        "t": "Verknüpfte oder eigene Projekte"
+       }
+      ],
+      [
+       {
+        "t": "Zertifikate und Weiterbildungen"
+       },
+       {
+        "t": "Nachweise mit Datum"
+       }
+      ],
+      [
+       {
+        "t": "Veröffentlichungen"
+       },
+       {
+        "t": "Artikel, Bücher und Beiträge"
+       }
+      ],
+      [
+       {
+        "t": "Konferenzen und Seminare"
+       },
+       {
+        "t": "Teilnahmen und Vorträge"
+       }
+      ],
+      [
+       {
+        "t": "Mitgliedschaften und Netzwerke"
+       },
+       {
+        "t": "Vereine und Gremien"
+       }
+      ],
+      [
+       {
+        "t": "Sonstiges"
+       },
+       {
+        "t": "Interessen und Wünsche für Weiterbildung oder Projekte"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      38,
+      62
+     ]
+    },
+    {
+     "caption": "Klassifizierung von Projekten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stufe"
+       },
+       {
+        "t": "Folge für den Lebenslauf"
+       }
+      ],
+      [
+       {
+        "t": "Öffentlich"
+       },
+       {
+        "t": "Auftraggeber und Beschreibung erscheinen"
+       }
+      ],
+      [
+       {
+        "t": "Intern"
+       },
+       {
+        "t": "Auftraggeber und Beschreibung erscheinen"
+       }
+      ],
+      [
+       {
+        "t": "Vertraulich"
+       },
+       {
+        "t": "Auftraggeber und Beschreibung bleiben weg"
+       }
+      ],
+      [
+       {
+        "t": "Streng vertraulich"
+       },
+       {
+        "t": "Auftraggeber und Beschreibung bleiben weg"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    },
+    {
+     "caption": "Kopfzeile",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Element"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "DE und EN"
+       },
+       {
+        "t": "Sprache des Lebenslaufs"
+       }
+      ],
+      [
+       {
+        "t": "Dunkel oder Hell"
+       },
+       {
+        "t": "Farbschema"
+       }
+      ],
+      [
+       {
+        "t": "Info-Symbol"
+       },
+       {
+        "t": "Neuerungen je Version"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Aufbau der gespeicherten Daten, für technisch Interessierte"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

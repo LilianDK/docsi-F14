@@ -9,6 +9,12 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.0
+
+- **Sieben Dokumentationen sind dabei**: bloodhound-F14, emunutes-F14, firefly-ARC, hornet-ARC, leaper-ARC, probe-ARC und quackflow-F14. docsi legt sie beim ersten Start mit Release 1 an. Es sind öffentliche Fassungen ohne Angaben zu Sicherheit und internem Betrieb. Gibt es ein Projekt mit dem Namen schon, bleibt es unverändert.
+- **Gehärtetes Docker-Image**: Grundlage sind Docker Hardened Images, wie bei bloodhound-F14. Das Image enthält keine Shell und keine Paketverwaltung und läuft nicht mehr als root. Vor jedem Hochladen startet und prüft GitHub das Image.
+- Mit Docker Compose läuft die App jetzt als Benutzer 65532 mit schreibgeschütztem Dateisystem. Unter Linux muss der Ordner `data` diesem Benutzer gehören, siehe README.
+
 ### 0.26.0
 
 - **Projekt als Datei**: Administratoren sichern ein Projekt auf der Seite „Projekte“ als ZIP und lesen es in einer anderen docsi ein, zum Beispiel vom eigenen Rechner in den Cluster. Beim Einlesen entsteht immer ein neues Projekt, vorhandene bleiben unverändert.
