@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS layouts (
   settings TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));
 CREATE TABLE IF NOT EXISTS layout_templates (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, settings TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL);
+-- Mitgelieferte Projekte, die schon einmal angelegt oder übergangen wurden, siehe packages.py
+CREATE TABLE IF NOT EXISTS packages (name TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS outlines (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, book TEXT NOT NULL,
   tree TEXT NOT NULL, own TEXT NOT NULL, who TEXT NOT NULL, at TEXT NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (project, book));

@@ -51,8 +51,8 @@ def read_sources(uploads: list[tuple[str, bytes]], max_bytes: int) -> tuple[dict
     return _strip_common_root(files), notes
 
 
-def unpack(data: bytes, wanted, max_bytes: int, max_files: int) -> dict[str, bytes]:
-    """Alle gewünschten Dateien eines ZIP-Archivs, ohne den gemeinsamen Ordner. wanted(name) entscheidet."""
+def unpack(data: bytes, wanted, max_bytes: int, max_files: int, strip: bool = True) -> dict[str, bytes]:
+    """Alle gewünschten Dateien eines ZIP-Archivs, mit strip ohne den gemeinsamen Ordner. wanted(name) entscheidet."""
     try:
         archive, files, total = zipfile.ZipFile(io.BytesIO(data)), {}, 0
     except zipfile.BadZipFile:
@@ -69,7 +69,7 @@ def unpack(data: bytes, wanted, max_bytes: int, max_files: int) -> dict[str, byt
         if total > max_bytes or len(files) >= max_files:
             raise InventoryError("Das Archiv ist entpackt zu groß oder hat zu viele Dateien.")
         files[info.filename] = content
-    return _strip_common_root(files)
+    return _strip_common_root(files) if strip else files
 
 
 def _wanted(name: str) -> bool:

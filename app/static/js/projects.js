@@ -24,13 +24,13 @@ const Projects = { list: [] };
       ${admin ? `<form id="project-new" class="user" autocomplete="off"><h2>${T("Neues Projekt")}</h2>
         <label>${T("Name")}<input id="project-name" maxlength="60" required></label>
         <label>${T("Code, als ZIP oder einzelne Python-Dateien. Geht auch später")}<input id="project-files" type="file" multiple accept=".zip,.py,.pyi"></label>
-        <p class="edited">${T("Der Code wird nur gelesen, nie ausgeführt.")}</p><button class="add" type="submit">${T("Projekt anlegen")}</button></form>` : ""}
+        <p class="edited">${T("Der Code wird nur gelesen, nie ausgeführt.")}</p><button class="add" type="submit">${T("Projekt anlegen")}</button></form><p class="acts"><label class="link">${T("Projekt aus einer Datei von docsi einlesen")}<input id="project-package" type="file" accept=".zip"></label></p>` : ""}
       ${now && (src || admin) ? `<section><h2>${T("Code von {a}", { a: esc(now.name) })}</h2>
         ${src?.modules ? `<p>${src.modules} ${src.modules === 1 ? T("Modul") : T("Module")} ${T("eingelesen.")}</p>${coverage(src.coverage)}${src.notes.length ? `<details><summary>${T("Hinweise beim Einlesen: {a}", { a: src.notes.length })}</summary><ul>${src.notes.map(n => `<li>${esc(T.said(n))}</li>`).join("")}</ul></details>` : ""}` : `<p>${T("Noch kein Code eingelesen.")}</p>`}
         <p class="acts">${admin ? `<label class="link">${src?.modules ? T("Neuen Stand einlesen") : T("Code einlesen")}<input id="project-source" type="file" multiple accept=".zip,.py,.pyi"></label>` : ""}
         ${Store.level("kern") > 2 ? `<a class="link" href="#abgleich">${T("Abgleich mit Code und Dokumenten")}</a>` : ""}
         ${src?.modules ? `<button type="button" class="link" data-export>${T("Vollständige Dokumentation mit Code-Referenz als Sphinx-Projekt")}</button>` : ""}
-        ${admin ? `<a class="link" href="#zugriff">${T("Zugriff verwalten")}</a><button type="button" class="link" data-ask="${now.id}">${T("Projekt löschen")}</button>` : ""}</p>${asked === now.id ? confirm(now) : ""}</section>` : ""}
+        ${admin ? `<button type="button" class="link" data-package>${T("Projekt als Datei sichern")}</button><a class="link" href="#zugriff">${T("Zugriff verwalten")}</a><button type="button" class="link" data-ask="${now.id}">${T("Projekt löschen")}</button>` : ""}</p>${asked === now.id ? confirm(now) : ""}</section>` : ""}
       ${now && Store.books.some(b => b.level > 2) ? `<section><h2>${T("Wortliste")}</h2><p>${T("Welche Wörter in {a} gelten. Die Schreibhilfe und die KI richten sich danach.", { a: esc(now.name) })}</p><p class="acts"><a class="link" href="#woerter">${T("Wortliste öffnen")}</a></p></section>` : ""}
       ${now && Store.level("kern") > 2 ? `<section><h2>${T("Eingang")}</h2><p>${T("Neue Begriffe aus der Dokumentation und Ergebnisse aus Besprechungen, die bloodhound schickt.")}</p><p class="acts"><a class="link" href="#eingang">${T("Eingang öffnen")}</a></p></section>` : ""}
       ${admin && trash.length ? `<section><h2>${T("Papierkorb")}</h2><ul class="plist trash">${trash.map(p => `<li><span><b>${esc(p.name)}</b> <span class="meta">${T("Gelöscht am {a}", { a: esc(day(p.removed)) })}${p.who ? ` ${T("von {a}", { a: esc(p.who) })}` : ""}${T(", bleibt bis {a}", { a: esc(day(p.until)) })}</span></span>
@@ -69,6 +69,10 @@ const Projects = { list: [] };
     try { Session.open((await Api.json("POST", "projects", Api.form([["name", $("project-name").value], ...files($("project-files"))]))).id); } catch (e) { say(e.text, true); btn.disabled = false; }
   });
   $("projects").addEventListener("change", async e => {
+    if (e.target.id === "project-package" && e.target.files.length) {
+      say(T("Projekt wird eingelesen …"));
+      try { const { id } = await Api.json("POST", "packages", Api.form([["file", e.target.files[0]]])); await Store.flush(); return Session.open(id); } catch (x) { say(x.text, true); shown = ""; return Projects.draw(); }
+    }
     if (e.target.id !== "project-source" || !e.target.files.length) return;
     say(T("Code wird eingelesen …"));
     try { const { sheet } = await Api.json("PUT", Store.url("/source"), Api.form(files(e.target))); await Store.poll(); if (sheet) return void (location.hash = `abgleich-${sheet.id}`); say(T("Code eingelesen. Texte und Releases sind unverändert.")); } catch (e) { say(e.text, true); }
@@ -81,6 +85,7 @@ const Projects = { list: [] };
       if (b.dataset.open && b.dataset.open !== Store.project?.id) { await Store.flush(); return Session.open(b.dataset.open); }
       if (b.dataset.open) location.hash = "";
       if ("export" in b.dataset) { say(T("Wird erstellt …")); await Api.save(Store.url("/books/kern/export?reference=true")); say(T("Gespeichert.")); }
+      if ("package" in b.dataset) { say(T("Wird erstellt …")); await Store.flush(); await Api.save(Store.url("/package")); say(T("Gespeichert. Enthalten sind Texte, Tabellen, Bilder, Deckblätter und die Wortliste, keine Kommentare, Releases oder Konten.")); }
       if (b.dataset.ask) { $("project-confirm") && ($("project-confirm").value = ""); asked = b.dataset.ask; say(""); Projects.draw(); $("project-confirm").focus(); }
       if ("cancel" in b.dataset) { const id = asked; asked = ""; say(""); Projects.draw(); document.querySelector(`[data-ask="${id}"]`).focus(); }
       if (b.dataset.restore) { await Api.send("POST", `trash/${b.dataset.restore}/restore`); await Store.flush(); Session.open(b.dataset.restore); }

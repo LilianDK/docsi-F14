@@ -1,6 +1,6 @@
 # Von tools/sbom.py erzeugt, nicht von Hand ändern: genau diese Versionen kommen ins Container-Image
-annotated-types==0.8.0
-anyio==4.16.0
+annotated-types==0.9.0
+anyio==4.17.0
 backoff==2.2.1
 certifi==2026.11.20
 charset-normalizer==3.5.3
@@ -25,7 +25,7 @@ packaging==26.4
 protobuf==7.37.1
 pydantic==2.14.4
 pydantic_core==2.50.5
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 python-multipart==0.0.20
 PyYAML==6.0.5
 requests==2.34.2

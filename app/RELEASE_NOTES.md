@@ -9,6 +9,12 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.26.0
+
+- **Projekt als Datei**: Administratoren sichern ein Projekt auf der Seite „Projekte“ als ZIP und lesen es in einer anderen docsi ein, zum Beispiel vom eigenen Rechner in den Cluster. Beim Einlesen entsteht immer ein neues Projekt, vorhandene bleiben unverändert.
+- Die Datei enthält Texte als Markdown, Tabellen, Bilder, Deckblätter, Aufbau, Layout und Wortliste. Kommentare, Konten, Rechte, Releases, Übersetzungen, Begriffsmodell und eingelesener Code sind nicht dabei.
+- **Mitgelieferte Projekte**: Was im Image unter `projekte/` liegt, legt docsi beim Start einmal an, mit Release 1 zum Herunterladen. Gibt es den Namen schon, passiert nichts. Spätere Updates ändern die Projekte nicht, und gelöschte kommen nicht zurück.
+
 ### 0.25.0
 
 - **Zielgruppe „Interessenten“**: eine Vorlage auf der Seite „Zielgruppen“. Je Zielgruppe wählen Sie die Gliederung: Dokumentation nach der Norm, One-Pager mit einer Seite oder Produktblatt mit bis zu vier Seiten. Beim Wechsel bleiben alle Texte gespeichert.

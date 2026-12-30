@@ -47,6 +47,7 @@ import books
 import inventory
 import llm
 import local_mode
+import packages
 import tables
 import tracing
 import vectors
@@ -75,6 +76,7 @@ async def lifespan(_app: FastAPI):
     local_mode.refuse_network()
     auth.announce_setup()
     books.first_audiences()
+    packages.supply()
     jobs = [asyncio.create_task(empty_trash()), asyncio.create_task(work.loop())]
     yield
     for job in jobs:
@@ -107,6 +109,11 @@ async def inventory_error(_request, exc):
 
 @app.exception_handler(SbomError)
 async def sbom_error(_request, exc):
+    return JSONResponse({"detail": str(exc)}, status_code=400)
+
+
+@app.exception_handler(packages.PackageError)
+async def package_error(_request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 

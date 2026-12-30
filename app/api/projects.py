@@ -13,6 +13,7 @@ import code_facts
 import config
 import database as db
 import inventory
+import packages
 import sheets
 from api.common import Account, Admin, Id, Key, Name
 
@@ -79,6 +80,26 @@ async def replace_source(project_id: Id, admin: Admin, files: list[UploadFile] =
     sheet = await run_in_threadpool(_take_in, admin, project_id, files)
     sheets.explain_later(project_id)
     return {"sheet": sheet}
+
+
+# ---------- Als Datei sichern und einlesen (nur Administratoren), siehe packages.py ----------
+@router.get("/api/projects/{project_id}/package")
+def get_package(project_id: Id, _admin: Admin):
+    with db.read() as c:
+        name = re.sub(r"[^A-Za-z0-9_-]+", "-", books.project_row(c, project_id)["name"]).strip("-") or "projekt"
+        files = packages.export(c, project_id)
+    return Response(packages.as_zip(files), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.docsi.zip"'})
+
+
+@router.post("/api/packages")
+def add_package(admin: Admin, file: UploadFile = File(...)):
+    """Immer ein neues Projekt, auch wenn es den Namen schon gibt."""
+    data = file.file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, f"Upload größer als {config.MAX_UPLOAD_MB} MB.")
+    found = inventory.unpack(data, packages.wanted, packages.MOST, packages.FILES, strip=False)
+    with db.write() as c:
+        return {"id": packages.take_in(c, found, admin["id"])}
 
 
 # ---------- Papierkorb (nur Administratoren) ----------

@@ -1459,5 +1459,15 @@ T.english = {
   "Jemand anderes hat das Layout inzwischen geändert.": "Someone else has changed the layout in the meantime.",
   "Jeder Baustein darf nur einmal vorkommen.": "Each block may appear only once.",
   "Mehr als {n} eigene Vorlagen sind nicht möglich.": "More than {n} own templates are not possible.",
-  "Diese Vorlage gibt es nicht.": "This template does not exist."
+  "Diese Vorlage gibt es nicht.": "This template does not exist.",
+  "Projekt aus einer Datei von docsi einlesen": "Load a project from a docsi file",
+  "Projekt als Datei sichern": "Save project as a file",
+  "Projekt wird eingelesen …": "Loading project …",
+  "Gespeichert. Enthalten sind Texte, Tabellen, Bilder, Deckblätter und die Wortliste, keine Kommentare, Releases oder Konten.": "Saved. It contains texts, tables, pictures, covers and the word list, no comments, releases or accounts.",
+  "In dieser Datei fehlt die Zielgruppe zu einem Buch.": "This file lacks the audience of a book.",
+  "Das ist keine Projektdatei von docsi, oder sie ist beschädigt.": "This is not a docsi project file, or it is damaged.",
+  "Diese Projektdatei nennt eine Zielgruppe doppelt.": "This project file names an audience twice.",
+  "Ein Bild in dieser Datei ist zu groß oder beschädigt.": "A picture in this file is too large or damaged.",
+  "Ein Abschnitt in dieser Datei ist ungültig oder zu lang.": "A section in this file is invalid or too long.",
+  "Mitgelieferte Dokumentation": "Supplied documentation"
 };
