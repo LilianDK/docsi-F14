@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.3
+
+- Mitgelieferte Dokumentation von quackflow-F14: Sie nennt jetzt Version 1.16.2 mit den aktualisierten Paketen. Bereits angelegte Projekte bleiben unverändert. Wer die neue Fassung möchte, liest sie auf der Seite „Projekte“ als Projektdatei ein.
+
 ### 0.27.2
 
 - **Sicherheit**: Die Pakete für Webserver und Datei-Uploads sind aktualisiert (FastAPI, Starlette, uvicorn, python-multipart). Damit sind 14 bekannte Schwachstellen behoben. An der Bedienung ändert sich nichts.
