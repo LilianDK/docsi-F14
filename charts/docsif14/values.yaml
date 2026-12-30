@@ -4,7 +4,7 @@ image:
   # Der CI-Workflow setzt Namen und Tag in values.yaml und values-prod.yaml.
   app:
     repository: docker.io/schiggyldk/docsi-f14-app
-  tag: sha-868f522
+  tag: sha-4ab68c5
   pullPolicy: IfNotPresent
 # Zugang zu einem privaten Repository bei Docker Hub, zum Beispiel [{name: dockerhub}]. Anlegen: siehe docs/cluster.md
 imagePullSecrets: []
