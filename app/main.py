@@ -84,7 +84,9 @@ async def lifespan(_app: FastAPI):
     tracing.flush()  # offene Langfuse-Traces beim Beenden senden
 
 
-app = FastAPI(title="docsi-F14", version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+# FastAPIs eigenes Tracing bleibt aus: Es würde sich an Langfuse hängen und jeden Aufruf der App dort eintragen.
+app = FastAPI(title="docsi-F14", version=VERSION, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None,
+              telemetry={"tracing": False})
 
 
 @app.exception_handler(auth.AuthError)

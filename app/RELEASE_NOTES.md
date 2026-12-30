@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.2
+
+- **Sicherheit**: Die Pakete für Webserver und Datei-Uploads sind aktualisiert (FastAPI, Starlette, uvicorn, python-multipart). Damit sind 14 bekannte Schwachstellen behoben. An der Bedienung ändert sich nichts.
+
 ### 0.27.1
 
 - Mitgelieferte Dokumentationen ergänzt: Versionen der Pakete in allen sieben, dazu die Ansicht „Alle Profile“ in firefly-ARC und das Bild „Datenpflege“ in hornet-ARC. Bereits angelegte Projekte bleiben unverändert. Wer die ergänzte Fassung möchte, liest sie auf der Seite „Projekte“ als Projektdatei ein.

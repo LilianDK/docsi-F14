@@ -32,10 +32,11 @@ def test_cookie_is_hidden_from_scripts_and_other_sites(client):
 
 def test_nothing_without_login(client, project):
     import main
+    from fastapi.routing import iter_route_contexts   # auch die Endpunkte aus app/api, die in main.app.routes nur verschachtelt stehen
     stranger = browser()
     open_paths = {"/api/session", "/api/setup", "/api/login", "/api/logout"}
     checked = 0
-    for route in main.app.routes:
+    for route in iter_route_contexts(main.app.routes):
         if route.path.startswith("/api/") and route.path not in open_paths:
             path = route.path.replace("{project_id}", project.split("/")[-1])
             for name in ("account_id", "release", "comment_id", "image", "key_id", "entry_id", "spot_id"):

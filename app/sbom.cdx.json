@@ -8,7 +8,7 @@
       "type": "application",
       "bom-ref": "docsi-f14",
       "name": "docsi-f14",
-      "version": "0.27.1",
+      "version": "0.27.2",
       "licenses": [
         {
           "license": {
@@ -20,7 +20,7 @@
     "properties": [
       {
         "name": "docsi:version",
-        "value": "0.27.1"
+        "value": "0.27.2"
       },
       {
         "name": "docsi:basis",
@@ -28,7 +28,7 @@
       },
       {
         "name": "docsi:requirements",
-        "value": "11c5992b055c212db5807355a24c633fdafe5ca3101263651348bb6030d4c1b5"
+        "value": "97d703b914bdb1573c72ab349059d489bca50c3907528c59be6437e01ef3c714"
       },
       {
         "name": "docsi:app/static/vendor/mermaid.min.js",
@@ -73,6 +73,32 @@
     ]
   },
   "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/annotated-doc@0.0.7",
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:pypi/annotated-doc@0.0.7",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/5e/b1/9530d6bee606979d54501adcc767d958a38929827f11a524b0d93429d2ad/annotated_doc-0.0.7-py3-none-any.whl"
+        }
+      ]
+    },
     {
       "type": "library",
       "bom-ref": "pkg:pypi/annotated-types@0.9.0",
@@ -231,13 +257,13 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:pypi/fastapi@0.115.6",
+      "bom-ref": "pkg:pypi/fastapi@0.168.4",
       "name": "fastapi",
-      "version": "0.115.6",
+      "version": "0.168.4",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e9240b29e36fa8f4bb7290316988e90c381e5092e0cbe84e7818cc3713bcf305"
+          "content": "93a769d406576581ac037d6f4b6a16f065b6a010f4749175a11a20506cafaf66"
         }
       ],
       "licenses": [
@@ -247,11 +273,11 @@
           }
         }
       ],
-      "purl": "pkg:pypi/fastapi@0.115.6",
+      "purl": "pkg:pypi/fastapi@0.168.4",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/52/b3/7e4df40e585df024fac2f80d1a2d579c854ac37109675db2b0cc22c0bb9e/fastapi-0.115.6-py3-none-any.whl"
+          "url": "https://files.pythonhosted.org/packages/39/36/29dcafbb49f78f9aa9b421c2f3594de4490cff8e69edeb464cdf4ce4b2ae/fastapi-0.168.4-py3-none-any.whl"
         }
       ]
     },
@@ -775,13 +801,13 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:pypi/python-multipart@0.0.20",
+      "bom-ref": "pkg:pypi/python-multipart@0.0.37",
       "name": "python-multipart",
-      "version": "0.0.20",
+      "version": "0.0.37",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8a62d3a8335e06589fe01f2a3e178cdcc632f3fbe0d492ad9ee0ec35aab1f104"
+          "content": "d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd"
         }
       ],
       "licenses": [
@@ -791,11 +817,11 @@
           }
         }
       ],
-      "purl": "pkg:pypi/python-multipart@0.0.20",
+      "purl": "pkg:pypi/python-multipart@0.0.37",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/45/58/38b5afbc1a800eeea951b9285d3912613f2603bdf897a4ab0f4bd7f405fc/python_multipart-0.0.20-py3-none-any.whl"
+          "url": "https://files.pythonhosted.org/packages/ba/0c/7cac656d268ae5b1c7626759d5481e1235656c6dfd21db32d0c8cdd9f066/python_multipart-0.0.37-py3-none-any.whl"
         }
       ]
     },
@@ -853,13 +879,13 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:pypi/starlette@0.41.3",
+      "bom-ref": "pkg:pypi/starlette@1.11.2",
       "name": "starlette",
-      "version": "0.41.3",
+      "version": "1.11.2",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "44cedb2b7c77a9de33a8b74b2b90e9f50d11fcf25d8270ea525ad71a25374ff7"
+          "content": "90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1"
         }
       ],
       "licenses": [
@@ -869,11 +895,11 @@
           }
         }
       ],
-      "purl": "pkg:pypi/starlette@0.41.3",
+      "purl": "pkg:pypi/starlette@1.11.2",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/96/00/2b325970b3060c7cecebab6d295afe763365822b1306a12eeab198f74323/starlette-0.41.3-py3-none-any.whl"
+          "url": "https://files.pythonhosted.org/packages/4f/c5/fe416a5a1e7666ad242bfe3fc875a3e0bc41636d0dbe55392ea6cabdda36/starlette-1.11.2-py3-none-any.whl"
         }
       ]
     },
@@ -957,13 +983,13 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:pypi/uvicorn@0.34.0",
+      "bom-ref": "pkg:pypi/uvicorn@0.58.0",
       "name": "uvicorn",
-      "version": "0.34.0",
+      "version": "0.58.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "023dc038422502fa28a09c7a30bf2b6991512da7dcdb8fd35fe57cfc154126f4"
+          "content": "438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e"
         }
       ],
       "licenses": [
@@ -973,11 +999,11 @@
           }
         }
       ],
-      "purl": "pkg:pypi/uvicorn@0.34.0",
+      "purl": "pkg:pypi/uvicorn@0.58.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/61/14/33a3a1352cfa71812a3a21e8c9bfb83f60b0011f5e36f2b1399d51928209/uvicorn-0.34.0-py3-none-any.whl"
+          "url": "https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl"
         }
       ]
     },
@@ -1385,12 +1411,16 @@
         "pkg:github/jgraph/drawio@v33.0.9",
         "pkg:npm/mermaid@13.0.0",
         "pkg:npm/pdfmake@0.2.20",
-        "pkg:pypi/fastapi@0.115.6",
+        "pkg:pypi/fastapi@0.168.4",
         "pkg:pypi/httpx@0.28.1",
         "pkg:pypi/langfuse@5.3.0",
-        "pkg:pypi/python-multipart@0.0.20",
-        "pkg:pypi/uvicorn@0.34.0"
+        "pkg:pypi/python-multipart@0.0.37",
+        "pkg:pypi/uvicorn@0.58.0"
       ]
+    },
+    {
+      "ref": "pkg:pypi/annotated-doc@0.0.7",
+      "dependsOn": []
     },
     {
       "ref": "pkg:pypi/annotated-types@0.9.0",
@@ -1420,11 +1450,15 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/fastapi@0.115.6",
+      "ref": "pkg:pypi/fastapi@0.168.4",
       "dependsOn": [
+        "pkg:pypi/annotated-doc@0.0.7",
+        "pkg:pypi/anyio@4.17.0",
+        "pkg:pypi/opentelemetry-api@1.46.2",
         "pkg:pypi/pydantic@2.14.4",
-        "pkg:pypi/starlette@0.41.3",
-        "pkg:pypi/typing-extensions@4.16.0"
+        "pkg:pypi/starlette@1.11.2",
+        "pkg:pypi/typing-extensions@4.16.0",
+        "pkg:pypi/typing-inspection@0.4.5"
       ]
     },
     {
@@ -1562,7 +1596,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/python-multipart@0.0.20",
+      "ref": "pkg:pypi/python-multipart@0.0.37",
       "dependsOn": []
     },
     {
@@ -1579,9 +1613,10 @@
       ]
     },
     {
-      "ref": "pkg:pypi/starlette@0.41.3",
+      "ref": "pkg:pypi/starlette@1.11.2",
       "dependsOn": [
-        "pkg:pypi/anyio@4.17.0"
+        "pkg:pypi/anyio@4.17.0",
+        "pkg:pypi/typing-extensions@4.16.0"
       ]
     },
     {
@@ -1599,7 +1634,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/uvicorn@0.34.0",
+      "ref": "pkg:pypi/uvicorn@0.58.0",
       "dependsOn": [
         "pkg:pypi/click@8.5.1",
         "pkg:pypi/h11@0.16.0",
@@ -1630,5 +1665,5 @@
       "dependsOn": []
     }
   ],
-  "serialNumber": "urn:uuid:8a61fbbc-a7e1-54de-a3dc-136de70b430a"
+  "serialNumber": "urn:uuid:d194c93f-358d-584a-8985-50ed2d6e2bd5"
 }
