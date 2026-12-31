@@ -108,6 +108,14 @@
        {
         "id": "ae900000000000008",
         "type": "task"
+       },
+       {
+        "id": "ae900000000000009",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000010",
+        "type": "task"
        }
       ],
       "type": "concept"
@@ -201,6 +209,16 @@
      "ae900000000000008": {
       "parent": "ae900000000000001",
       "title": "Exportieren",
+      "type": "task"
+     },
+     "ae900000000000009": {
+      "parent": "ae900000000000001",
+      "title": "Auf Deutsch und Englisch arbeiten",
+      "type": "task"
+     },
+     "ae900000000000010": {
+      "parent": "ae900000000000001",
+      "title": "Folie und Zweiseiter",
       "type": "task"
      }
     }
@@ -454,7 +472,7 @@
         "t": "Sprachmodell"
        },
        {
-        "t": "Entwürfe für Begründungen und Texte, Antworten im Chat"
+        "t": "Entwürfe für Begründungen und Texte, Übersetzung der Einträge, Antworten im Chat"
        }
       ],
       [
@@ -531,7 +549,7 @@
         "t": "Sprachmodell"
        },
        {
-        "t": "Entwürfe und Chat, optional"
+        "t": "Entwürfe, Übersetzungen und Chat, optional"
        },
        {
         "t": "HTTP, OpenAI-Format"
@@ -1450,6 +1468,19 @@
       [
        {
         "m": 1,
+        "t": "TRANSLATE_INPUTS"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Einträge in die andere Sprache übersetzen, false schaltet das aus"
+       }
+      ],
+      [
+       {
+        "m": 1,
         "t": "EMBED_BASE_URL"
        },
        {
@@ -1798,13 +1829,24 @@
       ],
       [
        {
-        "t": "Folie"
+        "t": "Folie, Deutsch und Englisch"
        },
        {
         "t": "Marketing Material"
        },
        {
         "t": "ODP, PDF"
+       }
+      ],
+      [
+       {
+        "t": "Zweiseiter, Deutsch und Englisch"
+       },
+       {
+        "t": "Marketing Material"
+       },
+       {
+        "t": "ODT, PDF"
        }
       ],
       [
@@ -1860,6 +1902,66 @@
      ]
     }
    ]
+  },
+  "ae900000000000009": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was passiert mit einem Text",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Fall"
+       },
+       {
+        "t": "Ergebnis"
+       }
+      ],
+      [
+       {
+        "t": "Text auf Englisch geändert"
+       },
+       {
+        "t": "Die deutsche Fassung entsteht neu"
+       }
+      ],
+      [
+       {
+        "t": "Text auf Deutsch geändert"
+       },
+       {
+        "t": "Die englische Fassung entsteht neu"
+       }
+      ],
+      [
+       {
+        "t": "Übersetzung nur gelesen und gespeichert"
+       },
+       {
+        "t": "Nichts ändert sich"
+       }
+      ],
+      [
+       {
+        "t": "Früherer Stand wiederhergestellt"
+       },
+       {
+        "t": "Seine Übersetzung kommt mit"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      46,
+      54
+     ]
+    }
+   ]
+  },
+  "ae900000000000010": {
+   "title": "",
+   "tables": []
   },
   "kern-administration": {
    "title": "",
@@ -2296,6 +2398,14 @@
        },
        {
         "t": "Speichert die Liste als Excel-Datei"
+       }
+      ],
+      [
+       {
+        "t": "„EN“ und „DE“"
+       },
+       {
+        "t": "Wechselt die Sprache der ganzen App"
        }
       ],
       [

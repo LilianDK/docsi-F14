@@ -21,6 +21,10 @@ docsi-F14 captures Python projects completely and keeps the documentation as boo
 - The window “What's new in docsi” now also shows the release notes in English when the interface is in English.
 - README and guides in the repository are now in English.
 
+### 0.27.7
+
+- **Documentation of KIMS-F14 updated to version 0.25.0.** New are the sections “Auf Deutsch und Englisch arbeiten” (working in German and English) and “Folie und Zweiseiter” (slide and two-pager), and the images show the new design. Where the project KIMS-F14 already exists, it stays unchanged.
+
 ### 0.27.6
 
 - **Documentation of KIMS-F14 is included**, as complete documentation and as a book for end users, as of version 0.19.0. docsi creates it with release 1 at the next start. If a project with the name already exists, it stays unchanged.

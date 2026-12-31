@@ -25,13 +25,22 @@
 2. Lesen Sie zuerst, wo noch etwas fehlt.
 
 ```bild
-datei: bfaea0dc539f8cb8d16616982f96cbf7
+datei: e6352df9a8796dd44380f9a335016f83
 titel: Management-Report
 beschreibung: Eine Tabelle zeigt je KI-Anwendung die Einstufung nach KI-Verordnung und die Bewertung der Vertrauenswürdigkeit. Darunter beginnt die Risikomatrix.
 ```
 
-**Eine Folie herunterladen**
+**Folie oder Zweiseiter herunterladen**
 
 1. Öffnen Sie Ihre Anwendung.
 2. Öffnen Sie den Reiter „Marketing Material“.
-3. Laden Sie die Folie als ODP oder PDF herunter.
+3. Wählen Sie „Deutsch“ oder „English“.
+4. Laden Sie die Folie als ODP oder PDF herunter, den Zweiseiter als ODT oder PDF.
+
+**Auf Englisch arbeiten**
+
+1. Klicken Sie oben auf „EN“.
+2. Schreiben Sie Ihre Einträge auf Englisch.
+3. Speichern Sie. KIMS übersetzt den Text ins Deutsche.
+
+Unter einem übersetzten Text steht das Original.
