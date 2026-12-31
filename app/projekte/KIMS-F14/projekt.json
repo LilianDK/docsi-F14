@@ -1,0 +1,2464 @@
+{
+ "format": 1,
+ "name": "KIMS-F14",
+ "books": {
+  "kern": {
+   "audience": null,
+   "cover": {},
+   "layout": null,
+   "outline": {
+    "tree": [
+     {
+      "id": "kern-architecture",
+      "sections": [
+       {
+        "id": "kern-arch-ueberblick",
+        "type": "concept"
+       },
+       {
+        "id": "kern-stakeholder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-viewpoints",
+        "type": "reference"
+       },
+       {
+        "id": "kern-komponenten",
+        "type": "concept"
+       },
+       {
+        "id": "kern-schnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-abhaengigkeiten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-korrespondenzen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-entscheidungen",
+        "type": "concept"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-datenmodell",
+      "sections": [
+       {
+        "id": "kern-entitaeten",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenfelder",
+        "type": "reference"
+       },
+       {
+        "id": "kern-datenschnittstellen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-mapping",
+        "type": "reference"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-installation",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-configuration",
+      "sections": [],
+      "type": "reference"
+     },
+     {
+      "id": "ae900000000000001",
+      "sections": [
+       {
+        "id": "ae900000000000002",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000003",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000004",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000005",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000006",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000007",
+        "type": "task"
+       },
+       {
+        "id": "ae900000000000008",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-administration",
+      "sections": [],
+      "type": "task"
+     },
+     {
+      "id": "kern-operations",
+      "sections": [
+       {
+        "id": "kern-monitoring",
+        "type": "reference"
+       },
+       {
+        "id": "kern-logging",
+        "type": "reference"
+       },
+       {
+        "id": "kern-backup",
+        "type": "task"
+       },
+       {
+        "id": "kern-updates",
+        "type": "task"
+       },
+       {
+        "id": "kern-wartung",
+        "type": "task"
+       }
+      ],
+      "type": "concept"
+     },
+     {
+      "id": "kern-troubleshooting",
+      "sections": [
+       {
+        "id": "kern-fehlerdiagnose",
+        "type": "troubleshooting"
+       },
+       {
+        "id": "kern-fehlermeldungen",
+        "type": "reference"
+       },
+       {
+        "id": "kern-problemloesung",
+        "type": "troubleshooting"
+       }
+      ],
+      "type": "concept"
+     }
+    ],
+    "own": {
+     "ae900000000000001": {
+      "parent": "",
+      "title": "Bedienung",
+      "type": "concept"
+     },
+     "ae900000000000002": {
+      "parent": "ae900000000000001",
+      "title": "KI-Anwendung erfassen",
+      "type": "task"
+     },
+     "ae900000000000003": {
+      "parent": "ae900000000000001",
+      "title": "Einstufen und berichten",
+      "type": "task"
+     },
+     "ae900000000000004": {
+      "parent": "ae900000000000001",
+      "title": "Risiken und Maßnahmen",
+      "type": "task"
+     },
+     "ae900000000000005": {
+      "parent": "ae900000000000001",
+      "title": "Datenkatalog und Pakete",
+      "type": "task"
+     },
+     "ae900000000000006": {
+      "parent": "ae900000000000001",
+      "title": "Rollen und Rechte",
+      "type": "task"
+     },
+     "ae900000000000007": {
+      "parent": "ae900000000000001",
+      "title": "Änderungen nachvollziehen",
+      "type": "task"
+     },
+     "ae900000000000008": {
+      "parent": "ae900000000000001",
+      "title": "Exportieren",
+      "type": "task"
+     }
+    }
+   }
+  },
+  "endnutzer": {
+   "audience": {
+    "name": "Endnutzer",
+    "description": "Arbeitet mit der Software und will eine Aufgabe erledigen. Kennt das eigene Fachgebiet, aber nicht die Technik dahinter. Braucht kurze Anleitungen in der Reihenfolge der Bedienung, mit den Namen, die auf dem Bildschirm stehen, dazu das erwartete Ergebnis und Hilfe bei Meldungen. Fachwörter werden erklärt, Technik und Code bleiben weg."
+   },
+   "cover": {},
+   "layout": null,
+   "outline": null
+  }
+ },
+ "topics": {
+  "kern-architecture": {
+   "title": "",
+   "tables": []
+  },
+  "kern-arch-ueberblick": {
+   "title": "",
+   "tables": []
+  },
+  "kern-stakeholder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wer ein Interesse an KIMS-F14 hat",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stakeholder"
+       },
+       {
+        "t": "Anliegen"
+       },
+       {
+        "t": "Antwort steht in"
+       }
+      ],
+      [
+       {
+        "t": "Business Owner"
+       },
+       {
+        "t": "Eigene Anwendungen erfassen und einordnen"
+       },
+       {
+        "t": "KI-Anwendung erfassen"
+       }
+      ],
+      [
+       {
+        "t": "Risk Manager"
+       },
+       {
+        "t": "Risiken bewerten und Maßnahmen verfolgen"
+       },
+       {
+        "t": "Risiken und Maßnahmen"
+       }
+      ],
+      [
+       {
+        "t": "Architect"
+       },
+       {
+        "t": "Aufbau, Version und Bestandteile kennen"
+       },
+       {
+        "t": "Datenkatalog und Pakete"
+       }
+      ],
+      [
+       {
+        "t": "Developer"
+       },
+       {
+        "t": "Datensätze, Tests und SBOM pflegen"
+       },
+       {
+        "t": "Datenkatalog und Pakete"
+       }
+      ],
+      [
+       {
+        "t": "Auditor"
+       },
+       {
+        "t": "Angaben nachvollziehen und als geprüft kennzeichnen"
+       },
+       {
+        "t": "Änderungen nachvollziehen"
+       }
+      ],
+      [
+       {
+        "t": "Admin"
+       },
+       {
+        "t": "Rechte, Felder und Kataloge verwalten"
+       },
+       {
+        "t": "Rollen und Rechte"
+       }
+      ],
+      [
+       {
+        "t": "Leitung"
+       },
+       {
+        "t": "Stand über alle Anwendungen sehen"
+       },
+       {
+        "t": "Einstufen und berichten"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      22,
+      48,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-viewpoints": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Sichten und ihre Fragen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Sicht"
+       },
+       {
+        "t": "Beantwortet"
+       },
+       {
+        "t": "Darstellung"
+       }
+      ],
+      [
+       {
+        "t": "Komponentenarchitektur"
+       },
+       {
+        "t": "Woraus besteht das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Bausteine"
+       }
+      ],
+      [
+       {
+        "t": "Schnittstellen"
+       },
+       {
+        "t": "Wer spricht mit wem, und worüber?"
+       },
+       {
+        "t": "Tabelle je Verbindung, Ablaufdiagramm"
+       }
+      ],
+      [
+       {
+        "t": "Datenmodell"
+       },
+       {
+        "t": "Was speichert das System?"
+       },
+       {
+        "t": "Diagramm und Tabelle der Entitäten"
+       }
+      ],
+      [
+       {
+        "t": "Betrieb"
+       },
+       {
+        "t": "Wie läuft das System im Alltag?"
+       },
+       {
+        "t": "Anleitungen und Tabellen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      42,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-komponenten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Bausteine",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Aufgabe"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Oberfläche, API, Rechte, Auswertungen und Exporte"
+       }
+      ],
+      [
+       {
+        "t": "Einträge"
+       },
+       {
+        "t": "Factsheets, Datensätze, Risiken, Maßnahmen, Rollen, Bilder und Dateien"
+       }
+      ],
+      [
+       {
+        "t": "Änderungsprotokoll"
+       },
+       {
+        "t": "Jede Änderung als eigene Version, mit verketteten Prüfsummen"
+       }
+      ],
+      [
+       {
+        "t": "Portal"
+       },
+       {
+        "t": "Anmeldung, liefert Namen und ob jemand Admin ist"
+       }
+      ],
+      [
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Entwürfe für Begründungen und Texte, Antworten im Chat"
+       }
+      ],
+      [
+       {
+        "t": "Öffentliche Listen"
+       },
+       {
+        "t": "Sicherheitslücken und Vorgaben, einmal am Tag oder in der Woche"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      74
+     ]
+    }
+   ]
+  },
+  "kern-schnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Verbindungen von KIMS-F14",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Von"
+       },
+       {
+        "t": "Nach"
+       },
+       {
+        "t": "Zweck"
+       },
+       {
+        "t": "Protokoll"
+       }
+      ],
+      [
+       {
+        "t": "Browser"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Seite, Einträge, Dateien"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Portal"
+       },
+       {
+        "t": "Anmeldung prüfen"
+       },
+       {
+        "t": "HTTP"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "Sprachmodell"
+       },
+       {
+        "t": "Entwürfe und Chat, optional"
+       },
+       {
+        "t": "HTTP, OpenAI-Format"
+       }
+      ],
+      [
+       {
+        "t": "Evaluation"
+       },
+       {
+        "t": "App"
+       },
+       {
+        "t": "Testergebnisse übergeben, mit eigenem Schlüssel"
+       },
+       {
+        "t": "HTTP, JSON"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "OSV.dev, NVD, CISA, CERT-Bund"
+       },
+       {
+        "t": "Listen der Sicherheitslücken laden"
+       },
+       {
+        "t": "HTTPS"
+       }
+      ],
+      [
+       {
+        "t": "App"
+       },
+       {
+        "t": "BSI"
+       },
+       {
+        "t": "Grundschutz++ laden"
+       },
+       {
+        "t": "HTTPS"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      18,
+      24,
+      40,
+      18
+     ]
+    }
+   ]
+  },
+  "kern-abhaengigkeiten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was KIMS-F14 voraussetzt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Bestandteil"
+       },
+       {
+        "t": "Version"
+       },
+       {
+        "t": "Wofür"
+       }
+      ],
+      [
+       {
+        "t": "Python"
+       },
+       {
+        "t": "3.12"
+       },
+       {
+        "t": "Laufzeit"
+       }
+      ],
+      [
+       {
+        "t": "app-portal"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Anmeldung, auf derselben Domain wie KIMS"
+       }
+      ],
+      [
+       {
+        "t": "Docker mit Compose"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Start auf einem Rechner, unter Windows geht es auch ohne"
+       }
+      ],
+      [
+       {
+        "t": "OpenAI-kompatibler Server"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "KI-Hilfe und Chat, optional"
+       }
+      ],
+      [
+       {
+        "t": "Kubernetes, Helm, Argo CD"
+       },
+       {
+        "t": "nicht festgelegt"
+       },
+       {
+        "t": "Betrieb im Cluster"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      32,
+      24,
+      44
+     ]
+    }
+   ]
+  },
+  "kern-korrespondenzen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Wo ein Baustein in den Sichten vorkommt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Baustein"
+       },
+       {
+        "t": "Daten"
+       },
+       {
+        "t": "Einstellung"
+       }
+      ],
+      [
+       {
+        "t": "Einträge"
+       },
+       {
+        "m": 1,
+        "t": "kims.db"
+       },
+       {
+        "m": 1,
+        "t": "DATA_DIR"
+       }
+      ],
+      [
+       {
+        "t": "Änderungsprotokoll"
+       },
+       {
+        "m": 1,
+        "t": "kims-log.db"
+       },
+       {
+        "m": 1,
+        "t": "LOG_DIR"
+       }
+      ],
+      [
+       {
+        "t": "Anmeldung"
+       },
+       {
+        "t": "keine, nur der Name"
+       },
+       {
+        "m": 1,
+        "t": "PORTAL_URL"
+       }
+      ],
+      [
+       {
+        "t": "KI-Hilfe"
+       },
+       {
+        "t": "Entwürfe und Prompts"
+       },
+       {
+        "m": 1,
+        "t": "LLM_BASE_URL"
+       }
+      ],
+      [
+       {
+        "t": "Sicherheitslücken"
+       },
+       {
+        "t": "geladene Listen"
+       },
+       {
+        "m": 1,
+        "t": "VULN_UPDATE"
+       }
+      ],
+      [
+       {
+        "t": "Vorgaben"
+       },
+       {
+        "t": "Katalog und eigener Stand"
+       },
+       {
+        "m": 1,
+        "t": "STANDARDS_UPDATE"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      35,
+      35
+     ]
+    }
+   ]
+  },
+  "kern-entscheidungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Architekturentscheidungen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entscheidung"
+       },
+       {
+        "t": "Begründung"
+       }
+      ],
+      [
+       {
+        "t": "SQLite statt eines Datenbankservers"
+       },
+       {
+        "t": "Ein Dienst, ein Ordner, einfache Sicherung. Dafür läuft immer nur ein Pod"
+       }
+      ],
+      [
+       {
+        "t": "Eigene Datenbank für das Protokoll"
+       },
+       {
+        "t": "Das Protokoll lässt sich getrennt ablegen und nur ergänzen"
+       }
+      ],
+      [
+       {
+        "t": "Eintrag und Protokoll in einer Transaktion"
+       },
+       {
+        "t": "Lässt sich das Protokoll nicht schreiben, gibt es auch keine Änderung"
+       }
+      ],
+      [
+       {
+        "t": "Rechte prüft der Server je Feld"
+       },
+       {
+        "t": "Die Oberfläche blendet nur aus, das allein wäre kein Schutz"
+       }
+      ],
+      [
+       {
+        "t": "Felder im Datenmodell statt im Code"
+       },
+       {
+        "t": "Formular, Übersicht, Rechte und Exporte folgen einem neuen Feld von selbst"
+       }
+      ],
+      [
+       {
+        "t": "Je Merkmal ein eigener Prompt"
+       },
+       {
+        "t": "Jedes Merkmal aus Art. 3 Nr. 1 KI-Verordnung wird für sich geprüft"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      42,
+      58
+     ]
+    }
+   ]
+  },
+  "kern-datenmodell": {
+   "title": "",
+   "tables": []
+  },
+  "kern-entitaeten": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Entitäten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Entität"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Nummer"
+       }
+      ],
+      [
+       {
+        "t": "KI-Anwendung"
+       },
+       {
+        "t": "Factsheet einer eigenen oder eingekauften Anwendung"
+       },
+       {
+        "m": 1,
+        "t": "KI-001"
+       }
+      ],
+      [
+       {
+        "t": "Datensatz"
+       },
+       {
+        "t": "Test-, Validierungs- oder Trainingsdaten einer Anwendung"
+       },
+       {
+        "m": 1,
+        "t": "DS-001"
+       }
+      ],
+      [
+       {
+        "t": "Katalogeintrag"
+       },
+       {
+        "t": "Daten, die eine oder mehrere Anwendungen nutzen"
+       },
+       {
+        "m": 1,
+        "t": "DK-001"
+       }
+      ],
+      [
+       {
+        "t": "Maßnahme"
+       },
+       {
+        "t": "Was gegen ein Risiko getan wird, mit Termin"
+       },
+       {
+        "m": 1,
+        "t": "M-001"
+       }
+      ],
+      [
+       {
+        "t": "SBOM"
+       },
+       {
+        "t": "Stückliste der Softwarebestandteile"
+       },
+       {
+        "t": "keine"
+       }
+      ],
+      [
+       {
+        "t": "Kapitel"
+       },
+       {
+        "t": "Dokumentation einer Anwendung, jede Fassung bleibt erhalten"
+       },
+       {
+        "m": 1,
+        "t": "A1 bis Z"
+       }
+      ],
+      [
+       {
+        "t": "Rolle"
+       },
+       {
+        "t": "Rechte je Feld, Ansicht und Aktion"
+       },
+       {
+        "t": "keine"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      26,
+      52,
+      22
+     ]
+    }
+   ]
+  },
+  "kern-datenfelder": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Auswahl der wichtigsten Felder",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Feld"
+       },
+       {
+        "t": "ID"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "F-002"
+       },
+       {
+        "t": "Name der KI-Anwendung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "domain"
+       },
+       {
+        "t": "F-025"
+       },
+       {
+        "t": "Zweck: Anwendungsbereich"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "goal"
+       },
+       {
+        "t": "F-026"
+       },
+       {
+        "t": "Zweck: Ziel"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "risk"
+       },
+       {
+        "t": "F-023"
+       },
+       {
+        "t": "Risikostufe nach KI-Verordnung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "pii"
+       },
+       {
+        "t": "F-007"
+       },
+       {
+        "t": "Ob personenbezogene Daten möglich sind"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      18,
+      58
+     ]
+    }
+   ]
+  },
+  "kern-datenschnittstellen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Datenschnittstellen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schnittstelle"
+       },
+       {
+        "t": "Quelle"
+       },
+       {
+        "t": "Ziel"
+       },
+       {
+        "t": "Format und Häufigkeit"
+       }
+      ],
+      [
+       {
+        "t": "Testergebnisse"
+       },
+       {
+        "t": "Evaluation, CI"
+       },
+       {
+        "t": "Factsheet"
+       },
+       {
+        "t": "JSON, bei jedem Testlauf"
+       }
+      ],
+      [
+       {
+        "t": "SBOM"
+       },
+       {
+        "t": "Datei"
+       },
+       {
+        "t": "Pakete der Anwendung"
+       },
+       {
+        "t": "CycloneDX oder SPDX, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Datenkatalog"
+       },
+       {
+        "t": "KIMS"
+       },
+       {
+        "t": "anderer Katalog"
+       },
+       {
+        "t": "YAML oder ODCS, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Gesamtexport"
+       },
+       {
+        "t": "KIMS"
+       },
+       {
+        "t": "andere Anwendung"
+       },
+       {
+        "t": "ZIP mit YAML und Dateien, auf Klick"
+       }
+      ],
+      [
+       {
+        "t": "Listen"
+       },
+       {
+        "t": "OSV.dev, NVD, CISA, CERT-Bund"
+       },
+       {
+        "t": "Sicherheitslücken"
+       },
+       {
+        "t": "JSON, einmal am Tag"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      22,
+      24,
+      30
+     ]
+    }
+   ]
+  },
+  "kern-mapping": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schnittstelle Gesamtexport, Quelle Factsheet, Ziel data/system.yaml",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Quellfeld"
+       },
+       {
+        "t": "Zielfeld"
+       },
+       {
+        "t": "Zieltyp"
+       },
+       {
+        "t": "Transformationsregel"
+       },
+       {
+        "t": "Pflichtfeld"
+       },
+       {
+        "t": "Bemerkung"
+       }
+      ],
+      [
+       {
+        "t": "Nr."
+       },
+       {
+        "m": 1,
+        "t": "number"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert, zum Beispiel KI-001"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Name"
+       },
+       {
+        "m": 1,
+        "t": "name"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Unverändert"
+       },
+       {
+        "t": "ja"
+       },
+       {
+        "t": ""
+       }
+      ],
+      [
+       {
+        "t": "Risikostufe"
+       },
+       {
+        "m": 1,
+        "t": "risk"
+       },
+       {
+        "t": "Text"
+       },
+       {
+        "t": "Gespeicherter Wert, nicht die Bezeichnung"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": "leer = offen"
+       }
+      ],
+      [
+       {
+        "t": "Abteilung"
+       },
+       {
+        "m": 1,
+        "t": "department"
+       },
+       {
+        "t": "Liste"
+       },
+       {
+        "t": "Kommas werden zur Liste"
+       },
+       {
+        "t": "nein"
+       },
+       {
+        "t": ""
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      18,
+      18,
+      14,
+      26,
+      12,
+      12
+     ]
+    }
+   ]
+  },
+  "kern-installation": {
+   "title": "",
+   "tables": []
+  },
+  "kern-configuration": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "App und Anmeldung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "APP_PORT"
+       },
+       {
+        "m": 1,
+        "t": "8780"
+       },
+       {
+        "t": "Port der Weboberfläche"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "DATA_DIR"
+       },
+       {
+        "m": 1,
+        "t": "../data"
+       },
+       {
+        "t": "Ordner für die Datenbank"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LOG_DIR"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Eigener Ordner für die Log-Datenbank, leer = im Datenordner"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PORTAL_URL"
+       },
+       {
+        "m": 1,
+        "t": "http://localhost:8097"
+       },
+       {
+        "t": "Portal, wie die App es erreicht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PORTAL_PUBLIC_URL"
+       },
+       {
+        "m": 1,
+        "t": "/"
+       },
+       {
+        "t": "Portal, wie der Browser es erreicht"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LOCAL_USER"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Name zum Ausprobieren, nur unter localhost"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "PROTOTYPE_BANNER"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Hinweis auf den Prototyp oben auf jeder Seite"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      24,
+      46
+     ]
+    },
+    {
+     "caption": "Sprachmodell und Suche",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_BASE_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Adresse des Servers mit /v1 am Ende, leer = keine KI"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_MODEL"
+       },
+       {
+        "m": 1,
+        "t": "gemma4"
+       },
+       {
+        "t": "Name des Modells"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "LLM_TIMEOUT"
+       },
+       {
+        "m": 1,
+        "t": "300"
+       },
+       {
+        "t": "Wartezeit in Sekunden"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "EMBED_BASE_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Suche nach Bedeutung im Chat, optional"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "RERANK_BASE_URL"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Sortiert die Treffer im Chat, optional"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      24,
+      46
+     ]
+    },
+    {
+     "caption": "Listen und Schnittstelle",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Einstellung"
+       },
+       {
+        "t": "Standard"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "VULN_UPDATE"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Listen der Sicherheitslücken einmal am Tag laden"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "STANDARDS_UPDATE"
+       },
+       {
+        "m": 1,
+        "t": "true"
+       },
+       {
+        "t": "Grundschutz++ einmal in der Woche laden"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "EVALUATION_TOKEN"
+       },
+       {
+        "t": "leer"
+       },
+       {
+        "t": "Schlüssel für die Übergabe von Testergebnissen, mindestens 32 Zeichen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  "ae900000000000001": {
+   "title": "",
+   "tables": []
+  },
+  "ae900000000000002": {
+   "title": "",
+   "tables": []
+  },
+  "ae900000000000003": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Ergebnis der Prüfung",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Merkmale"
+       },
+       {
+        "t": "Ergebnis"
+       }
+      ],
+      [
+       {
+        "t": "Alle sechs erfüllt"
+       },
+       {
+        "t": "KI-System nach KI-Verordnung"
+       }
+      ],
+      [
+       {
+        "t": "Eines nicht erfüllt"
+       },
+       {
+        "t": "Kein KI-System, die Risikostufe entfällt"
+       }
+      ],
+      [
+       {
+        "t": "Sonst"
+       },
+       {
+        "t": "Offen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      50
+     ]
+    }
+   ]
+  },
+  "ae900000000000004": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Stufen der Risikomatrix beim ersten Start",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Wert ab"
+       },
+       {
+        "t": "Stufe"
+       }
+      ],
+      [
+       {
+        "t": "1"
+       },
+       {
+        "t": "Niedrig"
+       }
+      ],
+      [
+       {
+        "t": "5"
+       },
+       {
+        "t": "Mittel"
+       }
+      ],
+      [
+       {
+        "t": "10"
+       },
+       {
+        "t": "Hoch"
+       }
+      ],
+      [
+       {
+        "t": "15"
+       },
+       {
+        "t": "Sehr hoch"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      50
+     ]
+    }
+   ]
+  },
+  "ae900000000000005": {
+   "title": "",
+   "tables": []
+  },
+  "ae900000000000006": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Rollen beim ersten Start",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Rolle"
+       },
+       {
+        "t": "Sieht"
+       },
+       {
+        "t": "Darf"
+       }
+      ],
+      [
+       {
+        "t": "Admin"
+       },
+       {
+        "t": "alles"
+       },
+       {
+        "t": "alles, Export erst nach Freigabe"
+       }
+      ],
+      [
+       {
+        "t": "Business Owner"
+       },
+       {
+        "t": "zugeordnete Anwendungen"
+       },
+       {
+        "t": "Zweck, Einordnung und Risiken bearbeiten"
+       }
+      ],
+      [
+       {
+        "t": "Architect"
+       },
+       {
+        "t": "alle Anwendungen"
+       },
+       {
+        "t": "Version, SBOM und Lösungsdesign bearbeiten, exportieren"
+       }
+      ],
+      [
+       {
+        "t": "Developer"
+       },
+       {
+        "t": "zugeordnete Anwendungen"
+       },
+       {
+        "t": "Technik, Datensätze und Tests bearbeiten, exportieren"
+       }
+      ],
+      [
+       {
+        "t": "Risk Manager"
+       },
+       {
+        "t": "alle Anwendungen"
+       },
+       {
+        "t": "Einordnung und Risiken bearbeiten, exportieren, Chat"
+       }
+      ],
+      [
+       {
+        "t": "Auditor"
+       },
+       {
+        "t": "Angaben ohne Ablageorte und SBOM"
+       },
+       {
+        "t": "als geprüft kennzeichnen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      24,
+      36,
+      40
+     ]
+    }
+   ]
+  },
+  "ae900000000000007": {
+   "title": "",
+   "tables": []
+  },
+  "ae900000000000008": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Exporte",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Inhalt"
+       },
+       {
+        "t": "Wo"
+       },
+       {
+        "t": "Format"
+       }
+      ],
+      [
+       {
+        "t": "Liste der Anwendungen"
+       },
+       {
+        "t": "KI-Anwendungen"
+       },
+       {
+        "t": "Excel"
+       }
+      ],
+      [
+       {
+        "t": "Eine Anwendung"
+       },
+       {
+        "t": "Factsheet"
+       },
+       {
+        "t": "PDF, Markdown"
+       }
+      ],
+      [
+       {
+        "t": "Folie"
+       },
+       {
+        "t": "Marketing Material"
+       },
+       {
+        "t": "ODP, PDF"
+       }
+      ],
+      [
+       {
+        "t": "Datenkatalog"
+       },
+       {
+        "t": "Datenkatalog"
+       },
+       {
+        "t": "Excel, YAML, ODCS"
+       }
+      ],
+      [
+       {
+        "t": "Rollen und Rechte"
+       },
+       {
+        "t": "Verwaltung"
+       },
+       {
+        "t": "PDF"
+       }
+      ],
+      [
+       {
+        "t": "Änderungsprotokoll"
+       },
+       {
+        "t": "Verwaltung"
+       },
+       {
+        "t": "Excel, JSON"
+       }
+      ],
+      [
+       {
+        "t": "Alles"
+       },
+       {
+        "t": "Verwaltung"
+       },
+       {
+        "t": "ZIP"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      38,
+      28
+     ]
+    }
+   ]
+  },
+  "kern-administration": {
+   "title": "",
+   "tables": []
+  },
+  "kern-operations": {
+   "title": "",
+   "tables": []
+  },
+  "kern-monitoring": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Was sich überwachen lässt",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Prüfung"
+       },
+       {
+        "t": "Bedeutung"
+       },
+       {
+        "t": "Eingreifen, wenn"
+       }
+      ],
+      [
+       {
+        "m": 1,
+        "t": "GET /healthz"
+       },
+       {
+        "t": "Die App antwortet"
+       },
+       {
+        "t": "keine Antwort kommt"
+       }
+      ],
+      [
+       {
+        "t": "Verwaltung, „Änderungsprotokoll“"
+       },
+       {
+        "t": "Die Kette der Prüfsummen ist vollständig"
+       },
+       {
+        "t": "eine Lücke gemeldet wird"
+       }
+      ],
+      [
+       {
+        "t": "Pakete, „Sicherheitslücken“"
+       },
+       {
+        "t": "Stand der geladenen Listen"
+       },
+       {
+        "t": "der Stand mehrere Tage alt ist"
+       }
+      ],
+      [
+       {
+        "t": "Freier Platz im Datenordner"
+       },
+       {
+        "t": "Listen brauchen kurz 1 GB"
+       },
+       {
+        "t": "weniger frei ist"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      34,
+      32
+     ]
+    }
+   ]
+  },
+  "kern-logging": {
+   "title": "",
+   "tables": []
+  },
+  "kern-backup": {
+   "title": "",
+   "tables": []
+  },
+  "kern-updates": {
+   "title": "",
+   "tables": []
+  },
+  "kern-wartung": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Regelmäßige Arbeiten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Arbeit"
+       },
+       {
+        "t": "Wie oft"
+       },
+       {
+        "t": "Wer"
+       }
+      ],
+      [
+       {
+        "t": "Datenordner sichern"
+       },
+       {
+        "t": "jeden Tag"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Zurückspielen testen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Betrieb"
+       }
+      ],
+      [
+       {
+        "t": "Neue Sicherheitslücken ansehen"
+       },
+       {
+        "t": "jede Woche"
+       },
+       {
+        "t": "Architektur"
+       }
+      ],
+      [
+       {
+        "t": "Offene Maßnahmen prüfen"
+       },
+       {
+        "t": "jeden Monat"
+       },
+       {
+        "t": "Risikomanagement"
+       }
+      ],
+      [
+       {
+        "t": "Rollen und Personen prüfen"
+       },
+       {
+        "t": "alle drei Monate"
+       },
+       {
+        "t": "Admin"
+       }
+      ],
+      [
+       {
+        "t": "Factsheets erneut prüfen"
+       },
+       {
+        "t": "bei jeder neuen Version"
+       },
+       {
+        "t": "Fachbereich"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      50,
+      25,
+      25
+     ]
+    }
+   ]
+  },
+  "kern-troubleshooting": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlerdiagnose": {
+   "title": "",
+   "tables": []
+  },
+  "kern-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen der App",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Ursache"
+       }
+      ],
+      [
+       {
+        "t": "„Das darf die Rolle … nicht.“"
+       },
+       {
+        "t": "Der Rolle fehlt das Recht. Admins ändern es in der Verwaltung"
+       }
+      ],
+      [
+       {
+        "t": "„Die Datei ist zu groß“"
+       },
+       {
+        "t": "Die Datei überschreitet die Grenze, die in der Meldung steht"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte zuerst die Zweckfelder ausfüllen, daraus entstehen die Texte.“"
+       },
+       {
+        "t": "Die KI braucht Anwendungsbereich, Ziel und Fähigkeit"
+       }
+      ],
+      [
+       {
+        "t": "„Das Laden der Listen ist abgeschaltet (VULN_UPDATE).“"
+       },
+       {
+        "t": "Die Einstellung steht auf false"
+       }
+      ],
+      [
+       {
+        "t": "„Der Schlüssel stimmt nicht.“"
+       },
+       {
+        "t": "Die Evaluation meldet sich mit einem falschen Schlüssel"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      48
+     ]
+    }
+   ]
+  },
+  "kern-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-einleitung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-grundlagen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-anleitungen": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-referenz": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Risikostufen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Stufe"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "Verboten"
+       },
+       {
+        "t": "Praktiken nach Art. 5"
+       }
+      ],
+      [
+       {
+        "t": "Hochrisiko"
+       },
+       {
+        "t": "Strenge Pflichten, zum Beispiel für Dokumentation und Aufsicht"
+       }
+      ],
+      [
+       {
+        "t": "Begrenzt"
+       },
+       {
+        "t": "Pflichten zur Transparenz nach Art. 50"
+       }
+      ],
+      [
+       {
+        "t": "Minimal"
+       },
+       {
+        "t": "Keine der drei anderen Stufen trifft zu"
+       }
+      ],
+      [
+       {
+        "t": "Offen"
+       },
+       {
+        "t": "Noch nicht eingestuft"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    },
+    {
+     "caption": "Kennzeichnung von Texten",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Kennzeichnung"
+       },
+       {
+        "t": "Bedeutung"
+       }
+      ],
+      [
+       {
+        "t": "KI-generiert"
+       },
+       {
+        "t": "Die KI hat den Text entworfen, niemand hat ihn bestätigt"
+       }
+      ],
+      [
+       {
+        "t": "Human Control"
+       },
+       {
+        "t": "Ein Mensch hat den Text geändert oder bestätigt"
+       }
+      ],
+      [
+       {
+        "t": "Entwurf"
+       },
+       {
+        "t": "Das Factsheet ist noch nicht geprüft"
+       }
+      ],
+      [
+       {
+        "t": "Geprüft"
+       },
+       {
+        "t": "Eine Person hat das ganze Factsheet geprüft"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      30,
+      70
+     ]
+    }
+   ]
+  },
+  "endnutzer-befehle": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Schaltflächen",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Schaltfläche"
+       },
+       {
+        "t": "Wirkung"
+       }
+      ],
+      [
+       {
+        "t": "„+ Neue KI-Anwendung“"
+       },
+       {
+        "t": "Legt einen neuen Eintrag an"
+       }
+      ],
+      [
+       {
+        "t": "„Übernehmen“"
+       },
+       {
+        "t": "Setzt den Vorschlag der KI in das Feld ein"
+       }
+      ],
+      [
+       {
+        "t": "„Speichern“"
+       },
+       {
+        "t": "Speichert die Änderungen"
+       }
+      ],
+      [
+       {
+        "t": "„Excel exportieren“"
+       },
+       {
+        "t": "Speichert die Liste als Excel-Datei"
+       }
+      ],
+      [
+       {
+        "t": "„Dunkel“"
+       },
+       {
+        "t": "Wechselt zwischen heller und dunkler Darstellung"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      34,
+      66
+     ]
+    }
+   ]
+  },
+  "endnutzer-problemloesung": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-fehlermeldungen": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Meldungen und was zu tun ist",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Meldung"
+       },
+       {
+        "t": "Was zu tun ist"
+       }
+      ],
+      [
+       {
+        "t": "„Das darf die Rolle … nicht.“"
+       },
+       {
+        "t": "Fragen Sie eine Person mit der Rolle Admin"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte zuerst die Zweckfelder ausfüllen, daraus entstehen die Texte.“"
+       },
+       {
+        "t": "Füllen Sie Anwendungsbereich, Ziel und Fähigkeit aus"
+       }
+      ],
+      [
+       {
+        "t": "„Bitte erst ein paar Stichpunkte eingeben.“"
+       },
+       {
+        "t": "Schreiben Sie ein paar Worte in das Feld"
+       }
+      ],
+      [
+       {
+        "t": "„Das Feld ist noch leer.“"
+       },
+       {
+        "t": "Füllen Sie das Feld aus, bevor Sie es bestätigen"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      52,
+      48
+     ]
+    }
+   ]
+  },
+  "endnutzer-faq": {
+   "title": "",
+   "tables": []
+  },
+  "endnutzer-glossar": {
+   "title": "",
+   "tables": [
+    {
+     "caption": "Begriffe",
+     "head": 1,
+     "rows": [
+      [
+       {
+        "t": "Begriff"
+       },
+       {
+        "t": "Erklärung"
+       }
+      ],
+      [
+       {
+        "t": "Factsheet"
+       },
+       {
+        "t": "Alle Angaben zu einer KI-Anwendung auf einer Seite"
+       }
+      ],
+      [
+       {
+        "t": "KI-Verordnung"
+       },
+       {
+        "t": "Verordnung (EU) 2024/1689, regelt den Einsatz von KI in der EU"
+       }
+      ],
+      [
+       {
+        "t": "KI-System"
+       },
+       {
+        "t": "Anwendung, die alle Pflichtmerkmale aus Art. 3 Nr. 1 KI-Verordnung erfüllt"
+       }
+      ],
+      [
+       {
+        "t": "PII"
+       },
+       {
+        "t": "Personenbezogene Daten, zum Beispiel Namen"
+       }
+      ],
+      [
+       {
+        "t": "Risikomatrix"
+       },
+       {
+        "t": "Zeigt Risiken nach Wahrscheinlichkeit und Auswirkung"
+       }
+      ],
+      [
+       {
+        "t": "SBOM"
+       },
+       {
+        "t": "Liste aller Softwarebestandteile einer Anwendung"
+       }
+      ],
+      [
+       {
+        "t": "Maßnahme"
+       },
+       {
+        "t": "Was getan wird, damit ein Risiko kleiner wird"
+       }
+      ]
+     ],
+     "wide": false,
+     "widths": [
+      28,
+      72
+     ]
+    }
+   ]
+  }
+ },
+ "terms": []
+}

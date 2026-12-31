@@ -15,7 +15,7 @@ INTERN = re.compile(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2
 
 
 def test_there_are_projects():
-    assert len(FOLDERS) == 7
+    assert len(FOLDERS) == 8
 
 
 @pytest.mark.parametrize("folder", FOLDERS, ids=lambda p: p.name)

@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.6
+
+- **Dokumentation von KIMS-F14 ist dabei**, als vollständige Dokumentation und als Buch für Endnutzer, Stand Version 0.19.0. docsi legt sie beim nächsten Start mit Release 1 an. Gibt es ein Projekt mit dem Namen schon, bleibt es unverändert.
+
 ### 0.27.5
 
 - An der Bedienung ändert sich nichts. Im Quellcode steht jetzt an jedem Datenfeld, was es bedeutet. Der Datenkatalog von KIMS-F14 liest das dort aus.
