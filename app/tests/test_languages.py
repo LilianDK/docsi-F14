@@ -67,3 +67,8 @@ def test_refusals_of_the_server_have_an_english_one():
     words = {re.sub(r"\{\w+\}", "{}", k) for k in english()}
     assert len(refusals()) > 60
     assert not {t: f for t, f in refusals().items() if t not in words}
+
+
+def test_release_notes_have_the_same_versions_in_english():
+    versions = [re.findall(r"^### (\d[\d.]*)$", (APP / name).read_text(encoding="utf-8"), re.M) for name in ("RELEASE_NOTES.md", "RELEASE_NOTES.en.md")]
+    assert versions[0] == versions[1]

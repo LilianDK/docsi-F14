@@ -23,7 +23,7 @@ const About = {};
     try {
       const { versions, parts } = await Api.json("GET", "about");
       const list = versions.map((v, i) =>
-        `<details${i ? "" : " open"}><summary>${T("Version {a}", { a: esc(v.version) })}</summary><div${T.doc}>${Markdown.paras(v.text).map(p => Markdown.html(p, null)).join("")}</div></details>`);
+        `<details${i ? "" : " open"}><summary>${T("Version {a}", { a: esc(v.version) })}</summary><div${v.text_en ? "" : T.doc}>${Markdown.paras(T.language === "en" && v.text_en || v.text).map(p => Markdown.html(p, null)).join("")}</div></details>`);
       $("about-notes").innerHTML = list.slice(0, 4).join("") + (list.length > 4 ? `<details><summary>${T("Ältere Versionen")}</summary><div class="older">${list.slice(4).join("")}</div></details>` : "");
       $("about-parts").innerHTML = `<p>${T("docsi selbst steht unter der MIT-Lizenz und nutzt diese Bestandteile.")} <a href="api/sbom" download>${T("Als SBOM herunterladen (CycloneDX)")}</a></p>
         <table><thead><tr><th scope="col">${T("Name")}</th><th scope="col">${T("Version")}</th><th scope="col">${T("Lizenz")}</th></tr></thead><tbody>${parts.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.version)}</td><td>${esc(p.license)}</td></tr>`).join("")}</tbody></table>`;

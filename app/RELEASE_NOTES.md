@@ -9,6 +9,11 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.28.0
+
+- Das Fenster „Was ist neu in docsi“ zeigt die Versionshinweise jetzt auch auf Englisch, wenn die Oberfläche auf Englisch steht.
+- README und Anleitungen im Repository sind jetzt auf Englisch.
+
 ### 0.27.6
 
 - **Dokumentation von KIMS-F14 ist dabei**, als vollständige Dokumentation und als Buch für Endnutzer, Stand Version 0.19.0. docsi legt sie beim nächsten Start mit Release 1 an. Gibt es ein Projekt mit dem Namen schon, bleibt es unverändert.
