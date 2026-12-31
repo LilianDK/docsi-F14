@@ -56,7 +56,7 @@ Change a file, save it, reload the page. With Docker Compose no new build is nee
 4. **Initial fill**: The AI writes the empty sections of a book once from the complete documentation, as a draft with sources.
    If the complete documentation changes later, the inbox holds tasks for the other books.
 5. **Write**: yourself or with a suggestion of the AI, with tables, links and comments on passages.
-6. **Translate**: The AI transfers a book into English. A switch changes the language at the same place.
+6. **Translate**: The AI transfers a book into English. A switch changes the language at the same place. Changes to the English text go back into the German original, see “Languages”.
 7. **One-pager and product sheet**: Audiences can have their own short outline. The layout editor determines how the pages look in the PDF.
 8. **Create a release**: first checks the whole book for duplicates, contradictions, broken links and open points, then shows the comparison with the last release and freezes the book with a cover page and a list of changes. Pass it on as a PDF or Sphinx project.
 
@@ -83,6 +83,25 @@ The interface is available in German and English. The choice is under **Mehr** (
 change with it: books have their own language switch as soon as they are translated (see “Use”). The release notes in the app follow the interface.
 
 German is the language in the code. The English texts are in `app/static/js/en.js`, also for the messages of the server. `app/tests/test_languages.py` fails if a text has no English version.
+
+### Translation in both directions
+
+German and English have equal rank in books and comments. A translation never starts another one. Only the AI server that is connected anyway (`LLM_BASE_URL`) translates.
+
+- **German to English:** as soon as a book is translated, every changed German paragraph gets a new English version once its section has rested for three minutes. The previous version stays visible until someone confirms the new one.
+- **English to German:** on the page **Translate**, change an English text and choose **Save, also in German**. The AI transfers the change and replaces the German paragraph, table cell or own heading everywhere in this book, as a normal
+  change by the person who saved. **Save only the English text** corrects the wording without touching the original. Headings from the template, cover page and abbreviations can only be changed at their source. Releases never change.
+- **Comments:** the text stays as it was written. In the other interface language the translation is shown, with the original below it. The language of the interface while writing counts as the language of the comment. Comments from versions
+  before 0.29.0 count as German, and the open ones are caught up on. Comments of fewer than three words are the same in both languages.
+- **Not translated:** code, commands, link targets, uploaded files, names of projects and people, the word list, the concept model (it has its own fields for both languages), release notes and reasons, and the chat “Ask this book”, because a
+  delay there would disturb the conversation.
+- **Without AI:** everything is saved, marked as pending and caught up on as soon as the server answers.
+- **Check:** if code, a link, a number or a negation is missing in the German answer, or if its structure has changed, the original stays as it is and the page says so.
+- **Lineage:** the table `translation_log` records source text, translation, direction, time, model, prompt version and person of every translation in a book, including those by hand. The page **Translate** shows it per section under
+  **Origin of the translations**, the API under `GET /api/projects/{id}/books/{book}/translations/en/topics/{topic}/log`, both only for accounts that may edit the book. Comments carry this information themselves (table `comment_languages`).
+  The server log contains direction, model, prompt version and a fingerprint of the source, but neither texts nor names. The prompt version is a fingerprint of the prompt and changes with it.
+
+The code is in `app/both_ways.py` and `app/translate.py`.
 
 ## Concept model
 

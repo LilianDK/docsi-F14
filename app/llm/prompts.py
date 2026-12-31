@@ -311,7 +311,7 @@ def place_messages(title: str, text: str, topics: list[dict]) -> list[dict]:
     return [{"role": "system", "content": PLACE_PROMPT.replace("{topics}", shown)}, {"role": "user", "content": f"<handbuch>\n{title}\n\n{text[:2500]}\n</handbuch>"}]
 
 
-TRANSLATE_PROMPT = """Du übersetzt Software-Dokumentation aus dem Deutschen ins {language}e. Übersetze jedes Stück für sich, vollständig und genau.
+TRANSLATE_PROMPT = """Du übersetzt Software-Dokumentation aus dem {source}en ins {language}e. Übersetze jedes Stück für sich, vollständig und genau.
 
 Regeln:
 - Lass nichts weg und füge nichts hinzu. Eine Verneinung bleibt eine Verneinung, eine Pflicht bleibt eine Pflicht.
@@ -329,9 +329,9 @@ Antworte nur mit den Übersetzungen, jede in derselben Form und mit derselben Nu
 </stueck>"""
 
 
-def translate_messages(book: str, title: str, lang: str, batch: list[dict], names: dict[str, str]) -> list[dict]:
-    """batch: [{source, old: {source, text} oder None}]. names: feste Übersetzungen aus dem Begriffsmodell."""
+def translate_messages(book: str, title: str, lang: str, batch: list[dict], names: dict[str, str], source: str = languages.MAIN) -> list[dict]:
+    """Aus source nach lang. batch: [{source, old: {source, text} oder None}]. names: feste Übersetzungen aus dem Begriffsmodell."""
     fixed = "- Diese Begriffe übersetzt du immer so: " + "; ".join(f"{a} = {b}" for a, b in names.items()) + "\n" if names else ""
-    system = TRANSLATE_PROMPT.replace("{language}", languages.LANGUAGES[lang]).replace("{names}", fixed)
+    system = TRANSLATE_PROMPT.replace("{source}", languages.LANGUAGES[source]).replace("{language}", languages.LANGUAGES[lang]).replace("{names}", fixed)
     parts = [f'<stueck nr="{n}">\n{b["source"]}\n</stueck>' + (f'\n<frueher nr="{n}">\nOriginal: {b["old"]["source"]}\nÜbersetzung: {b["old"]["text"]}\n</frueher>' if b.get("old") else "") for n, b in enumerate(batch, 1)]
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Buch: {book}\nAbschnitt: {title}\n\n" + "\n".join(parts)}]

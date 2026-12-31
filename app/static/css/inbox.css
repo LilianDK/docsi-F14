@@ -83,6 +83,7 @@
 .pair p { margin: 0 0 6px; overflow-wrap: anywhere; }
 .pair .text { white-space: pre-line; }
 .pair textarea { width: 100%; }
+.pages #translate-log .plain-list { max-height: none; padding: 0; overflow: visible; }
 .plain-list { margin: 0 0 28px; padding: 0; list-style: none; }
 .plain-list a { display: inline-block; padding: 8px 0; }
 @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }

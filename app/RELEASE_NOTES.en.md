@@ -9,6 +9,13 @@ docsi-F14 captures Python projects completely and keeps the documentation as boo
 
 ## Versions
 
+### 0.29.0
+
+- German and English now have equal rank: if you change an English paragraph on the page “Translate”, “Save, also in German” changes the original as well. The AI transfers the change and replaces the German paragraph. “Save only the English text” leaves the German text as it is.
+- Comments appear in the language of the interface. The original can be opened below them.
+- Every translation says where it comes from: source text, direction, time, model, prompt version and person.
+- Correction: a chapter with a comment on a marked passage could not be opened (“The app could not start”).
+
 ### 0.28.0
 
 - The window “What's new in docsi” now also shows the release notes in English when the interface is in English.

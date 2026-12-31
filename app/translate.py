@@ -1,4 +1,4 @@
-"""Bücher übersetzen. Geschrieben wird immer in der Hauptsprache, jede Übersetzung hängt am Original.
+"""Bücher übersetzen. Jede Übersetzung hängt am Original in der Hauptsprache. Den Weg zurück, vom Englischen ins Original, geht both_ways.py.
 
 Übersetzt wird Stück für Stück: Überschrift, Absatz, Tabellenzelle, Beschriftung, Angabe auf dem Deckblatt. Der Schlüssel eines Stücks ist sein
 Wortlaut. Ändert sich ein Absatz, passt nur seine Übersetzung nicht mehr. Dann schreibt die KI eine neue und bekommt die alte als Vorlage.
@@ -13,6 +13,7 @@ import re
 from collections import Counter
 
 import books
+import both_ways
 import database as db
 import figures
 import languages
@@ -58,14 +59,18 @@ def _table(table: dict, change) -> dict:
     return {**table, "caption": change(table["caption"]), "rows": rows}
 
 
+def own(topic: dict, change) -> dict:
+    """Ein Abschnitt für sich, jedes Stück durch change(Text) ersetzt."""
+    return {**topic, "title": change(topic["title"]), "text": "\n\n".join(_paragraph(p, change) for p in tables.paragraphs(topic["text"])),
+            **({"tables": [_table(x, change) for x in topic["tables"]]} if topic.get("tables") else {})}
+
+
 def walk(book: dict, change) -> dict:
     """Das Buch noch einmal, jedes Stück durch change(Text, Abschnitt) ersetzt. Alle Wege durch ein Buch laufen hier entlang."""
     cover = lambda text: change(text, COVER)   # noqa: E731
 
     def topic(t: dict) -> dict:
-        here = lambda text: change(text, t["id"])   # noqa: E731
-        return {**t, "title": here(t["title"]), "text": "\n\n".join(_paragraph(p, here) for p in tables.paragraphs(t["text"])),
-                **({"tables": [_table(x, here) for x in t["tables"]]} if t.get("tables") else {}), **({"sections": [topic(s) for s in t["sections"]]} if t.get("sections") else {})}
+        return {**own(t, lambda text: change(text, t["id"])), **({"sections": [topic(s) for s in t["sections"]]} if t.get("sections") else {})}
     audience, layout = book.get("audience"), book.get("layout")
     if layout:
         layout = {**layout, **{k: cover(layout[k]) for k in ("header", "footer") if layout.get(k)},
@@ -177,21 +182,28 @@ def topic(c, account: dict, project: str, book_id: str, lang: str, topic_id: str
     books.require(c, account, project, book_id, books.EDIT)
     rows = _rows(c, project, book_id, lang)
     people = {r["id"]: r["name"] for r in c.execute("SELECT id, name FROM accounts")}
+    changeable, rewrites = both_ways.changeable(both_ways.saved_topics(c, project, book_id)), both_ways.states(c, project, book_id, lang)
     found = []
     for k, source in pieces(books.complete(c, project, book_id)).get(topic_id, {}).items():
         r = rows.get(k)
-        found.append({"key": k, "source": source, **({"text": r["text"], "status": r["status"], "note": r["note"], "old": json.loads(r["old"]), "who": people.get(r["who"], ""), "at": r["at"], "missing": problems(source, r["text"]) if r["text"] else []}
+        found.append({"key": k, "source": source, "back": k in changeable, "rewrite": rewrites.get(k, ""), **({"text": r["text"], "status": r["status"], "note": r["note"], "old": json.loads(r["old"]), "who": people.get(r["who"], ""), "at": r["at"], "missing": problems(source, r["text"]) if r["text"] else []}
                                                      if r else {"text": "", "status": "open", "note": "", "old": None, "who": "", "at": "", "missing": []})})
     return found
 
 
-def save(c, account: dict, project: str, book_id: str, lang: str, piece: str, text: str) -> None:
-    """Von Hand geschrieben oder verbessert. Gilt damit als geprüft."""
+def save(c, account: dict, project: str, book_id: str, lang: str, piece: str, text: str, both: bool = False) -> None:
+    """Von Hand geschrieben oder verbessert. Gilt damit als geprüft. both: Auch das Original soll sich entsprechend ändern."""
     _language(lang)
     books.require(c, account, project, book_id, books.EDIT)
-    source = next((list_[piece] for list_ in pieces(books.complete(c, project, book_id)).values() if piece in list_), None)
+    topic_id, source = next(((t, list_[piece]) for t, list_ in pieces(books.complete(c, project, book_id)).items() if piece in list_), ("", None))
     if source is None:
         raise books.Conflict("Das Original hat sich inzwischen geändert. Bitte die Seite neu laden.")
+    ordered = both and both_ways.order(c, account, project, book_id, lang, piece, text)
+    if not both:
+        both_ways.drop(c, project, book_id, lang, piece)
+    before = c.execute("SELECT text FROM translations WHERE project = ? AND book = ? AND lang = ? AND key = ?", (project, book_id, lang, piece)).fetchone()
+    if not ordered and (not before or before["text"] != text):
+        both_ways.note(c, project, book_id, topic_id, languages.MAIN, lang, source, text, "", account["id"])
     c.execute("INSERT INTO translations (project, book, lang, key, source, text, status, who, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'checked', ?7, ?8) "
               "ON CONFLICT DO UPDATE SET text = ?6, status = 'checked', note = '', who = ?7, at = ?8", (project, book_id, lang, piece, source, text, account["id"], db.now()))
 
@@ -199,6 +211,7 @@ def save(c, account: dict, project: str, book_id: str, lang: str, piece: str, te
 def again(c, account: dict, project: str, book_id: str, lang: str, piece: str) -> None:
     """Diese eine Übersetzung verwerfen und neu schreiben lassen."""
     books.require(c, account, project, book_id, books.EDIT)
+    both_ways.drop(c, project, book_id, lang, piece)
     c.execute("DELETE FROM translations WHERE project = ? AND book = ? AND lang = ? AND key = ?", (project, book_id, lang, piece))
     c.execute("UPDATE book_languages SET paused = 0, urgent = 1, problem = '' WHERE project = ? AND book = ? AND lang = ?", (project, book_id, lang))
 
@@ -235,7 +248,7 @@ def problems(source: str, text: str) -> list[str]:
     return gone[:6]
 
 
-def _broken(source: str, text: str) -> bool:
+def broken(source: str, text: str) -> bool:
     """Aufbau zerstört: andere Zeilenanfänge oder fremde Links. So eine Antwort kommt nicht ins Buch."""
     starts = lambda x: [s for line in x.split("\n") if (s := _start(line))]   # noqa: E731
     allowed = {m[2] for m in links.LINK.finditer(source)}
@@ -256,10 +269,11 @@ def later(project: str) -> None:
 def waiting() -> list[str]:
     """Für alle Projekte, in denen etwas zu tun sein könnte."""
     with db.read() as c:
-        return [r["project"] for r in c.execute("SELECT DISTINCT l.project FROM book_languages l JOIN projects p ON p.id = l.project WHERE l.paused = 0 AND p.removed IS NULL")]
+        found = [r["project"] for r in c.execute("SELECT DISTINCT l.project FROM book_languages l JOIN projects p ON p.id = l.project WHERE l.paused = 0 AND p.removed IS NULL")]
+    return [*dict.fromkeys([*both_ways.waiting(), *found])]
 
 
-def _names(c, project: str, lang: str) -> dict[str, str]:
+def names(c, project: str, lang: str) -> dict[str, str]:
     """Feste Übersetzungen aus dem Begriffsmodell."""
     found = {}
     for r in c.execute("SELECT data FROM concepts WHERE project = ? AND sort = 'concept' AND confirmed = 1", (project,)):
@@ -290,7 +304,7 @@ def _next(project: str) -> dict | None:
                         break
                     batch.append({"key": k, "source": source, "old": _before(source, unused)})
                     size += len(source)
-                return {"order": dict(order), "batch": batch, "title": title.get(topic_id, now["title"]), "book": now["title"], "names": _names(c, project, order["lang"])}
+                return {"order": dict(order), "topic": topic_id, "batch": batch, "title": title.get(topic_id, now["title"]), "book": now["title"], "names": names(c, project, order["lang"])}
     return None
 
 
@@ -308,6 +322,12 @@ def _like(a: str, b: str) -> float:
 
 
 async def _work(project: str) -> None:
+    while change := await asyncio.to_thread(both_ways.next_rewrite, project):   # zuerst, was jemand am Englischen geändert hat
+        try:
+            await both_ways.rewrite(change)
+        except LLM_ERRORS as exc:
+            await asyncio.to_thread(_problem, change, llm.error_text(exc, llm.settings()))
+            return
     while todo := await asyncio.to_thread(_next, project):
         try:
             found = await _translate(todo)
@@ -319,18 +339,18 @@ async def _work(project: str) -> None:
 
 
 async def _ask(todo: dict, batch: list[dict]) -> dict[str, str]:
-    said = await llm.ask("llm-translate", llm.translate_messages(todo["book"], todo["title"], todo["order"]["lang"], batch, _fixed(batch, todo["names"])), llm.settings(), language=todo["order"]["lang"])
+    said = await llm.ask("llm-translate", llm.translate_messages(todo["book"], todo["title"], todo["order"]["lang"], batch, fixed(batch, todo["names"])), llm.settings(), language=todo["order"]["lang"])
     found = answer(said["text"])
     return {b["key"]: found[n] for n, b in enumerate(batch, 1) if found.get(n)}
 
 
-def _fixed(batch: list[dict], names: dict[str, str]) -> dict[str, str]:
+def fixed(batch: list[dict], names: dict[str, str]) -> dict[str, str]:
     text = "\n".join(b["source"] for b in batch).casefold()
     return {a: b for a, b in names.items() if a.casefold() in text}
 
 
 async def _translate(todo: dict) -> dict[str, dict]:
-    found = {b["key"]: {"text": todo["names"][b["source"]], "status": "machine", "note": ""} for b in todo["batch"] if b["source"] in todo["names"]}
+    found = {b["key"]: {"text": todo["names"][b["source"]], "status": "machine", "note": "", "model": ""} for b in todo["batch"] if b["source"] in todo["names"]}
     left = [b for b in todo["batch"] if b["key"] not in found]
     for one in (False, True):   # was beim ersten Mal nicht stimmt, bekommt die KI noch einmal einzeln
         for batch in [[b] for b in left] if one else [left] if left else []:
@@ -344,8 +364,8 @@ async def _translate(todo: dict) -> dict[str, dict]:
             for b in batch:
                 text = said.get(b["key"], "")
                 gone = problems(b["source"], text) if text else []
-                if text and len(text) <= MOST and not _broken(b["source"], text) and (one or not gone):
-                    found[b["key"]] = {"text": text, "status": "machine", "note": ""}
+                if text and len(text) <= MOST and not broken(b["source"], text) and (one or not gone):
+                    found[b["key"]] = {"text": text, "status": "machine", "note": "", "model": llm.settings().model}
                 elif one:
                     found[b["key"]] = {"text": "", "status": "failed", "note": "Die KI hat keine brauchbare Übersetzung geliefert."}
         left = [b for b in left if b["key"] not in found]
@@ -361,10 +381,13 @@ def _store(todo: dict, found: dict[str, dict]) -> None:
     order = todo["order"]
     where = (order["project"], order["book"], order["lang"])
     with db.write() as c:
+        written = c.execute("SELECT who FROM topics WHERE project = ? AND id = ?", (order["project"], todo["topic"])).fetchone()
         for b in todo["batch"]:
             r = found[b["key"]]
-            c.execute("INSERT OR IGNORE INTO translations (project, book, lang, key, source, text, status, note, old, who, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?)",
-                      (*where, b["key"], b["source"], r["text"], r["status"], r["note"], db.dumps(b["old"]), db.now()))
+            new = c.execute("INSERT OR IGNORE INTO translations (project, book, lang, key, source, text, status, note, old, who, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?)",
+                      (*where, b["key"], b["source"], r["text"], r["status"], r["note"], db.dumps(b["old"]), db.now())).rowcount
+            if new and r.get("model"):
+                both_ways.note(c, order["project"], order["book"], todo["topic"], languages.MAIN, order["lang"], b["source"], r["text"], r["model"], written["who"] if written else order["who"])
         c.execute("UPDATE book_languages SET problem = '' WHERE project = ? AND book = ? AND lang = ?", where)
 
 

@@ -13,6 +13,7 @@ Aufbau:
   fill.py           Bücher der Zielgruppen initial aus der vollständigen Dokumentation befüllen
   tasks.py          Aufgaben für andere Bücher, wenn sich die vollständige Dokumentation ändert
   translate.py      Bücher übersetzen, Absatz für Absatz
+  both_ways.py      Deutsch und Englisch gleichwertig: Weg zurück ins Original, Kommentare, Herkunft
   work.py           Arbeit im Hintergrund dafür
   outline.py        Eigener Aufbau eines Buchs, die Vorlage ist nur der Anfang
   links.py          Links im Text und Nummerierung

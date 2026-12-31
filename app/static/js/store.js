@@ -33,7 +33,7 @@ const Store = {
     },
     covers: async (id, v, rev) => { const { rev: _, ...settings } = v, r = await Api.json("PUT", Store.url(`/books/${id}/cover`), { settings, rev }); return { ...r.settings, rev: r.rev }; },
     layouts: async (id, v, rev) => { const { rev: _, ...settings } = v, r = await Api.json("PUT", Store.url(`/books/${id}/layout`), { settings, rev }); return { ...r.settings, rev: r.rev }; },
-    comments: async (id, v, old) => { if (!v) await Api.send("DELETE", Store.url(`/comments/${id}`)); else if (old) await Api.send("PATCH", Store.url(`/comments/${id}`), { done: v.done }); else { const { topic, text, parent, quote, before, after, start } = v; await Api.send("POST", Store.url("/comments"), { id, topic, text, parent, quote, before, after, start }); } },
+    comments: async (id, v, old) => { if (!v) await Api.send("DELETE", Store.url(`/comments/${id}`)); else if (old) await Api.send("PATCH", Store.url(`/comments/${id}`), { done: v.done }); else { const { topic, text, language, parent, quote, before, after, start } = v; await Api.send("POST", Store.url("/comments"), { id, topic, text, language, parent, quote, before, after, start }); } },
     terms: async (id, v) => { await Api.send(v ? "PUT" : "DELETE", Store.url(`/terms/${id}`), v || undefined); },
     audiences: async (id, v) => { await Api.send(v.removed ? "DELETE" : "PUT", `audiences/${id}`, v.removed ? undefined : { name: v.name, description: v.desc, form: v.form || "" }); }
   };
