@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.4
+
+- Oben auf jeder Seite steht jetzt der Hinweis, dass docsi-F14 ein Prototyp ist und gerade nutzerzentrierte Tests laufen.
+
 ### 0.27.3
 
 - Mitgelieferte Dokumentation von quackflow-F14: Sie nennt jetzt Version 1.16.2 mit den aktualisierten Paketen. Bereits angelegte Projekte bleiben unverändert. Wer die neue Fassung möchte, liest sie auf der Seite „Projekte“ als Projektdatei ein.

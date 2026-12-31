@@ -1,6 +1,7 @@
 /* Englische Texte der Oberfläche: deutscher Text -> englischer Text. {a} steht für einen eingesetzten Wert und muss auf beiden Seiten stehen.
    Der untere Teil sind Sätze, die der Server schickt. tests/test_languages.py prüft, ob etwas fehlt. */
 T.english = {
+  "DIES IST EIN PROTOTYP UND KEINE VOLLWERTIGE ANWENDUNG. GEGENWÄRTIG FÜHREN WIR GERADE NUTZERZENTRIERTE TESTS DURCH.": "THIS IS A PROTOTYPE AND NOT A FULL APPLICATION. WE ARE CURRENTLY RUNNING USER-CENTRED TESTS.",
   "docsi {a}": "docsi {a}",
   "Was ist neu in docsi": "What’s new in docsi",
   "docsi {a}, was ist neu": "docsi {a}, what’s new",
