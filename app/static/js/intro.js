@@ -2,7 +2,7 @@
    Rollen, Wischen, Tippen, Klick oder Taste schiebt es nach oben weg. */
 {
   const page = document.getElementById("intro"), name = page.querySelector(".intro-name"), TITLE = MARKE.name, KEY = "docsi-seen";
-  const still = matchMedia("(prefers-reduced-motion: reduce)"), rest = () => [...document.body.children].filter(e => e !== page && e.tagName !== "SCRIPT");
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), rest = () => [...document.body.children].filter(e => e !== page && e.tagName !== "SCRIPT" && !e.matches(".prototype-banner"));
   let open = false, timer, touch = 0, back = null;
   page.querySelector(".intro-sub").textContent = MARKE.untertitel;
   name.setAttribute("aria-label", TITLE);
