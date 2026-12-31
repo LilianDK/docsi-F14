@@ -10,6 +10,10 @@ KIMS speichert Angaben über Daten und wo sie liegen, nicht die Daten selbst.
 
 Personen, die den Verlauf oder das Änderungsprotokoll sehen dürfen.
 
+**Was heißt „Übersetzung ausstehend“?**
+
+KIMS hat den Text noch nicht übersetzt und zeigt das Original. Das passiert, solange kein Sprachmodell eingerichtet oder erreichbar ist.
+
 **Muss ich alle Felder ausfüllen?**
 
 Nein. Leere Felder zeigt KIMS als „offen“, und Sie können sie später ergänzen.

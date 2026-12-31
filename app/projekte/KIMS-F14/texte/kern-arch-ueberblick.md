@@ -1,6 +1,6 @@
 KIMS-F14 ist Inventar und Dokumentation aller KI-Anwendungen einer Organisation. Zu jeder Anwendung gibt es ein Factsheet mit Zweck, Einstufung nach KI-Verordnung, Risiken, Maßnahmen, Datensätzen und Softwarebestandteilen. Ein Report fasst alles zusammen.
 
-Beschrieben ist die Version 0.19.0.
+Beschrieben ist die Version 0.25.0.
 
 **Zum System gehören**
 

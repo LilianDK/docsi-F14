@@ -8,7 +8,7 @@ Ihre Rolle darf das Feld nur lesen. Admins können das ändern.
 
 **Der Knopf für den Export fehlt**
 
-Exportieren dürfen nur bestimmte Rollen. Die Folie unter „Marketing Material“ können Sie trotzdem laden.
+Exportieren dürfen nur bestimmte Rollen. Folie und Zweiseiter unter „Marketing Material“ können Sie trotzdem laden.
 
 **Ich habe etwas aus Versehen geändert**
 

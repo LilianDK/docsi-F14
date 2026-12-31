@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.7
+
+- **Dokumentation von KIMS-F14 auf dem Stand der Version 0.25.0.** Neu sind die Abschnitte „Auf Deutsch und Englisch arbeiten“ und „Folie und Zweiseiter“, die Bilder zeigen die neue Gestaltung. Wo es das Projekt KIMS-F14 schon gibt, bleibt es unverändert.
+
 ### 0.27.6
 
 - **Dokumentation von KIMS-F14 ist dabei**, als vollständige Dokumentation und als Buch für Endnutzer, Stand Version 0.19.0. docsi legt sie beim nächsten Start mit Release 1 an. Gibt es ein Projekt mit dem Namen schon, bleibt es unverändert.

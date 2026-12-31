@@ -16,9 +16,9 @@ flowchart LR
 - Eine **Rolle** bestimmt, was Sie sehen und ändern dürfen.
 
 ```bild
-datei: a8b1ee07a26d890f5fa6ffe6a1bcfd81
+datei: 1a8555174a7bfa9107340af2ebff9b6a
 titel: Liste der KI-Anwendungen
-beschreibung: Oben stehen Kacheln mit der Anzahl je Risikostufe, darunter Filter und die Tabelle mit einer Zeile je Anwendung.
+beschreibung: Oben steht das Eingabefeld für Fragen an den Chat, darunter Kacheln mit der Anzahl je Risikostufe. Weiter unten folgt die Tabelle mit einer Zeile je Anwendung.
 ```
 
 **Was Sie wissen sollten**
