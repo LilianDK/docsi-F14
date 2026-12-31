@@ -1,10 +1,11 @@
-"""Arbeit im Hintergrund: Bücher weiter befüllen und übersetzen und geänderte Abschnitte mit den anderen Büchern vergleichen.
+"""Arbeit im Hintergrund: Bücher weiter befüllen und übersetzen, Kommentare übersetzen und geänderte Abschnitte mit den anderen Büchern vergleichen.
 
 Was zu tun ist, steht in der Datenbank. Deshalb geht nach einem Neustart nichts verloren.
 """
 import asyncio
 import logging
 
+import both_ways
 import database as db
 import fill
 import tasks
@@ -25,6 +26,7 @@ async def loop() -> None:
                 fill.later(project)
             for project in await asyncio.to_thread(translate.waiting):
                 translate.later(project)
+            both_ways.comments_later()
             await tasks.look()
         except Exception:   # zum Beispiel eine gesperrte Datenbank: Gleich kommt der nächste Versuch
             logging.getLogger("docsi").exception("Arbeit im Hintergrund unterbrochen")

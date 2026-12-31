@@ -9,6 +9,18 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.29.0
+
+- Deutsch und Englisch sind jetzt gleichwertig: Wer auf der Seite „Übersetzen“ einen englischen Absatz ändert, ändert mit „Speichern, auch auf Deutsch“ auch das Original. Die KI überträgt die Änderung und ersetzt den deutschen Absatz. „Nur das Englische speichern“ lässt das Deutsche, wie es ist.
+- Kommentare stehen in der Sprache der Oberfläche da. Das Original lässt sich darunter aufklappen.
+- Zu jeder Übersetzung steht dabei, woher sie kommt: Ausgangstext, Richtung, Zeit, Modell, Fassung der Anweisung und Person.
+- Korrektur: Ein Kapitel mit einem Kommentar zu einer markierten Textstelle ließ sich nicht öffnen („Die App konnte nicht starten“).
+
+### 0.28.0
+
+- Das Fenster „Was ist neu in docsi“ zeigt die Versionshinweise jetzt auch auf Englisch, wenn die Oberfläche auf Englisch steht.
+- README und Anleitungen im Repository sind jetzt auf Englisch.
+
 ### 0.27.7
 
 - **Dokumentation von KIMS-F14 auf dem Stand der Version 0.25.0.** Neu sind die Abschnitte „Auf Deutsch und Englisch arbeiten“ und „Folie und Zweiseiter“, die Bilder zeigen die neue Gestaltung. Wo es das Projekt KIMS-F14 schon gibt, bleibt es unverändert.

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import abbreviations
 import book_template
+import both_ways
 import changes
 import concepts
 import database as db
@@ -456,7 +457,8 @@ def state(c, account: dict, project_id: str) -> dict:
                       **({"outline": outline.about(c, project_id, first[book_id])} if allowed[book_id] >= EDIT else {})})
         topics |= {t["id"] for chapter in book["chapters"] for t in [chapter, *chapter.get("sections", [])]}
     edits = {r["id"]: _edit(r) for r in c.execute("SELECT * FROM topics WHERE project = ?", (project_id,)) if r["id"] in topics}
-    comments = {r["id"]: {**{k: r[k] for k in ("topic", "parent", "text", "who", "at")}, "done": bool(r["done"]), **json.loads(r["anchor"] or "{}")}
+    said = both_ways.of_comments(c, project_id)
+    comments = {r["id"]: {**{k: r[k] for k in ("topic", "parent", "text", "who", "at")}, "done": bool(r["done"]), **said.get(r["id"], {}), **json.loads(r["anchor"] or "{}")}
                 for r in c.execute("SELECT * FROM comments WHERE project = ?", (project_id,)) if r["topic"] in topics}
     seen = {e["who"] for e in [*edits.values(), *comments.values()]} | {r["who"] for r in releases} | {account["id"]}
     people = {r["id"]: {"name": r["name"], "animal": r["animal"]} for r in c.execute("SELECT id, name, animal FROM accounts") if r["id"] in seen}

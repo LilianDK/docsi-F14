@@ -35,7 +35,15 @@ const Notes = {};
   }
 
   const buttons = (k, root) => !Store.canWrite() ? "" : `${root ? `<button type="button" data-do="reply">${T("Antworten")}</button><button type="button" data-do="done">${k.done ? T("Wieder öffnen") : T("Erledigt")}</button>` : ""}${k.who === Team.who && !k.replies?.length ? `<button type="button" data-do="delete">${T("Löschen")}</button>` : ""}`;
-  const said = k => `${Team.icon(k.who) || "<span></span>"}<div><p class="by"><b>${esc(Team.name(k.who))}</b> <span>${esc(when(k.at))}</span></p><p class="text">${esc(k.text)}</p>`;
+  // Kommentare stehen in der Sprache der Oberfläche da. Original und Herkunft der Übersetzung lassen sich aufklappen
+  const own = k => k.language || Languages.MAIN, other = k => own(k) !== T.language && k.translated?.status === "done" ? k.translated : null;
+  const origin = k => {
+    const t = other(k);
+    if (!t) return own(k) !== T.language && k.translated?.status === "waiting" ? `<p class="origin">${T("Übersetzung ausstehend")}</p>` : "";
+    return `<details class="origin"><summary>${own(k) === "de" ? T("Aus dem Deutschen übersetzt") : T("Aus dem Englischen übersetzt")}</summary><p class="text" lang="${own(k)}">${esc(k.text)}</p>
+      <p>${T("Modell {a}, Fassung der Anweisung {b}, {c}", { a: esc(t.model), b: esc(t.prompt), c: esc(when(t.at)) })}</p></details>`;
+  };
+  const said = k => `${Team.icon(k.who) || "<span></span>"}<div><p class="by"><b>${esc(Team.name(k.who))}</b> <span>${esc(when(k.at))}</span></p><p class="text"${other(k) || own(k) === T.language ? "" : ` lang="${own(k)}"`}>${esc(Notes.text(k))}</p>${origin(k)}`;
   const note = k => `<li class="note${k.done ? " done" : ""}" data-id="${esc(k.id)}">
       ${k.quote ? `<button type="button" class="quote${found[k.id] === null ? " lost" : ""}" data-do="jump">${esc(k.quote)}</button>${found[k.id] === null && !S.editing ? `<p class="gone">${T("Diese Stelle wurde geändert oder gelöscht.")}</p>` : ""}` : ""}
       <div class="said">${said(k)}${buttons(k, true)}</div></div>
@@ -50,7 +58,7 @@ const Notes = {};
     btn.setAttribute("aria-label", T("{a}, {b} offen", { a: name, b: n }));
     btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${folded ? "M4 5h16v11H11l-5 4v-4H4z" : "m9 6 6 6-6 6"}"/></svg>${folded && n ? `<span class="badge">${n}</span>` : ""}`;
   }
-  // In einer Übersetzung gibt es keine Kommentare: Sie gehören zum Original und bleiben in seiner Sprache
+  // In der Übersetzung eines Buchs gibt es keine Kommentare: Ihre Stellen gehören zum Original
   const none = () => { const { language } = find(S.current).b; return !!language && language !== Languages.MAIN; };
   const isFolded = () => none() || !(peek || S.commenting || (!closed && (opened || S.editing || openNotes(find(S.current).c))));
   function fold(on) {
@@ -69,7 +77,7 @@ const Notes = {};
     S.active = id; marked = ""; draw();
     const li = document.querySelector(`li.note[data-id="${CSS.escape(id)}"]`);
     if (!li) return;
-    if (li.closest("details")) { li.closest("details").open = true; align(); }
+    if (li.closest(".tlist > details")) { li.closest(".tlist > details").open = true; align(); }
     const mark = document.querySelector(`mark[data-k="${CSS.escape(id)}"]`);
     (mark && getComputedStyle(document.querySelector(".topic")).display === "grid" ? mark : li).scrollIntoView({ block: "center" });
     li.tabIndex = -1; li.focus({ preventScroll: true });
@@ -83,12 +91,16 @@ const Notes = {};
       const place = k => k.quote ? found[k.id] ?? 1e9 : -1;
       const openOnes = all.filter(k => !k.done).sort((a, b) => place(a) - place(b));
       if (!el.firstChild) el.innerHTML = '<div class="hints"></div><div class="tlist"></div><div class="tform"></div>';
-      const wasOpen = el.querySelector("details")?.open;
+      const wasOpen = el.querySelector(".tlist > details")?.open;
       const html = `${openOnes.length ? `<ul class="notes">${openOnes.map(note).join("")}</ul>` : ""}
         ${done.length ? `<details${wasOpen ? " open" : ""}><summary>${T("{a} erledigt", { a: done.length })}</summary><ul class="notes">${done.map(note).join("")}</ul></details>` : ""}
         ${e ? `<p class="edited last">${T("Zuletzt geändert von {a}, {b}", { a: esc(Team.name(e.who)), b: esc(when(e.at)) })}</p>` : ""}`;
       const list = el.children[1];
-      if (list.dataset.html !== html) { list.innerHTML = html; list.dataset.html = html; }
+      if (list.dataset.html !== html) {
+        const seen = [...list.querySelectorAll("details.origin[open]")].map(d => d.closest("[data-id]").dataset.id);
+        list.innerHTML = html; list.dataset.html = html;
+        for (const k of seen) { const d = list.querySelector(`[data-id="${CSS.escape(k)}"] details.origin`); if (d) d.open = true; }
+      }
       const form = el.lastChild, c = S.commenting?.topic === id ? S.commenting : null, key = c ? JSON.stringify([c.parent, c.anchor]) : "";
       if (!form.firstChild || form.dataset.key !== key) {
         form.dataset.key = key;
@@ -166,19 +178,20 @@ const Notes = {};
     if (what === "done" || what === "delete") { draw(); Docs.drawBooks(); }
   });
   // „1 erledigt“ wieder zugeklappt: auch die Stelle im Text nicht mehr zeigen
-  $("chapter").addEventListener("toggle", e => { if (e.target.matches(".thread details") && !e.target.open && Store.data.comments[S.active]?.done) { S.active = null; draw(); } }, true);
+  $("chapter").addEventListener("toggle", e => { if (e.target.matches(".tlist > details") && !e.target.open && Store.data.comments[S.active]?.done) { S.active = null; draw(); } }, true);
   $("chapter").addEventListener("submit", e => {
     e.preventDefault();
     const { topic, anchor: a, parent } = S.commenting, text = (drafts[topic] || "").trim();
     if (!text) return;
     const id = Store.newId();
-    Store.put("comments", id, { topic, text, who: Team.who, at: new Date().toISOString(), done: false, ...(parent && { parent }), ...(a && { quote: a.quote, before: a.before, after: a.after, start: a.start }) });
+    Store.put("comments", id, { topic, text, language: T.language, who: Team.who, at: new Date().toISOString(), done: false, ...(parent && { parent }), ...(a && { quote: a.quote, before: a.before, after: a.after, start: a.start }) });
     delete drafts[topic]; S.active = parent || id; opened = true;
     endComment();
     (isFolded() ? $("notes-fold") : document.querySelector(`.thread[data-topic="${topic}"] .link`))?.focus({ preventScroll: true });
   });
 
   Object.assign(Notes, {
+    text: k => other(k)?.text || k.text,          // in der Sprache der Oberfläche, soweit übersetzt
     draw, align, unfold, selection, go: goNote,
     late: false,                                   // ein Neuzeichnen wartet, bis die Markierung aufgehoben ist
     leave: () => { opened = peek = false; },              // anderes Kapitel: Spalte wieder von selbst auf oder zu

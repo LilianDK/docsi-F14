@@ -234,6 +234,46 @@ CREATE TABLE IF NOT EXISTS translations (
   at TEXT NOT NULL,  -- Zeitpunkt der letzten Änderung
   PRIMARY KEY (project, book, lang, key)
 );
+-- Deutsch und Englisch gleichwertig, siehe both_ways.py. rewrites: Änderungen am Englischen, die noch ins Original gehören
+CREATE TABLE IF NOT EXISTS rewrites (
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,  -- Projekt, zu dem der Eintrag gehört
+  book TEXT NOT NULL,  -- Kennung des Buchs
+  lang TEXT NOT NULL,  -- Sprache, in der geändert wurde
+  key TEXT NOT NULL,  -- Kennung aus dem Wortlaut des Originals
+  source TEXT NOT NULL,  -- Wortlaut des Originals, der sich ändern soll
+  text TEXT NOT NULL,  -- neuer Wortlaut in der anderen Sprache
+  before TEXT NOT NULL,  -- Übersetzung vor der Änderung (JSON)
+  status TEXT NOT NULL DEFAULT 'waiting',  -- waiting = steht aus, failed = die KI konnte es nicht
+  who TEXT NOT NULL,  -- Konto, das geändert hat
+  at TEXT NOT NULL,  -- Zeitpunkt der Änderung
+  PRIMARY KEY (project, book, lang, key)
+);
+-- Herkunft jeder Übersetzung in einem Buch, in beide Richtungen
+CREATE TABLE IF NOT EXISTS translation_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,  -- laufende Nummer
+  project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,  -- Projekt, zu dem der Eintrag gehört
+  book TEXT NOT NULL,  -- Kennung des Buchs
+  topic TEXT NOT NULL,  -- Abschnitt, in dem der Text steht
+  source TEXT NOT NULL,  -- Sprache, aus der übersetzt wurde
+  target TEXT NOT NULL,  -- Sprache, in die übersetzt wurde
+  original TEXT NOT NULL,  -- Wortlaut, der übersetzt wurde
+  text TEXT NOT NULL,  -- Übersetzung
+  model TEXT NOT NULL,  -- Modell, leer = von Hand übersetzt
+  prompt TEXT NOT NULL,  -- Fassung der Anweisung an das Modell
+  who TEXT NOT NULL,  -- Konto, das den Ausgangstext oder die Übersetzung geschrieben hat
+  at TEXT NOT NULL  -- Zeitpunkt der Übersetzung
+);
+CREATE INDEX IF NOT EXISTS translation_log_topic ON translation_log (project, book, topic);
+-- Kommentare in der anderen Sprache. Der Kommentar selbst bleibt, wie er geschrieben wurde
+CREATE TABLE IF NOT EXISTS comment_languages (
+  comment TEXT PRIMARY KEY REFERENCES comments(id) ON DELETE CASCADE,  -- Kommentar
+  lang TEXT NOT NULL,  -- Sprache, in der er geschrieben wurde
+  status TEXT NOT NULL,  -- waiting = steht aus, done = übersetzt, same = in beiden Sprachen gleich, failed = misslungen
+  text TEXT NOT NULL DEFAULT '',  -- Übersetzung
+  model TEXT NOT NULL DEFAULT '',  -- Modell, das übersetzt hat
+  prompt TEXT NOT NULL DEFAULT '',  -- Fassung der Anweisung an das Modell
+  at TEXT NOT NULL DEFAULT ''  -- Zeitpunkt der Übersetzung
+);
 CREATE TABLE IF NOT EXISTS hidden_hints (
   project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,  -- Projekt, zu dem der Eintrag gehört
   account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,  -- Konto, das den Hinweis ausgeblendet hat

@@ -1,186 +1,207 @@
 # docsi-F14
 
-Software-Dokumentation als Bücher, mit On-Prem-LLM.
+Software documentation as books, with an on-prem LLM.
 
-Links stehen die Bücher: eine vollständige Dokumentation und je Zielgruppe ein eigenes Buch. Geschrieben wird gemeinsam in der
-Working Version, weitergegeben werden Releases.
+The books are on the left: one complete documentation and a separate book for each audience. People write together in the
+working version and pass on releases.
 
 ```
-Browser ──► app (FastAPI, :8770) ──► SQLite im Ordner data   Konten, Texte, Kommentare, Releases, Bilder
-                     ├─────────────► On-Prem-LLM             Abschnitt entwerfen, Fragen zu einem Buch
-                     └─────────────► Export                  PDF im Browser, Sphinx-Projekt (ZIP) für HTML und EPUB
+Browser ──► app (FastAPI, :8770) ──► SQLite in the folder data   accounts, texts, comments, releases, images
+                     ├─────────────► on-prem LLM                 draft a section, questions about a book
+                     └─────────────► export                      PDF in the browser, Sphinx project (ZIP) for HTML and EPUB
 ```
 
 ## Start
 
 ```bash
-docker login dhi.io          # einmalig, mit dem Docker-Hub-Konto (kostenlos)
-cp .env.example .env        # optional: LLM_BASE_URL und LLM_MODEL vorbelegen
+docker login dhi.io          # once, with your Docker Hub account (free)
+cp .env.example .env        # optional: preset LLM_BASE_URL and LLM_MODEL
 docker compose up -d --build
-docker compose logs app     # zeigt beim ersten Start den Einrichtungscode
+docker compose logs app     # shows the setup code at the first start
 ```
 
-Dann http://localhost:8770/#einrichten-CODE öffnen und das erste Konto anlegen. Es verwaltet Projekte, Zielgruppen und Zugriff.
+Then open http://localhost:8770/#einrichten-CODE and create the first account. It manages projects, audiences and access.
 
-Das Image baut auf [Docker Hardened Images](https://docs.docker.com/dhi/) auf. Es enthält keine Shell und kein apt und läuft als
-Benutzer `nonroot` (65532) mit schreibgeschütztem Dateisystem. Unter Linux muss der Ordner `data` diesem Benutzer gehören
-(`sudo chown -R 65532:65532 data`), oder Sie setzen in der `.env` `APP_USER` auf Ihre eigene Kennung, zum Beispiel `1000:1000`.
-`bash tools/image_pruefen.sh <Image>` prüft ein fertiges Image, im Ablauf auf GitHub geschieht das vor jedem Hochladen.
+The image builds on [Docker Hardened Images](https://docs.docker.com/dhi/). It contains no shell and no apt and runs as the user
+`nonroot` (65532) with a read-only file system. On Linux, the folder `data` must belong to this user
+(`sudo chown -R 65532:65532 data`), or you set `APP_USER` in `.env` to your own id, for example `1000:1000`.
+`bash tools/image_pruefen.sh <image>` checks a finished image; in the workflow on GitHub this happens before every upload.
 
-Beim ersten Start legt docsi die Projekte aus [`app/projekte`](app/projekte) an, jedes genau einmal. Vorhandene Projekte bleiben unverändert.
-Die mitgelieferten Dokumentationen sind öffentliche Fassungen ohne Angaben zu Sicherheit und internem Betrieb.
+At the first start, docsi creates the projects from [`app/projekte`](app/projekte), each exactly once. Existing projects stay unchanged.
+The documentation supplied is a public version without information on security and internal operation.
 
-Zum Ausprobieren auf dem eigenen Rechner geht es auch ohne Docker und ohne Anmeldung (Python ab 3.12):
+To try it out on your own computer, it also works without Docker and without a sign-in (Python 3.12 or later):
 
 ```bash
 cd app && pip install -r requirements.txt
-LOCAL_ACCOUNT="Mein Name" DATA_DIR=../data uvicorn main:app --host 127.0.0.1 --port 8770
+LOCAL_ACCOUNT="My name" DATA_DIR=../data uvicorn main:app --host 127.0.0.1 --port 8770
 ```
 
-`LOCAL_ACCOUNT` schaltet die Anmeldung ab. Die App startet so nur auf 127.0.0.1 und antwortet nur über localhost.
-`OPEN_ACCESS=true` schaltet sie auch im Netz ab. Dann darf jeder, der die Adresse erreicht, alles lesen, ändern und löschen.
+`LOCAL_ACCOUNT` switches the sign-in off. The app then only starts on 127.0.0.1 and only answers through localhost.
+`OPEN_ACCESS=true` also switches it off in the network. Anyone who can reach the address may then read, change and delete everything.
 
-Eine Beispiel-Dokumentation über die App selbst legt danach `python tools/beispiel.py http://localhost:8770` als eigenes Projekt an.
+Afterwards, `python tools/beispiel.py http://localhost:8770` creates sample documentation about the app itself as its own project.
 
-## Aussehen ändern
+## Changing the look
 
-Farben, Schriften, Bilder, Name, Logo, Tiere und Dackel stehen in [`app/static/design`](app/static/design/ANLEITUNG.md).
-Datei ändern, speichern, Seite neu laden. Mit Docker Compose ist kein neuer Build nötig.
+Colours, fonts, images, name, logo, animals and dachshund are in [`app/static/design`](app/static/design/ANLEITUNG.md) (guide in German).
+Change a file, save it, reload the page. With Docker Compose no new build is needed.
 
-## Bedienung
+## Use
 
-1. **Projekt anlegen**, auf Wunsch mit Code (ZIP oder `.py`-Dateien). Der Code wird nur gelesen, nie ausgeführt.
-   Ein gelöschtes Projekt liegt 30 Tage im Papierkorb auf der Seite Projekte, danach ist es endgültig weg.
-2. **Zielgruppen beschreiben**: für wen dokumentiert wird. Zu jeder Zielgruppe entsteht ein Buch.
-3. **Zugriff vergeben**: je Konto und Buch nur Releases lesen, kommentieren oder bearbeiten.
-4. **Initial befüllen**: Die KI schreibt die leeren Abschnitte eines Buchs einmal aus der vollständigen Dokumentation, als Entwurf mit Quellen.
-   Ändert sich die vollständige Dokumentation später, stehen im Eingang Aufgaben für die anderen Bücher.
-5. **Schreiben**: selbst oder mit einem Vorschlag der KI, mit Tabellen, Links und Kommentaren an Textstellen.
-6. **Übersetzen**: Die KI überträgt ein Buch ins Englische. Ein Umschalter wechselt die Sprache an derselben Stelle.
-7. **One-Pager und Produktblatt**: Zielgruppen können eine eigene, kurze Gliederung haben. Der Layout-Editor bestimmt, wie die Seiten im PDF aussehen.
-7. **Release erstellen**: prüft zuerst das ganze Buch auf Doppeltes, Widersprüche, defekte Links und offene Punkte, zeigt dann den Vergleich mit dem letzten Release und friert das Buch mit Deckblatt und Liste der Änderungen ein. Weitergeben als PDF oder Sphinx-Projekt.
+1. **Create a project**, with code if you like (ZIP or `.py` files). The code is only read, never executed.
+   A deleted project stays in the trash on the Projects page for 30 days, after that it is gone for good.
+2. **Describe audiences**: who the documentation is for. Each audience gets its own book.
+3. **Grant access**: per account and book, either only read releases, comment or edit.
+4. **Initial fill**: The AI writes the empty sections of a book once from the complete documentation, as a draft with sources.
+   If the complete documentation changes later, the inbox holds tasks for the other books.
+5. **Write**: yourself or with a suggestion of the AI, with tables, links and comments on passages.
+6. **Translate**: The AI transfers a book into English. A switch changes the language at the same place. Changes to the English text go back into the German original, see “Languages”.
+7. **One-pager and product sheet**: Audiences can have their own short outline. The layout editor determines how the pages look in the PDF.
+8. **Create a release**: first checks the whole book for duplicates, contradictions, broken links and open points, then shows the comparison with the last release and freezes the book with a cover page and a list of changes. Pass it on as a PDF or Sphinx project.
 
-## Aufbau eines Buchs
+## Structure of a book
 
-Wer ein Buch bearbeiten darf, ändert seinen Aufbau auf der Seite **Aufbau** links im Buch: Kapitel und Abschnitte hinzufügen, umbenennen, verschieben und herausnehmen.
-Mit der Maus am Griff ziehen, mit der Tastatur die Pfeiltasten auf dem Griff benutzen. Herausgenommenes behält Text und Kommentare und steht unten unter „Nicht im Buch“.
-Weitere Kapitel aus Vorlagen wie „Konzepte“, „Produktangaben“ und „Softwarebestandteile (SBOM)“ lassen sich dort hinzufügen (`EXTRA_CHAPTERS`).
-Die Vorlage aus `app/book_template.py` ist nur der Anfang, vorgeschrieben ist nichts.
+Anyone who may edit a book changes its structure on the page **Structure** on the left in the book: add, rename, move and take out chapters and sections.
+Drag the handle with the mouse, or use the arrow keys on the handle with the keyboard. What has been taken out keeps its text and comments and is listed at the bottom under “Not in the book”.
+Further chapters from templates such as “Konzepte” (concepts), “Produktangaben” (product information) and “Softwarebestandteile (SBOM)” (software components) can be added there (`EXTRA_CHAPTERS`).
+The template from `app/book_template.py` is only the beginning, nothing is prescribed.
 
-## Softwarebestandteile (SBOM)
+## Software components (SBOM)
 
-Im Kapitel „Softwarebestandteile (SBOM)“ liest **Datei einlesen** eine Stückliste ein: CycloneDX oder SPDX als JSON, als Ersatz `package-lock.json`, `composer.lock`, `uv.lock`,
-`poetry.lock`, `Cargo.lock` oder `requirements.txt`. Lock-Dateien enthalten nicht alle Angaben, das steht dann über der Tabelle. Die Liste gilt für alle Bücher des Projekts mit diesem Kapitel.
+In the chapter “Softwarebestandteile (SBOM)”, a bill of materials can be read in from a file: CycloneDX or SPDX as JSON, alternatively `package-lock.json`, `composer.lock`, `uv.lock`,
+`poetry.lock`, `Cargo.lock` or `requirements.txt`. Lock files do not contain all the information; the app then says so above the table. The list applies to all books of the project with this chapter.
 
-## Website aus einem Release
+## Website from a release
 
-Unter **Releases** lädt **Website** ein Release als ZIP. Nach dem Entpacken öffnet `index.html` das Buch im Browser, ohne Server und Internet. Das ZIP lässt sich auch auf einen
-Webserver legen. Es entsteht im Browser (`app/static/js/website.js`), die Seiten gestaltet `app/static/website/`.
+Under **Releases**, **Website** downloads a release as a ZIP. After unpacking, `index.html` opens the book in the browser, without a server and without internet. The ZIP can also be placed on a
+web server. It is created in the browser (`app/static/js/website.js`), and `app/static/website/` shapes the pages.
 
-## Sprache der Oberfläche
+## Languages
 
-Unter **Mehr** und auf der Anmeldeseite wechselt die Oberfläche zwischen Deutsch und Englisch, je Browser. Die Dokumentation selbst ändert sich dadurch nicht. Die englischen Texte stehen in
-`app/static/js/en.js`.
+The interface is available in German and English. The choice is under **Mehr** (**More**) and on the sign-in page, and each browser remembers it. The documentation itself does not
+change with it: books have their own language switch as soon as they are translated (see “Use”). The release notes in the app follow the interface.
 
-## Begriffsmodell
+German is the language in the code. The English texts are in `app/static/js/en.js`, also for the messages of the server. `app/tests/test_languages.py` fails if a text has no English version.
 
-Jedes Buch hat die Seite **Begriffsmodell** mit Begriffen, Arten und Beziehungen, als Tabelle und als Graph, auf Deutsch und Englisch. Pflegen darf es, wer die vollständige
-Dokumentation bearbeitet. Eine JSON-Datei lässt sich dort einlesen, `tools/beispiel/begriffe.json` zeigt das Format. Eingelesenes ist ein Vorschlag, bis es jemand bestätigt.
-In das Projekt „docsi-F14“ kommt das Beispiel mit `python tools/beispiel.py --begriffe`. Weitere Sprachen stehen in `app/languages.py`.
+### Translation in both directions
 
-## Abgleich mit GitLab oder GitHub
+German and English have equal rank in books and comments. A translation never starts another one. Only the AI server that is connected anyway (`LLM_BASE_URL`) translates.
 
-Auf der Seite **Abgleich** (über die Seite Projekte) holt docsi den Stand eines Branches und legt dazu ein **Delta-Sheet** an: links die Änderung im Code,
-daneben die Auswirkung auf die Dokumentation und ein Vorschlag. Was zu keinem Kapitel passt, steht auch da.
+- **German to English:** as soon as a book is translated, every changed German paragraph gets a new English version once its section has rested for three minutes. The previous version stays visible until someone confirms the new one.
+- **English to German:** on the page **Translate**, change an English text and choose **Save, also in German**. The AI transfers the change and replaces the German paragraph, table cell or own heading everywhere in this book, as a normal
+  change by the person who saved. **Save only the English text** corrects the wording without touching the original. Headings from the template, cover page and abbreviations can only be changed at their source. Releases never change.
+- **Comments:** the text stays as it was written. In the other interface language the translation is shown, with the original below it. The language of the interface while writing counts as the language of the comment. Comments from versions
+  before 0.29.0 count as German, and the open ones are caught up on. Comments of fewer than three words are the same in both languages.
+- **Not translated:** code, commands, link targets, uploaded files, names of projects and people, the word list, the concept model (it has its own fields for both languages), release notes and reasons, and the chat “Ask this book”, because a
+  delay there would disturb the conversation.
+- **Without AI:** everything is saved, marked as pending and caught up on as soon as the server answers.
+- **Check:** if code, a link, a number or a negation is missing in the German answer, or if its structure has changed, the original stays as it is and the page says so.
+- **Lineage:** the table `translation_log` records source text, translation, direction, time, model, prompt version and person of every translation in a book, including those by hand. The page **Translate** shows it per section under
+  **Origin of the translations**, the API under `GET /api/projects/{id}/books/{book}/translations/en/topics/{topic}/log`, both only for accounts that may edit the book. Comments carry this information themselves (table `comment_languages`).
+  The server log contains direction, model, prompt version and a fingerprint of the source, but neither texts nor names. The prompt version is a fingerprint of the prompt and changes with it.
 
-- **Verbinden**: Adresse, Branch und Zugriffsschlüssel eintragen, das dürfen nur Administratoren. GitLab: Projekt-Zugriffstoken mit der Rolle Reporter und dem Recht `read_api`.
-  GitHub: Fine-grained Token nur für dieses Repository mit „Contents: Read“. Öffentliche Repositorys brauchen keinen.
-- **Neuen Stand holen**: auf Klick. Ohne Verbindung geht es auch mit einem ZIP auf der Seite Projekte.
-- **Was verglichen wird**: Einstellungen, Endpunkte, Ports, Abhängigkeiten, Datenbanktabellen, Schalter und Module, ohne KI. Sie lassen sich in Python am besten erkennen, in anderen
-  Sprachen über gängige Schreibweisen. Andere Änderungen erklärt `LLM_MODEL` und sucht die betroffenen Stellen, dabei gehen die geänderten Zeilen an Ihren KI-Server.
-- **Zähler**: „Dokumentiert“ gilt nur, wenn es wirklich im Text steht. Offenes bleibt offen, bis es drinsteht oder jemand es mit Begründung als nicht relevant vermerkt.
-- **Archiv**: Ist nichts mehr offen, lässt sich das Blatt abschließen. Danach ist es unveränderlich. Export als PDF und Excel geht jederzeit.
-- **Rechte**: Abgleichen darf, wer die vollständige Dokumentation bearbeitet. Delta-Sheets stehen nie in einem Release.
-- **Sicherheit**: Der Code wird nur gelesen, nie ausgeführt. Dateien mit Zugangsdaten wie `.env` oder Schlüssel liest docsi nicht ein. Den Zugriffsschlüssel zeigt die App nie
-  wieder an. Er steht mit dem zuletzt gelesenen Code in `data/docsi.db`, auch in jeder Sicherung. `REPO_HOSTS` begrenzt, von welchen Servern docsi holen darf.
-- **Eigene Zertifizierungsstelle**: PEM-Datei in den Container einbinden und in `REPO_CA_FILE` angeben.
+The code is in `app/both_ways.py` and `app/translate.py`.
 
-## Bestehende Dokumentation übernehmen
+## Concept model
 
-Auf der Seite **Abgleich** lässt sich eine Word-Datei (`.docx`), eine HTML-Seite oder ein ZIP mit HTML-Seiten und Bildern hochladen. Auch dazu entsteht ein Delta-Sheet, mit einer
-Zeile je Abschnitt der Datei. docsi schlägt das passende Kapitel vor, bei gleichem Titel direkt, sonst mit `LLM_MODEL`. Einzeln oder gesammelt übernehmen Sie, was passt.
+Every book has the page **Concept model** with concepts, kinds and relations, as a table and as a graph, in German and English. Anyone who edits the complete documentation may maintain it.
+A JSON file can be read in there; `tools/beispiel/begriffe.json` shows the format. What has been read in is a suggestion until someone confirms it.
+`python tools/beispiel.py --begriffe` adds the example to the project “docsi-F14”. Further languages are in `app/languages.py`.
 
-- **Wortlaut**: Text, Listen, Tabellen und Bilder bleiben, wie sie sind. Steht im Kapitel schon Text, kommt der neue dahinter.
-- **Was fehlt**: Formeln werden einfacher Text, Fußnoten stehen am Ende des Abschnitts. Word-Kommentare, Kopf- und Fußzeilen, Word-Diagramme und Bilder im Format EMF, WMF oder GIF kommen
-  nicht mit. Das Blatt nennt, was in Ihrer Datei betroffen ist.
-- **Sicherheit**: Die Datei wird nur gelesen. Makros und Skripte laufen nicht, Bilder aus dem Internet lädt docsi nicht nach.
+## Comparison with GitLab or GitHub
 
-## Ergebnisse aus Besprechungen (bloodhound)
+On the **Compare** page (through the Projects page), docsi fetches the state of a branch and creates a **delta sheet** for it: the change in the code on the left,
+the effect on the documentation and a suggestion next to it. What does not fit any chapter is listed as well.
 
-[bloodhound](https://github.com/LilianDK/bloodhound-f14) findet Entscheidungen, Anforderungen und Risiken in Protokollen und schickt ausgewählte an den **Eingang**.
-docsi sucht dazu die betroffenen Stellen in allen Büchern, auch in Tabellen und Code, und ordnet sie ein: widerspricht, steht schon da, betrifft, neu.
-Ändern, verweisen oder ablehnen entscheidet immer eine Person.
+- **Connect**: enter address, branch and access key, which only administrators may do. GitLab: project access token with the role Reporter and the scope `read_api`.
+  GitHub: fine-grained token for this repository only with “Contents: Read”. Public repositories need none.
+- **Fetch new version**: on click. Without a connection it also works with a ZIP on the Projects page.
+- **What is compared**: settings, endpoints, ports, dependencies, database tables, switches and modules, without AI. They are recognised best in Python, in other
+  languages through common notations. Other changes are explained by `LLM_MODEL`, which also looks for the places affected; the changed lines go to your AI server for this.
+- **Counter**: “Documented” only applies if it is really in the text. Open points stay open until they are in the text or someone marks them as not relevant with a reason.
+- **Archive**: Once nothing is open, the sheet can be closed. After that it cannot be changed. Export as PDF and Excel is possible at any time.
+- **Rights**: Anyone who edits the complete documentation may compare. Delta sheets are never part of a release.
+- **Security**: The code is only read, never executed. docsi does not read files with credentials such as `.env` or keys. The app never shows the access key
+  again. It is stored in `data/docsi.db` together with the code read last, and so also in every backup. `REPO_HOSTS` limits the servers from which docsi may fetch.
+- **Own certificate authority**: mount the PEM file into the container and give its path in `REPO_CA_FILE`.
 
-- **Verbinden**: Eingang (über die Seite Projekte), Schlüssel erstellen, in bloodhound als `DOCSI_API_KEY` eintragen, dazu `DOCSI_URL`. Der Schlüssel darf nur einliefern.
-- **Rechte**: Den Eingang sieht, wer die vollständige Dokumentation bearbeitet, und nur Stellen aus Büchern, die das Konto lesen darf.
-- **Releases**: Verweise auf Besprechungen gibt es nur in der Working Version, nie in Release, PDF, Export, Vergleich oder Chat. `app/tests/test_inbox.py` prüft das.
-- **KI**: Das Embedding-Modell und der Vergleich der Wörter wählen wenige Stellen aus, `LLM_MODEL` beurteilt sie, je Buch ein Aufruf. Ohne KI zeigt
-  der Eingang Stellen mit gleichen Wörtern und behauptet keinen Widerspruch.
-- **Trefferqualität messen**: `python tools/treffer.py`, mit den eingestellten Modellen `python tools/treffer.py --ki`.
+## Taking over existing documentation
 
-## Grenzen
+On the **Compare** page, a Word file (`.docx`), an HTML page or a ZIP with HTML pages and images can be uploaded. This also creates a delta sheet, with one
+row per section of the file. docsi suggests the matching chapter, directly if the title is the same, otherwise with `LLM_MODEL`. You take over what fits, one by one or together.
 
-- Die Referenz der Klassen und Funktionen gibt es nur für Python.
-- Die KI sieht README, Signaturen und die erste Zeile der Docstrings, nicht den Quelltext. Ab `LLM_MAX_CHARS` Zeichen wird
-  gekürzt, die App weist darauf hin.
-- Die App läuft mit genau einem Prozess. Für die Sicherung die App kurz anhalten und den Ordner `data` kopieren.
-- Über das Netz nur mit HTTPS davor betreiben, sonst gehen Passwörter im Klartext hinüber.
+- **Wording**: Text, lists, tables and images stay as they are. If the chapter already has text, the new text is added after it.
+- **What is missing**: Formulas become plain text, footnotes are at the end of the section. Word comments, headers and footers, Word charts and images in the formats EMF, WMF or GIF are
+  not taken over. The sheet names what is affected in your file.
+- **Security**: The file is only read. Macros and scripts do not run, and docsi does not load images from the internet.
 
-## LLM anschließen
+## Results from meetings (bloodhound)
 
-Jeder Server mit OpenAI-kompatibler Schnittstelle, z. B. Ollama, LM Studio oder vLLM. Eingestellt wird über die `.env`
-(`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_VERIFY_TLS`), im Cluster über die Helm-Werte `llm.*`.
+[bloodhound](https://github.com/LilianDK/bloodhound-f14) finds decisions, requirements and risks in minutes and sends selected ones to the **inbox**.
+docsi looks for the places affected in all books, also in tables and code, and classifies them: contradicts, already there, affects, new.
+A person always decides whether to change, refer or reject.
 
-Ollama als Container mitstarten:
+- **Connect**: open the inbox (through the Projects page), create a key, enter it in bloodhound as `DOCSI_API_KEY`, plus `DOCSI_URL`. The key may only deliver.
+- **Rights**: Anyone who edits the complete documentation sees the inbox, and only places from books that the account may read.
+- **Releases**: References to meetings exist only in the working version, never in a release, PDF, export, comparison or chat. `app/tests/test_inbox.py` checks this.
+- **AI**: The embedding model and the comparison of words select a few places, `LLM_MODEL` judges them, one call per book. Without AI,
+  the inbox shows places with the same words and claims no contradiction.
+- **Measure the quality of the matches**: `python tools/treffer.py`, with the configured models `python tools/treffer.py --ki`.
+
+## Limits
+
+- The reference of classes and functions exists only for Python.
+- The AI sees the README, signatures and the first line of the docstrings, not the source code. Beyond `LLM_MAX_CHARS` characters the material is
+  shortened, and the app points this out.
+- The app runs with exactly one process. For a backup, stop the app briefly and copy the folder `data`.
+- Only run it over the network with HTTPS in front, otherwise passwords are transferred in plain text.
+
+## Connecting an LLM
+
+Any server with an OpenAI-compatible interface, e.g. Ollama, LM Studio or vLLM. It is configured in `.env`
+(`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_VERIFY_TLS`), in the cluster through the Helm values `llm.*`.
+
+Start Ollama alongside as a container:
 
 ```bash
 docker compose --profile ollama up -d
 docker compose exec ollama ollama pull gemma4
-docker compose exec ollama ollama pull bge-m3     # Schreibhilfe
+docker compose exec ollama ollama pull bge-m3     # writing aid
 ```
 
-Ollama kürzt lange Anfragen von sich aus ohne Fehlermeldung. Deshalb gibt es unter Projekte › KI › „KI und Suche einstellen“ die
-Token-Grenze (Vorschlag 16.384). docsi schickt sie über `/api/chat` mit jeder Anfrage mit und lehnt zu Langes sichtbar ab. Bei Servern
-ohne diese Schnittstelle, z. B. vLLM, dort die Grenze des Servers eintragen, docsi teilt Texte danach auf. Ohne Angabe gilt bei Ollama
-die Grenze des geladenen Modells, sonst `LLM_MAX_CHARS`.
+By itself, Ollama shortens long requests without an error message. That is why there is a token limit under Projects › AI › “AI and search settings”
+(suggestion 16,384). docsi sends it with every request through `/api/chat` and visibly rejects what is too long. For servers
+without this interface, e.g. vLLM, enter the limit of the server there; docsi splits texts accordingly. Without a value, the limit of the loaded model applies for Ollama,
+otherwise `LLM_MAX_CHARS`.
 
-Die Schreibhilfe meldet beim Bearbeiten doppelte Absätze und schlägt Links vor, immer nur innerhalb eines Buchs. Mit einem kleinen
-Embedding-Modell (`LLM_EMBED_MODEL`, Standard `bge-m3`) findet sie dieselbe Aussage auch in anderen Worten, ohne vergleicht sie nur
-Wörter. Läuft Ollama direkt auf dem Rechner, genügt `ollama pull bge-m3`. Was gerade gilt, steht auf der Seite Projekte unter KI.
-„KI fragen“ an einem Hinweis nutzt das große Modell (`LLM_MODEL`): Es beurteilt den Treffer und schlägt eine Lösung vor.
-Die Schwelle misst die App je Modell an den Beispielen in `app/similar_examples.json`.
-Die Prüfung vor dem Release sucht mit denselben Mitteln im ganzen Buch. Über 1.500 Absätze vergleicht sie nur noch Wörter und sagt das auch.
+While you edit, the writing aid reports duplicate paragraphs and suggests links, always within one book only. With a small
+embedding model (`LLM_EMBED_MODEL`, default `bge-m3`) it also finds the same statement in other words; without it, it only compares
+words. If Ollama runs directly on the computer, `ollama pull bge-m3` is enough. What currently applies is shown on the Projects page under AI.
+Asking the AI about a hint uses the large model (`LLM_MODEL`): it judges the match and suggests a solution.
+The app measures the threshold for each model with the examples in `app/similar_examples.json`.
+The check before a release searches the whole book with the same means. Above 1,500 paragraphs it only compares words, and says so.
 
-**Buch fragen** sucht in großen Büchern die passenden Stellen (`app/rag.py`): nach Wörtern, nach Bedeutung (`LLM_EMBED_MODEL`) und über
-das Begriffsmodell. Dort erkennt es Begriffe der Frage, auch Synonyme, und folgt ihren Beziehungen. Es zählt nur, was bestätigt ist und was
-das Buch zeigen darf. Alles lässt sich unter Projekte › KI › „KI und Suche einstellen“ ändern und dort mit einem Testfeld prüfen, mit und ohne
-Begriffsmodell nebeneinander. Bücher bis 8.000 Zeichen liest die KI ganz.
+**Ask this book** looks for the matching passages in large books (`app/rag.py`): by words, by meaning (`LLM_EMBED_MODEL`) and through
+the concept model. There it recognises concepts of the question, also synonyms, and follows their relations. Only what is confirmed and what
+the book may show counts. Everything can be changed under Projects › AI › “AI and search settings” and checked there with a test field, with and without
+the concept model side by side. The AI reads books of up to 8,000 characters completely.
 
-Neue Begriffe, die in der Dokumentation öfter vorkommen, schlägt docsi im Eingang vor (`app/new_terms.py`).
+docsi suggests new terms that appear more often in the documentation in the inbox (`app/new_terms.py`).
 
-Ein Reranker ist ein eigenes kleines Modell, das die Treffer neu ordnet. Er braucht einen Server mit `/v1/rerank`, den Ollama nicht anbietet.
-Zum Beispiel llama.cpp: `llama-server -m bge-reranker-v2-m3.gguf --reranking --port 8012`, dann `LLM_RERANK_BASE_URL=http://localhost:8012/v1`.
-Mit vLLM geht es genauso. Ohne Server entfällt der Schritt, oder das Antwortmodell übernimmt ihn (langsamer).
-`python tools/fragen.py --ki` misst an 26 Beispielfragen, wie oft die richtige Stelle gefunden wird.
+A reranker is a small model of its own that puts the matches in a new order. It needs a server with `/v1/rerank`, which Ollama does not offer.
+For example llama.cpp: `llama-server -m bge-reranker-v2-m3.gguf --reranking --port 8012`, then `LLM_RERANK_BASE_URL=http://localhost:8012/v1`.
+It works the same way with vLLM. Without a server the step is skipped, or the answer model takes it over (slower).
+`python tools/fragen.py --ki` measures with 26 sample questions how often the right place is found.
 
-Dazu achtet die Schreibhilfe auf klare Sprache, frei nach dem Tipp „80 % des Wegs zu ASD-STE100“: kurze Sätze, eine Anweisung je Satz, aktiv, ein Wort
-für eine Sache. Gezählt wird ohne KI (`app/style.py`), „Umformulieren“ nutzt das große Modell. Entwürfe der KI folgen denselben Regeln
-(`STYLE` in `app/llm/prompts.py`). Welche Wörter gelten, steht je Projekt auf der Seite Wortliste. Eine Prüfung nach der Norm ist das nicht.
+The writing aid also watches for clear language, loosely based on the tip “80 % of the way to ASD-STE100”: short sentences, one instruction per sentence, active voice, one word
+for one thing. Counting works without AI (`app/style.py`), rephrasing uses the large model. Drafts of the AI follow the same rules
+(`STYLE` in `app/llm/prompts.py`). Which words apply is listed per project on the word list page. This is not a check against the standard.
 
-Tracing mit Langfuse ist aus, bis `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` gesetzt sind. Es erfasst jeden Aufruf an die KI mit Dauer,
-Tokens und Fehlern. Texte gehen nur mit `LANGFUSE_LOG_CONTENT=true` dorthin.
+Tracing with Langfuse is off until `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set. It records every call to the AI with duration,
+tokens and errors. Texts only go there with `LANGFUSE_LOG_CONTENT=true`.
 
-## Entwicklung
+## Development
 
 ```bash
 pip install -r app/requirements-dev.txt
@@ -188,21 +209,21 @@ pip install -r app/requirements-dev.txt
 (cd app && DATA_DIR=../data uvicorn main:app --port 8770 --reload)
 ```
 
-Ohne Modell testen: `uvicorn tools.mock_llm:app --port 11999`, dazu `LLM_BASE_URL=http://localhost:11999/v1` und `LLM_MODEL=mock`.
+Test without a model: `uvicorn tools.mock_llm:app --port 11999`, plus `LLM_BASE_URL=http://localhost:11999/v1` and `LLM_MODEL=mock`.
 
-- **Kapitel und Abschnitte**: `app/book_template.py` ist die Vorlage für neue Bücher und für alle, deren Aufbau niemand geändert hat.
-- **Version**: `app/VERSION` hochzählen und `app/RELEASE_NOTES.md` ergänzen.
-- **Diagramme**: ein Codeblock ```` ```mermaid ```` im Text, gezeichnet im Browser (`static/js/diagrams.js`, `static/vendor/mermaid.min.js`). Titel und Beschreibung stehen in
-  `accTitle` und `accDescr`. Beispiele setzt `python tools/beispiel.py --diagramme` in das Projekt „docsi-F14“ ein.
-- **SBOM**: nach jeder neuen Version, jedem neuen Paket und jeder neuen Datei in `static/vendor` `python3.12 tools/sbom.py` ausführen und
-  `app/sbom.cdx.json` und `app/constraints.txt` mit committen. Ein Test meldet, wenn sie veraltet ist.
+- **Chapters and sections**: `app/book_template.py` is the template for new books and for all whose structure nobody has changed.
+- **Version**: raise `app/VERSION` and add to `app/RELEASE_NOTES.md` (German) and `app/RELEASE_NOTES.en.md` (English).
+- **Diagrams**: a code block ```` ```mermaid ```` in the text, drawn in the browser (`static/js/diagrams.js`, `static/vendor/mermaid.min.js`). Title and description are in
+  `accTitle` and `accDescr`. `python tools/beispiel.py --diagramme` puts examples into the project “docsi-F14”.
+- **SBOM**: after every new version, every new package and every new file in `static/vendor`, run `python3.12 tools/sbom.py` and
+  commit `app/sbom.cdx.json` and `app/constraints.txt` as well. A test reports when it is outdated.
 
-## Betrieb im Cluster
+## Operation in the cluster
 
-`docker-hub.yml` baut bei jedem Push auf `main` das Image, lädt es auf Docker Hub und schreibt den Tag in
-`charts/docsif14/values-prod.yaml`. Argo CD übernimmt den Rest ([`argocd/application.yaml`](argocd/application.yaml)).
-Einrichtung, Langfuse, Sicherung und Zurückspielen: [`docs/cluster.md`](docs/cluster.md).
+On every push to `main`, `docker-hub.yml` builds the image, uploads it to Docker Hub and writes the tag into
+`charts/docsif14/values-prod.yaml`. Argo CD does the rest ([`argocd/application.yaml`](argocd/application.yaml)).
+Setup, Langfuse, backup and restore: [`docs/cluster.md`](docs/cluster.md).
 
-## Lizenz
+## Licence
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

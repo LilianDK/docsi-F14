@@ -136,7 +136,7 @@ def test_names_from_the_concept_model_are_fixed(client, translated):
     with db.write() as c:
         c.execute("INSERT INTO concepts (project, sort, id, data, confirmed, at) VALUES (?, 'concept', 'x', ?, 1, '')",
                   (translated.split("/")[-1], json.dumps({"texts": {"de": {"name": "Anfragen annehmen"}, "en": {"name": "accept requests"}}})))
-        assert translate._names(c, translated.split("/")[-1], "en") == {"Anfragen annehmen": "accept requests"}
+        assert translate.names(c, translated.split("/")[-1], "en") == {"Anfragen annehmen": "accept requests"}
 
 
 def test_release_freezes_the_translation(client, translated):

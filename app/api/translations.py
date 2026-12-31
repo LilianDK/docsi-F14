@@ -6,6 +6,7 @@ from fastapi import Path as PathParam
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
+import both_ways
 import database as db
 import translate
 from api.common import Account, Id, Key
@@ -52,14 +53,26 @@ def topic(project_id: Id, book: Key, lang: Lang, topic: Key, account: Account):
         return translate.topic(c, account, project_id, book, lang, topic)
 
 
+@router.get("/topics/{topic}/log")
+def log(project_id: Id, book: Key, lang: Lang, topic: Key, account: Account):
+    """Herkunft der Übersetzungen eines Abschnitts: Ausgangstext, Übersetzung, Richtung, Zeit, Modell, Fassung der Anweisung und Person."""
+    with db.read() as c:
+        return both_ways.log(c, account, project_id, book, lang, topic)
+
+
 class Change(BaseModel):
     text: Text  # von Hand geschriebene Übersetzung
+    both: bool = False  # true = die KI passt auch das Original an, false = nur die Übersetzung ändern
 
 
 @router.put("/texts/{piece}")
-def save(project_id: Id, book: Key, lang: Lang, piece: Id, body: Change, account: Account):
-    with db.write() as c:
-        translate.save(c, account, project_id, book, lang, piece, body.text.strip())
+async def save(project_id: Id, book: Key, lang: Lang, piece: Id, body: Change, account: Account):
+    def keep():
+        with db.write() as c:
+            translate.save(c, account, project_id, book, lang, piece, body.text.strip(), body.both)
+    await run_in_threadpool(keep)
+    if body.both:
+        translate.later(project_id)
     return {}
 
 

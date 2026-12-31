@@ -13,6 +13,7 @@ Aufbau:
   fill.py           Bücher der Zielgruppen initial aus der vollständigen Dokumentation befüllen
   tasks.py          Aufgaben für andere Bücher, wenn sich die vollständige Dokumentation ändert
   translate.py      Bücher übersetzen, Absatz für Absatz
+  both_ways.py      Deutsch und Englisch gleichwertig: Weg zurück ins Original, Kommentare, Herkunft
   work.py           Arbeit im Hintergrund dafür
   outline.py        Eigener Aufbau eines Buchs, die Vorlage ist nur der Anfang
   links.py          Links im Text und Nummerierung
@@ -143,10 +144,16 @@ async def health(_account: Account):
 @app.get("/api/about")
 def about(_account: Account):
     """Was in jeder Version von docsi neu ist (neueste zuerst) und woraus die App besteht."""
-    notes = (HERE / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+    english = dict(release_notes("RELEASE_NOTES.en.md"))
     parts = json.loads(SBOM.read_text(encoding="utf-8"))["components"]
-    return {"version": VERSION, "versions": [{"version": v, "text": text.strip()} for v, text in re.findall(r"^### (\d[\d.]*)\n(.*?)(?=^##|\Z)", notes, re.M | re.S)],
+    return {"version": VERSION, "versions": [{"version": v, "text": text, "text_en": english.get(v)} for v, text in release_notes("RELEASE_NOTES.md")],
             "parts": [{"name": p["name"], "version": p["version"], "license": sbom_license(p)} for p in parts]}
+
+
+def release_notes(file: str) -> list[tuple[str, str]]:
+    """Version und Text, neueste zuerst."""
+    notes = (HERE / file).read_text(encoding="utf-8")
+    return [(v, text.strip()) for v, text in re.findall(r"^### (\d[\d.]*)\n(.*?)(?=^##|\Z)", notes, re.M | re.S)]
 
 
 def sbom_license(part: dict) -> str:

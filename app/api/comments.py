@@ -3,7 +3,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 import books
+import both_ways
 import database as db
+import languages
 from api.common import Account, Id
 
 router = APIRouter()
@@ -13,6 +15,7 @@ class NewComment(BaseModel):
     id: str = Field(pattern=r"^[0-9a-f]{32}$")  # Kennung des Kommentars, die Oberfläche wählt sie
     topic: str = Field(pattern=r"^[a-z0-9-]{1,80}$")  # Abschnitt, zu dem der Kommentar gehört
     text: str = Field(min_length=1, max_length=2000)  # Text des Kommentars
+    language: str = Field(languages.MAIN, pattern="^(" + "|".join(languages.LANGUAGES) + ")$")  # Sprache, in der er geschrieben ist
     parent: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")  # Kommentar, auf den geantwortet wird
     quote: str | None = Field(None, max_length=5000)  # markierte Textstelle, None = zum ganzen Abschnitt
     before: str = Field("", max_length=80)  # Text direkt vor der Stelle
@@ -43,6 +46,7 @@ def add_comment(project_id: Id, body: NewComment, account: Account):
             raise books.Conflict("Diesen Kommentar gibt es schon.")
         c.execute("INSERT INTO comments (id, project, topic, parent, text, who, at, anchor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                   (body.id, project_id, body.topic, body.parent, body.text, account["id"], db.now(), anchor))
+        both_ways.new_comment(c, body.id, body.language, body.text)
     return {}
 
 

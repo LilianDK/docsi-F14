@@ -72,3 +72,6 @@ mark.on, mark[data-k="new"] { background: var(--mark-on); }
 #note-hits i { color: var(--muted); font-family: var(--serif); }
 #note-hits li b { font-weight: inherit; background: var(--mark); }
 .notes-off :is(.thread, #find-open, #find-notes) { display: none; }
+.origin { margin: 4px 0 0; color: var(--muted); font-size: var(--size-small); }
+.origin summary { min-height: 24px; cursor: pointer; }
+.origin p { margin: 4px 0 0; }

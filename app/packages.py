@@ -1,7 +1,7 @@
 """Ein Projekt als Ordner oder ZIP: sichern, in einer anderen docsi einlesen, mit docsi mitliefern.
 
 Aufbau: projekt.json (Name, Bücher, Überschriften, Tabellen, Wortliste), texte/<Abschnitt>.md und bilder/<Buch>/<id>.<Endung>.
-Nicht enthalten sind Konten, Rechte, Kommentare, Releases, eingelesener Code, Zugänge zu Repositorys, Aufgaben und Übersetzungen.
+Nicht enthalten sind Konten, Rechte, Kommentare, Releases, eingelesener Code, Zugänge zu Repositorys, Aufgaben sowie Übersetzungen mit ihrer Herkunft.
 
 Mitgelieferte Projekte liegen in app/projekte. Jedes wird genau einmal angelegt (Tabelle packages). Gibt es schon ein Projekt mit dem Namen,
 passiert nichts. Ein Update ändert deshalb nie vorhandene Projekte, und ein gelöschtes kommt nicht zurück.
