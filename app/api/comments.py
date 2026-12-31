@@ -10,18 +10,18 @@ router = APIRouter()
 
 
 class NewComment(BaseModel):
-    id: str = Field(pattern=r"^[0-9a-f]{32}$")
-    topic: str = Field(pattern=r"^[a-z0-9-]{1,80}$")
-    text: str = Field(min_length=1, max_length=2000)
-    parent: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
-    quote: str | None = Field(None, max_length=5000)
-    before: str = Field("", max_length=80)
-    after: str = Field("", max_length=80)
-    start: int = Field(0, ge=0)
+    id: str = Field(pattern=r"^[0-9a-f]{32}$")  # Kennung des Kommentars, die Oberfläche wählt sie
+    topic: str = Field(pattern=r"^[a-z0-9-]{1,80}$")  # Abschnitt, zu dem der Kommentar gehört
+    text: str = Field(min_length=1, max_length=2000)  # Text des Kommentars
+    parent: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")  # Kommentar, auf den geantwortet wird
+    quote: str | None = Field(None, max_length=5000)  # markierte Textstelle, None = zum ganzen Abschnitt
+    before: str = Field("", max_length=80)  # Text direkt vor der Stelle
+    after: str = Field("", max_length=80)  # Text direkt nach der Stelle
+    start: int = Field(0, ge=0)  # Anfang der Stelle im Abschnitt
 
 
 class CommentDone(BaseModel):
-    done: bool
+    done: bool  # true = erledigt, false = wieder offen
 
 
 def _comment(c, account: dict, project_id: str, comment_id: str):

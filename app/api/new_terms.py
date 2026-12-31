@@ -26,9 +26,9 @@ async def get_terms(project_id: Id, account: Account):
 
 
 class NewConcept(BaseModel):
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
-    kind: concepts.Slug
-    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)] = ""
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]  # Name des neuen Begriffs
+    kind: concepts.Slug  # Art des Begriffs
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)] = ""  # Erklärung des Begriffs
 
 
 @router.post("/api/projects/{project_id}/new-terms/{hint_id}/add")
@@ -38,7 +38,7 @@ def add_term(project_id: Id, hint_id: Id, body: NewConcept, account: Account):
 
 
 class Same(BaseModel):
-    concept: concepts.Slug
+    concept: concepts.Slug  # vorhandener Begriff, für den das Wort auch steht
 
 
 @router.post("/api/projects/{project_id}/new-terms/{hint_id}/join")
@@ -49,7 +49,7 @@ def join_term(project_id: Id, hint_id: Id, body: Same, account: Account):
 
 
 class Ignored(BaseModel):
-    ids: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]] = Field(min_length=1, max_length=500)
+    ids: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]] = Field(min_length=1, max_length=500)  # Kennungen der Hinweise, die niemand braucht
 
 
 @router.post("/api/projects/{project_id}/new-terms/ignore")

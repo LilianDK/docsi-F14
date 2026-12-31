@@ -148,9 +148,9 @@ def get_project(project_id: Id, account: Account, if_none_match: Annotated[str |
 
 # ---------- Zugriff (nur Administratoren) ----------
 class Access(BaseModel):
-    account: str = Field(pattern=r"^[0-9a-f]{32}$")
-    book: str = Field(pattern=r"^[a-z0-9-]{1,80}$")
-    level: int = Field(ge=0, le=books.EDIT)
+    account: str = Field(pattern=r"^[0-9a-f]{32}$")  # Konto, das den Zugriff bekommt
+    book: str = Field(pattern=r"^[a-z0-9-]{1,80}$")  # Buch, für das er gilt
+    level: int = Field(ge=0, le=books.EDIT)  # Recht: 0 = keins, 1 = Releases lesen, 2 = kommentieren, 3 = bearbeiten
 
 
 @router.get("/api/projects/{project_id}/access")
@@ -173,8 +173,8 @@ def set_access(project_id: Id, body: Access, _admin: Admin):
 
 # ---------- Zielgruppen (nur Administratoren) ----------
 class Audience(BaseModel):
-    name: str = Field(max_length=60)
-    description: str = Field(max_length=2000)
+    name: str = Field(max_length=60)  # Name der Zielgruppe
+    description: str = Field(max_length=2000)  # wer die Zielgruppe ist und was sie braucht
     form: Literal["", "onepager", "sheet"] = ""   # Gliederung: nach der Norm, One-Pager oder Produktblatt
 
 

@@ -21,7 +21,7 @@ def get_concepts(project_id: Id, book: Key, account: Account):
 
 
 class Saved(BaseModel):
-    rev: int = Field(ge=0)
+    rev: int = Field(ge=0)  # Stand, auf dem die Änderung beruht
 
 
 class SavedKind(Saved, concepts.Kind):
@@ -74,8 +74,8 @@ def remove(project_id: Id, sort: Literal["kind", "verb", "concept", "link"], key
 
 
 class Confirmed(BaseModel):
-    concepts: list[Known] = Field([], max_length=2000)
-    links: list[Known] = Field([], max_length=5000)
+    concepts: list[Known] = Field([], max_length=2000)  # Kennungen der Begriffe, die bestätigt werden
+    links: list[Known] = Field([], max_length=5000)  # Kennungen der Beziehungen, die bestätigt werden
 
 
 @router.post("/api/projects/{project_id}/concepts/confirm")
@@ -86,8 +86,8 @@ def confirm(project_id: Id, body: Confirmed, account: Account):
 
 
 class InBook(BaseModel):
-    show: bool | None = None
-    notes: dict[str, Annotated[str, Field(max_length=600)]] = Field({}, max_length=20)
+    show: bool | None = None  # im Buch zeigen oder ausblenden, None = wie von selbst
+    notes: dict[str, Annotated[str, Field(max_length=600)]] = Field({}, max_length=20)  # eigene Erklärung für dieses Buch, je Sprache
 
 
 @router.put("/api/projects/{project_id}/books/{book}/concepts/{concept}")

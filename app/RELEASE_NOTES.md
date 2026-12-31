@@ -9,6 +9,10 @@ docsi-F14 erfasst Python-Projekte vollständig und führt die Dokumentation als 
 
 ## Versionen
 
+### 0.27.5
+
+- An der Bedienung ändert sich nichts. Im Quellcode steht jetzt an jedem Datenfeld, was es bedeutet. Der Datenkatalog von KIMS-F14 liest das dort aus.
+
 ### 0.27.4
 
 - Oben auf jeder Seite steht jetzt der Hinweis, dass docsi-F14 ein Prototyp ist und gerade nutzerzentrierte Tests laufen.

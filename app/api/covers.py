@@ -16,25 +16,25 @@ Picture = Annotated[str, StringConstraints(pattern=r"^(none|[0-9a-f]{32})?$")]
 
 
 class Hide(BaseModel):
-    release: bool = False
-    audience: bool = False
+    release: bool = False  # Stand auf dem Deckblatt weglassen
+    audience: bool = False  # Zielgruppe auf dem Deckblatt weglassen
 
 
 class CoverSettings(BaseModel):
-    title: str = Field("", max_length=120)
-    subtitle: str = Field("", max_length=160)
-    org: str = Field("", max_length=80)
-    contact: str = Field("", max_length=80)
-    level: str = Field("", max_length=40)
-    text: str = Field("", max_length=400)
-    image: Picture = ""
-    logo: Picture = ""
-    hide: Hide = Hide()
+    title: str = Field("", max_length=120)  # Titel auf dem Deckblatt
+    subtitle: str = Field("", max_length=160)  # Untertitel
+    org: str = Field("", max_length=80)  # Organisation
+    contact: str = Field("", max_length=80)  # Ansprechpartner
+    level: str = Field("", max_length=40)  # Vertraulichkeit
+    text: str = Field("", max_length=400)  # kurzer Text auf dem Deckblatt
+    image: Picture = ""  # Bild, leer = Standard, "none" = ohne, sonst Kennung
+    logo: Picture = ""  # Logo, leer = Standard, "none" = ohne, sonst Kennung
+    hide: Hide = Hide()  # Angaben, die auf dem Deckblatt fehlen sollen
 
 
 class Cover(BaseModel):
-    settings: CoverSettings
-    rev: int = Field(ge=0)
+    settings: CoverSettings  # Angaben auf dem Deckblatt
+    rev: int = Field(ge=0)  # Stand, auf dem die Änderung beruht
 
 
 @router.put("/api/projects/{project_id}/books/{book}/cover")

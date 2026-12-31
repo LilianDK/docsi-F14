@@ -25,8 +25,8 @@ Topic = Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{1,80}$")]
 # ---------- Verbindung (nur Administratoren) ----------
 class Repo(BaseModel):
     kind: Literal["", "gitlab", "github"] = ""   # leer: aus der Adresse
-    url: str = Field(max_length=500)
-    branch: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=r"^[^\s~^:?*\[\\]+$")] = "main"
+    url: str = Field(max_length=500)  # Adresse des Repositorys
+    branch: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=r"^[^\s~^:?*\[\\]+$")] = "main"  # Branch, der gelesen wird
     token: str | None = Field(None, max_length=500)   # None: den gespeicherten behalten
 
 
@@ -108,7 +108,7 @@ async def add_document(project_id: Id, account: Account, file: UploadFile = File
 
 
 class Taken(BaseModel):
-    rows: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]] = Field(max_length=sheets.MAX_ROWS)
+    rows: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]] = Field(max_length=sheets.MAX_ROWS)  # Zeilen des Blatts, die übernommen werden
     topic: Topic | None = None                       # leer: der vorgeschlagene Abschnitt
     text: str | None = Field(None, max_length=200_000)   # nur für eine Zeile: der geänderte Text
 
@@ -155,9 +155,9 @@ async def again(project_id: Id, sheet: Id, account: Account):
 
 
 class Written(BaseModel):
-    topic: Topic
-    text: str = Field("", max_length=5000)
-    cells: list[Annotated[str, Field(max_length=2000)]] = Field([], max_length=30)
+    topic: Topic  # Abschnitt, in den geschrieben wird
+    text: str = Field("", max_length=5000)  # Absatz, der ans Ende kommt
+    cells: list[Annotated[str, Field(max_length=2000)]] = Field([], max_length=30)  # Zellen einer neuen Tabellenzeile, leer = Absatz
 
 
 @router.post("/api/projects/{project_id}/sheets/{sheet}/rows/{row}/write")
@@ -171,8 +171,8 @@ async def write(project_id: Id, sheet: Id, row: Id, body: Written, account: Acco
 
 
 class Replaced(BaseModel):
-    index: int = Field(ge=0, le=100)
-    text: str = Field(max_length=5000)
+    index: int = Field(ge=0, le=100)  # Nummer der betroffenen Stelle in der Zeile, ab 0
+    text: str = Field(max_length=5000)  # neuer Text der Stelle
 
 
 @router.post("/api/projects/{project_id}/sheets/{sheet}/rows/{row}/replace")
@@ -186,7 +186,7 @@ async def replace(project_id: Id, sheet: Id, row: Id, body: Replaced, account: A
 
 
 class Where(BaseModel):
-    topic: Topic
+    topic: Topic  # Abschnitt, um den es geht
 
 
 @router.post("/api/projects/{project_id}/sheets/{sheet}/rows/{row}/wording")
@@ -198,10 +198,10 @@ async def wording(project_id: Id, sheet: Id, row: Id, body: Where, account: Acco
 
 
 class Decided(BaseModel):
-    rows: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]] = Field(max_length=sheets.MAX_ROWS)
-    status: Literal["open", "ignored", "taken"]
-    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] = ""
-    topic: Topic | None = None
+    rows: list[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]] = Field(max_length=sheets.MAX_ROWS)  # Zeilen des Blatts, für die die Entscheidung gilt
+    status: Literal["open", "ignored", "taken"]  # wieder offen, nicht relevant oder schon dokumentiert
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] = ""  # Begründung, bei „nicht relevant“ Pflicht
+    topic: Topic | None = None  # Abschnitt, in dem es schon steht
 
 
 @router.post("/api/projects/{project_id}/sheets/{sheet}/decide")

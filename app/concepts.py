@@ -29,8 +29,8 @@ def _text(most: int, least: int = 0):
 
 
 class KindText(BaseModel):
-    name: _text(60, 1)
-    note: _text(600) = ""
+    name: _text(60, 1)  # Name in dieser Sprache
+    note: _text(600) = ""  # Erklärung in dieser Sprache
 
 
 class VerbText(KindText):
@@ -38,23 +38,23 @@ class VerbText(KindText):
 
 
 class ConceptText(BaseModel):
-    name: _text(80, 1)
-    short: _text(20) = ""
-    also: list[_text(80, 1)] = Field([], max_length=20)
-    avoid: list[_text(80, 1)] = Field([], max_length=20)
-    note: _text(600) = ""
+    name: _text(80, 1)  # Name des Begriffs in dieser Sprache
+    short: _text(20) = ""  # Kurzform
+    also: list[_text(80, 1)] = Field([], max_length=20)  # andere Wörter für denselben Begriff
+    avoid: list[_text(80, 1)] = Field([], max_length=20)  # Wörter, die man dafür nicht schreiben soll
+    note: _text(600) = ""  # Erklärung in dieser Sprache
 
 
 class FileConceptText(ConceptText):
-    books: dict[Slug, _text(600)] = {}
+    books: dict[Slug, _text(600)] = {}  # eigene Erklärung je Buch
 
 
 class Place(BaseModel):
-    source: Literal["doku", "code", "anforderung"]
-    topic: _text(80) = ""
-    file: _text(300) = ""
-    line: int = Field(0, ge=0)
-    quote: _text(400) = ""
+    source: Literal["doku", "code", "anforderung"]  # wo die Stelle steht: Dokumentation, Code oder Anforderung
+    topic: _text(80) = ""  # Abschnitt der Dokumentation
+    file: _text(300) = ""  # Datei im Code
+    line: int = Field(0, ge=0)  # Zeile in der Datei, 0 = unbekannt
+    quote: _text(400) = ""  # Wortlaut der Stelle
 
 
 class Entry(BaseModel):
@@ -67,36 +67,36 @@ class Entry(BaseModel):
 
 
 class Kind(Entry):
-    texts: dict[str, KindText]
+    texts: dict[str, KindText]  # Name und Erklärung der Art, je Sprache
 
 
 class Verb(Entry):
-    texts: dict[str, VerbText]
+    texts: dict[str, VerbText]  # Name der Beziehungsart in beide Richtungen, je Sprache
 
 
 class Concept(Entry):
-    kind: Slug
-    texts: dict[str, ConceptText]
-    planned: bool = False
-    places: list[Place] = Field([], max_length=50)
+    kind: Slug  # Art des Begriffs
+    texts: dict[str, ConceptText]  # Name, Kurzform und Erklärung, je Sprache
+    planned: bool = False  # nur geplant, gibt es noch nicht
+    places: list[Place] = Field([], max_length=50)  # Stellen, die den Begriff belegen
 
 
 class Link(BaseModel):
-    source: Slug
-    verb: Slug
-    target: Slug
-    note: _text(600) = ""
-    planned: bool = False
+    source: Slug  # Begriff, von dem die Beziehung ausgeht
+    verb: Slug  # Art der Beziehung
+    target: Slug  # Begriff, auf den sie zeigt
+    note: _text(600) = ""  # Erklärung der Beziehung
+    planned: bool = False  # nur geplant, gibt es noch nicht
     shared: bool = False   # auch in Büchern zeigen, in denen die Beziehung selbst nicht belegt ist
-    places: list[Place] = Field([], max_length=50)
+    places: list[Place] = Field([], max_length=50)  # Stellen, die die Beziehung belegen
 
 
 MODELS = {"kind": Kind, "verb": Verb, "concept": Concept, "link": Link}
 
 
 class _InFile(BaseModel):
-    id: Slug
-    status: Literal["vorhanden", "geplant"] = "vorhanden"
+    id: Slug  # Kennung des Eintrags
+    status: Literal["vorhanden", "geplant"] = "vorhanden"  # gibt es schon oder ist geplant
 
 
 class FileKind(_InFile, Kind):
@@ -108,7 +108,7 @@ class FileVerb(_InFile, Verb):
 
 
 class FileConcept(_InFile, Concept):
-    texts: dict[str, FileConceptText]
+    texts: dict[str, FileConceptText]  # Name, Kurzform und Erklärung, je Sprache
 
 
 class FileLink(_InFile, Link):
@@ -116,12 +116,12 @@ class FileLink(_InFile, Link):
 
 
 class File(BaseModel):
-    format: Literal["docsi-begriffsmodell"]
-    version: Literal[1]
-    kind: list[FileKind] = Field([], max_length=MOST["kind"])
-    verb: list[FileVerb] = Field([], max_length=MOST["verb"])
-    concept: list[FileConcept] = Field([], max_length=MOST["concept"])
-    link: list[FileLink] = Field([], max_length=MOST["link"])
+    format: Literal["docsi-begriffsmodell"]  # Name des Dateiformats
+    version: Literal[1]  # Version des Dateiformats
+    kind: list[FileKind] = Field([], max_length=MOST["kind"])  # Arten von Begriffen
+    verb: list[FileVerb] = Field([], max_length=MOST["verb"])  # Arten von Beziehungen
+    concept: list[FileConcept] = Field([], max_length=MOST["concept"])  # Begriffe
+    link: list[FileLink] = Field([], max_length=MOST["link"])  # Beziehungen
 
 
 class FileError(ValueError):

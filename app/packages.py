@@ -39,42 +39,42 @@ class PackageError(ValueError):
 
 
 class Audience(BaseModel):
-    name: str = Field(max_length=60)
-    description: str = Field("", max_length=2000)
-    form: str = Field("", pattern="^(|onepager|sheet)$")
+    name: str = Field(max_length=60)  # Name der Zielgruppe
+    description: str = Field("", max_length=2000)  # wer die Zielgruppe ist und was sie braucht
+    form: str = Field("", pattern="^(|onepager|sheet)$")  # Gliederung: nach der Norm, One-Pager oder Produktblatt
 
 
 class Outline(BaseModel):
-    tree: list[dict] = Field(max_length=outline.MOST)
-    own: dict[str, dict] = {}
+    tree: list[dict] = Field(max_length=outline.MOST)  # Kapitel und Abschnitte in ihrer Reihenfolge
+    own: dict[str, dict] = {}  # selbst angelegte Abschnitte nach Kennung
 
 
 class Part(BaseModel):
-    audience: Audience | None = None
-    cover: dict = {}
-    outline: Outline | None = None
-    layout: dict | None = None
+    audience: Audience | None = None  # Zielgruppe des Buchs, None = Buch der Vorlage
+    cover: dict = {}  # Angaben auf dem Deckblatt
+    outline: Outline | None = None  # eigener Aufbau, None = wie in der Vorlage
+    layout: dict | None = None  # Layout von One-Pager oder Produktblatt
 
 
 class Topic(BaseModel):
-    title: str = Field("", max_length=120)
-    tables: list[dict] = Field([], max_length=50)
+    title: str = Field("", max_length=120)  # eigene Überschrift, leer = wie in der Vorlage
+    tables: list[dict] = Field([], max_length=50)  # Tabellen des Abschnitts, siehe tables.py
 
 
 class Term(BaseModel):
-    word: str = Field(min_length=1, max_length=80)
-    avoid: list[str] = Field([], max_length=20)
-    short: str = Field("", max_length=40)
-    note: str = Field("", max_length=1000)
+    word: str = Field(min_length=1, max_length=80)  # Wort, das gilt
+    avoid: list[str] = Field([], max_length=20)  # Wörter, die man dafür nicht schreiben soll
+    short: str = Field("", max_length=40)  # Kurzform fürs Abkürzungsverzeichnis
+    note: str = Field("", max_length=1000)  # Erklärung des Worts
 
 
 class Package(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    format: int = Field(ge=1, le=1)
-    name: str = Field(min_length=1, max_length=60)
-    books: dict[str, Part]
-    topics: dict[str, Topic] = Field(max_length=2000)
-    terms: list[Term] = Field([], max_length=2000)
+    format: int = Field(ge=1, le=1)  # Version des Dateiformats
+    name: str = Field(min_length=1, max_length=60)  # Name des Projekts
+    books: dict[str, Part]  # Bücher nach Kennung
+    topics: dict[str, Topic] = Field(max_length=2000)  # Überschriften und Tabellen der Abschnitte nach Kennung
+    terms: list[Term] = Field([], max_length=2000)  # Wortliste des Projekts
 
 
 # ---------- Sichern ----------

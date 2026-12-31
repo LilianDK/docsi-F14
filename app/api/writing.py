@@ -22,10 +22,10 @@ router = APIRouter()
 
 
 class TopicText(BaseModel):
-    title: str = Field(max_length=120)
-    text: str = Field(max_length=MAX_TEXT)
-    tables: list[dict] = Field([], max_length=50)
-    rev: int = Field(ge=0)
+    title: str = Field(max_length=120)  # eigene Überschrift, leer = wie in der Vorlage
+    text: str = Field(max_length=MAX_TEXT)  # Text des Abschnitts
+    tables: list[dict] = Field([], max_length=50)  # Tabellen des Abschnitts, siehe tables.py
+    rev: int = Field(ge=0)  # Stand, auf dem die Änderung beruht
 
 
 @router.put("/api/projects/{project_id}/topics/{topic}")
@@ -39,7 +39,7 @@ async def save_topic(project_id: Id, topic: Key, body: TopicText, account: Accou
 
 
 class Draft(BaseModel):
-    text: str = Field(max_length=MAX_TEXT)
+    text: str = Field(max_length=MAX_TEXT)  # Text des Abschnitts, der noch nicht gespeichert ist
 
 
 @router.post("/api/projects/{project_id}/topics/{topic}/hints")
@@ -64,7 +64,7 @@ async def check_hint(project_id: Id, topic: Key, body: HintCheck, account: Accou
 
 
 class Paragraph(BaseModel):
-    own: str = Field(min_length=1, max_length=20_000)
+    own: str = Field(min_length=1, max_length=20_000)  # Absatz, den die KI klarer formulieren soll
 
 
 @router.post("/api/projects/{project_id}/topics/{topic}/rephrase")
@@ -77,10 +77,10 @@ async def rephrase(project_id: Id, topic: Key, body: Paragraph, account: Account
 
 
 class Term(BaseModel):
-    word: str = Field(max_length=80)
-    avoid: list[Annotated[str, StringConstraints(max_length=80)]] = Field([], max_length=20)
-    short: str = Field("", max_length=20)
-    note: str = Field("", max_length=300)
+    word: str = Field(max_length=80)  # Wort, das gilt
+    avoid: list[Annotated[str, StringConstraints(max_length=80)]] = Field([], max_length=20)  # Wörter, die man dafür nicht schreiben soll
+    short: str = Field("", max_length=20)  # Kurzform fürs Abkürzungsverzeichnis
+    note: str = Field("", max_length=300)  # Erklärung des Worts
 
 
 @router.put("/api/projects/{project_id}/terms/{term}")

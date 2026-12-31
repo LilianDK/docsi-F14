@@ -12,18 +12,18 @@ router = APIRouter()
 
 
 class Section(BaseModel):
-    id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{1,80}$")]
-    type: Literal[outline.TYPES]
-    title: str = Field("", max_length=120)
+    id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{1,80}$")]  # Kennung des Abschnitts
+    type: Literal[outline.TYPES]  # Art des Abschnitts, siehe outline.TYPES
+    title: str = Field("", max_length=120)  # Überschrift, zählt nur bei neuen eigenen Abschnitten
 
 
 class Chapter(Section):
-    sections: list[Section] = Field([], max_length=outline.MOST)
+    sections: list[Section] = Field([], max_length=outline.MOST)  # Unterkapitel in ihrer Reihenfolge
 
 
 class Outline(BaseModel):
-    tree: list[Chapter] = Field(max_length=outline.MOST)
-    rev: int = Field(ge=0)
+    tree: list[Chapter] = Field(max_length=outline.MOST)  # Kapitel in ihrer Reihenfolge
+    rev: int = Field(ge=0)  # Stand, auf dem die Änderung beruht
 
 
 @router.put("/api/projects/{project_id}/books/{book}/outline")

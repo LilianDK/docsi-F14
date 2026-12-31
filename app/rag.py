@@ -48,15 +48,15 @@ class Settings(BaseModel):
     whole: int = Field(8_000, ge=0, le=400_000)     # Bücher bis zu dieser Länge gehen ganz an die KI, 0: immer suchen
     size: int = Field(900, ge=200, le=4000)          # Zeichen je Stelle
     overlap: bool = False                            # letzten Absatz in der nächsten Stelle wiederholen
-    words: bool = True
-    meaning: bool = True
+    words: bool = True  # nach gemeinsamen Wörtern suchen
+    meaning: bool = True  # nach ähnlicher Bedeutung suchen, braucht das Embedding-Modell
     embed: ModelName = ""                            # leer: LLM_EMBED_MODEL
-    graph: bool = True
+    graph: bool = True  # über Begriffe und Beziehungen des Begriffsmodells suchen
     hops: int = Field(1, ge=0, le=3)                 # 0: nur die Begriffe der Frage selbst
     without: list[Annotated[str, StringConstraints(max_length=60)]] = Field([], max_length=60)   # Beziehungsarten, denen die Suche nicht folgt
     facts: bool = True                               # Beziehungen der gefundenen Begriffe mit an die KI geben
     most: int = Field(20, ge=3, le=60)               # Stellen je Schritt und nach dem Mischen
-    rerank: Literal["off", "server", "model"] = "server"
+    rerank: Literal["off", "server", "model"] = "server"  # wer die Treffer neu ordnet: niemand, ein eigener Server oder das Sprachmodell
     rerank_model: ModelName = ""                     # leer: LLM_RERANK_MODEL
     keep: int = Field(8, ge=1, le=30)                # Stellen, die an die KI gehen
     answer: ModelName = ""                           # leer: LLM_MODEL

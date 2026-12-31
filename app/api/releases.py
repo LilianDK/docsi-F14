@@ -23,16 +23,16 @@ FileName = Annotated[str, StringConstraints(pattern=r"^[\w. -]{0,80}$")]
 
 class Brand(BaseModel):
     """Was gerade in static/design/marke.js steht. Dateien gelten nur, wenn es sie in static/design/bilder gibt."""
-    name: str = Field("docsi-F14", max_length=80)
-    logo: FileName = ""
-    image: FileName = "einstieg.jpg"
+    name: str = Field("docsi-F14", max_length=80)  # Name der Anwendung
+    logo: FileName = ""  # Datei des Logos
+    image: FileName = "einstieg.jpg"  # Datei des Bilds auf dem Deckblatt
     colors: dict[Literal["text", "accent", "tint", "paper"], Annotated[str, StringConstraints(pattern=r"^#[0-9a-f]{6}$")]] = {}   # Standardfarben für layouts.py
 
 
 class NewRelease(BaseModel):
-    note: str = Field("", max_length=200)
-    stand: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
-    brand: Brand = Brand()
+    note: str = Field("", max_length=200)  # Notiz zum Release
+    stand: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")  # geprüfter Inhalt, weicht er ab, wird nicht eingefroren
+    brand: Brand = Brand()  # Name, Logo und Bild, die das Release festhält
     why: str = Field("", max_length=500)   # warum offene Punkte der Prüfung so bleiben
 
 

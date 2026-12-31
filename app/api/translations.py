@@ -53,7 +53,7 @@ def topic(project_id: Id, book: Key, lang: Lang, topic: Key, account: Account):
 
 
 class Change(BaseModel):
-    text: Text
+    text: Text  # von Hand geschriebene Übersetzung
 
 
 @router.put("/texts/{piece}")
@@ -75,7 +75,7 @@ async def again(project_id: Id, book: Key, lang: Lang, piece: Id, account: Accou
 
 
 class Checked(BaseModel):
-    texts: dict[Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")], Text] = Field(max_length=2000)
+    texts: dict[Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")], Text] = Field(max_length=2000)  # geprüfte Übersetzungen: Kennung des Originals -> gelesener Text
 
 
 @router.post("/checked")

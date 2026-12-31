@@ -25,22 +25,22 @@ Sender = Annotated[dict, Depends(_sender)]
 
 class Meeting(BaseModel):
     source: str = Field(min_length=1, max_length=300)   # Dateiname in bloodhound
-    title: str = Field("", max_length=300)
+    title: str = Field("", max_length=300)  # Titel der Besprechung
 
 
 class Result(BaseModel):
-    id: str = Field(min_length=1, max_length=80)
-    term: Literal[tuple(inbox.KINDS)]
-    text: str = Field(min_length=1, max_length=4000)
-    quote: str = Field("", max_length=4000)
-    topic: str = Field("", max_length=300)
-    date: str = Field("", pattern=r"^(\d{4}-\d\d-\d\d)?$")
+    id: str = Field(min_length=1, max_length=80)  # Kennung des Ergebnisses in bloodhound
+    term: Literal[tuple(inbox.KINDS)]  # Art des Ergebnisses, siehe inbox.KINDS
+    text: str = Field(min_length=1, max_length=4000)  # Aussage des Ergebnisses
+    quote: str = Field("", max_length=4000)  # Stelle im Protokoll, aus der es stammt
+    topic: str = Field("", max_length=300)  # Thema in bloodhound
+    date: str = Field("", pattern=r"^(\d{4}-\d\d-\d\d)?$")  # Datum als JJJJ-MM-TT
     warning: str = Field("", max_length=1000)   # bloodhound hat einen Widerspruch zu einer anderen Besprechung gefunden
 
 
 class Delivery(BaseModel):
-    meeting: Meeting
-    items: list[Result] = Field(min_length=1, max_length=200)
+    meeting: Meeting  # Besprechung, aus der die Ergebnisse stammen
+    items: list[Result] = Field(min_length=1, max_length=200)  # Ergebnisse, die eingeliefert werden
     current: list[Annotated[str, Field(max_length=80)]] = Field([], max_length=2000)   # alle Kennungen, die es in dieser Besprechung gerade gibt
 
 
@@ -65,11 +65,11 @@ async def intake(project_id: Id, body: Delivery, sender: Sender):
 
 # ---------- Schlüssel (nur Administratoren) ----------
 class NewKey(BaseModel):
-    name: Name
+    name: Name  # Name, an dem der Schlüssel zu erkennen ist
 
 
 class Allowed(BaseModel):
-    on: bool
+    on: bool  # darf in dieses Projekt einliefern
 
 
 @router.post("/api/projects/{project_id}/inbox-keys")
@@ -112,7 +112,7 @@ def get_references(project_id: Id, account: Account):
 
 
 class Decision(BaseModel):
-    status: Literal["open", "done", "rejected"] | None = None
+    status: Literal["open", "done", "rejected"] | None = None  # wieder offen, erledigt oder abgelehnt, None = unverändert
     news: bool | None = None   # eine geänderte Fassung übernehmen oder den Hinweis darauf schließen
 
 
@@ -141,11 +141,11 @@ async def search(project_id: Id, entry_id: Id, account: Account):
 
 
 class Target(BaseModel):
-    topic: str = Field(pattern=r"^[a-z0-9-]{1,80}$")
+    topic: str = Field(pattern=r"^[a-z0-9-]{1,80}$")  # Abschnitt, in den das Ergebnis kommt
 
 
 class Paragraph(Target):
-    text: Annotated[str, Field(max_length=20_000, pattern=r"\S")]
+    text: Annotated[str, Field(max_length=20_000, pattern=r"\S")]  # Absatz, der ans Ende des Abschnitts kommt
 
 
 @router.post("/api/projects/{project_id}/inbox/{entry_id}/wording")
@@ -168,11 +168,11 @@ async def take(project_id: Id, entry_id: Id, body: Paragraph, account: Account):
 
 
 class Mark(BaseModel):
-    status: Literal["confirmed", "dropped"]
+    status: Literal["confirmed", "dropped"]  # Verweis bestätigen oder entfernen
 
 
 class Change(BaseModel):
-    text: Annotated[str, Field(max_length=20_000, pattern=r"\S")]
+    text: Annotated[str, Field(max_length=20_000, pattern=r"\S")]  # neuer Text der betroffenen Stelle
 
 
 @router.patch("/api/projects/{project_id}/references/{spot_id}")

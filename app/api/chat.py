@@ -18,19 +18,19 @@ router = APIRouter()
 
 
 class Turn(BaseModel):
-    role: Literal["user", "assistant"]
-    content: str = Field(max_length=20_000)
+    role: Literal["user", "assistant"]  # von wem die Nachricht ist: Person oder KI
+    content: str = Field(max_length=20_000)  # Text der Nachricht
 
 
 class Scope(BaseModel):
-    question: str = Field(min_length=1, max_length=2000)
-    release: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
+    question: str = Field(min_length=1, max_length=2000)  # Frage an das Buch
+    release: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")  # Release, das gefragt wird, None = Working Version
     topics: list[Annotated[str, StringConstraints(max_length=80)]] = Field([], max_length=500)   # leer: das ganze Buch
     comments: Literal["no", "with", "only"] = "no"   # nur in der Working Version
 
 
 class Question(Scope):
-    history: list[Turn] = Field([], max_length=12)
+    history: list[Turn] = Field([], max_length=12)  # bisherige Nachrichten für Rückfragen
 
 
 def _collect(account: dict, project: str, book: str, body: Scope) -> dict:
@@ -99,8 +99,8 @@ def put_rag(body: rag.Settings, _admin: Admin):
 
 
 class Trial(Scope):
-    settings: rag.Settings
-    answer: bool = False
+    settings: rag.Settings  # Einstellungen der Suche, die ausprobiert werden
+    answer: bool = False  # auch die KI antworten lassen, sonst nur suchen
 
 
 @router.post("/api/projects/{project_id}/books/{book}/search")

@@ -20,10 +20,10 @@ CERTIFICATE_HINT = ("Das Zertifikat des KI-Servers wird nicht anerkannt. Bei sel
 @dataclass
 class LLMSettings:
     """Verbindung zur KI aus der .env bzw. den Umgebungsvariablen (im Cluster: ConfigMap/Secret). Nur die Token-Grenze steht in der App."""
-    base_url: str
-    model: str
-    api_key: str = ""
-    verify_tls: bool = True
+    base_url: str  # Adresse des Sprachmodells
+    model: str  # Name des Modells
+    api_key: str = ""  # Schlüssel für den Zugang, leer = ohne
+    verify_tls: bool = True  # Zertifikat des Servers prüfen
     context: int = 0   # Token je Anfrage samt Antwort, 0: wie am Server eingestellt
 
 

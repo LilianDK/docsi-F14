@@ -25,7 +25,7 @@ async def judge_pair(project_id: Id, book: Key, key: Id, account: Account):
 
 
 class Reason(BaseModel):
-    reason: str = Field(max_length=500)
+    reason: str = Field(max_length=500)  # Begründung, warum der Punkt so bleibt, leer = wieder offen
 
 
 @router.put("/api/projects/{project_id}/books/{book}/check/{key}")

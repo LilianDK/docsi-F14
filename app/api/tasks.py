@@ -24,7 +24,7 @@ def overview(project_id: Id, book: Key, account: Account):
 
 
 class Order(BaseModel):
-    topics: list[Topic] = Field(min_length=1, max_length=400)
+    topics: list[Topic] = Field(min_length=1, max_length=400)  # Abschnitte, die die KI befüllen soll
 
 
 @router.post("/api/projects/{project_id}/books/{book}/fill")
@@ -59,8 +59,8 @@ def read(project_id: Id, account: Account):
 
 
 class Decision(BaseModel):
-    status: Literal["done", "ignored"]
-    reason: str = Field("", max_length=500)
+    status: Literal["done", "ignored"]  # schon angepasst oder betrifft das Buch nicht
+    reason: str = Field("", max_length=500)  # Begründung, warum es das Buch nicht betrifft
 
 
 @router.patch("/api/projects/{project_id}/tasks/{task}")
@@ -71,7 +71,7 @@ def decide(project_id: Id, task: Id, body: Decision, account: Account):
 
 
 class Change(BaseModel):
-    text: Text
+    text: Text  # neuer Text der betroffenen Stelle
 
 
 @router.post("/api/projects/{project_id}/tasks/{task}/apply")
@@ -85,11 +85,11 @@ async def apply(project_id: Id, task: Id, body: Change, account: Account):
 
 
 class Target(BaseModel):
-    topic: Topic
+    topic: Topic  # Abschnitt, in den die Änderung kommt
 
 
 class Paragraph(Target):
-    text: Text
+    text: Text  # Absatz, der ans Ende des Abschnitts kommt
 
 
 @router.post("/api/projects/{project_id}/tasks/{task}/take")

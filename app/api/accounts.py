@@ -19,15 +19,15 @@ def _set_cookie(request: Request, response: Response, token: str) -> None:
 
 
 class Login(BaseModel):
-    name: str = Field(max_length=60)
-    password: str = Field(max_length=200)
+    name: str = Field(max_length=60)  # Name des Kontos
+    password: str = Field(max_length=200)  # eingegebenes Passwort
 
 
 class Setup(BaseModel):
-    code: str = Field(max_length=40)
-    name: Name
-    password: Password
-    animal: Animal = "eule"
+    code: str = Field(max_length=40)  # Code aus dem Protokoll des Servers, mit dem das erste Konto angelegt wird
+    name: Name  # Name des ersten Kontos
+    password: Password  # Passwort des ersten Kontos
+    animal: Animal = "eule"  # Tier, das als Bild für das Konto steht
 
 
 @router.get("/api/session")
@@ -48,7 +48,7 @@ def session(request: Request, response: Response, token: Annotated[str | None, C
 
 
 class Switch(BaseModel):
-    account: str = Field(pattern=r"^[0-9a-f]{32}$")
+    account: str = Field(pattern=r"^[0-9a-f]{32}$")  # Konto, zu dem gewechselt wird
 
 
 @router.post("/api/local/switch")
@@ -83,9 +83,9 @@ def logout(response: Response, token: Annotated[str | None, Cookie(alias=auth.CO
 
 
 class Me(BaseModel):
-    animal: Animal | None = None
-    old_password: str | None = Field(None, max_length=200)
-    password: Password | None = None
+    animal: Animal | None = None  # Tier, das als Bild für das Konto steht
+    old_password: str | None = Field(None, max_length=200)  # bisheriges Passwort
+    password: Password | None = None  # neues Passwort, None = unverändert
 
 
 @router.patch("/api/me")
@@ -106,15 +106,15 @@ def change_me(body: Me, account: Account, token: Annotated[str | None, Cookie(al
 
 
 class NewAccount(BaseModel):
-    name: Name
-    password: Password
-    admin: bool = False
+    name: Name  # Name des Kontos
+    password: Password  # Passwort des Kontos
+    admin: bool = False  # darf verwalten
 
 
 class AccountChange(BaseModel):
-    password: Password | None = None
-    admin: bool | None = None
-    active: bool | None = None
+    password: Password | None = None  # neues Passwort, None = unverändert
+    admin: bool | None = None  # darf verwalten, None = unverändert
+    active: bool | None = None  # darf sich anmelden, None = unverändert
 
 
 @router.get("/api/accounts")

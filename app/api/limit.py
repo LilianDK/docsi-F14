@@ -22,7 +22,7 @@ def _known(value: int) -> int:
 
 
 class Limit(BaseModel):
-    context: Annotated[int, Field(ge=0, le=limit.HIGHEST), AfterValidator(_known)]
+    context: Annotated[int, Field(ge=0, le=limit.HIGHEST), AfterValidator(_known)]  # Token je Anfrage samt Antwort, 0: wie am Server eingestellt
 
 
 async def _state(s) -> dict:
